@@ -32,6 +32,8 @@ import { useWantStore } from '@/stores/wantStore';
 import { startNotificationPolling } from '@/stores/notificationStore';
 import { registerServiceWorker } from '@/lib/push';
 import { startNotices } from '@/lib/notices';
+import { onSelectHold } from '@/hooks/useInputActions';
+import { usePeopleStore } from '@/stores/peopleStore';
 import { useSSEEvent } from '@/hooks/useSSEEvent';
 import { useCodingAgentRing } from '@/hooks/useCodingAgentRing';
 import { useIntersectionEffects } from '@/hooks/useIntersectionEffects';
@@ -165,6 +167,19 @@ function App() {
     void registerServiceWorker();
     startNotices();
   }, [fetchConfig, fetchWantTypes, fetchCharacters]);
+
+  // Select held on a gamepad: the notices — this person's character's
+  // sheet on its 通知 tab (the people list when they have none). A panel
+  // page leaves it to the page it is beside.
+  useEffect(() => {
+    if (nativePanelPage) return;
+    return onSelectHold(() => {
+      const me = useCharacterStore.getState().myCharacterId;
+      const people = usePeopleStore.getState();
+      if (me) people.openSheet(me, 'list', 'notices');
+      else people.setListOpen(true);
+    });
+  }, []);
 
   // Live cross-tab/cross-device sync: a character created, edited, or deleted
   // in any session (e.g. adding a new player) refreshes this tab's character

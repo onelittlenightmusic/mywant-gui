@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ThumbsUp, ThumbsDown } from 'lucide-react';
-import { apiClient, type ToldNotice } from '@/api/client';
+import { apiClient, type ToldNotice, type NoticeReadBy } from '@/api/client';
+import { subscribeSSE } from '@/api/sseClient';
 import { TabContent } from '@/components/sidebar/DetailsSidebar';
 import { useCharacterStore } from '@/stores/characterStore';
 import { classNames } from '@/utils/helpers';
@@ -11,8 +12,21 @@ import { classNames } from '@/utils/helpers';
  * this character's; pressed again, taken back. The last rating stands, and is
  * what Laya learns from (notices.go). Every character sees the same notices
  * (they go to every device but those turned off); a rating someone else gave
- * says whose.
+ * says whose. Unread ones stand out; a read one is quieter and says how it
+ * was read (opened on a device, swept away, rated, on the board, here).
+ * Pressed here, it is read — looking at the list is not reading it.
  */
+
+const readLabel = (by?: NoticeReadBy): string => {
+  switch (by) {
+    case 'opened': return '開いた';
+    case 'dismissed': return 'スワイプで消した';
+    case 'rated': return '評価した';
+    case 'near': return '盤面で聞いた';
+    case 'list': return 'ここで読んだ';
+    default: return '既読';
+  }
+};
 export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterId }) => {
   const [notices, setNotices] = useState<ToldNotice[] | null>(null);
   const [error, setError] = useState('');
@@ -27,6 +41,18 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
       .catch(e => setError(e instanceof Error ? e.message : String(e)));
   }, []);
   useEffect(() => { load(); }, [load]);
+  // Read somewhere else while this is open: quieter here too.
+  useEffect(() => subscribeSSE<{ ids?: string[] }>('notice_read', ev => {
+    const ids = new Set(ev.ids ?? []);
+    if (ids.size === 0) return;
+    setNotices(list => list && list.map(x => ids.has(x.id) && !x.read ? { ...x, read: true } : x));
+  }), []);
+
+  const markRead = (n: ToldNotice) => {
+    if (n.read) return;
+    setNotices(list => (list ?? []).map(x => x.id === n.id ? { ...x, read: true, readBy: 'list' } : x));
+    apiClient.readNotice(n.id).catch(e => setError(e instanceof Error ? e.message : String(e)));
+  };
 
   const rate = async (n: ToldNotice, up: boolean) => {
     const want = up ? 'up' : 'down';
@@ -35,7 +61,8 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
     try {
       await apiClient.rateNotice(n.id, next, characterId);
       setNotices(list => (list ?? []).map(x => x.id === n.id
-        ? { ...x, rating: next === 'none' ? undefined : next, ratedBy: next === 'none' ? undefined : characterId }
+        ? { ...x, rating: next === 'none' ? undefined : next, ratedBy: next === 'none' ? undefined : characterId,
+            read: true, readBy: x.readBy ?? 'rated' }
         : x));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -57,6 +84,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
   const theirs = notices.filter(n => n.character === characterId);
   const shownList = onlyTheirs && theirs.length > 0 ? theirs : notices;
   const rated = shownList.filter(n => n.rating).length;
+  const unread = shownList.filter(n => !n.read).length;
   const lookOf = (id?: string) => characters.find(c => c.id === id);
 
   return (
@@ -76,7 +104,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
         </div>
       )}
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        最近の通知 <span className="tabular-nums">{shownList.length}</span> 件 · 評価済み <span className="tabular-nums">{rated}</span> 件
+        最近の通知 <span className="tabular-nums">{shownList.length}</span> 件 · 未読 <span className="tabular-nums">{unread}</span> 件 · 評価済み <span className="tabular-nums">{rated}</span> 件
       </p>
       {error && <p className="text-xs text-red-600 dark:text-red-400 mb-2">{error}</p>}
       <ul className="space-y-2">
@@ -85,16 +113,24 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
           const when = isNaN(at.getTime()) ? '' : at.toLocaleString(undefined, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const someoneElse = n.rating && n.ratedBy && n.ratedBy !== characterId;
           return (
-            <li key={n.id} className="rounded-lg bg-gray-50 dark:bg-gray-800/50 p-3 min-w-0" data-free-cursor-item>
+            <li key={n.id} data-free-cursor-item
+              onClick={() => markRead(n)}
+              className={classNames('rounded-lg p-3 min-w-0 transition-colors',
+                n.read
+                  ? 'bg-gray-50 dark:bg-gray-800/50'
+                  : 'bg-white dark:bg-gray-800 ring-1 ring-indigo-200 dark:ring-indigo-800 cursor-pointer')}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                <span className={classNames('flex items-baseline gap-1.5 text-sm truncate',
+                  n.read ? 'font-normal text-gray-600 dark:text-gray-300' : 'font-semibold text-gray-900 dark:text-white')}>
+                  {!n.read && <span aria-label="未読" className="shrink-0 self-center w-2 h-2 rounded-full bg-indigo-500" />}
                   {n.character
                     ? <>{lookOf(n.character)?.avatar} {nameOf(n.character)}{n.want ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.want}</span> : null}</>
                     : n.want}
                 </span>
                 <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400 tabular-nums">{when}</span>
               </div>
-              <p className="mt-0.5 text-sm text-gray-700 dark:text-gray-200 break-words">{n.text}</p>
+              <p className={classNames('mt-0.5 text-sm break-words',
+                n.read ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-100')}>{n.text}</p>
               {n.moment && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{n.moment}</p>}
               <div className="mt-2 flex items-center gap-2">
                 {([true, false] as const).map(up => {
@@ -102,7 +138,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                   const Icon = up ? ThumbsUp : ThumbsDown;
                   return (
                     <button key={String(up)} type="button" disabled={busy === n.id}
-                      onClick={() => rate(n, up)}
+                      onClick={e => { e.stopPropagation(); rate(n, up); }}
                       aria-pressed={on}
                       title={on ? '評価を取り消す' : up ? '知らせてよかった' : '知らせなくてよかった'}
                       className={classNames(
@@ -118,6 +154,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                   );
                 })}
                 {someoneElse && <span className="text-xs text-gray-500 dark:text-gray-400">{nameOf(n.ratedBy)} が評価</span>}
+                {n.read && <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">{readLabel(n.readBy)}</span>}
               </div>
             </li>
           );

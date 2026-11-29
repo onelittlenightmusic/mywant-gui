@@ -13,7 +13,16 @@ export interface ToldNotice {
   rating?: 'up' | 'down';
   ratedBy?: string;
   ratedAt?: string;
+  /** Read — on a device, the board, or in the notices tab — and how it was
+   *  first read. */
+  read?: boolean;
+  readBy?: NoticeReadBy;
 }
+
+/** How a notice was read: its notification pressed (opened) or swept away
+ *  (dismissed), rated, its words said near the person on the board (near),
+ *  or pressed in the notices tab (list). */
+export type NoticeReadBy = 'opened' | 'dismissed' | 'rated' | 'near' | 'list' | string;
 
 /** One thing a character remembers hearing (character_memory.go). */
 export interface CharacterMemoryItem {
@@ -1571,6 +1580,12 @@ class MyWantApiClient {
    *  stands, and Laya learns from it with the rest. */
   async rateNotice(id: string, rating: 'up' | 'down' | 'none', character?: string): Promise<void> {
     await this.client.post(`/api/v1/notices/${encodeURIComponent(id)}/rate`, { rating, character });
+  }
+
+  /** A notice read in the notices tab: read everywhere — the board's "♪",
+   *  the devices' notifications. */
+  async readNotice(id: string, how: 'list' = 'list'): Promise<void> {
+    await this.client.post(`/api/v1/notices/${encodeURIComponent(id)}/read`, { how });
   }
 
   /** A character's story in figures (GET /api/v1/characters/{id}/story/stats):

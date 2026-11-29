@@ -387,6 +387,47 @@ const CONFIRM_LONG_MS = 250;
  * mean. Kept where it was rather than tuned; nobody has complained about it.
  */
 const CANCEL_LONG_MS = 500;
+
+/**
+ * How long Select has to be down to be a hold: the notices (onSelectHold).
+ * Its press — the menu — fires on release instead, when it was not held.
+ */
+const SELECT_LONG_MS = 600;
+const _selectHoldListeners = new Set<() => void>();
+const _selectHolds = new Map<string, { timer: ReturnType<typeof setTimeout> | null; held: boolean }>();
+
+/**
+ * Select held (SELECT_LONG_MS) on a gamepad: whoever listens — the app's
+ * notices. Returns the unsubscribe. Keeps the pad read while it listens.
+ */
+export function onSelectHold(fn: () => void): () => void {
+  const keepPolling: GamepadActionListener = () => {};
+  _selectHoldListeners.add(fn);
+  _registerListener(keepPolling);
+  return () => { _selectHoldListeners.delete(fn); _unregisterListener(keepPolling); };
+}
+
+/** Select, deferred: the menu on a short press's release, the hold's
+ *  listeners once it has been down SELECT_LONG_MS — never both. Without a
+ *  hold listener the press is the menu at once, as it always was. */
+function _selectButton(key: string, pressed: boolean): void {
+  let st = _selectHolds.get(key);
+  if (pressed && !st) {
+    if (_selectHoldListeners.size === 0) { _selectHolds.set(key, { timer: null, held: true }); _emit('menu-toggle'); return; }
+    st = { timer: null, held: false };
+    const mine = st;
+    st.timer = setTimeout(() => {
+      mine.timer = null;
+      mine.held = true;
+      _selectHoldListeners.forEach(fn => { try { fn(); } catch (e) { console.error('[input] select hold', e); } });
+    }, SELECT_LONG_MS);
+    _selectHolds.set(key, st);
+  } else if (!pressed && st) {
+    if (st.timer) clearTimeout(st.timer);
+    _selectHolds.delete(key);
+    if (!st.held) _emit('menu-toggle');
+  }
+}
 const AXIS_DEADZONE = 0.5;
 
 
@@ -1463,6 +1504,7 @@ function _processGamepad(gi: number, gp: Gamepad): void {
     const key = `${gi}:b${bi}`;
     const state = _getOrCreate(key);
     const pressed = gp.buttons[bi].pressed;
+    if (action === 'menu-toggle') { _selectButton(key, pressed); continue; }
 
     if (pressed && !state.pressed) {
       state.pressed = true;
