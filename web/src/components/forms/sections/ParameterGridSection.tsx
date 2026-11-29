@@ -18,11 +18,11 @@ import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
 import { useConfigStore } from '@/stores/configStore';
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen, Eraser } from 'lucide-react';
 import { apiClient, type ParamRecommendation } from '@/api/client';
 import { useDataTypes, selfDescribedSubtype } from '@/hooks/useDataTypes';
 import { classNames } from '@/utils/helpers';
-import { DisplayCard, AddCard, FormCard, CardScheme, BLUE_SCHEME, GREEN_SCHEME, TEAL_SCHEME, PURPLE_SCHEME, AMBER_SCHEME, CYAN_SCHEME, INDIGO_SCHEME, ORANGE_SCHEME } from '@/components/forms/CardPrimitives';
+import { DisplayCard, AddCard, FormCard, ExpandableCell, ExpandedCardActions, CardScheme, BLUE_SCHEME, GREEN_SCHEME, TEAL_SCHEME, PURPLE_SCHEME, AMBER_SCHEME, CYAN_SCHEME, INDIGO_SCHEME, ORANGE_SCHEME } from '@/components/forms/CardPrimitives';
 import { NumberSliderInput } from '@/components/common/NumberSliderInput';
 import { CharacterMultiSelect } from '@/components/characters/CharacterMultiSelect';
 import { useCharacterStore } from '@/stores/characterStore';
@@ -896,6 +896,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
 
             // ── Normal card ──────────────────────────────────────────────────
             return (
+              <ExpandableCell key={param.name} expanded={isEditing}>
               <DisplayCard
                 key={param.name}
                 dataAttrs={{ 'data-robot-target': 'param_field', 'data-robot-param': param.name, 'data-param-key': param.name }}
@@ -1009,10 +1010,22 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         onClick={e => { e.stopPropagation(); clearParam(param.name); exitEditMode(); }}
                         title="この値を未設定に戻す"
                         aria-label={`Clear ${param.title || param.name}`}
-                        className="w-4 h-4 flex items-center justify-center rounded text-red-500/70 dark:text-red-400/70 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-100/60 dark:hover:bg-red-900/30 transition-colors"
+                        className="w-7 h-7 flex items-center justify-center rounded-full text-red-500/70 dark:text-red-400/70 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-100/60 dark:hover:bg-red-900/30 transition-colors"
                       >
-                        <X className="w-2.5 h-2.5" />
+                        <Eraser className="w-3.5 h-3.5" />
                       </button>
+                    )}
+                    {/* Open: keep (✓) and close (×), at the end of its head. */}
+                    {isEditing && (
+                      <ExpandedCardActions
+                        onSave={() => {
+                          const t = inputRefs.current[index];
+                          if (t && 'commit' in t) (t as CommitInputHandle).commit();
+                          exitEditMode();
+                        }}
+                        onClose={exitEditMode}
+                        saveColorClass={classNames(typeStyle.badge, 'text-white hover:opacity-90')}
+                      />
                     )}
                   </>
                 }
@@ -1100,7 +1113,8 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                                 setDatetimeDrafts(prev => ({ ...prev, [param.name]: v }));
                               }
                             : undefined}
-                          placeholder={param.description || '—'}
+                          // The description is said under it now; the field shows an example.
+                          placeholder={param.example !== undefined ? String(param.example) : ''}
                           className="w-full"
                           multiline={false}
                           transparent
@@ -1137,6 +1151,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                           );
                         })()}
                       </>
+                    )}
+                    {/* What it is, last and quiet — under what is being written and
+                        what can be picked for it. */}
+                    {param.description && (
+                      <p className="mt-2 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">{param.description}</p>
                     )}
                   </div>
                 ) : (
@@ -1336,6 +1355,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                     the card is being edited: the editor owns the whole card. */}
                 {!isEditing && <ParamMarks value={currentValue} subType={effectiveParamSubType} />}
               </DisplayCard>
+              </ExpandableCell>
             );
           })}
         {/* Extra custom params not in parameterDefinitions */}

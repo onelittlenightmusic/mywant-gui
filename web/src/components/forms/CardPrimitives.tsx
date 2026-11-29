@@ -2,7 +2,7 @@
  * Shared card UI primitives used by ParameterGridSection, LabelsSection,
  * DependenciesSection, ExposeSection, SchedulingSection.
  */
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, X, Check, LucideIcon } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
 import { useMyCursorColor } from '@/hooks/useMyCursorColor';
@@ -292,7 +292,7 @@ export const AddCard: React.FC<{
     data-free-cursor-item
     className={classNames(
       'flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-lg sm:rounded-xl border-2 border-dashed',
-      'transition-colors group min-h-[3rem] sm:min-h-[5rem] bg-transparent',
+      'w-full h-full transition-colors group min-h-[3rem] sm:min-h-[5rem] bg-transparent',
       borderClass,
       isFocused ? 'mw-card-focus' : '',
     )}
@@ -300,6 +300,129 @@ export const AddCard: React.FC<{
     <Plus className={classNames('w-4 h-4 transition-colors', iconClass)} />
     <span className={classNames('text-[9px] transition-colors', iconClass)}>{label}</span>
   </button>
+);
+
+// ── A card that opens across its grid ───────────────────────────────────────
+
+/** How long a card takes to open across its grid, and to go back. */
+const EXPAND_MS = 220;
+
+/**
+ * One cell of a card grid whose card, while it is being written in, opens to
+ * the grid's whole width — from where it stands, as tall as what it holds —
+ * over the cards beside and below it, and goes back into its cell after. The
+ * card keeps its own look (a parameter's sticky note, a label's hang tag);
+ * only its width and place change, eased both ways. The cell keeps its place
+ * in the grid meanwhile, so nothing else moves.
+ */
+export const ExpandableCell: React.FC<{
+  expanded: boolean;
+  /** The cell's height while the card is closed (its card's own). */
+  heightClass?: string;
+  children: React.ReactNode;
+}> = ({ expanded, heightClass = 'h-14', children }) => {
+  const cellRef = useRef<HTMLDivElement>(null);
+  // Where the grid is from this cell: how far left it starts, how wide it
+  // is — and the cell's own width, to go back to.
+  const [span, setSpan] = useState<{ left: number; width: number; cell: number } | null>(null);
+  const measureRef = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    const cell = cellRef.current;
+    const parent = cell?.parentElement ?? null;
+    // Its grid: the parent, when the cell is the grid's own item; else the
+    // card grid it stands in (a field card keeps a frame of its own between).
+    const grid = parent && getComputedStyle(parent).display === 'grid'
+      ? parent
+      : (cell?.closest('[data-card-grid]') as HTMLElement | null) ?? parent;
+    if (!cell || !grid) return;
+    // By layout, not by what is drawn: a card lifted as it is focused, or a
+    // grid sliding in, is drawn somewhere its box is not, and measured on
+    // screen the opened card came out shifted and too wide.
+    const offsetX = (el: HTMLElement) => {
+      let x = 0;
+      for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft;
+      return x;
+    };
+    const measure = () => {
+      setSpan({ left: offsetX(grid) - offsetX(cell), width: grid.clientWidth, cell: cell.offsetWidth });
+    };
+    measureRef.current = measure;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, []);
+  // Over the others while it opens, while open, and while it goes back.
+  const [raised, setRaised] = useState(false);
+  // Opened a frame after it is asked to: drawn first at its own size, so
+  // there is something to grow from.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!expanded) { setShown(false); return; }
+    // Measured again as it opens: the grid may have moved since (its cards
+    // slide in as a panel opens, and were mid-way when first measured).
+    measureRef.current();
+    setRaised(true);
+    const id = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(id);
+  }, [expanded]);
+  const open = shown && !!span;
+  return (
+    <div ref={cellRef} className={classNames('relative min-w-0', heightClass)}>
+      <div
+        // Open, it lies over other cards: a ground under a see-through face
+        // (a dark mode's tints are).
+        className={classNames('absolute top-0', !open && 'h-full', open && 'mw-card-opened shadow-xl rounded-xl dark:bg-gray-900')}
+        style={{
+          left: open ? span!.left : 0,
+          width: open ? span!.width : (span?.cell ?? '100%'),
+          zIndex: raised ? 30 : undefined,
+          transition: `left ${EXPAND_MS}ms cubic-bezier(.2,.8,.2,1), width ${EXPAND_MS}ms cubic-bezier(.2,.8,.2,1), box-shadow ${EXPAND_MS}ms`,
+        }}
+        onTransitionEnd={e => { if (e.target === e.currentTarget && !expanded) setRaised(false); }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * An opened card's two buttons, at the end of its head: keep (✓) and close
+ * (×). Nothing else — what it is and what it holds say the rest.
+ */
+export const ExpandedCardActions: React.FC<{
+  /** None for a card only read (a field): × alone. */
+  onSave?: () => void;
+  onClose: () => void;
+  saveDisabled?: boolean;
+  /** The keep button's colours (the card's kind's). */
+  saveColorClass?: string;
+}> = ({ onSave, onClose, saveDisabled, saveColorClass = BLUE_SCHEME.saveColor }) => (
+  <span className="flex items-center gap-1">
+    {onSave && <button
+      type="button"
+      // Keep the field's focus: a blur would end the edit before the click.
+      onMouseDown={e => e.preventDefault()}
+      onClick={e => { e.stopPropagation(); onSave(); }}
+      disabled={saveDisabled}
+      aria-label="保存"
+      title="保存 (Enter)"
+      className={classNames('w-7 h-7 rounded-full flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed', saveColorClass)}
+    >
+      <Check className="w-3.5 h-3.5" />
+    </button>}
+    <button
+      type="button"
+      onMouseDown={e => e.preventDefault()}
+      onClick={e => { e.stopPropagation(); onClose(); }}
+      aria-label="閉じる"
+      title="閉じる (Esc)"
+      className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+    >
+      <X className="w-3.5 h-3.5" />
+    </button>
+  </span>
 );
 
 // ── Form Card (dashed, inline add / edit form) ────────────────────────────────
@@ -426,35 +549,45 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
 }) => {
   const isAdding = editingIndex === count;
 
+  // The card being written in, opened across the grid in its own look (a
+  // label's hang tag, the scheme's card): its head, the ✓ and ×, then the
+  // form. A new one opens from the add card's place.
+  const openCard = (i: number | null) => {
+    const look = i !== null ? getItemLook?.(i) ?? null : null;
+    const itemScheme = (i !== null ? getItemScheme?.(i) : null) ?? scheme;
+    return (
+      <div
+        className={classNames(
+          'relative p-2 sm:p-2.5 flex flex-col gap-2',
+          look ? look.className : classNames('rounded-lg sm:rounded-xl', itemScheme.cardBg),
+        )}
+        style={cardInkVars(itemScheme.color, false)}
+        onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
+      >
+        {look?.ornament}
+        <div className="flex items-center justify-between gap-1">
+          <div className="flex items-center gap-1 min-w-0">{renderFormHeader(i === null)}</div>
+          <ExpandedCardActions onSave={onSave} onClose={onCancel} saveDisabled={saveDisabled} saveColorClass={itemScheme.saveColor} />
+        </div>
+        {renderFormContent()}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-2 sm:space-y-3">
       {emptyState && count === 0 && editingIndex === null && emptyState}
 
       <div data-card-grid={enterFrom ?? ''} className="grid grid-cols-3 gap-1 sm:gap-2 outline-none" {...(navGridProps ?? {})}>
         {Array.from({ length: count }, (_, i) => {
-          if (editingIndex === i) {
-            return (
-              <FormCard
-                key={i}
-                borderClass={scheme.formBorder}
-                bgClass={scheme.formBg}
-                saveColorClass={scheme.saveColor}
-                header={renderFormHeader(false)}
-                onSave={onSave}
-                onCancel={onCancel}
-                saveDisabled={saveDisabled}
-              >
-                {renderFormContent()}
-              </FormCard>
-            );
-          }
           const bgOverride = getItemBgIcon?.(i) ?? null;
           const itemScheme = getItemScheme?.(i) ?? scheme;
           const isFocused = navFocusedIndex === i;
           const look = getItemLook?.(i) ?? null;
           return (
+            <ExpandableCell key={i} expanded={editingIndex === i}>
+            {editingIndex === i ? openCard(i) : (
             <DisplayCard
-              key={i}
               showBgIcon={!look?.hideBgIcon}
               overlay={look?.ornament}
               className={classNames(
@@ -487,30 +620,22 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
                 </div>
               )}
             </DisplayCard>
+            )}
+            </ExpandableCell>
           );
         })}
 
-        {isAdding ? (
-          <FormCard
-            borderClass={scheme.formBorder}
-            bgClass={scheme.formBg}
-            saveColorClass={scheme.saveColor}
-            header={renderFormHeader(true)}
-            onSave={onSave}
-            onCancel={onCancel}
-            saveDisabled={saveDisabled}
-          >
-            {renderFormContent()}
-          </FormCard>
-        ) : (
-          <AddCard
-            borderClass={scheme.addBorder}
-            iconClass={scheme.addIcon}
-            label={addLabel}
-            onClick={onAdd}
-            isFocused={navFocusedIndex === count}
-          />
-        )}
+        <ExpandableCell expanded={isAdding} heightClass="h-12 sm:h-20">
+          {isAdding ? openCard(null) : (
+            <AddCard
+              borderClass={scheme.addBorder}
+              iconClass={scheme.addIcon}
+              label={addLabel}
+              onClick={onAdd}
+              isFocused={navFocusedIndex === count}
+            />
+          )}
+        </ExpandableCell>
       </div>
 
       {footerNote && (

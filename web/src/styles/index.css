@@ -893,6 +893,13 @@ body::-webkit-scrollbar,
   box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.35), 0 3px 6px rgba(15, 23, 42, 0.12) !important;
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease-out;
 }
+/* A card opened across its grid (ExpandableCell) stays where it opened to:
+   lifted as well, it grew past the grid's edges. */
+.mw-card-opened .mw-card-focus,
+.mw-card-opened .mw-card-lift,
+.mw-card-opened .mw-hover-ring.mw-ring-on {
+  transform: none;
+}
 /* The embedded card is a bigger surface: half the lift. */
 .mw-card-lift-half {
   position: relative;

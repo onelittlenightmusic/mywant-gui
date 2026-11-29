@@ -9,7 +9,7 @@ import { classNames } from '@/utils/helpers';
 import { FIELD_CARD_LABEL } from '@/design/cards';
 import { WantCard } from '@/components/dashboard/WantCard/WantCard';
 import { getTypeStyle } from '@/components/forms/sections/ParameterGridSection';
-import { DisplayCard } from '@/components/forms/CardPrimitives';
+import { DisplayCard, ExpandableCell, ExpandedCardActions } from '@/components/forms/CardPrimitives';
 import { OverlayActionGrid } from '@/components/overlay';
 import { useDataTypes, selfDescribedSubtype } from '@/hooks/useDataTypes';
 import { useAuraNaming } from '@/hooks/useAuraNaming';
@@ -118,6 +118,18 @@ export const StateFieldCard: React.FC<{
   // The same open/close a want card's actions make. Sounded from the state
   // rather than from any of the ways in — see useCardOverlaySound.
   useCardOverlaySound(showOverlay);
+  // Opened (a click on it): across its grid, the whole value to read and what
+  // the field is. Closed by its ×, Escape, or a click anywhere else.
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!rootRef.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener('mousedown', away, true);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('mousedown', away, true); document.removeEventListener('keydown', esc, true); };
+  }, [open]);
   // Touch equivalent of the right-click below: iOS Safari never raises
   // contextmenu for a long press on an ordinary element, so on a phone this
   // card's actions had no way in at all. It also takes focus, so a touch leaves
@@ -286,6 +298,7 @@ export const StateFieldCard: React.FC<{
 
   return (
     <div
+      ref={rootRef}
       className="relative"
       draggable
       style={longPressStyle}
@@ -301,15 +314,17 @@ export const StateFieldCard: React.FC<{
       onContextMenu={(e) => { e.preventDefault(); onFocusRequest?.(); setShowOverlay(true); }}
       {...longPress.handlers}
     >
+      <ExpandableCell expanded={open}>
       <DisplayCard
         className={classNames(
           // A sticky note (mw-postit) in its type's colour.
-          'relative mw-postit p-1.5 h-14',
+          'relative mw-postit p-1.5',
+          !open && 'h-14',
           // The type's colour on the card's face, as a parameter's (getTypeStyle).
           classNames(tint, isFocused && 'mw-card-focus'),
         )}
         bgIconLarge
-        onClick={onFocusRequest}
+        onClick={() => { onFocusRequest?.(); setOpen(true); }}
         showFocusBar={isFocused}
         BgIcon={BgIcon}
         bgIconColor={subTypeColor ? '' : scheme.bgIconColor}
@@ -322,8 +337,27 @@ export const StateFieldCard: React.FC<{
             <span className={classNames(FIELD_CARD_LABEL, 'truncate')}>{name}</span>
           </span>
         }
+        headerRight={open ? <ExpandedCardActions onClose={() => setOpen(false)} /> : undefined}
       >
-        {typeof value === 'boolean' ? (
+        {open ? (
+          // The whole of it, to read: words wrapped, a list or an object laid
+          // out — then what the field is, last and quiet.
+          <div className="flex flex-col gap-2 pt-1">
+            {typeof value === 'object' && value !== null ? (
+              <pre className="max-h-80 overflow-auto text-xs leading-relaxed font-mono text-gray-700 dark:text-gray-200 whitespace-pre-wrap break-words">{JSON.stringify(value, null, 2)}</pre>
+            ) : (
+              <div className={classNames(
+                'text-sm leading-relaxed whitespace-pre-wrap break-words',
+                typeof value === 'string' && !value ? 'text-gray-400 dark:text-gray-500 italic' : 'text-gray-800 dark:text-gray-100',
+              )}>
+                {typeof value === 'string' ? (value || '空') : displayVal}
+              </div>
+            )}
+            {sd?.description && (
+              <p className="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">{sd.description}</p>
+            )}
+          </div>
+        ) : typeof value === 'boolean' ? (
           // A switch, read only: what the want holds, not something to flip.
           <div className="h-full flex items-end justify-end">
             <span key={bounceKey} className={classNames('flex items-center gap-1.5', bounceKey > 0 ? 'animate-value-bounce origin-bottom-right' : '')}>
@@ -365,6 +399,7 @@ export const StateFieldCard: React.FC<{
           );
         })()}
       </DisplayCard>
+      </ExpandableCell>
 
       {aura.editorNode}
 

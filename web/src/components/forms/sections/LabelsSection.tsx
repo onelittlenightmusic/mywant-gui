@@ -155,13 +155,11 @@ export const LabelsSection = forwardRef<HTMLButtonElement, LabelsSectionProps>((
             </div>
           );
         }}
+        // Opened, it is still the tag it was: its key, in its key's ink.
         renderFormHeader={(isNew) => (
-          <>
-            <Tag className="w-2.5 h-2.5 text-green-400" />
-            <span className="text-[10px] text-green-500 dark:text-green-400 font-medium">
-              {isNew ? 'New label' : 'Edit label'}
-            </span>
-          </>
+          <span className={classNames('text-[10px] font-extrabold tracking-wide truncate leading-none opacity-75', isNew ? 'text-gray-500 dark:text-gray-400' : labelTone(edit.key ?? '').ink)}>
+            {isNew ? '新しいラベル' : edit.key}
+          </span>
         )}
         renderFormContent={() => (
           <LabelAutocomplete

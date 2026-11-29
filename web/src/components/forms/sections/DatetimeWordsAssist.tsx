@@ -40,8 +40,6 @@ export const DatetimeWordsAssist: React.FC<{
           <button key={d} type="button" className={chip}
             onMouseDown={e => { e.preventDefault(); onPick(composeWhenWords(draft, 'day', d)); }}>{d}</button>
         ))}
-      </div>
-      <div className="flex flex-wrap gap-1">
         {WHEN_PARTS.map(p => (
           <button key={p} type="button" className={chip}
             onMouseDown={e => { e.preventDefault(); onPick(composeWhenWords(draft, 'part', p)); }}>{p}</button>
