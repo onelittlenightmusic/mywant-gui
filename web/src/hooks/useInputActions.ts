@@ -1622,6 +1622,11 @@ function _unregisterListener(fn: GamepadActionListener): void {
 
 // ─── Guard helpers ────────────────────────────────────────────────────────────
 
+/** Keys that move the caret along a line of text: a field's, while in one. */
+function isCaretKey(key: string): boolean {
+  return key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End';
+}
+
 function _isInputFocused(): boolean {
   const el = document.activeElement as HTMLElement | null;
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
@@ -2057,6 +2062,11 @@ export function useInputActions({
 
       const target = e.target as HTMLElement;
       const isInputEl = _isTextEditableTarget(e.target);
+      // The caret's keys in a field are the field's, the claim's owner's too:
+      // a card grid owns the keys of the inputs inside its cards (focusScope),
+      // and took ← → as a step to the next card — the caret could not move
+      // along what was being written.
+      if (ignoreWhenInputFocused && isInputEl && isCaretKey(e.key)) return;
       if (!isOwner) {
         // The card with inner focus owns everything but the way out.
         if (isAnyCardInnerFocused() && e.key !== 'Escape') return;
@@ -2255,6 +2265,7 @@ export function useInputActions({
 
       const target = e.target as HTMLElement;
       const isInputEl = _isTextEditableTarget(e.target);
+      if (ignoreWhenInputFocused && isInputEl && isCaretKey(e.key)) return;
       if (!isOwner) {
         if (ignoreWhenInputFocused && isInputEl) return;
         if (ignoreWhenInSidebar && _isInSidebar(target)) return;

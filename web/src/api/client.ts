@@ -1454,6 +1454,18 @@ class MyWantApiClient {
     };
   }
 
+  /**
+   * How words in a datetime parameter (明日の朝, 土曜 9時) will be read — by the
+   * same dictionary the server reads them with when the want is made. null
+   * when they name no time it knows.
+   */
+  async readDatetimeWords(q: string): Promise<string | null> {
+    const resp = await this.client.get<{ ok: boolean; datetime?: string }>(
+      `/api/v1/datatypes/datetime/read?q=${encodeURIComponent(q)}`
+    );
+    return resp.data.ok ? resp.data.datetime ?? null : null;
+  }
+
   // ── Thing (user input history) ───────────────────────────────────────────────
 
   async getThingSuggestions(subtype: string, limit = 20): Promise<string[]> {

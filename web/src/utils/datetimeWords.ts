@@ -1,0 +1,57 @@
+/**
+ * A datetime parameter (subType datetime: an instant, RFC3339) is filled in
+ * words as a person says them — 明日, 土曜の朝, 明日 9時 — and the server reads
+ * them into the instant when the want is made (the engine's ReadWhenWords).
+ * These are the form's side of it: the instant shown as it is said, and the
+ * words a press on a day or a part of the day puts together.
+ */
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+/** Whether a value is already an instant (RFC3339). */
+export function isDatetimeValue(v: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(v.trim());
+}
+
+/** An instant as it is said: 明日 11/30(月) 9:00 — null for anything else. */
+export function formatDatetimeValue(v: string, now = new Date()): string | null {
+  if (!isDatetimeValue(v)) return null;
+  const t = new Date(v);
+  if (isNaN(t.getTime())) return null;
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(t) - day(now)) / 86400000);
+  const rel = days === 0 ? '今日 ' : days === 1 ? '明日 ' : days === 2 ? '明後日 ' : '';
+  const hm = `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+  return `${rel}${t.getMonth() + 1}/${t.getDate()}(${WEEKDAYS[t.getDay()]}) ${hm}`;
+}
+
+/** The days and parts of a day offered as presses, in the dictionary's words. */
+export const WHEN_DAYS = ['今日', '明日', '明後日'] as const;
+export const WHEN_PARTS = ['朝', '昼', '夕方', '夜'] as const;
+
+const ALL_DAYS = ['明々後日', '明後日', '明日', '今日'];
+const ALL_PARTS = ['今夜', '夕方', '朝', '昼', '夜'];
+
+/**
+ * The words with a day or a part of the day put in, in place of the one there:
+ * 「明日の朝」 and 夜 pressed → 「明日の夜」. Anything else said (a clock time)
+ * stays. An instant already there is started over from.
+ */
+export function composeWhenWords(current: string, kind: 'day' | 'part', word: string): string {
+  let rest = isDatetimeValue(current) ? '' : current.trim();
+  const take = (list: string[]) => {
+    const found = list.find(w => rest.includes(w));
+    if (found) rest = rest.replace(found, '');
+    return found;
+  };
+  // Any other way the day was named goes with it — a weekday, 12/3, 3日後 —
+  // or the press would leave two days said, and the first one read.
+  const otherDay = /(来週|今週)?の?[日月火水木金土]曜日?|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}月\d{1,2}日|\d{1,2}\/\d{1,2}|\d{1,2}日後/;
+  let day = take(ALL_DAYS);
+  if (kind === 'day') rest = rest.replace(otherDay, '');
+  let part = take(ALL_PARTS);
+  rest = rest.replace(/^[\sの]+|[\sの]+$/g, '');
+  if (kind === 'day') day = word;
+  else part = word;
+  return [day && part ? `${day}の${part}` : (day ?? part ?? ''), rest].filter(Boolean).join(' ');
+}

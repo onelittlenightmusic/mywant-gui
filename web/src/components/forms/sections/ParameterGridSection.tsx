@@ -28,6 +28,8 @@ import { CharacterMultiSelect } from '@/components/characters/CharacterMultiSele
 import { useCharacterStore } from '@/stores/characterStore';
 import { useParamSpotlightStore } from '@/stores/paramSpotlightStore';
 import { acceptedSubTypes } from '@/utils/wantSeed';
+import { DatetimeWordsAssist } from './DatetimeWordsAssist';
+import { formatDatetimeValue } from '@/utils/datetimeWords';
 
 /** Three to a row, on a phone and in a browser alike (as the app draws them). */
 const COLS = 3;
@@ -255,6 +257,9 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   onChangeRef.current = onChange;
 
   const inputRefs = useRef<Array<CommitInputHandle | SelectInputHandle | EnumToggleGroupHandle | null>>([]);
+  // What a datetime parameter's field holds as it is typed (before it is
+  // committed), for DatetimeWordsAssist to read.
+  const [datetimeDrafts, setDatetimeDrafts] = useState<Record<string, string>>({});
 
   /**
    * iOS Safari keyboard proxy.
@@ -937,6 +942,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                 ) : undefined}
                 onClick={() => {
                   if (overlayIndex === index) return;   // overlay owns the clicks
+                  // Already being written in: a click inside it is the field's
+                  // (to place the caret). Taken as the card's, the proxy below
+                  // took the focus from the field, and the field never had it
+                  // back — the edit ended under the click.
+                  if (editingIndex === index) return;
                   // iOS: focus a real <input> synchronously so the keyboard opens.
                   iosProxyRef.current?.focus();
                   // Prevent focusedIndex effect from resetting editingIndex.
@@ -1084,11 +1094,27 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                           type={isNumber ? 'number' : 'text'}
                           value={displayValue}
                           onChange={val => handleUpdateParam(param.name, val, param.type)}
+                          onInput={effectiveParamSubType === 'datetime'
+                            ? (e: React.FormEvent<HTMLInputElement>) => {
+                                const v = e.currentTarget.value;
+                                setDatetimeDrafts(prev => ({ ...prev, [param.name]: v }));
+                              }
+                            : undefined}
                           placeholder={param.description || '—'}
                           className="w-full"
                           multiline={false}
                           transparent
                         />
+                        {/* Said in words (明日の朝), read by the server's dictionary. */}
+                        {effectiveParamSubType === 'datetime' && (
+                          <DatetimeWordsAssist
+                            draft={datetimeDrafts[param.name] ?? displayValue}
+                            onPick={words => {
+                              setDatetimeDrafts(prev => ({ ...prev, [param.name]: words }));
+                              handleUpdateParam(param.name, words, param.type);
+                            }}
+                          />
+                        )}
                         {/* Things this parameter takes (skip when recordThing=false).
                             Drawn across every accepted subtype, deduped: two
                             catalogs can hold the same name and it is one
@@ -1255,6 +1281,16 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                     ) : (() => {
                       // Words between quotes, so they read as words given;
                       // a number as a number, digits lined up.
+                      // An instant, as it is said (明日 11/30(月) 9:00), not RFC3339.
+                      const asDatetime = effectiveParamSubType === 'datetime' && !isEmpty
+                        ? formatDatetimeValue(displayValue) : null;
+                      if (asDatetime) {
+                        return (
+                          <span className="text-right leading-none text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">
+                            {asDatetime}
+                          </span>
+                        );
+                      }
                       const quoted = !isNumber && !isEmpty && !!displayValue;
                       // Empty, with an example to show: said as one (例: …), so it
                       // is never taken for a value already given.
@@ -1324,6 +1360,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
               showBgIcon={true}
               showFocusBar={isExtraFocused}
               onClick={() => {
+                if (editingIndex === extraIndex) return; // the field's click, as above
                 iosProxyRef.current?.focus();
                 skipEditResetRef.current = true;
                 setFocusedIndex(extraIndex); setEditingIndex(extraIndex); onDetailFocusEnter?.();
