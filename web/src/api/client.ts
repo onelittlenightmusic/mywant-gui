@@ -1725,7 +1725,10 @@ class MyWantApiClient {
   private cursorSeq = new Map<string, number>();
 
   private nextCursorSeq(characterId: string): number {
-    const next = (this.cursorSeq.get(characterId) ?? Date.now()) + 1;
+    // Kept up with the clock, not only counted on from it: counted, a page
+    // open for an hour stayed an hour's worth of milliseconds behind one
+    // opened now, and every PUT it made after the newer page's was refused.
+    const next = Math.max((this.cursorSeq.get(characterId) ?? 0) + 1, Date.now());
     this.cursorSeq.set(characterId, next);
     return next;
   }

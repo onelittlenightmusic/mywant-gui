@@ -12,6 +12,7 @@ import { useGuiStateFlushStore } from '@/stores/guiStateFlushStore';
 import { nativePanelPage } from '@/lib/nativeHost';
 import type { BoardHandle } from './boardLink';
 import type { WantFormHandle } from '@/components/forms/WantForm';
+import { adoptCursor } from '@/utils/adoptedCursor';
 
 export type FormSituation = 'closed' | 'type-selection' | 'fields' | 'select-mode' | 'batch-action';
 export type SidebarTab = 'settings' | 'results' | 'wiring' | 'expose' | 'import' | 'history' | 'versions' | 'chat';
@@ -294,6 +295,8 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
               return prev;
             }
             console.debug('[CursorSync] applying', newPos);
+            // The server's, not this page's to publish (utils/adoptedCursor).
+            adoptCursor(newPos);
             a.wantCanvasRef.current?.syncCursorManPos(newPos);
             return newPos;
           });
