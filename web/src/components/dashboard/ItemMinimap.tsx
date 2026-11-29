@@ -1,6 +1,7 @@
 import React from 'react';
 import { MinimapFrame, MinimapTile } from './WantMinimap';
 import { hostPanelId, hostPanelRoute, hostSheetsOn, useHostSheet, useHostActs, postToHost } from '@/lib/nativeHost';
+import { pageOf } from '@/utils/pagePath';
 
 /** One tile of a page's minimap. */
 export interface MinimapItem {
@@ -74,7 +75,9 @@ export function usePageMinimap(
   const inSheet = hostPanelId() === SHEET_ID;
   const asSheet = !inSheet && open && hostSheetsOn();
   // From the right edge, as the map has always come in on a wide screen.
-  useHostSheet(asSheet ? hostPanelRoute(location.pathname, SHEET_ID) : null, 'Map', 'Map', () => setOpen(false), 'right');
+  // The page, not the address: the board's goes on with its panel
+  // (/canvas/want/<id>), and a route that changed set the map over that panel.
+  useHostSheet(asSheet ? hostPanelRoute(pageOf(location.pathname), SHEET_ID) : null, 'Map', 'Map', () => setOpen(false), 'right');
 
   const here = (name: string, id: string) => {
     handlers[name]?.(id);
