@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getBrowserSwapAB, setBrowserSwapAB, onBrowserSwapAB } from '@/lib/controllerHub';
 import { DeviceCard } from '@/components/devices/DeviceCard';
 import { Smartphone, Wifi, WifiOff, MapPin, MapPinOff, Home, UserRound } from 'lucide-react';
 import { CardStatusRow, CardStatusItem } from './CardStatusRow';
@@ -8,6 +9,33 @@ import { classNames } from '@/utils/helpers';
 import { CharacterSelect } from '@/components/characters/CharacterSelect';
 import { TabContent, TabSection, InfoRow } from './DetailsSidebar';
 import { CharacterFace } from '@/components/characters/CharacterFace';
+
+/**
+ * The game pad's A and B the other way round, in this browser (a Nintendo
+ * pad's A sits on the right, where the page reads B). This browser's own
+ * setting: shown on its own card only, and not where an app frames the page —
+ * there the app's setting (ゲームパッド →「A と B を入れ替える」) is the one.
+ */
+const ControllerSection: React.FC = () => {
+  const [swapAB, setSwapAB] = useState(getBrowserSwapAB);
+  useEffect(() => onBrowserSwapAB(setSwapAB), []);
+  return (
+    <TabSection title="Controller">
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={swapAB}
+          onChange={e => setBrowserSwapAB(e.target.checked)}
+          className="rounded border-gray-300 dark:border-gray-600"
+        />
+        A と B を入れ替える
+      </label>
+      <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+        オンなら A で戻る・閉じる、B で決定。Nintendo 配置（A が右）のパッド向け。このブラウザに保存され、すぐに効きます。
+      </p>
+    </TabSection>
+  );
+};
 
 function timeAgo(ms: number): string {
   const secs = Math.floor((Date.now() - ms) / 1000);
@@ -136,6 +164,8 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
             />
           </TabSection>
         )}
+
+        {isMe && typeof window !== 'undefined' && !window.__mywantHost && <ControllerSection />}
 
         <TabSection title="ID">
           <p className="text-xs text-gray-500 dark:text-gray-500 font-mono break-all">{device.id}</p>

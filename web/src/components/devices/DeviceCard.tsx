@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Smartphone, Radio, RadioTower, UserRound, MapPin, MapPinOff, Puzzle, Download, Home, Bell, BellOff } from 'lucide-react';
+import { Smartphone, Radio, RadioTower, UserRound, MapPin, MapPinOff, Puzzle, Download, Home, Bell, BellOff, ArrowLeftRight } from 'lucide-react';
+import { getBrowserSwapAB, setBrowserSwapAB, onBrowserSwapAB } from '@/lib/controllerHub';
 import { BrowserDevice } from '@/types/device';
 import { Character } from '@/types/character';
 import { classNames } from '@/utils/helpers';
@@ -53,6 +54,12 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
   // overlay is actually open, so merely visiting the page probes nothing.
   const overlayOpen = useCardOverlayStore(state => state.openCardId === navId);
   const [extension, setExtension] = useState<{ present: boolean; watching: string[] } | null>(null);
+
+  // A and B swapped on the game pad — this browser's own choice (a page an app
+  // frames has the app's setting instead, so the button is not offered there).
+  const framedByApp = typeof window !== 'undefined' && !!window.__mywantHost;
+  const [swapAB, setSwapAB] = useState(getBrowserSwapAB);
+  useEffect(() => onBrowserSwapAB(setSwapAB), []);
 
   useEffect(() => {
     if (!isMe || !overlayOpen || extension) return;
@@ -131,6 +138,17 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
 
   // The extension, by contrast, can only be asked about the browser it lives
   // in: another card is another browser entirely.
+  if (isMe && !framedByApp) {
+    actions.push({
+      icon: <ArrowLeftRight className="w-5 h-5 text-white" />,
+      label: swapAB ? 'A⇄B on' : 'A⇄B',
+      onClick: () => setBrowserSwapAB(!swapAB),
+      tone: swapAB ? 'confirm' : 'muted',
+      title: swapAB
+        ? 'A と B を入れ替え中（A で戻る、B で決定）— 押すと元に戻す'
+        : 'ゲームパッドの A と B を入れ替える（Nintendo 配置のパッド向け、このブラウザだけ）',
+    });
+  }
   if (isMe) {
     const onThisServer = !!extension?.present
       && extension.watching.indexOf(window.location.origin) !== -1;

@@ -155,7 +155,47 @@ export function lendController(to: string | null): void {
  * comes — the board, the panels, the free cursor — and never anywhere else.
  */
 function abSwapped(): boolean {
-  return typeof window !== 'undefined' && window.__mywantHost?.swapAB === true;
+  if (typeof window === 'undefined') return false;
+  // Framed by an app: the app's setting, kept current by it.
+  if (window.__mywantHost) return window.__mywantHost.swapAB === true;
+  return browserSwapAB;
+}
+
+/**
+ * The same choice for a page in a plain browser, which no app frames: kept in
+ * this browser (localStorage), set in Settings → Controller. An app's frame
+ * never reads it — there the app's own setting is the one.
+ */
+const SWAP_AB_KEY = 'mywant.controller.swapAB';
+let browserSwapAB = (() => {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem(SWAP_AB_KEY) === '1'; }
+  catch { return false; }
+})();
+const swapABListeners = new Set<(on: boolean) => void>();
+
+/** Whether this browser swaps A and B (its own setting, not an app's). */
+export function getBrowserSwapAB(): boolean {
+  return browserSwapAB;
+}
+
+export function setBrowserSwapAB(on: boolean): void {
+  browserSwapAB = on;
+  try { localStorage.setItem(SWAP_AB_KEY, on ? '1' : '0'); } catch { /* storage off: this page only */ }
+  swapABListeners.forEach(fn => fn(on));
+}
+
+export function onBrowserSwapAB(fn: (on: boolean) => void): () => void {
+  swapABListeners.add(fn);
+  return () => { swapABListeners.delete(fn); };
+}
+
+// Another tab of this browser changed it.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', e => {
+    if (e.key !== SWAP_AB_KEY) return;
+    browserSwapAB = e.newValue === '1';
+    swapABListeners.forEach(fn => fn(browserSwapAB));
+  });
 }
 
 function swapAB(state: NormalizedControllerState | null): NormalizedControllerState | null {
