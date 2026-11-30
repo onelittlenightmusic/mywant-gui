@@ -220,7 +220,8 @@ export function postToHost(message: HostMessage | HostChoice | HostSheetDone | H
   | { type: 'notice'; id: string; wantId: string; title: string; body: string; character?: string; avatar?: string; color?: string }
   | { type: 'notice_read'; ids: string[] }
   | { type: 'open-guide'; url: string; title: string; steps: unknown[]; elements: unknown[]; then: unknown[] }
-  | { type: 'typing'; on: boolean; composing: boolean }): void {
+  | { type: 'typing'; on: boolean; composing: boolean }
+  | { type: 'speak'; text: string }): void {
   window.webkit?.messageHandlers?.mywantHost?.postMessage(message);
 }
 
@@ -911,6 +912,16 @@ export const useHostExtraButtonsStore = create<{
  */
 export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): void {
   if (nativeHost) postToHost({ type: 'haptic', kind });
+}
+
+/**
+ * A line said aloud by the app, framed by one — what the character just
+ * landed on (a want's type and name, a thing's value). The app reads it in
+ * its own voice, cutting off whatever it was still saying, and only if its
+ * setting says to. Nothing outside an app.
+ */
+export function hostSpeak(text: string): void {
+  if (nativeHost && text) postToHost({ type: 'speak', text });
 }
 
 /**
