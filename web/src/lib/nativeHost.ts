@@ -89,6 +89,9 @@ interface HostBridge {
   /** A and B the other way round — the one setting, MyWantPad's 「A と B を
    *  入れ替える」, which the app reads and keeps current here (controllerHub). */
   swapAB?: boolean;
+  /** The app reads aloud what the character lands on, and X reads it out
+   *  (its setting 「乗ったものを読み上げる」, kept current here). */
+  speaks?: boolean;
   /** Something on one of the page's native controls (useHostControl) was
    *  pressed, or put down or let go. */
   input?: (control: string, item: string, phase: HostInputPhase) => void;
@@ -221,7 +224,7 @@ export function postToHost(message: HostMessage | HostChoice | HostSheetDone | H
   | { type: 'notice_read'; ids: string[] }
   | { type: 'open-guide'; url: string; title: string; steps: unknown[]; elements: unknown[]; then: unknown[] }
   | { type: 'typing'; on: boolean; composing: boolean }
-  | { type: 'speak'; text: string }): void {
+  | { type: 'speak'; text: string; voice?: string; variant?: string; toggle?: boolean }): void {
   window.webkit?.messageHandlers?.mywantHost?.postMessage(message);
 }
 
@@ -916,12 +919,21 @@ export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): 
 
 /**
  * A line said aloud by the app, framed by one — what the character just
- * landed on (a want's type and name, a thing's value). The app reads it in
- * its own voice, cutting off whatever it was still saying, and only if its
- * setting says to. Nothing outside an app.
+ * landed on (a want's type and name, a thing's value). The app reads it,
+ * cutting off whatever it was still saying, and only if its setting says to.
+ * `voice` picks the voice — the same key, the same voice, every time (a want's
+ * type) — and `variant` shades it a little (a want's own id), so two wants of
+ * one type are still told apart. `toggle`: if the app is still saying
+ * something, that is stopped and this is not said (X pressed again — stop);
+ * otherwise this is said (X — read, or read again). Nothing outside an app.
  */
-export function hostSpeak(text: string): void {
-  if (nativeHost && text) postToHost({ type: 'speak', text });
+export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean }): void {
+  if (nativeHost && text) postToHost({ type: 'speak', text, ...who });
+}
+
+/** Whether the app framing the page reads aloud (its setting): false outside an app. */
+export function hostSpeaks(): boolean {
+  return nativeHost && window.__mywantHost?.speaks === true;
 }
 
 /**

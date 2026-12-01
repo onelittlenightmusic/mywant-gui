@@ -266,6 +266,26 @@ export function audioLatencyMs(): number {
   return Math.max(0, Math.min(150, ms));
 }
 
+/**
+ * A sound made for its moment rather than named in the catalogue — one whose
+ * shape carries a number (warpDistance: how far a hop went). Muted with the
+ * rest; dropped, as playSound drops one, when the context cannot run in time.
+ */
+export function playSynth(play: (c: AudioContext) => void): void {
+  if (!_soundEnabled) return;
+  if (_ctx && _ctx.state === 'running') {
+    try { play(_ctx); } catch { /* silently ignore audio errors */ }
+    return;
+  }
+  const askedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  ensureRunning().then((c) => {
+    if (!c) return;
+    const late = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - askedAt;
+    if (late > STALE_MS) return;
+    try { play(c); } catch { /* silently ignore audio errors */ }
+  }).catch(() => {});
+}
+
 export function playSound(event: SoundEvent): void {
   if (!_soundEnabled) return;
   // A name nobody registered — an extension that is not installed — is silence.

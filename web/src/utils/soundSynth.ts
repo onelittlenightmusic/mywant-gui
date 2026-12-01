@@ -126,6 +126,9 @@ export interface PebbleOpts {
    * a want answering (canvasSounds' voice) rather than a thing knocked.
    */
   ring?: number;
+  /** Where it goes instead of the floor or the bright bus — a sound of its own
+   *  routing it (a mode's portal, into its room). */
+  dest?: AudioNode;
 }
 
 /**
@@ -137,7 +140,7 @@ export interface PebbleOpts {
  * top is the contact itself — what makes it hard rather than plucked.
  */
 export function pebble(c: AudioContext, o: PebbleOpts): void {
-  const out = o.bright ? buses(c).bright : buses(c).floor;
+  const out = o.dest ?? (o.bright ? buses(c).bright : buses(c).floor);
   const t = c.currentTime + (o.at ?? 0);
   const freq = o.freq * jitter(0.04);
   const amp = VOLUME[o.volume] * jitter(0.25);
@@ -207,6 +210,43 @@ export function pickChosen(c: AudioContext): void {
  */
 export function whoosh(c: AudioContext, direction: 'up' | 'down'): void {
   pebble(c, { freq: direction === 'up' ? PITCH.open : PITCH.close, volume: 'firm' });
+}
+
+/**
+ * How many ticks a hop of `cells` is counted in: one a cell up to eight, then
+ * one more for every doubling — a long way is heard as long without becoming
+ * a drum roll. At most twelve.
+ */
+export function warpTicks(cells: number): number {
+  const d = Math.max(1, cells);
+  const n = d <= 8 ? Math.round(d) : 8 + Math.ceil(Math.log2(d / 8) * 2);
+  return Math.min(12, Math.max(1, n));
+}
+
+/** The gap between a warp's ticks, in seconds. */
+export const WARP_TICK_GAP = 0.034;
+
+/**
+ * A hop across the board, said by how far it went: a run of the step stone,
+ * one tick a cell (warpTicks), each a little lower and quieter than the last
+ * — going away — so how far is heard as how long, as a ratchet is felt. For
+ * the pad, without looking: a neighbour is one click, across the board a run.
+ */
+export function warpDistance(c: AudioContext, cells: number, level = 1): void {
+  const n = warpTicks(cells);
+  // `level`: how loud against the catalogue's own volumes (a caller's own mix).
+  const dest = c.createGain();
+  dest.gain.value = level;
+  dest.connect(buses(c).bright);
+  for (let i = 0; i < n; i++) {
+    const fall = n > 1 ? i / (n - 1) : 0;
+    pebble(c, {
+      freq: PITCH.step * (1 - 0.28 * fall),
+      at: i * WARP_TICK_GAP,
+      volume: i === 0 ? 'firm' : 'soft',
+      dest,
+    });
+  }
 }
 
 /**
