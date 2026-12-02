@@ -606,6 +606,21 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       // Below a framing app's bar along the top, when it has one there.
       : 'calc(env(safe-area-inset-top, 0px) + var(--header-height, 0px) + var(--host-inset-top, 0px))');
 
+  // In a browser, input handed to the panel is said as height, the way a card
+  // picked on the board is: the panel stands up off the board and its shadow
+  // falls across it, toward the side it faces. Not a glow from the edges —
+  // a blur bleeding in over the panel's own content read as the content being
+  // smudged. An app frames the panel itself and keeps the glow (hostLift).
+  const browserLift = !nativeHost;
+  const shadowInk = isDark ? '0,0,0' : '15,23,42';
+  const liftShadow = browserLift && inputHandedOver
+    ? (isMobileSheet
+      ? (mobileSheetBottom
+        ? `0 -18px 40px rgba(${shadowInk},${isDark ? 0.6 : 0.22}), 0 -3px 8px rgba(${shadowInk},${isDark ? 0.4 : 0.12})`
+        : `0 18px 40px rgba(${shadowInk},${isDark ? 0.6 : 0.22}), 0 3px 8px rgba(${shadowInk},${isDark ? 0.4 : 0.12})`)
+      : `-18px 6px 40px rgba(${shadowInk},${isDark ? 0.6 : 0.22}), -3px 1px 8px rgba(${shadowInk},${isDark ? 0.4 : 0.12})`)
+    : undefined;
+
   const sidebarStyle: React.CSSProperties = isMobileSheet
     ? {
         left: 0,
@@ -641,10 +656,10 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         transition: swipe.dragging ? 'none'
           // ...and none while the app's grabber is being dragged.
           : hostFrame ? `var(--host-sheet-transition, transform ${sheetMs}ms var(--ease-settle))`
-          : `transform ${sheetMs}ms var(--ease-settle)`,
+          : `transform ${sheetMs}ms var(--ease-settle), box-shadow 180ms var(--ease-settle)`,
         touchAction: 'pan-y',
         borderRadius: mobileSheetBottom ? '12px 12px 0 0' : '0 0 12px 12px',
-        boxShadow: mobileSheetBottom ? '0 -4px 20px rgba(0,0,0,0.15)' : '0 4px 20px rgba(0,0,0,0.15)',
+        boxShadow: liftShadow ?? (mobileSheetBottom ? '0 -4px 20px rgba(0,0,0,0.15)' : '0 4px 20px rgba(0,0,0,0.15)'),
       }
     : {
         right: 0,
@@ -668,8 +683,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         // retargets mid-flight, so walking along a row of wants slides it back
         // out from wherever it had got to rather than jumping.
         transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-        transition: 'transform var(--motion-base) var(--ease-settle)',
-        boxShadow: '-4px 0 12px rgba(0,0,0,0.06)',
+        transition: 'transform var(--motion-base) var(--ease-settle), box-shadow 180ms var(--ease-settle)',
+        boxShadow: liftShadow ?? '-4px 0 12px rgba(0,0,0,0.06)',
       };
 
   // A panel page inside an app's sheet (nativePanelPage): the panel is the
@@ -745,7 +760,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
             // so exactly one of the two is lit — including while a card in here
             // is being operated, which is focus being in this panel as much as
             // standing in it is.
-            opacity: inputHandedOver ? 1 : 0,
+            // In a browser the panel's height says it instead (liftShadow).
+            opacity: inputHandedOver && !browserLift ? 1 : 0,
             // A blur bleeding in from the edges, no hard inset line — the same
             // "all frames are glows" treatment as the board's twin.
             boxShadow: `inset 0 0 10px ${frameColor}, inset 0 0 34px ${frameColor}66, inset 0 0 70px ${frameColor}33`,
