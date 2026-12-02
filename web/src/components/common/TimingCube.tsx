@@ -11,6 +11,11 @@ import { Clock, type LucideIcon } from 'lucide-react';
  * together (Hear: who hears whose moment) the two read as "the want" and "a
  * moment of it" at a glance.
  *
+ * A moment is something happening, so the cube wears the sign of one: three
+ * short lines flying off its top-right corner, as a cartoon draws a surprise —
+ * amber, whatever the type's colour, so they read as the event and not the want.
+ * They stand outside the cube and take no room of the row's.
+ *
  * `icon` is the timing's own (its `icon` in the type's YAML): a lucide name,
  * kebab-case ("check-circle") or as the component is named ("CheckCircle").
  * None, or one this build does not know: a clock.
@@ -31,6 +36,31 @@ export function timingIcon(name?: string): LucideIcon {
 /** `color` (any CSS colour) with `share` of it kept, the rest white — or black. */
 const mix = (color: string, share: number, other = 'white') =>
   `color-mix(in srgb, ${color} ${Math.round(share * 100)}%, ${other})`;
+
+/**
+ * The lines off the corner, drawn from the cube's top-right corner outward:
+ * one up and out, one out to the side, one up — in units of the cube (36 wide).
+ */
+const SPARK_LINES: Array<[number, number, number, number]> = [
+  [-1, -1, 4, -6],
+  [2, 5, 6, 4],
+  [-7, -5, -6, -9],
+];
+
+const Sparks: React.FC<{ size: number }> = ({ size }) => {
+  const k = size / 36;
+  // A box around the corner holding every line and its round caps: x -9…8,
+  // y -11…7 from the corner.
+  return (
+    <svg aria-hidden className="timing-spark absolute pointer-events-none overflow-visible"
+      width={17 * k} height={18 * k} viewBox="-9 -11 17 18"
+      style={{ left: size - 9 * k, top: -11 * k }}>
+      <g stroke="#f59e0b" strokeWidth={3} strokeLinecap="round">
+        {SPARK_LINES.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+      </g>
+    </svg>
+  );
+};
 
 export const TimingCube: React.FC<{
   /** The timing's icon name. */
@@ -56,6 +86,7 @@ export const TimingCube: React.FC<{
         <Icon style={{ width: size * (label ? 0.36 : 0.48), height: size * (label ? 0.36 : 0.48) }} strokeWidth={2.2} />
         {label && <span className="font-bold leading-none truncate max-w-[90%]" style={{ fontSize: Math.max(8, size * 0.14) }}>{label}</span>}
       </span>
+      <Sparks size={size} />
     </span>
   );
 };
