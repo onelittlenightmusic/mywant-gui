@@ -1,6 +1,7 @@
 import { apiClient } from '@/api/client';
 import { askBrowserFM, getBrowserFMStatus } from '@/lib/extensionContext';
 import { useCharacterStore } from '@/stores/characterStore';
+import { expectRobotAnswer } from '@/utils/robotVoice';
 
 /** The character this page plays: who asks, so the turn is theirs (story.go). */
 function asker(): string | null {
@@ -52,6 +53,7 @@ async function decide(): Promise<boolean> {
  * here. A host that cannot answer hands the question to the server's robot.
  */
 export function askRobotHere(text: string): void {
+  expectRobotAnswer();
   void askBrowserFM(text, asker()).then((reply) => {
     if (!reply || reply.error) {
       console.warn('[robot] this browser could not answer; asking the server', reply?.error ?? 'no reply');
@@ -67,6 +69,7 @@ export async function sayToWant(wantName: string, text: string): Promise<void> {
     askRobotHere(text);
     return;
   }
+  if (wantName === ROBOT) expectRobotAnswer();
   await apiClient.sendWebhookMessage(wantName, text, 'user', wantName === ROBOT ? asker() : undefined);
 }
 
