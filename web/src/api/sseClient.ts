@@ -14,18 +14,31 @@
 type Handler<T = unknown> = (data: T) => void;
 
 const handlerSets = new Map<string, Set<Handler>>();
+/** Handlers subscribed as droppable (subscribeSSE's option). */
+const droppableHandlers = new WeakSet<Handler>();
 const attachedTypes = new Set<string>();
 let es: EventSource | null = null;
 
+function dispatch(type: string, raw: string): void {
+  const hs = handlerSets.get(type);
+  if (!hs || hs.size === 0) return;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return; // Ignore malformed events.
+  }
+  hs.forEach((h) => {
+    // Marked droppable at its subscription: handed over once whatever is
+    // animating is over, if it is dear (lib/frameBudget decides). Each one,
+    // in order — news is not skipped, only late.
+    if (droppableHandlers.has(h)) droppable(`sse:${type}`, () => h(data), 'queue');
+    else h(data);
+  });
+}
+
 function makeListener(type: string): EventListener {
-  return (e: Event) => {
-    try {
-      const data = JSON.parse((e as MessageEvent).data);
-      handlerSets.get(type)?.forEach((h) => h(data));
-    } catch {
-      // ignore malformed JSON
-    }
-  };
+  return (e: Event) => dispatch(type, (e as MessageEvent).data);
 }
 
 // Listeners keyed by type so we can re-attach them on reconnect.
@@ -51,6 +64,7 @@ function attachType(type: string, target: EventSource) {
  * So the recovery is explicit and happens once per reconnection, rather than
  * every second forever on the off-chance.
  */
+import { droppable } from '@/lib/frameBudget';
 import { flushOutbox } from './outbox';
 
 const reconnectHandlers = new Set<() => void>();
@@ -69,16 +83,7 @@ const hostEvents = typeof window !== 'undefined'
 if (hostEvents) {
   const host = (window as unknown as { __mywantHost: Record<string, unknown> }).__mywantHost;
   host.events = (list: Array<[string, string]>) => {
-    for (const [type, raw] of list) {
-      const hs = handlerSets.get(type);
-      if (!hs) continue;
-      try {
-        const data = JSON.parse(raw);
-        hs.forEach(h => h(data));
-      } catch {
-        // ignore malformed JSON
-      }
-    }
+    for (const [type, raw] of list) dispatch(type, raw);
   };
   // The app's stream came back after a drop: catch up, as onopen does below.
   host.eventsReconnected = () => {
@@ -161,7 +166,13 @@ function ensureConnected() {
 export function subscribeSSE<T = unknown>(
   type: string,
   handler: Handler<T>,
+  opts: {
+    /** What it does may wait while something animates, if it is dear
+     *  (lib/frameBudget): a re-render of the board for the server's news. */
+    droppable?: boolean;
+  } = {},
 ): () => void {
+  if (opts.droppable) droppableHandlers.add(handler as Handler);
   if (!handlerSets.has(type)) {
     handlerSets.set(type, new Set());
   }

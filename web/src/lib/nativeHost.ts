@@ -209,8 +209,8 @@ export interface HostCardAct { type: 'card-act'; act: string; kind: HostFloatCar
  *  scrolls, which is how the app finds its scroll view. */
 interface HostScrollBox { id: string; x: number; y: number; w: number; h: number; sw: number; sh: number }
 export type HostScrollMove =
-  | ({ type: 'scroll'; op: 'spring'; tx: number; ty: number; omega: number; zeta: number } & HostScrollBox)
-  | ({ type: 'scroll'; op: 'journey'; tx: number; ty: number; ms: number } & HostScrollBox)
+  | ({ type: 'scroll'; op: 'spring'; tx: number; ty: number; omega: number; zeta: number; at?: number } & HostScrollBox)
+  | ({ type: 'scroll'; op: 'journey'; tx: number; ty: number; ms: number; at?: number } & HostScrollBox)
   | { type: 'scroll'; op: 'stop'; id: string };
 
 /** Hand a message to the app. Nothing happens without one. */

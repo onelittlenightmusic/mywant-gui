@@ -76,14 +76,14 @@ function attach() {
   attached = true;
   subscribeSSE<{ wants?: string[]; things?: string[]; all?: boolean }>('board_changed', (d) => {
     tell({ wants: d?.wants ?? [], things: d?.things ?? [], all: !!d?.all });
-  });
+  }, { droppable: true });
   // An older server.
   subscribeSSE<string[] | string>('want_changed', (ids) => {
     tell({ wants: Array.isArray(ids) ? ids : ids ? [ids] : [], things: [], all: false });
-  });
+  }, { droppable: true });
   subscribeSSE<string>('thing_changed', (id) => {
     tell({ wants: [], things: id ? [String(id)] : [], all: false });
-  });
+  }, { droppable: true });
   onSSEReconnect(() => tell({ wants: [], things: [], all: true }));
 }
 

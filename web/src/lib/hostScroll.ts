@@ -90,6 +90,17 @@ function clampTo(el: HTMLElement, tx: number, ty: number) {
 }
 
 /**
+ * When the page asked, as wall-clock ms (the app's clock is not the page's,
+ * but both read the device's time): the app takes up the move as of then,
+ * not as of when the message reached it. The character's own step starts
+ * the moment it is asked; the camera started a message later, and on a
+ * phone that was the gap between the two (2026-12-03).
+ */
+function sentAt(): number {
+  return performance.timeOrigin + performance.now();
+}
+
+/**
  * Toward (tx, ty) on a spring (rad/s, damped `zeta` ≥ 1 — never past it).
  * Asked again with a new place, it bends from the speed it has.
  */
@@ -99,7 +110,7 @@ export function scrollSpring(el: HTMLElement, tx0: number, ty0: number, omega: n
   const was = b.move;
   b.move = { op: 'spring', tx, ty };
   if (byApp) {
-    postToHost({ type: 'scroll', op: 'spring', id: b.id, tx, ty, omega, zeta, ...where(el) });
+    postToHost({ type: 'scroll', op: 'spring', id: b.id, tx, ty, omega, zeta, at: sentAt(), ...where(el) });
     return;
   }
   if (!was) { b.x = el.scrollLeft; b.y = el.scrollTop; b.vx = 0; b.vy = 0; }
@@ -114,7 +125,7 @@ export function scrollJourney(el: HTMLElement, tx0: number, ty0: number, ms: num
   const was = b.move;
   b.move = { op: 'journey', tx, ty };
   if (byApp) {
-    postToHost({ type: 'scroll', op: 'journey', id: b.id, tx, ty, ms, ...where(el) });
+    postToHost({ type: 'scroll', op: 'journey', id: b.id, tx, ty, ms, at: sentAt(), ...where(el) });
     return;
   }
   if (!was) { b.x = el.scrollLeft; b.y = el.scrollTop; }

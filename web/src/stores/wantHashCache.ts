@@ -47,7 +47,7 @@ export function registerWantCacheActions(
   // The changed wants, as the server sends them with its board_changed.
   subscribeSSE<{ data?: Want[]; hashes?: Record<string, string> }>('board_changed', (d) => {
     if (d?.data?.length && d.hashes) applyPushedWants(d.data, d.hashes);
-  });
+  }, { droppable: true });
 }
 
 /**
