@@ -918,22 +918,90 @@ export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): 
 }
 
 /**
- * A line said aloud by the app, framed by one — what the character just
- * landed on (a want's type and name, a thing's value). The app reads it,
- * cutting off whatever it was still saying, and only if its setting says to.
- * `voice` picks the voice — the same key, the same voice, every time (a want's
- * type) — and `variant` shades it a little (a want's own id), so two wants of
- * one type are still told apart. `toggle`: if the app is still saying
- * something, that is stopped and this is not said (X pressed again — stop);
- * otherwise this is said (X — read, or read again). Nothing outside an app.
+ * A line said aloud — what the character just landed on (what its bubble
+ * says, else a want's type and name, a thing's value). Said by the app
+ * framing the page (its setting decides), or, in a browser, by the page itself
+ * (speechSynthesis, pageSpeak): the line before is cut off either way.
+ * `voice` picks the voice — the same key, the same voice, every time (a
+ * want's type) — and `variant` shades it a little (a want's own id), so two
+ * wants of one type are still told apart. `toggle`: if something is still
+ * being said, that is stopped and this is not said (X pressed again — stop);
+ * otherwise this is said (X — read, or read again).
  */
 export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean }): void {
-  if (nativeHost && text) postToHost({ type: 'speak', text, ...who });
+  if (!text) return;
+  const said = spokenText(text);
+  if (nativeHost) { postToHost({ type: 'speak', text: said, ...who }); return; }
+  pageSpeak(said, who);
 }
 
 /** Whether the app framing the page reads aloud (its setting): false outside an app. */
 export function hostSpeaks(): boolean {
   return nativeHost && window.__mywantHost?.speaks === true;
+}
+
+/** Whether a line given to hostSpeak is said: by the app framing the page
+ *  (which also asks its setting), or by the browser's own voice. */
+export function canSpeak(): boolean {
+  return nativeHost || pageSpeechReady();
+}
+
+function pageSpeechReady(): boolean {
+  return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+}
+
+/**
+ * The browser's Japanese voices that read plainly: a Mac also lists its
+ * novelty voices in Japanese (Grandma, Bubbles, Zarvox …), and one of them
+ * read a route's times as a cartoon would (2026-12-04). The ordinary ones
+ * when there are any — Kyoko, Otoya, Hattori, O-ren, Google's, Microsoft's —
+ * else every Japanese voice.
+ */
+const PLAIN_VOICE = /Kyoko|Otoya|Hattori|O-ren|Google|Microsoft|Siri/i;
+function readingVoices(all: SpeechSynthesisVoice[]): SpeechSynthesisVoice[] {
+  const ja = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith('ja'));
+  const plain = ja.filter(v => PLAIN_VOICE.test(v.name));
+  return plain.length ? plain : ja;
+}
+
+/** A string's hash, 0–1: the same key, the same place every time. */
+function keyed(key: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * Said by the browser (speechSynthesis), as the app says it: a Japanese voice
+ * chosen by `voice` among the ones the browser has, a pitch a little its own
+ * by `variant`, a little quicker than plain. Chrome says nothing until the
+ * page has had a click or a key (as with its sounds).
+ */
+function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean }): void {
+  if (!pageSpeechReady()) return;
+  const synth = window.speechSynthesis;
+  if (who?.toggle && (synth.speaking || synth.pending)) { synth.cancel(); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ja-JP';
+  const voices = readingVoices(synth.getVoices());
+  if (voices.length) u.voice = voices[Math.floor(keyed(who?.voice ?? '') * voices.length)];
+  u.pitch = 0.9 + keyed(`${who?.voice ?? ''}|${who?.variant ?? ''}`) * 0.3;
+  u.rate = 1.15;
+  synth.speak(u);
+}
+
+/**
+ * The words as they are to be read, not as they are written: a clock time
+ * 06:01 as 6時1分 (06:00 as 6時) — read as it stands, a voice says the digits
+ * and the colon, or zero-six. Done here, once, for every voice that reads it.
+ */
+export function spokenText(text: string): string {
+  return text.replace(/(^|[^\d:])(\d{1,2}):(\d{2})(?![\d:])/g, (all, before: string, h: string, m: string) => {
+    const hh = Number(h), mm = Number(m);
+    if (hh > 47 || mm > 59) return all;
+    return `${before}${hh}時${mm ? `${mm}分` : ''}`;
+  });
 }
 
 /**
