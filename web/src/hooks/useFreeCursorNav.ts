@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getControllerState } from '@/lib/controllerHub';
+import { onFrame } from '@/lib/frameLoop';
 import { setStickNavSuppressed, setStickOwnerProbe, getOptionArrowVector, isCanvasCursorActive, isSpaceHeld } from './useInputActions';
 import { isStickWithPanel } from '@/stores/stickOwner';
 import { isMinimapFocused } from '@/stores/minimapFocusStore';
@@ -402,8 +403,6 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
   colorRef.current = getMyCharacter()?.color ?? myDefaultCursorColor ?? getDefaultCursorColor(isDark);
 
   useEffect(() => {
-    let rafHandle: number;
-
     const renderAt = (x: number, y: number) => {
       const dom = cursorRef.current;
       if (dom) dom.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
@@ -628,7 +627,9 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
      * release, so it will always be one odd element away from another one.
      */
     let reportedPollError = false;   // once, not sixty times a second
-    const poll = () => {
+    // On the one frame loop (lib/frameLoop): frames while a pad is there, a
+    // key stands in for the stick, or the cursor is still being driven.
+    const poll = (): boolean => {
       try {
         pollOnce();
       } catch (err) {
@@ -636,9 +637,9 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           reportedPollError = true;
           console.error('[free-cursor] poll failed (further failures silenced)', err);
         }
-      } finally {
-        rafHandle = requestAnimationFrame(poll);
       }
+      const opt = getOptionArrowVector();
+      return !!getControllerState() || !!posRef.current || opt.x !== 0 || opt.y !== 0;
     };
 
     // Tell useInputActions' stick poll, per frame and per axis value, whether
@@ -683,9 +684,9 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     };
     window.addEventListener('mousemove', onMouseMove);
 
-    rafHandle = requestAnimationFrame(poll);
+    const offFrame = onFrame('free-cursor', poll, 'input');
     return () => {
-      cancelAnimationFrame(rafHandle);
+      offFrame();
       window.removeEventListener('mousemove', onMouseMove);
       setStickOwnerProbe(null);
       if (posRef.current) { posRef.current = null; setStickNavSuppressed(false); }

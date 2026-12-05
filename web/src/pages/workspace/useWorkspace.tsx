@@ -316,11 +316,14 @@ export function useWorkspace({ board }: { board: BoardLink }) {
   }, [radarMode, selectedWant, sidebar.selectedItem]);
   const [headerState, setHeaderState] = useState<{ autoRefresh: boolean; loading: boolean; status: WantExecutionStatus } | null>(null);
 
+  // Each want's labels and what it uses, as last seen — the labels list is made
+  // of these alone (engine getLabels).
+  const labelSigs = useRef(new Map<string, string>());
   const fetchLabels = async () => {
     try {
-      const response = await fetch('/api/v1/labels');
-      if (response.ok) {
-        const data = await response.json();
+      // Through the app's store in an app (one read for all its pages).
+      const data = await apiClient.getLabels() as { labelValues?: Record<string, unknown> };
+      {
         const labelsMap = new Map<string, Set<string>>();
         if (data.labelValues) {
           for (const [key, valuesArray] of Object.entries(data.labelValues)) {
@@ -358,10 +361,29 @@ export function useWorkspace({ board }: { board: BoardLink }) {
   // Through the board's one change event (api/boardSync), which also says
   // `all` when the stream comes back — the catch-up for what was said while it
   // was down, once, rather than every second in case it ever drops.
+  //
+  // What the change brought with it is not read again: the wants the server
+  // sent (pushed) are in the store already (wantHashCache), so the hashes are
+  // asked only for those it did not send; and the labels — every want's labels
+  // and what each uses — only when one of those may have moved. Asked for
+  // every change, a board left alone read 70KB of labels thirty-odd times a
+  // minute, on every page an app was running (2026-12-05).
   useBoardChanged((c) => {
     if (!touchesWants(c)) return;
-    if (c.all || wants.length > 0) smartPollWants();
-    fetchLabels();
+    const pushed = new Map((c.pushed ?? []).map(w => [w.metadata?.id ?? '', w]));
+    // The system's own wants (the GUI's state written back, the scheduler)
+    // are never sent, are not on the board, and name no label: not a reason
+    // to read either again.
+    const unsent = c.all || c.wants.some(id => !pushed.has(id) && !id.startsWith('system-'));
+    if (unsent && (c.all || wants.length > 0)) smartPollWants();
+    let labelsMoved = unsent;
+    for (const [id, w] of pushed) {
+      if (!id) continue;
+      const sig = labelSignature(w);
+      if (labelSigs.current.get(id) !== sig) labelsMoved = true;
+      labelSigs.current.set(id, sig);
+    }
+    if (labelsMoved) fetchLabels();
   });
 
   useEffect(() => {
@@ -793,4 +815,10 @@ export function useWorkspace({ board }: { board: BoardLink }) {
     handleLabelDropped, handleWantDropped, isGlobalDragOver, handleGlobalDragEnter, handleGlobalDragOver, handleGlobalDragLeave, handleGlobalDrop, handleMaximizeChange,
     handleCloseModals,
   };
+}
+
+/** What of a want the labels list is made of: its labels, and the labels of
+ *  what it uses. */
+function labelSignature(w: Want): string {
+  return JSON.stringify([w.metadata?.labels ?? {}, (w.spec?.using ?? []).map(u => (u as { labels?: unknown }).labels ?? u)]);
 }

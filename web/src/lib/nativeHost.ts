@@ -1,6 +1,7 @@
 import { createContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { RefCallback, RefObject } from 'react';
 import { create } from 'zustand';
+import { wakeFrames, setPowerSource } from './frameLoop';
 
 /**
  * The GUI framed by a native app — an iPhone app showing it in a web view.
@@ -72,6 +73,10 @@ interface HostBridge {
   /** The app reads the controller itself and hands the page its state. */
   ownsController?: boolean;
   controller?: (frame: { buttons: boolean[]; axes: number[] }) => void;
+  /** The app saying where its power comes from: 'charging' or 'battery' (frameLoop). */
+  power?: (p: string) => void;
+  /** …and where it came from as the page loaded. */
+  powerSource?: string;
   /** Panels as the app's drawers from the side, whatever the width — the
    *  app on a Mac, whose window is never a phone's (see hostSheetsOn). */
   sideSheets?: boolean;
@@ -150,7 +155,15 @@ export interface HostChoice {
 export const hostOwnsController: boolean = nativeHost && !!window.__mywantHost?.ownsController;
 let hostFrame: { buttons: boolean[]; axes: number[] } | null = null;
 if (hostOwnsController && window.__mywantHost) {
-  window.__mywantHost.controller = frame => { hostFrame = frame; };
+  // A frame from the app's pad: the loop that reads it runs (frameLoop).
+  window.__mywantHost.controller = frame => { hostFrame = frame; wakeFrames(); };
+}
+// Where the app's power comes from (its charger or its battery): how often the
+// board looks again while nothing moves (frameLoop).
+if (nativeHost && typeof window !== 'undefined' && window.__mywantHost) {
+  const told = (p: string | undefined) => setPowerSource(p === 'charging' ? 'charging' : p === 'battery' ? 'battery' : 'unknown');
+  window.__mywantHost.power = told;
+  told(window.__mywantHost.powerSource);
 }
 
 /** The controller as the app last handed it over (null before it has). */
@@ -225,7 +238,8 @@ export function postToHost(message: HostMessage | HostChoice | HostSheetDone | H
   | { type: 'open-guide'; url: string; title: string; steps: unknown[]; elements: unknown[]; then: unknown[] }
   | { type: 'typing'; on: boolean; composing: boolean }
   | { type: 'speak'; text: string; voice?: string; variant?: string; toggle?: boolean }
-  | { type: 'hush' }): void {
+  | { type: 'hush' }
+  | { type: 'meter'; line: Record<string, unknown> }): void {
   window.webkit?.messageHandlers?.mywantHost?.postMessage(message);
 }
 

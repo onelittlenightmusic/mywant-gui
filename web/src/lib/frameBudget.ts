@@ -45,6 +45,13 @@ export function isAnimating(): boolean {
  * An animation starting (on) or over (off), by a name of its own. When the
  * last is over, what was given up is done.
  */
+/** Told when the board starts or stops animating (frameLoop starts its frames). */
+export function onAnimatingChange(fn: (on: boolean) => void): () => void {
+  const l = () => fn(isAnimating());
+  listeners.add(l);
+  return () => { listeners.delete(l); };
+}
+
 export function setAnimating(source: string, on: boolean): void {
   const was = isAnimating();
   if (on) animatingBy.add(source); else animatingBy.delete(source);

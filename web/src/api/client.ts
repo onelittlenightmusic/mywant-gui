@@ -90,7 +90,8 @@ export interface CharacterStoryStats {
   wants: { id: string; name: string; type: string; opens: number; arrives: number; score: number }[];
 }
 
-import axios, { AxiosInstance, AxiosError } from 'axios';
+import axios, { AxiosInstance, AxiosError, AxiosHeaders } from 'axios';
+import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { WantPatch,
   Want,
   WantDetails,
@@ -267,6 +268,82 @@ const WANT_TYPE_TTL_MS = 5 * 60_000;
 /** How recent a want's copy in the app's store may be for a first read of it
  *  (a panel opening on it); a poll for changes always asks the server. */
 const STORE_FIRST_READ_MS = 30_000;
+/**
+ * In an app, every read this client makes of the server goes through the
+ * app's store (storeAdapter): the app runs several pages of the GUI at once —
+ * the board, its minimap, a panel and a card kept warm — and each read the
+ * same things for itself, four times over for every change (2026-12-05).
+ * Through the store, a read another page is making or has just made is that
+ * read's answer:
+ *
+ * - what every page reads again as the board changes (the labels, the wants'
+ *   hashes, what needs a person, the GUI's state) is kept until the server's
+ *   events say it changed (iOS NativeStore.boardWide) — this long at most,
+ *   should an event have been missed;
+ * - anything else, for a moment: the pages answering one event together.
+ *
+ * A write from any page (anything but a GET) tells the store, and nothing it
+ * kept is given again unasked.
+ */
+const STORE_BOARD_WIDE_MS = 60_000;
+const STORE_TOGETHER_MS = 1_500;
+const BOARD_WIDE = new Set(['/api/v1/labels', '/api/v1/wants/hashes', '/api/v1/attention', '/api/v1/gui/state']);
+/** Read again by the store when the server's events say so (a want, and what
+ *  every page reads as the board changes): until then, its one answer. */
+const keptUntilTold = (path: string) => BOARD_WIDE.has(path) || path.startsWith('/api/v1/wants/');
+/** Headers a read through the store may carry: the store reads with its own. */
+const STORE_HEADERS = new Set(['accept', 'content-type', 'if-none-match', 'cache-control']);
+
+/** The network, as axios would use it (the store's way round it, storeAdapter). */
+const networkAdapter = axios.getAdapter(axios.defaults.adapter);
+
+function storeAdapter(): AxiosAdapter {
+  return async (config: InternalAxiosRequestConfig): Promise<AxiosResponse> => {
+    const store = appStore();
+    const method = (config.method ?? 'get').toLowerCase();
+    if (!store) return networkAdapter(config);
+    if (method !== 'get') {
+      const res = await networkAdapter(config);
+      // Written: what the store kept of it is not given again unasked.
+      let written = '';
+      try { written = new URL(axios.getUri(config), location.origin).pathname; } catch { /* as it is */ }
+      await store.postMessage({ op: 'touched', path: written }).catch(() => undefined);
+      return res;
+    }
+    const headers = AxiosHeaders.from(config.headers as never);
+    const plain = (!config.responseType || config.responseType === 'json')
+      && Object.keys(headers.toJSON()).every(h => STORE_HEADERS.has(h.toLowerCase()));
+    let path = '';
+    try {
+      const u = new URL(axios.getUri(config), location.origin);
+      if (u.origin === location.origin) path = u.pathname + u.search;
+    } catch { /* not a URL here */ }
+    if (!plain || !path.startsWith('/api/')) return networkAdapter(config);
+    let r: StoreReply | undefined;
+    try {
+      r = await store.postMessage({ op: 'get', path, maxAge: keptUntilTold(path) ? STORE_BOARD_WIDE_MS : STORE_TOGETHER_MS });
+    } catch {
+      r = undefined;
+    }
+    if (r?.status !== 200 || typeof r.body !== 'string') return networkAdapter(config);
+    // Asked as a poll (If-None-Match): the same ETag is a 304, as the server's.
+    const bare = (s: unknown) => String(s ?? '').replace(/^W\//, '').replace(/^"|"$/g, '');
+    const asked = headers.get('If-None-Match');
+    const same = !!asked && !!r.etag && bare(asked) === bare(r.etag);
+    const status = same ? 304 : 200;
+    const response: AxiosResponse = {
+      data: same ? '' : r.body,
+      status,
+      statusText: same ? 'Not Modified' : 'OK',
+      headers: new AxiosHeaders(r.etag ? { etag: r.etag } : {}),
+      config,
+      request: {},
+    };
+    const ok = config.validateStatus ? config.validateStatus(status) : status >= 200 && status < 300;
+    if (!ok) throw new AxiosError(`Request failed with status code ${status}`, AxiosError.ERR_BAD_RESPONSE, config, {}, response);
+    return response;
+  };
+}
 
 /**
  * The app's store (an app framing this page — iOS NativeStore): the wants and
@@ -301,6 +378,8 @@ class MyWantApiClient {
       headers: {
         'Content-Type': 'application/json',
       },
+      // In an app, through its store (storeAdapter); the network otherwise.
+      adapter: storeAdapter(),
     });
 
     const isPollingUrl = (url?: string) =>
@@ -597,8 +676,10 @@ class MyWantApiClient {
     // A panel's first read of the want: with its answers and its type, in one ask.
     if (!ifNoneMatch && !answersOnly) return this.readWantBundle(id);
     const path = `/api/v1/wants/${id}${answersOnly ? '?history=results' : ''}`;
-    // A first read (no ETag held) may take the app's recent copy; a poll asks.
-    const kept = await this.storeGet<Want>(path, ifNoneMatch ? 0 : STORE_FIRST_READ_MS);
+    // The app's copy, a poll as much as a first read: the store reads a want
+    // again when the server's events say it changed (iOS NativeStore.heard) —
+    // polled through it at 0, every page read every want it was told of again.
+    const kept = await this.storeGet<Want>(path, STORE_BOARD_WIDE_MS);
     if (kept) return ifNoneMatch && kept.etag === ifNoneMatch ? { data: null, etag: kept.etag } : kept;
     return this.conditionalGet<Want>(path, ifNoneMatch);
   }
@@ -748,7 +829,8 @@ class MyWantApiClient {
       if (came && Date.now() - came.at < STORE_FIRST_READ_MS) return came.results;
     }
     const path = `/api/v1/wants/${id}/results`;
-    const kept = await this.storeGet<WantResults>(path, opts.firstRead ? STORE_FIRST_READ_MS : 0);
+    // Kept by the app until the server's events say the want changed.
+    const kept = await this.storeGet<WantResults>(path, STORE_BOARD_WIDE_MS);
     if (kept) return kept.data;
     return this.deduplicatedGet<WantResults>(path);
   }

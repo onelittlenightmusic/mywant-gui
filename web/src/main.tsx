@@ -8,6 +8,7 @@ import App from './App.tsx'
 import './styles/index.css'
 import { registerWantCardPlugin } from './components/dashboard/WantCard/plugins/registry'
 import { loadRuntimeExtensions } from './extensions/runtime'
+import { startPageMeter } from './lib/pageMeter'
 import { registerOverlayDesign } from './components/overlay/design'
 
 // Expose globals for dynamically loaded external plugins
@@ -74,4 +75,6 @@ void loadRuntimeExtensions().finally(() => {
   // Keeps the sidebar-focus flag a reading of real DOM focus. See the store.
   installSidebarFocusTracking();
   installCardOverlaySounds();
+  // What this page did each minute, for the app that frames it (lib/pageMeter).
+  startPageMeter();
 })

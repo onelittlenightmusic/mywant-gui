@@ -22,6 +22,7 @@ let es: EventSource | null = null;
 function dispatch(type: string, raw: string): void {
   const hs = handlerSets.get(type);
   if (!hs || hs.size === 0) return;
+  notePageEvent();
   let data: unknown;
   try {
     data = JSON.parse(raw);
@@ -64,6 +65,7 @@ function attachType(type: string, target: EventSource) {
  * So the recovery is explicit and happens once per reconnection, rather than
  * every second forever on the off-chance.
  */
+import { notePageEvent } from '@/lib/pageMeter';
 import { droppable } from '@/lib/frameBudget';
 import { flushOutbox } from './outbox';
 

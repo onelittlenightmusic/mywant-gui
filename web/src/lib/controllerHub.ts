@@ -11,6 +11,7 @@
 
 import { parseHidGamepadReport, isHidGamepad, makeControllerResolver, NormalizedControllerState } from '@/shared/hidGamepad';
 import { hostOwnsController, hostControllerFrame, postToHost } from '@/lib/nativeHost';
+import { wakeFrames } from '@/lib/frameLoop';
 
 // WebHID lib types aren't in the default TS DOM lib — treat the API loosely.
 type AnyHidDevice = any;
@@ -37,7 +38,7 @@ function notify(): void {
 
 function onInputReport(e: any): void {
   const frame = parseHidGamepadReport(e.device.collections, e.reportId, e.data);
-  if (frame) resolver.setHidFrame(frame);
+  if (frame) { resolver.setHidFrame(frame); wakeFrames(); }
 }
 
 async function openDevice(d: AnyHidDevice): Promise<boolean> {

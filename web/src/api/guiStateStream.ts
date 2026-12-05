@@ -47,6 +47,10 @@ function emit(snapshot: GUIStateSnapshot): void {
 }
 
 async function pollOnce(): Promise<void> {
+  // Not while the page is not seen (a panel kept warm in an app, a tab in the
+  // background): the events still come, and the first poll after it is seen
+  // again catches up.
+  if (typeof document !== 'undefined' && document.hidden) return;
   try {
     const { data, etag } = await apiClient.getGUIStateConditional(lastETag);
     if (etag) lastETag = etag;

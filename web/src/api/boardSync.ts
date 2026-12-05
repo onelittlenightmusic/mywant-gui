@@ -1,3 +1,4 @@
+import type { Want } from '@/types/want';
 import { useEffect, useRef } from 'react';
 import { subscribeSSE, onSSEReconnect } from './sseClient';
 
@@ -21,6 +22,9 @@ export interface BoardChange {
   things: string[];
   /** Everything may have changed: a world opened, the stream came back. */
   all: boolean;
+  /** The changed wants the server sent with the change (engine
+   *  board_changed.go), as they are now: what is here needs no reading. */
+  pushed?: Want[];
 }
 
 type Listener = (change: BoardChange) => void;
@@ -51,16 +55,38 @@ function tellNow(change: BoardChange) {
   });
 }
 
+function gather(a: BoardChange | null, b: BoardChange): BoardChange {
+  if (!a) return b;
+  // A want pushed again: its newer self.
+  const pushed = new Map<string, Want>();
+  for (const w of [...(a.pushed ?? []), ...(b.pushed ?? [])]) {
+    const id = w.metadata?.id;
+    if (id) pushed.set(id, w);
+  }
+  return {
+    wants: [...new Set([...a.wants, ...b.wants])],
+    things: [...new Set([...a.things, ...b.things])],
+    all: a.all || b.all,
+    pushed: [...pushed.values()],
+  };
+}
+
+/**
+ * A page not seen (a panel kept warm behind the board, the app's minimap
+ * while it is away, a browser tab in the background) is told nothing: what
+ * changed is gathered, and told once — as everything, so whoever reads reads
+ * it all — when the page is seen again. An app runs several pages of the GUI
+ * at once, and each one asking again for every change was the most of what a
+ * phone left on the board spent (2026-12-05).
+ */
+let unseen: BoardChange | null = null;
+const pageHidden = () => typeof document !== 'undefined' && document.hidden;
+
 function tell(change: BoardChange) {
+  if (pageHidden()) { unseen = gather(unseen, change); return; }
   const since = Date.now() - lastTold;
   if (!gatherTimer && since >= TELL_EVERY_MS) { tellNow(change); return; }
-  gathered = gathered
-    ? {
-        wants: [...new Set([...gathered.wants, ...change.wants])],
-        things: [...new Set([...gathered.things, ...change.things])],
-        all: gathered.all || change.all,
-      }
-    : change;
+  gathered = gather(gathered, change);
   if (!gatherTimer) {
     gatherTimer = setTimeout(() => {
       gatherTimer = null;
@@ -74,8 +100,15 @@ function tell(change: BoardChange) {
 function attach() {
   if (attached) return;
   attached = true;
-  subscribeSSE<{ wants?: string[]; things?: string[]; all?: boolean }>('board_changed', (d) => {
-    tell({ wants: d?.wants ?? [], things: d?.things ?? [], all: !!d?.all });
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (pageHidden() || !unseen) return;
+      unseen = null;
+      tell({ wants: [], things: [], all: true });
+    });
+  }
+  subscribeSSE<{ wants?: string[]; things?: string[]; all?: boolean; data?: Want[] }>('board_changed', (d) => {
+    tell({ wants: d?.wants ?? [], things: d?.things ?? [], all: !!d?.all, pushed: d?.data });
   }, { droppable: true });
   // An older server.
   subscribeSSE<string[] | string>('want_changed', (ids) => {

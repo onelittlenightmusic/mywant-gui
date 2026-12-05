@@ -3,6 +3,7 @@ import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
 import { isAnyCardInnerFocused } from '@/stores/cardInnerFocusStore';
 import { heldModeAnswers, CANVAS_ACTIONS } from '@/stores/canvasActorStack';
 import { getControllerState } from '@/lib/controllerHub';
+import { onFrame } from '@/lib/frameLoop';
 import { record as recordInput } from '@/utils/inputTap';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
@@ -803,7 +804,8 @@ export const isAimHeld = _aimTracker.isHeld;
 // When true, a captureTab hook is active and owns keyboard Tab — the form-level
 // captureInput keyboard handler will skip Tab to avoid double-navigation.
 let _captureTabActive = false;
-let _rafHandle: number | null = null;
+/** The poll's place on the one frame loop (lib/frameLoop), while anyone listens. */
+let _offFrame: (() => void) | null = null;
 const _trackStates = new Map<string, TrackState>();
 
 // Flag used inside _emit to detect whether a listener consumed a tab action
@@ -1612,7 +1614,7 @@ function _maskHeldSinceReturn(frame: { buttons: boolean[]; axes: number[] }): { 
   };
 }
 
-function _pollGamepads(): void {
+function _pollGamepads(): boolean {
   // Processing is wrapped so a throw can never skip the re-schedule below.
   // This loop is self-perpetuating: the requestAnimationFrame at the end is
   // what keeps it alive. Previously an exception anywhere in _processGamepad —
@@ -1630,22 +1632,27 @@ function _pollGamepads(): void {
     // one synthetic gamepad at index 0.
     const state = getControllerState();
     if (state) _processGamepad(0, _syntheticGamepad(_maskHeldSinceReturn(state)));
+    // Frames while a pad is there (the Gamepad API tells no press, so it is
+    // read each frame) or a held button still repeats; none without one.
+    return !!state || _trackStates.size > 0;
   } catch (err) {
     console.error('[useInputActions] gamepad poll failed', err);
+    return false;
   }
-
-  _rafHandle = requestAnimationFrame(_pollGamepads);
 }
 
+// On the one frame loop (lib/frameLoop): it says how often this runs — every
+// frame while a pad is there, not at all while none is. A throw here is
+// caught per work there, so it cannot stop the poll.
 function _startPolling(): void {
-  if (_rafHandle !== null) return;
-  _rafHandle = requestAnimationFrame(_pollGamepads);
+  if (_offFrame) return;
+  _offFrame = onFrame('input-actions:gamepad', _pollGamepads, 'input');
 }
 
 function _stopPolling(): void {
-  if (_rafHandle !== null) {
-    cancelAnimationFrame(_rafHandle);
-    _rafHandle = null;
+  if (_offFrame) {
+    _offFrame();
+    _offFrame = null;
   }
   _trackStates.forEach((_, key) => _endRepeat(key));
   _trackStates.clear();
