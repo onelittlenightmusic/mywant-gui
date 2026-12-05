@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
 import { isAnyCardInnerFocused } from '@/stores/cardInnerFocusStore';
 import { heldModeAnswers, CANVAS_ACTIONS } from '@/stores/canvasActorStack';
-import { getControllerState } from '@/lib/controllerHub';
+import { getControllerState, controllerNeedsFrames } from '@/lib/controllerHub';
 import { onFrame } from '@/lib/frameLoop';
 import { record as recordInput } from '@/utils/inputTap';
 
@@ -1634,7 +1634,7 @@ function _pollGamepads(): boolean {
     if (state) _processGamepad(0, _syntheticGamepad(_maskHeldSinceReturn(state)));
     // Frames while a pad is there (the Gamepad API tells no press, so it is
     // read each frame) or a held button still repeats; none without one.
-    return !!state || _trackStates.size > 0;
+    return controllerNeedsFrames(state) || _trackStates.size > 0;
   } catch (err) {
     console.error('[useInputActions] gamepad poll failed', err);
     return false;

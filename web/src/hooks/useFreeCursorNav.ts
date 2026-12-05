@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { getControllerState } from '@/lib/controllerHub';
+import { getControllerState, controllerNeedsFrames } from '@/lib/controllerHub';
 import { onFrame } from '@/lib/frameLoop';
 import { setStickNavSuppressed, setStickOwnerProbe, getOptionArrowVector, isCanvasCursorActive, isSpaceHeld } from './useInputActions';
 import { isStickWithPanel } from '@/stores/stickOwner';
@@ -639,7 +639,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         }
       }
       const opt = getOptionArrowVector();
-      return !!getControllerState() || !!posRef.current || opt.x !== 0 || opt.y !== 0;
+      return controllerNeedsFrames(getControllerState()) || !!posRef.current || opt.x !== 0 || opt.y !== 0;
     };
 
     // Tell useInputActions' stick poll, per frame and per axis value, whether

@@ -215,6 +215,22 @@ export function getControllerState(): NormalizedControllerState | null {
   return swapAB(resolver.getState());
 }
 
+/**
+ * Whether a pad, read through getControllerState, needs reading every frame
+ * (lib/frameLoop). The Gamepad API tells of no press: while a pad is there it
+ * is read each frame, whatever it is doing. A pad whose frames are handed over
+ * as they change — the app framing the page (hostOwnsController), a device
+ * read over WebHID — wakes the frames itself as each comes: it needs them only
+ * while something on it is held or pushed. An app hands over a pad at rest as
+ * it starts (no pad at all); taken as a pad there, it kept an idle board
+ * drawing sixty frames a second on the phone (Power Profiler, 2026-12-05).
+ */
+export function controllerNeedsFrames(state: NormalizedControllerState | null): boolean {
+  if (!state) return false;
+  if (!hostOwnsController && !device) return true;
+  return state.buttons.some(Boolean) || state.axes.some(a => Math.abs(a) > 0.05);
+}
+
 export function isControllerConnected(): boolean {
   return !!device;
 }
