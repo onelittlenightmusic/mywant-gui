@@ -367,6 +367,17 @@ export function appStorePrefetch(wantId: string, wantType?: string): boolean {
   return true;
 }
 
+/** A constellation as the engine sends it: what its members are is
+ *  `memberKind` (want-spec), `kind` saying what the document is
+ *  ("Constellation") — once, what its members were. */
+type ConstellationWire = Omit<Constellation, 'kind'> & { kind?: string; memberKind?: ConstellationKind; apiVersion?: string };
+
+/** The constellation the board reads: `kind` is what its members are. */
+function constellationFromWire(c: ConstellationWire): Constellation {
+  const { memberKind, apiVersion: _apiVersion, kind, ...rest } = c;
+  return { ...rest, kind: (memberKind ?? kind) as ConstellationKind } as Constellation;
+}
+
 class MyWantApiClient {
   private client: AxiosInstance;
   private pendingRequests: Map<string, Promise<any>> = new Map();
@@ -1975,14 +1986,15 @@ class MyWantApiClient {
    * for the lists that are genuinely about one kind (the Thing page's).
    */
   async getConstellations(kind?: ConstellationKind): Promise<Constellation[]> {
-    const response = await this.client.get<{ groups: Constellation[] }>(
-      `/api/v1/constellations`, kind ? { params: { kind } } : undefined);
-    return response.data.groups ?? [];
+    const response = await this.client.get<{ groups: ConstellationWire[] }>(
+      `/api/v1/constellations`, kind ? { params: { memberKind: kind, kind } } : undefined);
+    return (response.data.groups ?? []).map(constellationFromWire);
   }
 
   async createConstellation(data: { name: string; kind: ConstellationKind; members: string[]; color?: string; capture?: string }): Promise<Constellation> {
-    const response = await this.client.post<Constellation>(`/api/v1/constellations`, data);
-    return response.data;
+    const { kind, ...rest } = data;
+    const response = await this.client.post<ConstellationWire>(`/api/v1/constellations`, { ...rest, memberKind: kind });
+    return constellationFromWire(response.data);
   }
 
   /**
