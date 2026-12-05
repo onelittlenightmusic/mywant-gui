@@ -15,7 +15,13 @@ import type { Want } from '@/types/want';
 
 const DB = 'mywant-cache';
 const STORE = 'kv';
-const KEY = 'wants';
+// The shape the wants are kept in, in the key: a want kept in an older shape
+// is not read (a store keeps a want whose hash has not changed, so one kept
+// broken stays broken until it changes). v2: a want read from want-spec's
+// document (api/wantWire.ts) — on 2026-12-05 a page that kept its wants while
+// the engine's shape was changing kept them without their state, and showed
+// a note empty that was not.
+const KEY = 'wants-v2';
 const SAVE_AFTER_MS = 4000;
 
 function open(): Promise<IDBDatabase | null> {
@@ -23,7 +29,11 @@ function open(): Promise<IDBDatabase | null> {
     try {
       const req = indexedDB.open(DB, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        // The wants kept in an older shape go.
+        try { req.result.transaction(STORE, 'readwrite').objectStore(STORE).delete('wants'); } catch { /* nothing kept */ }
+        resolve(req.result);
+      };
       req.onerror = () => resolve(null);
     } catch {
       resolve(null); // no IndexedDB (a private window): nothing kept
