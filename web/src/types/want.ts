@@ -134,6 +134,11 @@ export interface HearSpec {
   nearest?: number;
 }
 
+/** spec.hear's `type` for what comes from off the board — shared from another
+ *  app on the phone, say — rather than from a want on it: heard whenever it
+ *  comes, with no timings and no one nearest. No want type is named so. */
+export const HEAR_OUTSIDE = 'any-outside';
+
 export interface WantSpec {
   /** When it speaks up about its answers (Want Settings' Timing). */
   voice?: VoiceSpec;
