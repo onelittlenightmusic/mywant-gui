@@ -224,7 +224,8 @@ export function postToHost(message: HostMessage | HostChoice | HostSheetDone | H
   | { type: 'notice_read'; ids: string[] }
   | { type: 'open-guide'; url: string; title: string; steps: unknown[]; elements: unknown[]; then: unknown[] }
   | { type: 'typing'; on: boolean; composing: boolean }
-  | { type: 'speak'; text: string; voice?: string; variant?: string; toggle?: boolean }): void {
+  | { type: 'speak'; text: string; voice?: string; variant?: string; toggle?: boolean }
+  | { type: 'hush' }): void {
   window.webkit?.messageHandlers?.mywantHost?.postMessage(message);
 }
 
@@ -933,6 +934,13 @@ export function hostSpeak(text: string, who?: { voice?: string; variant?: string
   const said = spokenText(text);
   if (nativeHost) { postToHost({ type: 'speak', text: said, ...who }); return; }
   pageSpeak(said, who);
+}
+
+/** Whatever hostSpeak is saying, stopped — by the app framing the page, or
+ *  the browser's own voice (Escape: the panel closed, and its words with it). */
+export function hostHush(): void {
+  if (nativeHost) { postToHost({ type: 'hush' }); return; }
+  if (pageSpeechReady()) window.speechSynthesis.cancel();
 }
 
 /** Whether the app framing the page reads aloud (its setting): false outside an app. */
