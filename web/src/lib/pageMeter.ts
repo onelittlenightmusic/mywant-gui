@@ -71,6 +71,9 @@ export function startPageMeter(): void {
         .map(([k, n]) => `${n} ${k}`),
       events,
       busyMs: Math.round(busy),
+      // The animations the browser itself is running (CSS, Web Animations):
+      // drawn every frame by it, whatever lib/frameLoop does.
+      ...runningAnimations(),
     };
     since = now;
     framesThen = frameCount();
@@ -79,4 +82,23 @@ export function startPageMeter(): void {
     if (nativeHost) postToHost({ type: 'meter', line });
     (window as unknown as { __mywantPageMeter?: unknown }).__mywantPageMeter = line;
   }, EVERY_MS);
+}
+
+/** How many animations are running, and the most common kinds (an animation
+ *  name, or the element a script animates). */
+function runningAnimations(): { anims: number; animTop: string[] } {
+  if (typeof document.getAnimations !== 'function') return { anims: 0, animTop: [] };
+  const running = document.getAnimations().filter(a => a.playState === 'running');
+  const kinds = new Map<string, number>();
+  for (const a of running) {
+    const target = (a.effect as KeyframeEffect | null)?.target as Element | null;
+    const what = target ? `${target.tagName.toLowerCase()}${target.getAttribute('class') ? '.' + String(target.getAttribute('class')).split(' ')[0] : ''}` : '?';
+    const name = (a as CSSAnimation).animationName ?? 'script';
+    const k = `${name} ${what}`;
+    kinds.set(k, (kinds.get(k) ?? 0) + 1);
+  }
+  return {
+    anims: running.length,
+    animTop: [...kinds].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `${n} ${k}`),
+  };
 }
