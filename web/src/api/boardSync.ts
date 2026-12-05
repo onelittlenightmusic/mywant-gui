@@ -1,4 +1,5 @@
 import type { Want } from '@/types/want';
+import { wantsFromWire } from './wantWire';
 import { useEffect, useRef } from 'react';
 import { subscribeSSE, onSSEReconnect } from './sseClient';
 
@@ -108,7 +109,7 @@ function attach() {
     });
   }
   subscribeSSE<{ wants?: string[]; things?: string[]; all?: boolean; data?: Want[] }>('board_changed', (d) => {
-    tell({ wants: d?.wants ?? [], things: d?.things ?? [], all: !!d?.all, pushed: d?.data });
+    tell({ wants: d?.wants ?? [], things: d?.things ?? [], all: !!d?.all, pushed: d?.data ? wantsFromWire(d.data) : undefined });
   }, { droppable: true });
   // An older server.
   subscribeSSE<string[] | string>('want_changed', (ids) => {

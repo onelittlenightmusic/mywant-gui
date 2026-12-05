@@ -91,6 +91,7 @@ export interface CharacterStoryStats {
 }
 
 import axios, { AxiosInstance, AxiosError, AxiosHeaders } from 'axios';
+import { wantsFromWire } from './wantWire';
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { WantPatch,
   Want,
@@ -420,6 +421,8 @@ class MyWantApiClient {
         const read = boardPartRead(method, url);
         const startedAt = (response.config as { startedAt?: number }).startedAt;
         if (read && startedAt) queueMicrotask(() => useReflectingStore.getState().synced(read, startedAt));
+        // A want's status comes as want-spec's object; the board reads its phase.
+        wantsFromWire(response.data);
         return response;
       },
       (error: AxiosError) => {

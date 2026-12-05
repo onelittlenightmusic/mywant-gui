@@ -1,3 +1,4 @@
+import { wantsFromWire } from '@/api/wantWire';
 import { onPage } from '@/utils/pagePath';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useBoardChanged, touchesWants } from '@/api/boardSync';
@@ -721,7 +722,7 @@ export function useWorkspace({ board }: { board: BoardLink }) {
         if (info) {
           const wr = await fetch('/api/v1/wants');
           if (wr.ok) {
-            const wd = await wr.json();
+            const wd = wantsFromWire(await wr.json());
             setLabelOwners(wd.wants.filter((w: Want) => info.owners.includes(w.metadata?.id || w.id || '')));
             setLabelUsers(wd.wants.filter((w: Want) => info.users.includes(w.metadata?.id || w.id || '')));
           }
