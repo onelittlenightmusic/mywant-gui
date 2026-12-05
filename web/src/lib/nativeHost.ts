@@ -156,7 +156,7 @@ export const hostOwnsController: boolean = nativeHost && !!window.__mywantHost?.
 let hostFrame: { buttons: boolean[]; axes: number[] } | null = null;
 if (hostOwnsController && window.__mywantHost) {
   // A frame from the app's pad: the loop that reads it runs (frameLoop).
-  window.__mywantHost.controller = frame => { hostFrame = frame; wakeFrames(); };
+  window.__mywantHost.controller = frame => { hostFrame = frame; wakeFrames(undefined, 'host-pad'); };
 }
 // Where the app's power comes from (its charger or its battery): how often the
 // board looks again while nothing moves (frameLoop).

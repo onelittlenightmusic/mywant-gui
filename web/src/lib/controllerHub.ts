@@ -38,7 +38,7 @@ function notify(): void {
 
 function onInputReport(e: any): void {
   const frame = parseHidGamepadReport(e.device.collections, e.reportId, e.data);
-  if (frame) { resolver.setHidFrame(frame); wakeFrames(); }
+  if (frame) { resolver.setHidFrame(frame); wakeFrames(undefined, 'hid'); }
 }
 
 async function openDevice(d: AnyHidDevice): Promise<boolean> {

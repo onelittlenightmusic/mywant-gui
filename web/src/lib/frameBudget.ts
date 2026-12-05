@@ -37,6 +37,9 @@ const waitingQueue: Array<[string, () => void]> = [];
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 
 /** Whether anything is animating now. */
+/** Who says the board is animating now (lib/pageMeter's account of frames). */
+export function animatingSources(): string[] { return [...animatingBy]; }
+
 export function isAnimating(): boolean {
   return animatingBy.size > 0;
 }

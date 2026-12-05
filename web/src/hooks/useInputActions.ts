@@ -1634,7 +1634,11 @@ function _pollGamepads(): boolean {
     if (state) _processGamepad(0, _syntheticGamepad(_maskHeldSinceReturn(state)));
     // Frames while a pad is there (the Gamepad API tells no press, so it is
     // read each frame) or a held button still repeats; none without one.
-    return controllerNeedsFrames(state) || _trackStates.size > 0;
+    // A held button's repeats run on their own timers; frames are wanted
+    // while one is held, to hear it let go. Its entry stays once made (pressed
+    // or not), so counting entries kept the board drawing every frame for good
+    // after the first press — or the app's first frame of a pad at rest.
+    return controllerNeedsFrames(state) || [..._trackStates.values()].some(t => t.pressed);
   } catch (err) {
     console.error('[useInputActions] gamepad poll failed', err);
     return false;

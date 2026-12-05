@@ -1,5 +1,5 @@
 import { nativeHost, postToHost } from './nativeHost';
-import { frameCount } from './frameLoop';
+import { frameCount, takeFrameReasons } from './frameLoop';
 
 /**
  * What this page did in the last minute, told to the app framing it (which
@@ -66,6 +66,9 @@ export function startPageMeter(): void {
       top: [...routes].sort((a, b) => b[1].kb - a[1].kb).slice(0, 5)
         .map(([route, r]) => `${r.n}x ${route} ${Math.round(r.kb)}KB`),
       frames: frameCount() - framesThen,
+      // Why the frames went on (lib/frameLoop): the most of them first.
+      frameWhy: Object.entries(takeFrameReasons()).sort((a, b) => b[1] - a[1]).slice(0, 6)
+        .map(([k, n]) => `${n} ${k}`),
       events,
       busyMs: Math.round(busy),
     };
