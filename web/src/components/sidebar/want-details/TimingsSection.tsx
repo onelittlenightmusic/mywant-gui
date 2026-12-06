@@ -77,37 +77,11 @@ export const TimingsSection: React.FC<{
     { telling: 'murmur', label: 'つぶやき', Icon: MessageCircle },
     { telling: 'notify', label: '＋通知', Icon: BellRing },
   ];
-  // One pill, three ways: なし / つぶやき / つぶやき＋通知.
-  const pill = (name: string) => {
-    const at = tellingAt(name);
-    return (
-      <div role="radiogroup" aria-label="伝え方"
-        className="shrink-0 inline-flex rounded-full bg-gray-100 dark:bg-gray-800 p-0.5">
-        {choices.map(({ telling, label, Icon }) => {
-          const on = at === telling;
-          return (
-            <button
-              key={telling}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => choose(name, telling)}
-              title={telling === 'notify' ? 'つぶやき＋通知' : label}
-              className={classNames(
-                'flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors',
-                on
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
-              )}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-      </div>
-    );
-  };
+  // One pill, three ways: なし / つぶやき / つぶやき＋通知 — pressed, or slid
+  // along with a finger (SwipePill).
+  const pill = (name: string) => (
+    <SwipePill choices={choices} at={tellingAt(name)} onChoose={telling => choose(name, telling)} />
+  );
 
   return (
     <div className="space-y-2">
@@ -135,3 +109,81 @@ export const TimingsSection: React.FC<{
     </div>
   );
 };
+
+/**
+ * A pill of choices that a finger can slide along as well as press: the one
+ * under the finger is lit as it moves, and taken where it is let go. Only a
+ * sideways slide is the pill's (touch-action pan-y): one up or down still
+ * scrolls the panel.
+ */
+function SwipePill<T extends string>({ choices, at, onChoose }: {
+  choices: Array<{ telling: T; label: string; Icon: React.ElementType }>;
+  at: T;
+  onChoose: (t: T) => void;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [sliding, setSliding] = React.useState<T | null>(null);
+  const startX = React.useRef<number | null>(null);
+  const moved = React.useRef(false);
+  const under = (x: number): T | null => {
+    const kids = ref.current ? Array.from(ref.current.children) as HTMLElement[] : [];
+    for (let i = 0; i < kids.length; i++) {
+      const r = kids[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right) return choices[i]?.telling ?? null;
+    }
+    if (!kids.length) return null;
+    // Past either end: the end it went past.
+    return x < kids[0].getBoundingClientRect().left ? choices[0].telling : choices[choices.length - 1].telling;
+  };
+  const shown = sliding ?? at;
+  return (
+    <div ref={ref} role="radiogroup" aria-label="伝え方"
+      className="shrink-0 inline-flex rounded-full bg-gray-100 dark:bg-gray-800 p-0.5 select-none"
+      style={{ touchAction: 'pan-y' }}
+      onPointerDown={e => {
+        startX.current = e.clientX;
+        moved.current = false;
+      }}
+      onPointerMove={e => {
+        if (startX.current === null) return;
+        if (!moved.current && Math.abs(e.clientX - startX.current) < 6) return;
+        if (!moved.current) {
+          moved.current = true;
+          try { ref.current?.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+        }
+        setSliding(under(e.clientX));
+      }}
+      onPointerUp={e => {
+        const slid = moved.current ? under(e.clientX) : null;
+        startX.current = null;
+        setSliding(null);
+        if (slid && slid !== at) onChoose(slid);
+      }}
+      onPointerCancel={() => { startX.current = null; moved.current = false; setSliding(null); }}
+    >
+      {choices.map(({ telling, label, Icon }) => {
+        const on = shown === telling;
+        return (
+          <button
+            key={telling}
+            type="button"
+            role="radio"
+            aria-checked={at === telling}
+            // A slide ends on a button too: its own click is not a second choice.
+            onClick={() => { if (!moved.current) onChoose(telling); moved.current = false; }}
+            title={telling === 'notify' ? 'つぶやき＋通知' : label}
+            className={classNames(
+              'flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors',
+              on
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
+            )}
+          >
+            <Icon className="w-3.5 h-3.5" />
+            <span>{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
