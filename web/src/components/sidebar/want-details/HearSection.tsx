@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, X, Ear, EarOff, Check } from 'lucide-react';
+import { Plus, X, Ear, EarOff, Check, ArrowRight } from 'lucide-react';
 import { HEAR_OUTSIDE, type Want, type HearSpec } from '@/types/want';
 import type { TimingDef, WantTypeDetailResponse } from '@/types/wantType';
-import { apiClient } from '@/api/client';
+import { apiClient, type WantMurmur } from '@/api/client';
 import { useWantStore } from '@/stores/wantStore';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
-import { getTypeIcon, getCategoryIcon } from '@/components/dashboard/WantTypeVisuals';
-import { solidTypeColor } from '@/components/dashboard/WantCardFace';
 import { TimingCube } from '@/components/common/TimingCube';
-import { HearSpeakerBox, OUTSIDE_SPEAKER } from '@/components/common/HearSpeakerBox';
-import { FIELD_CARD_SURFACE } from '@/design/cards';
+import { OUTSIDE_SPEAKER } from '@/components/common/HearSpeakerBox';
+import { WantCube, speakerColor } from '@/components/common/WantCube';
+import { SayBubble } from '@/components/common/SayBubble';
+import { useWantMurmurs, murmurTime } from '@/hooks/useWantMurmurs';
 import { classNames } from '@/utils/helpers';
 
 /**
@@ -58,36 +58,6 @@ function useTypeDef(type: string | undefined): WantTypeDetailResponse | null {
   return def;
 }
 
-/**
- * A want as the board draws it, small: a block of its type's colour with its
- * glyph, a wall below — the cube the Hear bubble lines up, a timing's cube
- * (TimingCube) beside it pale. `dim`: not there to be heard just now.
- */
-const WantCube: React.FC<{ type: string; category: string; label?: string; title?: string; dim?: boolean; size?: number }> = ({
-  type, category, label, title, dim, size = 46,
-}) => {
-  const outside = type === HEAR_OUTSIDE;
-  const Icon = outside ? OUTSIDE_SPEAKER.Icon : getTypeIcon(type) ?? getCategoryIcon(category);
-  const color = speakerColor(type, category);
-  const wall = Math.max(3, Math.round(size * 0.1));
-  return (
-    <span title={title} className={classNames('relative inline-block flex-none', dim && 'opacity-40 grayscale')}
-      style={{ width: size, height: size + wall }}>
-      <span aria-hidden className="absolute inset-x-0 bottom-0 rounded-[22%]"
-        style={{ top: wall, background: `color-mix(in srgb, ${color} 70%, black)` }} />
-      <span className="absolute inset-x-0 top-0 rounded-[22%] flex flex-col items-center justify-center gap-0.5 text-white"
-        style={{ height: size, background: color }}>
-        <Icon style={{ width: size * 0.36, height: size * 0.36 }} strokeWidth={2.2} />
-        {label && <span className="font-bold leading-none truncate max-w-[90%]" style={{ fontSize: Math.max(8, size * 0.17) }}>{label}</span>}
-      </span>
-    </span>
-  );
-};
-
-/** A speaker's colour: its type's, or off the board's own. */
-const speakerColor = (type: string, category: string) =>
-  type === HEAR_OUTSIDE ? OUTSIDE_SPEAKER.color : solidTypeColor(type, category);
-
 /** What hearing with no timings named hears: every moment the type murmurs at. */
 const ALL_TIMINGS = 'すべてのタイミング';
 
@@ -99,8 +69,8 @@ const KIND_LABEL: Record<string, string> = { say: 'ひとこと', propose: '提�
  * with it. Who "the one it hears" is, is worked out as the engine does: the
  * nearest of the type within the radius, now.
  */
-const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void }> = ({
-  hearer, entry, timing, onRemove,
+const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void; heardMurmurs: WantMurmur[] }> = ({
+  hearer, entry, timing, onRemove, heardMurmurs,
 }) => {
   const types = useWantTypeStore(s => s.wantTypes);
   const wants = useWantStore(s => s.wants);
@@ -133,40 +103,50 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
   const action = hearing?.description || 'ひとこと返す';
   const kind = KIND_LABEL[hearing?.kind ?? 'say'] ?? hearing?.kind;
 
+  // What it last heard of this moment: from that type (or from outside), at
+  // this timing (any, hearing every one).
+  const last = heardMurmurs.find(m => {
+    const from = m.spec?.from;
+    const fromIt = outside ? from?.kind === 'Outside' : from?.type === entry.type;
+    return fromIt && (!timing || (m.spec?.timings ?? []).includes(timing.name));
+  });
+  const color = speakerColor(entry.type, speakerCategory);
+
   return (
-    <div className={classNames('group flex items-center gap-1.5 rounded-xl pl-1.5 pr-1 py-1.5', FIELD_CARD_SURFACE)}>
-      <WantCube type={hearerType} category={categoryOf(hearerType, hearerDef)}
-        label={hearer.metadata?.name} title={hearer.metadata?.name} />
-      <span className="flex-none text-gray-400" aria-hidden><Ear className="w-3.5 h-3.5" /></span>
-      <HearSpeakerBox color={speakerColor(entry.type, speakerCategory)}
-        speaker={<WantCube type={entry.type} category={speakerCategory}
-          label={heard?.metadata?.name ?? typeTitle}
-          title={outside ? OUTSIDE_SPEAKER.description : heard ? `${heard.metadata?.name} を聞いています` : `${HEAR_RADIUS_CELLS} マス以内に ${typeTitle} がいません`}
-          dim={!outside && !heard} />}
-        timing={outside && !timing ? undefined : <TimingCube icon={timing?.icon} color={speakerColor(entry.type, speakerCategory)} size={46}
-          label={timing?.name ?? 'all'} title={timing?.description ?? ALL_TIMINGS} />} />
-      <div className="flex-1 min-w-0 pl-1">
-        <div className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug truncate">
-          「{what}」を聞いて
+    <div className="group flex items-center gap-2.5">
+      <WantCube type={entry.type} category={speakerCategory} size={44}
+        label={heard?.metadata?.name ?? typeTitle}
+        title={outside ? OUTSIDE_SPEAKER.description : heard ? `${heard.metadata?.name} を聞いています` : `${HEAR_RADIUS_CELLS} マス以内に ${typeTitle} がいません`}
+        dim={!outside && !heard} />
+      <SayBubble tone="heard">
+        {!(outside && !timing) && (
+          <TimingCube icon={timing?.icon} color={color} size={30} label={timing ? undefined : 'all'} title={timing?.description ?? ALL_TIMINGS} />
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate">{what}</div>
+          <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate flex items-center gap-1">
+            {last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}`
+              : outside ? '届いたらいつでも'
+              : heard ? heard.metadata?.name : <><EarOff className="w-2.5 h-2.5" />{HEAR_RADIUS_CELLS} マス以内にいない</>}
+          </div>
+          <div className="text-[10px] text-gray-400 truncate">→ {action} · {kind}</div>
         </div>
-        <div className="text-[13px] font-bold text-gray-900 dark:text-gray-100 leading-snug truncate">{action}</div>
-        <div className="text-[10px] text-gray-400 truncate flex items-center gap-1">
-          {outside ? <><Ear className="w-2.5 h-2.5" />届いたらいつでも</>
-            : heard ? <><Ear className="w-2.5 h-2.5" />{heard.metadata?.name}</> : <><EarOff className="w-2.5 h-2.5" />{HEAR_RADIUS_CELLS} マス以内にいない</>}
-          <span>· {kind}</span>
-        </div>
-      </div>
-      <button type="button" onClick={onRemove} aria-label="聞くのをやめる" title="聞くのをやめる"
-        className="flex-none self-start p-1 rounded text-gray-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">
-        <X className="w-3.5 h-3.5" />
-      </button>
+        <button type="button" onClick={onRemove} aria-label="聞くのをやめる" title="聞くのをやめる"
+          className="flex-none self-start p-1 rounded text-gray-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </SayBubble>
+      <ArrowRight className="flex-none w-4 h-4 text-violet-500" aria-hidden />
+      <WantCube type={hearerType} category={categoryOf(hearerType, hearerDef)} size={44}
+        label={hearer.metadata?.name} title={`${hearer.metadata?.name} が聞く`}
+        badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
     </div>
   );
 };
 
 /** One entry of spec.hear, a row per moment it hears (or one for "every murmur"). */
-const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void }> = ({
-  hearer, entry, onChange,
+const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void; heardMurmurs: WantMurmur[] }> = ({
+  hearer, entry, onChange, heardMurmurs,
 }) => {
   const def = useTypeDef(entry.type === HEAR_OUTSIDE ? undefined : entry.type);
   const named = entry.timings ?? [];
@@ -177,7 +157,7 @@ const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry:
   return (
     <>
       {rows.map(t => (
-        <HearRow key={t?.name ?? '*'} hearer={hearer} entry={entry} timing={t}
+        <HearRow key={t?.name ?? '*'} hearer={hearer} entry={entry} timing={t} heardMurmurs={heardMurmurs}
           onRemove={() => {
             const left = named.filter(n => n !== t?.name);
             onChange(t && left.length ? { ...entry, timings: left } : null);
@@ -249,47 +229,44 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
   const hearing = (hearerDef as { hearing?: { description?: string } } | null)?.hearing;
 
   return (
-    <div className={classNames('rounded-xl pl-1.5 pr-1 py-1.5 space-y-2 ring-2 ring-violet-300/60 dark:ring-violet-700/60', FIELD_CARD_SURFACE)}>
-      {/* The row, as it will read once filled. */}
-      <div className="flex items-center gap-1.5">
-        <WantCube type={hearerType} category={categoryOf(hearerType)} label={hearer.metadata?.name} title={hearer.metadata?.name} />
-        <span className="flex-none text-gray-400" aria-hidden><Ear className="w-3.5 h-3.5" /></span>
+    <div className="rounded-2xl p-2 space-y-3 ring-2 ring-violet-300/60 dark:ring-violet-700/60 bg-white/30 dark:bg-white/5">
+      {/* The row, as it will read once filled: the one heard, its bubble
+          (the moment heard in it), and this want with its ear — a row of
+          the list above, with what is still to choose left open. */}
+      <div className="flex items-center gap-2.5">
         {type ? (
-          <HearSpeakerBox color={color}
-            speaker={
-              <button type="button" onClick={() => setType('')} title="相手を選びなおす" className="flex-none">
-                <WantCube type={type} category={categoryOf(type)}
-                  label={outside ? OUTSIDE_SPEAKER.label : speaker?.want.metadata?.name ?? type} />
-              </button>
-            }
-            timing={outside && !all && !firstTiming ? undefined : all ? (
-          <TimingCube color={color} size={46} label="all" title={ALL_TIMINGS} />
-        ) : firstTiming ? (
-          <span className="relative flex-none">
-            <TimingCube icon={firstTiming.icon} color={color} size={46} label={firstTiming.name} title={firstTiming.description} />
-            {chosen.length > 1 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-violet-600 text-white text-[10px] font-bold flex items-center justify-center">
-                +{chosen.length - 1}
+          <button type="button" onClick={() => setType('')} title="相手を選びなおす" className="flex-none">
+            <WantCube type={type} category={categoryOf(type)} size={44}
+              label={outside ? OUTSIDE_SPEAKER.label : speaker?.want.metadata?.name ?? type} />
+          </button>
+        ) : <EmptyCube active label="聞く相手" size={44} />}
+        <SayBubble tone={outside || all || firstTiming ? 'heard' : 'none'}>
+          {type && !(outside && !all && !firstTiming) && (
+            all ? <TimingCube color={color} size={30} label="all" title={ALL_TIMINGS} />
+            : firstTiming ? (
+              <span className="relative flex-none">
+                <TimingCube icon={firstTiming.icon} color={color} size={30} title={firstTiming.description} />
+                {chosen.length > 1 && (
+                  <span className="absolute -bottom-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-violet-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    +{chosen.length - 1}
+                  </span>
+                )}
               </span>
-            )}
-          </span>
-        ) : <EmptyCube active label="いつ" />} />
-        ) : <EmptyCube active label="聞く相手" />}
-        <div className="flex-1 min-w-0 pl-1">
-          <div className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug truncate">
-            {outside && !firstTiming ? `「${OUTSIDE_SPEAKER.description}」を聞いて`
-              : all ? `「${ALL_TIMINGS}」を聞いて`
-              : firstTiming ? `「${firstTiming.description || firstTiming.name}」${chosen.length > 1 ? ` ほか${chosen.length - 1}つ` : ''}を聞いて`
-              : step === 'whom' ? '誰の…' : 'いつを…'}
+            ) : <EmptyCube active label="いつ" size={30} />
+          )}
+          <div className="flex-1 min-w-0">
+            <div className={classNames('text-sm font-bold truncate', outside || all || firstTiming ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500')}>
+              {outside && !firstTiming ? OUTSIDE_SPEAKER.description
+                : all ? ALL_TIMINGS
+                : firstTiming ? `${firstTiming.description || firstTiming.name}${chosen.length > 1 ? ` ほか${chosen.length - 1}つ` : ''}`
+                : step === 'whom' ? '誰の…' : 'いつを…'}
+            </div>
+            <div className="text-[10px] text-gray-400 truncate">→ {hearing?.description || 'ひとこと返す'}</div>
           </div>
-          <div className={classNames('text-[13px] font-bold leading-snug truncate', outside || all || firstTiming ? 'text-gray-900 dark:text-gray-100' : 'text-gray-300 dark:text-gray-600')}>
-            {hearing?.description || 'ひとこと返す'}
-          </div>
-        </div>
-        <div className="flex-none flex flex-col gap-1 self-start">
-          <button type="button" onClick={onCancel} aria-label="やめる" title="やめる"
-            className="p-1 rounded text-gray-300 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"><X className="w-3.5 h-3.5" /></button>
-        </div>
+        </SayBubble>
+        <ArrowRight className="flex-none w-4 h-4 text-violet-500" aria-hidden />
+        <WantCube type={hearerType} category={categoryOf(hearerType)} size={44} label={hearer.metadata?.name} title={hearer.metadata?.name}
+          badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
       </div>
 
       {/* The choices for the slot being filled. */}
@@ -347,8 +324,13 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
         ) : <div className="text-[11px] text-gray-500 pl-1">この type はつぶやくタイミングがありません</div>
       )}
 
-      {step === 'when' && (
-        <div className="flex justify-end">
+      {/* Done, or not after all — whichever step it is at. */}
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel}
+          className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full bg-white/70 dark:bg-gray-800 text-gray-600 dark:text-gray-300 ring-1 ring-gray-300 dark:ring-gray-600 hover:bg-white">
+          <X className="w-3.5 h-3.5" /> キャンセル
+        </button>
+        {step === 'when' && (
           <button type="button" disabled={!outside && !all && chosen.length === 0}
             onClick={() => onAdd(outside ? (chosen.length && !all ? { type, timings: offered.map(t => t.name).filter(n => chosen.includes(n)) } : { type })
               : all ? { type, nearest: 1 }
@@ -356,8 +338,8 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
             className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full bg-violet-600 text-white disabled:opacity-40">
             <Ear className="w-3.5 h-3.5" /> 聞く
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
@@ -368,10 +350,11 @@ export const HearSection: React.FC<{
   onHearChange: (hear: HearSpec[]) => void;
 }> = ({ want, hear, onHearChange }) => {
   const [adding, setAdding] = useState(false);
+  const heardMurmurs = useWantMurmurs(want.metadata?.id ?? want.id, 'hearer');
   return (
     <div className="space-y-2">
       {hear.map(h => (
-        <HearEntryRows key={h.type} hearer={want} entry={h}
+        <HearEntryRows key={h.type} hearer={want} entry={h} heardMurmurs={heardMurmurs}
           onChange={(next) => onHearChange(next ? hear.map(x => (x.type === h.type ? next : x)) : hear.filter(x => x.type !== h.type))} />
       ))}
       {adding ? (

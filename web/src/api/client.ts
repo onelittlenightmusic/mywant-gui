@@ -91,6 +91,17 @@ export interface CharacterStoryStats {
 }
 
 import axios, { AxiosInstance, AxiosError, AxiosHeaders } from 'axios';
+
+/** One murmur as the engine keeps it (want-spec Murmur), the parts read here. */
+export interface WantMurmur {
+  metadata?: { id?: string; at?: string };
+  spec?: {
+    from?: { kind?: string; id?: string; name?: string; type?: string };
+    to?: { kind?: string; id?: string; name?: string };
+    timings?: string[];
+    text?: string;
+  };
+}
 import { wantsFromWire } from './wantWire';
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { WantPatch,
@@ -700,6 +711,13 @@ class MyWantApiClient {
 
   async getWant(id: string): Promise<WantDetails> {
     return this.deduplicatedGet<WantDetails>(`/api/v1/wants/${id}`);
+  }
+
+  /** What a want said (as=speaker) or heard (as=hearer), newest first — the
+   *  engine's kept murmurs (GET /api/v1/wants/{id}/murmurs). */
+  async getWantMurmurs(id: string, as: 'speaker' | 'hearer', limit = 50): Promise<WantMurmur[]> {
+    const res = await this.deduplicatedGet<{ items?: WantMurmur[] }>(`/api/v1/wants/${encodeURIComponent(id)}/murmurs?as=${as}&limit=${limit}`);
+    return res?.items ?? [];
   }
 
   // What a want says when someone stands on its tile (/wants/{id}/voice):

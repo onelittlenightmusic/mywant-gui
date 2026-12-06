@@ -1,11 +1,13 @@
 import React from 'react';
-import { BellRing, MessageCircle, BellOff } from 'lucide-react';
+import { BellRing, MessageCircle, MessageCircleOff } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
-import { FIELD_CARD_SURFACE } from '@/design/cards';
 import type { TimingDef } from '@/types/wantType';
-import type { VoiceSpec } from '@/types/want';
+import type { VoiceSpec, Want } from '@/types/want';
 import { TimingCube } from '@/components/common/TimingCube';
+import { WantCube } from '@/components/common/WantCube';
+import { SayBubble } from '@/components/common/SayBubble';
 import { solidTypeColor } from '@/components/dashboard/WantCardFace';
+import { useWantMurmurs, murmurTime } from '@/hooks/useWantMurmurs';
 
 /** The labels a want chose its timings in before spec.voice — still read when
  *  it has none, and let go when it is set (engine core/result_timings.go). */
@@ -24,6 +26,11 @@ type Telling = 'none' | 'murmur' | 'notify';
  * devices' notification). Written to the want's spec.voice — { murmur:
  * [names], notify: [names] }, notify always within murmur; with neither
  * written, the type's own say — shown, and a press makes it the want's own.
+ *
+ * Drawn as the board says it: the want's own cube on the left, and a bubble
+ * from it for each timing — the timing's cube inside, what it said last at
+ * it, and the three ways at its end; the bubble dashed when it says nothing
+ * there, white for a murmur, blue when it notifies too.
  */
 export const TimingsSection: React.FC<{
   timings: TimingDef[];
@@ -35,7 +42,11 @@ export const TimingsSection: React.FC<{
   /** The want's type and its category: each timing's cube is in its colour. */
   typeName?: string;
   category?: string;
-}> = ({ timings, voice, labels, onChange, typeName, category }) => {
+  /** The want itself: its cube speaks the bubbles, its murmurs fill them. */
+  want?: Want;
+}> = ({ timings, voice, labels, onChange, typeName, category, want }) => {
+  const said = useWantMurmurs(want?.metadata?.id ?? want?.id, 'speaker');
+  const lastAt = (name: string) => said.find(m => m.spec?.timings?.includes(name));
   const cubeColor = solidTypeColor(typeName ?? '', category ?? '');
   const chosen = (list: string[] | undefined, key: string, byDefault: (t: TimingDef) => boolean): Set<string> => {
     if (list) return new Set(list);
@@ -73,30 +84,48 @@ export const TimingsSection: React.FC<{
   const own = !!voice || MURMUR in labels || NOTIFY in labels;
 
   const choices: Array<{ telling: Telling; label: string; Icon: React.ElementType }> = [
-    { telling: 'none', label: 'なし', Icon: BellOff },
+    { telling: 'none', label: 'なし', Icon: MessageCircleOff },
     { telling: 'murmur', label: 'つぶやき', Icon: MessageCircle },
     { telling: 'notify', label: '＋通知', Icon: BellRing },
   ];
   // One pill, three ways: なし / つぶやき / つぶやき＋通知 — pressed, or slid
   // along with a finger (SwipePill).
   const pill = (name: string) => (
-    <SwipePill choices={choices} at={tellingAt(name)} onChoose={telling => choose(name, telling)} />
+    <SwipePill choices={choices} at={tellingAt(name)} onChoose={telling => choose(name, telling)} onDark={tellingAt(name) === 'notify'} />
   );
 
   return (
     <div className="space-y-2">
-      {timings.map(t => (
-        <div key={t.name} className={classNames('flex items-center gap-2 rounded-lg px-2.5 py-2', FIELD_CARD_SURFACE)}>
-          <TimingCube icon={t.icon} color={cubeColor} size={32} title={t.description || t.name} />
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{t.description || t.name}</div>
-            <div className="text-[10px] font-mono text-gray-400 truncate">
-              {t.name}{t.onChange ? ` · onChange ${t.onChange}` : ''}{t.onIncrease ? ` · onIncrease ${t.onIncrease}` : ''}{t.onDecrease ? ` · onDecrease ${t.onDecrease}` : ''}{t.if ? ` · if ${t.if}` : ''}
-            </div>
-          </div>
-          {pill(t.name)}
+      <div className="flex items-start gap-3">
+        {want && (
+          <WantCube type={typeName ?? ''} category={category ?? ''} label={want.metadata?.name} title={want.metadata?.name} size={52} />
+        )}
+        <div className="flex-1 min-w-0 space-y-2">
+          {timings.map(t => {
+            const telling = tellingAt(t.name);
+            const last = lastAt(t.name);
+            const onBlue = telling === 'notify';
+            return (
+              <SayBubble key={t.name} tone={telling} title={t.name}>
+                <span className={classNames('flex-none', telling === 'none' && 'opacity-50')}>
+                  <TimingCube icon={t.icon} color={cubeColor} size={30} title={t.description || t.name} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className={classNames('text-sm font-bold truncate', onBlue ? 'text-white' : telling === 'none' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100')}>
+                    {t.description || t.name}
+                  </div>
+                  <div className={classNames('text-[11px] truncate', onBlue ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400')}>
+                    {telling === 'none' ? '話さない'
+                      : last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}`
+                      : <span className="font-mono">{t.name}</span>}
+                  </div>
+                </div>
+                {pill(t.name)}
+              </SayBubble>
+            );
+          })}
         </div>
-      ))}
+      </div>
       <div className="flex justify-end text-[11px] text-gray-400">
         {own ? (
           <button type="button" onClick={reset} className="underline hover:text-gray-600 dark:hover:text-gray-300">
@@ -116,10 +145,12 @@ export const TimingsSection: React.FC<{
  * sideways slide is the pill's (touch-action pan-y): one up or down still
  * scrolls the panel.
  */
-function SwipePill<T extends string>({ choices, at, onChoose }: {
+function SwipePill<T extends string>({ choices, at, onChoose, onDark }: {
   choices: Array<{ telling: T; label: string; Icon: React.ElementType }>;
   at: T;
   onChoose: (t: T) => void;
+  /** Drawn on a blue bubble: its rest light on it. */
+  onDark?: boolean;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [sliding, setSliding] = React.useState<T | null>(null);
@@ -138,7 +169,7 @@ function SwipePill<T extends string>({ choices, at, onChoose }: {
   const shown = sliding ?? at;
   return (
     <div ref={ref} role="radiogroup" aria-label="伝え方"
-      className="shrink-0 inline-flex rounded-full bg-gray-100 dark:bg-gray-800 p-0.5 select-none"
+      className={classNames('shrink-0 inline-flex rounded-full p-0.5 select-none', onDark ? 'bg-white/20' : 'bg-slate-900/5 dark:bg-white/10')}
       style={{ touchAction: 'pan-y' }}
       onPointerDown={e => {
         startX.current = e.clientX;
@@ -172,15 +203,15 @@ function SwipePill<T extends string>({ choices, at, onChoose }: {
             // A slide ends on a button too: its own click is not a second choice.
             onClick={() => { if (!moved.current) onChoose(telling); moved.current = false; }}
             title={telling === 'notify' ? 'つぶやき＋通知' : label}
+            aria-label={telling === 'notify' ? 'つぶやき＋通知' : label}
             className={classNames(
-              'flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition-colors',
+              'flex items-center justify-center w-7 h-7 rounded-full transition-colors',
               on
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
+                ? classNames('bg-white shadow-sm', telling === 'notify' ? 'text-blue-600' : 'text-gray-800')
+                : onDark ? 'text-white/60 hover:text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200',
             )}
           >
             <Icon className="w-3.5 h-3.5" />
-            <span>{label}</span>
           </button>
         );
       })}
