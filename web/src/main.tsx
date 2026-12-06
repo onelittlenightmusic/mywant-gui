@@ -10,6 +10,7 @@ import { registerWantCardPlugin } from './components/dashboard/WantCard/plugins/
 import { loadRuntimeExtensions } from './extensions/runtime'
 import { startPageMeter } from './lib/pageMeter'
 import { registerOverlayDesign } from './components/overlay/design'
+import { useCardActions, CardActionsOutlet } from './components/dashboard/WantCard/cardActions'
 
 // Expose globals for dynamically loaded external plugins
 window.React = React
@@ -21,6 +22,11 @@ window.__mywant = {
   // A design for every overlay menu and dialog, from an extension written as a
   // plain script — see components/overlay/design.
   registerOverlayDesign,
+  // A card's own actions (a web want's 開く), for a plugin written as a plain
+  // script: useCardActions(owner, actions) offers them, and on a want's own
+  // page — where it answers false — the content puts out CardActionsOutlet.
+  useCardActions,
+  CardActionsOutlet,
   /**
    * Standard 3-section card layout for external JSX plugins.
    * top    — flex-shrink-0, anchored to card top

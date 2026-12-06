@@ -10,6 +10,8 @@ declare global {
   interface MywantGlobals {
     registerPlugin: (plugin: WantCardPlugin) => void
     registerOverlayDesign: (design: import('@/components/overlay/design').OverlayDesign) => void
+    useCardActions: typeof import('@/components/dashboard/WantCard/cardActions').useCardActions
+    CardActionsOutlet: typeof import('@/components/dashboard/WantCard/cardActions').CardActionsOutlet
     createCardLayout: (opts: {
       top?: import('react').ReactNode
       content: import('react').ReactNode
