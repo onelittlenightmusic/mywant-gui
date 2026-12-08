@@ -12,6 +12,7 @@
  * (fetchWants) takes over as before.
  */
 import type { Want } from '@/types/want';
+import { wantsFromWire } from '@/api/wantWire';
 
 const DB = 'mywant-cache';
 const STORE = 'kv';
@@ -48,7 +49,12 @@ export async function loadWantSnapshot(): Promise<Want[] | null> {
   return new Promise(resolve => {
     try {
       const req = db.transaction(STORE, 'readonly').objectStore(STORE).get(KEY);
-      req.onsuccess = () => resolve(Array.isArray(req.result) ? (req.result as Want[]) : null);
+      // Made the shape the board reads as they come back: a page that kept
+      // wants as the server pushed them (want-spec's document, status an
+      // object — wantHashCache before 2026-12-07) kept them so, and the
+      // poll reads again only what changed — drawn without their state for
+      // ever (an app's cards, "検索中…"). One already in that shape is left.
+      req.onsuccess = () => resolve(Array.isArray(req.result) ? wantsFromWire(req.result as Want[]) : null);
       req.onerror = () => resolve(null);
     } catch {
       resolve(null);

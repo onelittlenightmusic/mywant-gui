@@ -521,7 +521,11 @@ class MyWantApiClient {
       return undefined;
     }
     if (r?.status === 200 && typeof r.body === 'string') {
-      return { data: JSON.parse(r.body) as T, etag: r.etag?.replace(/^"|"$/g, '') };
+      // Read past axios, so past its interceptor: made the shape the board
+      // reads here too (wantsFromWire) — taken as it came, an app's panel
+      // gave its cards a want with no state: no results, "検索中…"
+      // (2026-12-07; a browser never reads through the store).
+      return { data: wantsFromWire(JSON.parse(r.body) as T), etag: r.etag?.replace(/^"|"$/g, '') };
     }
     // The server's answer was an error: the same as asking it directly.
     if (r?.status && r.status >= 400) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });

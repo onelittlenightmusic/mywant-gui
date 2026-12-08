@@ -25,6 +25,7 @@ import { apiClient } from '@/api/client';
 import { subscribeSSE } from '@/api/sseClient';
 import type { Want } from '@/types/want';
 import { useReflectingStore } from '@/stores/reflectingStore';
+import { wantsFromWire } from '@/api/wantWire';
 
 // Actions are registered by wantStore after creation to avoid circular imports
 type PatchWantFn = (updated: Want) => void;
@@ -45,8 +46,12 @@ export function registerWantCacheActions(
   _removeWantById = removeWantById;
   _patchWants = patchWants;
   // The changed wants, as the server sends them with its board_changed.
+  // Made the shape the board reads first (wantsFromWire): taken as they came
+  // — want-spec's document, status an object — a page with no board beside
+  // it to make them so (an app's panel, its cards) gave its cards a want
+  // with no state: no results, "検索中…" (2026-12-07).
   subscribeSSE<{ data?: Want[]; hashes?: Record<string, string> }>('board_changed', (d) => {
-    if (d?.data?.length && d.hashes) applyPushedWants(d.data, d.hashes);
+    if (d?.data?.length && d.hashes) applyPushedWants(wantsFromWire(d.data), d.hashes);
   }, { droppable: true });
 }
 
