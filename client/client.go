@@ -493,6 +493,21 @@ func (c *Client) GUIVersion() (*BuildInfo, error) {
 	return &out, nil
 }
 
+// GoCharacter walks a character to a want or a thing on the board, named —
+// found as the robot finds what it points to (the summon endpoint's `to`).
+// Where it went: the cell, and the name of what is there.
+func (c *Client) GoCharacter(characterID, to string) (x, y float64, name string, err error) {
+	var resp struct {
+		X  float64 `json:"x"`
+		Y  float64 `json:"y"`
+		To string  `json:"to"`
+	}
+	if err := c.request("POST", "/api/v1/characters/"+characterID+"/summon", map[string]any{"to": to}, &resp); err != nil {
+		return 0, 0, "", err
+	}
+	return resp.X, resp.Y, resp.To, nil
+}
+
 // SummonCharacter moves a character to a cell through the server's own summon
 // endpoint, optionally asking them first.
 //
