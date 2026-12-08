@@ -1438,6 +1438,13 @@ class MyWantApiClient {
     await this.client.post('/api/v1/gui/pending-action', action);
   }
 
+  /** Answer what a character's mind asks leave for (its mouth's mind_waiting):
+   *  an option's id, or 'cancel'. The agent reads it back (engine
+   *  types/agent_mind_acp.go). */
+  async answerMind(wantId: string, decision: string): Promise<void> {
+    await this.client.put(`/api/v1/states/${encodeURIComponent(wantId)}`, { mind_decision: decision });
+  }
+
   // @deprecated — use updateGUIState instead
   async updateGUIWantState(wantId: string, updates: Record<string, unknown>): Promise<void> {
     await this.client.put(`/api/v1/states/${wantId}`, updates);

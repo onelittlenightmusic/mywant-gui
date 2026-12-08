@@ -21,10 +21,15 @@ import { formatRelativeTime, classNames } from '@/utils/helpers';
 import { MarkdownContent, looksLikeMarkdown } from '@/components/common/MarkdownContent';
 import { ChatWantCard, type ChatCardRef } from '@/components/common/ChatWantCard';
 import { ChoiceTiles } from '@/components/common/ChoiceTiles';
+import { MindAsk } from '@/components/common/MindAsk';
+import { CharacterFace } from '@/components/characters/CharacterFace';
+import { useCharacterStore } from '@/stores/characterStore';
 
 export interface CCMessage {
   sender: string;
   text: string;
+  /** The character who typed it, when the GUI said so. */
+  character?: string;
   timestamp?: string;
   /** Where the line falls in the conversation the two lists make (the
    *  engine's chat_seq.go) — see conversationOf. */
@@ -67,7 +72,7 @@ export interface CCActivity {
 
 /** A message bubble or a working-log line, in the order they are shown. */
 export type ChatItem =
-  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] }
+  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] }
   | { kind: 'activity'; activity: CCActivity }
   | { kind: 'reset'; timestamp: string };
 
@@ -210,7 +215,7 @@ function inSeq(messages: CCMessage[], responses: CCResponse[]): boolean {
   return [...messages, ...responses].every(m => typeof m.seq === 'number');
 }
 
-type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] };
+type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] };
 
 /**
  * The messages and the replies as one conversation.
@@ -221,8 +226,14 @@ type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; ti
  * Otherwise (a history from before seq) they pair up by index:
  * [you[0], it[0], you[1], it[1], …].
  */
-function conversationOf(messages: CCMessage[], responses: CCResponse[], traces: CCResponse[] = []): ConversationLine[] {
-  const said = (msg: CCMessage): ConversationLine => ({ role: 'user', text: msg.text, timestamp: msg.timestamp });
+function conversationOf(messages: CCMessage[], responses: CCResponse[], traces: CCResponse[] = [], self?: string): ConversationLine[] {
+  // A character's chat: what the character itself said (its mind's answers,
+  // sent in its name) is theirs, on the left; what was said to them, on the
+  // right.
+  const said = (msg: CCMessage): ConversationLine => {
+    const own = !!self && msg.sender === self;
+    return { role: own ? 'assistant' : 'user', text: msg.text, timestamp: msg.timestamp, by: own ? self : (self ? msg.character : undefined) };
+  };
   const answered = (res: CCResponse): ConversationLine => ({
     role: 'assistant', text: res.text, timestamp: res.timestamp,
     about: res.picture_id && res.answer_id ? { pictureId: res.picture_id, answerId: res.answer_id } : undefined,
@@ -256,7 +267,8 @@ export function buildChatItems(want: Want, showActivity: boolean): ChatItem[] {
   const { messages, responses, traces, activities: all } = readChat(want);
   const activities = showActivity ? all : [];
 
-  const conversation = conversationOf(messages, responses, traces);
+  const self = (want.spec?.params as Record<string, unknown> | undefined)?.character_id;
+  const conversation = conversationOf(messages, responses, traces, typeof self === 'string' ? self : undefined);
 
   const items: ChatItem[] = [];
   const at = (v?: string) => (v ? Date.parse(v) : NaN);
@@ -445,6 +457,23 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
     }
   }, [items.length, streamingText]);
 
+  // In a character's chat each line carries the face of who said it: the
+  // character on the left, whoever typed on the right.
+  const characters = useCharacterStore(s => s.characters);
+  const faceOf = (by?: string) => {
+    const c = by ? characters.find(ch => ch.id === by) : undefined;
+    if (!c) return null;
+    return (
+      <span
+        title={c.name}
+        className={classNames('flex-shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800',
+          compact ? 'h-5 w-5 text-xs' : 'h-7 w-7 text-base')}
+      >
+        <CharacterFace character={c} />
+      </span>
+    );
+  };
+
   const bubble = (role: 'user' | 'assistant') => classNames(
     'rounded-lg break-words',
     compact ? 'max-w-[88%] px-2 py-1' : 'max-w-[80%] px-3 py-2 text-sm',
@@ -481,7 +510,8 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
           <span className="break-all">{entry.text}</span>
         </div>
       ) : (
-        <div key={i} className={classNames('flex', entry.role === 'user' ? 'justify-end' : 'justify-start')}>
+        <div key={i} className={classNames('flex items-end gap-1.5', entry.role === 'user' ? 'justify-end' : 'justify-start')}>
+          {entry.role === 'assistant' && faceOf(entry.by)}
           <div className={bubble(entry.role)}>
             {/* A reply that carries markdown renders as markdown. Plain ones
                 stay pre-wrapped so their line breaks survive. */}
@@ -512,6 +542,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
               </p>
             )}
           </div>
+          {entry.role === 'user' && faceOf(entry.by)}
         </div>
       ))}
       {streaming && (
@@ -524,6 +555,8 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
           </div>
         </div>
       )}
+      {/* What its mind asks leave for, answered here (承認). */}
+      <MindAsk want={want} compact={compact} />
     </div>
   );
 };

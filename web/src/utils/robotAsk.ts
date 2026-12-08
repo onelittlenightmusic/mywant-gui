@@ -70,7 +70,8 @@ export async function sayToWant(wantName: string, text: string): Promise<void> {
     return;
   }
   if (wantName === ROBOT) expectRobotAnswer();
-  await apiClient.sendWebhookMessage(wantName, text, 'user', wantName === ROBOT ? asker() : undefined);
+  // Who typed it (my character): a mind's chat shows their face beside it.
+  await apiClient.sendWebhookMessage(wantName, text, 'user', asker());
 }
 
 // The server's rule for a message addressed to the robot (speech_log.go's
