@@ -151,6 +151,7 @@ const ExpandedCodeView: React.FC<{
 import './WantCard/plugins';
 import { getWantCardPlugin, onPluginRegistered, TileFaceContext } from './WantCard/plugins/registry';
 import { WeatherContentSection } from './WantCard/plugins/types/WeatherCardPlugin';
+import { useWantLabels } from '@/utils/wantLabels';
 
 // Types handled by built-in type renderers (no plugin registration needed)
 const WEATHER_TYPES = new Set(['weather', 'weather_effect']);
@@ -473,7 +474,7 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
     : undefined;
 
   const wantType = want.metadata?.type || 'unknown';
-  const labels = want.metadata?.labels || {};
+  const labels = useWantLabels(want);
   const [, forceUpdate] = useReducer(x => x + 1, 0);
   useEffect(() => onPluginRegistered(forceUpdate), []);
 

@@ -142,8 +142,8 @@ export function useWantView(api: WantViewApi) {
       // List mode: track canvas position so CursorMan is ready when switching to canvas,
       // and persist to backend so other tabs (canvas mode) can follow via ETag polling.
       if (!a.canvasMode) {
-        const cx = parseInt(wantToView.metadata?.labels?.[CANVAS_LABEL_X] ?? '', 10);
-        const cy = parseInt(wantToView.metadata?.labels?.[CANVAS_LABEL_Y] ?? '', 10);
+        const cx = parseInt(wantToView.metadata?.annotations?.[CANVAS_LABEL_X] ?? '', 10);
+        const cy = parseInt(wantToView.metadata?.annotations?.[CANVAS_LABEL_Y] ?? '', 10);
         const labelPos = !isNaN(cx) && !isNaN(cy) ? { x: cx, y: cy } : null;
         const wantIdForPos = wantToView.metadata?.id || wantToView.id;
         const pos = labelPos ?? (wantIdForPos ? a.canvasPositionMapRef.current.get(wantIdForPos) ?? null : null);
@@ -272,8 +272,8 @@ export function useWantView(api: WantViewApi) {
     // CursorMan should follow along to the same tile, same as the reverse
     // (list→canvas) sync handleViewWant already does for list mode.
     if (a.canvasMode && want) {
-      const cx = parseInt(want.metadata?.labels?.[CANVAS_LABEL_X] ?? '', 10);
-      const cy = parseInt(want.metadata?.labels?.[CANVAS_LABEL_Y] ?? '', 10);
+      const cx = parseInt(want.metadata?.annotations?.[CANVAS_LABEL_X] ?? '', 10);
+      const cy = parseInt(want.metadata?.annotations?.[CANVAS_LABEL_Y] ?? '', 10);
       if (!isNaN(cx) && !isNaN(cy)) {
         a.initCursorManPosRef.current = { x: cx, y: cy };
         a.setCursorManPos({ x: cx, y: cy });

@@ -524,7 +524,7 @@ export const SettingsTab: React.FC<{
                 value={want.metadata.name || want.metadata.type || ''}
                 about={want.metadata.type || 'want'}
                 context={artContextOf(want.state?.current as Record<string, unknown> | undefined)}
-                current={artOf(want.metadata.labels)}
+                current={artOf(want.metadata.annotations)}
                 onChanged={() => onWantUpdate?.()}
               />
             )}

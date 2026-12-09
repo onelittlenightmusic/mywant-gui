@@ -448,7 +448,8 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
       metadata: {
         name: name.trim(),
         type: type.trim(),
-        ...((Object.keys(labels).length > 0 || Object.keys(canvasLabels).length > 0) ? { labels: { ...labels, ...canvasLabels } } : {}),
+        ...(Object.keys(labels).length > 0 ? { labels } : {}),
+        ...(Object.keys(canvasLabels).length > 0 ? { annotations: canvasLabels } : {}),
         ...(ownerReferences && { ownerReferences }),
       },
       spec: {

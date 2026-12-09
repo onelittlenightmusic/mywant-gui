@@ -29,8 +29,8 @@ const HEAR_RADIUS_CELLS = 10;
 
 const idOf = (w: Want) => w.metadata?.id ?? w.id ?? '';
 const cellOf = (w: Want | undefined) => {
-  const x = Number(w?.metadata?.labels?.['mywant.io/canvas-x']);
-  const y = Number(w?.metadata?.labels?.['mywant.io/canvas-y']);
+  const x = Number(w?.metadata?.annotations?.['mywant.io/canvas-x']);
+  const y = Number(w?.metadata?.annotations?.['mywant.io/canvas-y']);
   return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
 };
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Want } from '@/types/want';
+import { typeLabelsOf } from '@/utils/wantLabels';
 
 /**
  * The card is the one embedded in a panel (the details sidebar, or an app's
@@ -83,9 +84,11 @@ export function registerWantCardPlugin(plugin: WantCardPlugin): void {
 
 export function getWantCardPlugin(type: string, labels?: Record<string, string>): WantCardPlugin | undefined {
   const byType = pluginRegistry.get(type);
-  if (byType || !labels) return byType;
+  if (byType) return byType;
+  // Its type's labels count too (form-type: web is the type's).
+  const all = { ...typeLabelsOf(type), ...(labels ?? {}) };
   return labelPlugins.find(p =>
-    Object.entries(p.labels!).every(([k, v]) => labels[k] === v));
+    Object.entries(p.labels!).every(([k, v]) => all[k] === v));
 }
 
 export function onPluginRegistered(cb: () => void): () => void {

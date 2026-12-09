@@ -64,7 +64,7 @@ const BOOKKEEPING_FIELDS = new Set([
  * The keyboard's 最近 reads wants the same way (mywant-ios PaletteFetch).
  */
 export function wantUpdatedAt(want: Want): number {
-  const created = Date.parse(want.metadata?.labels?.['mywant.io/created-at'] ?? '') || 0;
+  const created = Date.parse(want.metadata?.annotations?.['mywant.io/created-at'] ?? '') || 0;
   const stamps = want.state_timestamps ?? {};
   const result = Date.parse(stamps['final_result'] ?? '');
   if (result) return Math.max(result, created);

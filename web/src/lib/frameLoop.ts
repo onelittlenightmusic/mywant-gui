@@ -106,8 +106,12 @@ function frame(now: number): void {
   if (isAnimating()) for (const s of animatingSources()) noteWhy(`animating:${s}`);
   if (performance.now() < wakeUntil) noteWhy('wake');
   if (busy || isAnimating() || performance.now() < wakeUntil) {
-    raf = requestAnimationFrame(frame);
-  } else {
+    // One loop: work that woke the frames while it ran (wakeFrames → start)
+    // has already asked for the next one. Asking again made it two loops, then
+    // four — every work run many times a frame, the stick's walk with it, so a
+    // character held going sped up the longer it went.
+    if (!raf) raf = requestAnimationFrame(frame);
+  } else if (!raf) {
     idle();
   }
 }

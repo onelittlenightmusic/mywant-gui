@@ -93,6 +93,9 @@ export interface WantMetadata {
   name: string;
   type: string;
   labels?: Record<string, string>;
+  /** What is said of it that chooses nothing: where it stands on the board
+   *  (mywant.io/canvas-x, -y, -rotation, …), when it was made, its picture. */
+  annotations?: Record<string, string>;
   ownerReferences?: OwnerReference[];
   updatedAt?: number; // Server-managed timestamp for detecting metadata changes
   isSystemWant?: boolean; // true for system-managed wants (e.g., system-scheduler)
@@ -266,6 +269,7 @@ export interface CreateWantRequest {
  *  each key set, or taken away when null. */
 export interface WantPatch {
   labels?: Record<string, string | null>;
+  annotations?: Record<string, string | null>;
   params?: Record<string, unknown>;
 }
 

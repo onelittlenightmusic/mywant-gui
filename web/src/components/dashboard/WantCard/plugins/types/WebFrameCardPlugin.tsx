@@ -14,6 +14,7 @@ import { extensionSlot } from '@/extensions/registry';
 import { classNames } from '@/utils/helpers';
 import { controlPillVars, ensureControlPillCss, CONTROL_PILL_LABELS } from '@/shared/controlPill';
 import { CardActionsOutlet, useCardActions, type CardAction } from '../../cardActions';
+import { wantLabel, wantLabels } from '@/utils/wantLabels';
 
 // The page's bar is drawn as the control pill is (see WebFrameBar).
 if (typeof document !== 'undefined') ensureControlPillCss(document);
@@ -139,7 +140,7 @@ async function loadTypeElements(typeName: string): Promise<{ hosts: string[]; el
 export function openWebWant(want: Want): void {
   const params = (want.spec?.params ?? {}) as Record<string, unknown>;
   const current = (want.state?.current ?? {}) as Record<string, unknown>;
-  const labels = want.metadata?.labels ?? {};
+  const labels = wantLabels(want);
   const typeName = want.metadata?.type ?? '';
   const urlTemplate = labels['url-template']
     || useWantTypeStore.getState().wantTypes.find(t => t.name === typeName)?.labels?.['url-template']
@@ -221,7 +222,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
   const standIn = useContext(WebFrameStandInContext);
   const current = (want.state?.current ?? {}) as Record<string, unknown>;
   const params = (want.spec?.params ?? {}) as Record<string, unknown>;
-  const labels = want.metadata?.labels ?? {};
+  const labels = wantLabels(want);
   const typeName = want.metadata?.type ?? '';
   const urlTemplate = useWantTypeStore(
     st => labels['url-template'] || st.wantTypes.find(t => t.name === typeName)?.labels?.['url-template'] || '',
@@ -660,7 +661,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
  */
 const WebFramePicture: React.FC<{ want: Want }> = ({ want }) => (
   <div className="relative w-full h-full min-h-0 overflow-hidden bg-gray-100 dark:bg-gray-800">
-    <PagePicture shot={want.metadata?.labels?.['screenshot-url'] ?? ''} />
+    <PagePicture shot={wantLabel(want, 'screenshot-url') ?? ''} />
   </div>
 );
 
@@ -674,5 +675,5 @@ registerWantCardPlugin({
   ContentSection: WebFrameCardContent,
   hideFinalResult: true,
   // A face is the page's screenshot; without one there is nothing of the card to show.
-  tileFace: (want) => !!want.metadata?.labels?.['screenshot-url'],
+  tileFace: (want) => !!wantLabel(want, 'screenshot-url'),
 });

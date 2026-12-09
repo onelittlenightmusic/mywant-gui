@@ -85,7 +85,8 @@ export function useWantCreationDrops(api: WantCreationDropsApi) {
         metadata: {
           name,
           type: wantType,
-          labels: { 'mywant.io/type': wantType, [CANVAS_LABEL_X]: String(x), [CANVAS_LABEL_Y]: String(y) },
+          labels: { 'mywant.io/type': wantType },
+          annotations: { [CANVAS_LABEL_X]: String(x), [CANVAS_LABEL_Y]: String(y) },
         },
         spec: { params },
       });

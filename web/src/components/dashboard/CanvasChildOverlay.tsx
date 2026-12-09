@@ -7,6 +7,7 @@ import { WantZoneLayout, shouldUseZoneLayout, bucketByRole } from './WantZoneLay
 import { useWantTypeStore } from '@/stores/wantTypeStore';
 import { useColorMode } from '@/hooks/useColorMode';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { wantLabel } from '@/utils/wantLabels';
 
 const FLOAT_CARD_WIDTH = 420;
 const FLOAT_CARD_HEIGHT = 260;
@@ -18,7 +19,7 @@ const MAX_PER_SIDE = 4;
 const ZONE_PANEL_GAP = 12;
 
 function getRole(want: Want): ChildRole {
-  const r = want.metadata?.labels?.['child-role'];
+  const r = wantLabel(want, 'child-role');
   if (r === 'thinker') return 'thinker';
   if (r === 'monitor') return 'monitor';
   if (r === 'doer') return 'doer';

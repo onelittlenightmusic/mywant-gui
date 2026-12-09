@@ -198,7 +198,7 @@ export function useAddWantForm(api: AddWantFormApi) {
         ? { [CANVAS_LABEL_X]: String(Math.round(px)), [CANVAS_LABEL_Y]: String(Math.round(py)) }
         : {};
       await createWant({
-        metadata: { name, type: 'note', labels: { 'mywant.io/type': 'note', ...canvasLabels } },
+        metadata: { name, type: 'note', labels: { 'mywant.io/type': 'note' }, annotations: canvasLabels },
         spec: { params: { content: '' }, resetOnRestart: false },
       });
       a.showNotification(`✓ ノート "${name}" を作成しました`);

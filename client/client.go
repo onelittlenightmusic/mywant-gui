@@ -198,25 +198,11 @@ func (c *Client) GetWant(id string) (*WantData, error) {
 	return &result, nil
 }
 
-// UpdateWantLabels sets these labels on a want and leaves the rest of it
-// alone: PATCH /api/v1/wants/{id}. A server older than PATCH gets the
-// read-modify-write PUT this replaced.
-func (c *Client) UpdateWantLabels(id string, labels map[string]string) error {
-	err := c.request("PATCH", "/api/v1/wants/"+id, map[string]any{"metadata": map[string]any{"labels": labels}}, nil)
-	if !isMethodNotAllowed(err) {
-		return err
-	}
-	want, err := c.GetWant(id)
-	if err != nil {
-		return err
-	}
-	if want.Metadata.Labels == nil {
-		want.Metadata.Labels = make(map[string]string)
-	}
-	for k, v := range labels {
-		want.Metadata.Labels[k] = v
-	}
-	return c.request("PUT", "/api/v1/wants/"+id, want, nil)
+// UpdateWantAnnotations sets these annotations on a want and leaves the rest
+// of it alone — where it stands (mywant.io/canvas-x, -y, -rotation, -length):
+// PATCH /api/v1/wants/{id}.
+func (c *Client) UpdateWantAnnotations(id string, annotations map[string]string) error {
+	return c.request("PATCH", "/api/v1/wants/"+id, map[string]any{"metadata": map[string]any{"annotations": annotations}}, nil)
 }
 
 // UpdateWantParam updates a single param on a want and leaves the rest of it

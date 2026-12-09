@@ -60,6 +60,7 @@ import { hostInsets } from '@/lib/nativeHost';
 import { WantImpact } from '@/components/impact/WantImpact';
 import { artOf } from '@/lib/art';
 import { THING_BACKGROUND_SCRIM } from '@/utils/thingBackground';
+import { useWantLabels, wantLabel } from '@/utils/wantLabels';
 
 // Persists iframe URLs across component remounts (canvas/list view switches)
 const _iframeUrlMap = new Map<string, string>();
@@ -442,7 +443,7 @@ export const WantCard: React.FC<WantCardProps> = ({
     wantType.includes('travel') ||
     hasChildren;
 
-  const labels = want.metadata?.labels || {};
+  const labels = useWantLabels(want);
   // User-defined constellations this want belongs to (folder chips on the card).
   const allGroups = useConstellationStore((s) => s.constellations);
   const wantGroupNames = React.useMemo(() => {
@@ -593,7 +594,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   });
 
   // For recipe-based target cards, track whether the current slide supports user-control.
-  const currentSlideIsControl = activeSlideWant?.metadata?.labels?.['user-control'] === 'true';
+  const currentSlideIsControl = wantLabel(activeSlideWant, 'user-control') === 'true';
 
   // The two things Enter/A can mean once the card itself has the keys, told
   // apart by timing the way a mouse tells a click from a double-click:
@@ -1085,7 +1086,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   // card's picture as a thing's photo is a thing card's: over the type's
   // colour, under a scrim that keeps the name and the icon readable. A web
   // want's own screenshot is its face and comes first.
-  const artUrl = isWebWantScreenshot ? undefined : artOf(want.metadata?.labels)?.split('#')[0];
+  const artUrl = isWebWantScreenshot ? undefined : artOf(want.metadata?.annotations)?.split('#')[0];
   const version = want.metadata?.version ?? 1;
 
   const isIdle = (want.status as string) === 'idle';

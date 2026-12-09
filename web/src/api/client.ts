@@ -630,15 +630,16 @@ class MyWantApiClient {
     // Where it lands: on my character, whichever path added it (see
     // cursorManCell.ts). A want that names its own cell (a drop on the board)
     // keeps it; a child sits inside its parent and a system want is not placed.
-    const placed = labels[CANVAS_LABEL_X] !== undefined || labels[CANVAS_LABEL_Y] !== undefined;
+    const annotations: Record<string, string> = { ...request.metadata.annotations };
+    const placed = annotations[CANVAS_LABEL_X] !== undefined || annotations[CANVAS_LABEL_Y] !== undefined;
     if (!placed && !request.metadata.ownerReferences?.length && !isSystemWant(request)) {
       const cell = knownCursorManCell() ?? await this.savedCursorManCell(ownerCharacterId);
       if (cell) {
-        labels[CANVAS_LABEL_X] = String(cell.x);
-        labels[CANVAS_LABEL_Y] = String(cell.y);
+        annotations[CANVAS_LABEL_X] = String(cell.x);
+        annotations[CANVAS_LABEL_Y] = String(cell.y);
       }
     }
-    const stamped = { ...request, metadata: { ...request.metadata, labels } };
+    const stamped = { ...request, metadata: { ...request.metadata, labels, annotations } };
     const response = await this.client.post<Want>('/api/v1/wants', stamped);
     return response.data;
   }
@@ -771,38 +772,24 @@ class MyWantApiClient {
   }
 
   /**
-   * Change the labels and params a patch names and leave the rest of the want
-   * alone — PATCH /api/v1/wants/{id}, a JSON merge patch (null removes a key).
-   * What a full PUT built from the store's copy could not promise: that state,
-   * status and the other fields the copy was stale on go untouched, and that
-   * two patches at once (a cluster drag) do not overwrite each other.
-   * A server older than PATCH (405) gets the read-modify-write PUT it replaced.
+   * Change the labels, annotations and params a patch names and leave the rest
+   * of the want alone — PATCH /api/v1/wants/{id}, a JSON merge patch (null
+   * removes a key). What a full PUT built from the store's copy could not
+   * promise: that state, status and the other fields the copy was stale on go
+   * untouched, and that two patches at once (a cluster drag) do not overwrite
+   * each other.
    */
   async patchWant(id: string, patch: WantPatch): Promise<Want> {
     const body: Record<string, unknown> = {};
-    if (patch.labels) body.metadata = { labels: patch.labels };
-    if (patch.params) body.spec = { params: patch.params };
-    try {
-      const response = await this.client.patch<Want>(`/api/v1/wants/${id}`, body);
-      return response.data;
-    } catch (error) {
-      if ((error as ApiError)?.status !== 405) throw error;
-      const cur = (await this.client.get<Want>(`/api/v1/wants/${id}`)).data;
-      const merged = <T,>(base: Record<string, T> | undefined, p: Record<string, T | null> | undefined) => {
-        const out: Record<string, T> = { ...(base ?? {}) };
-        for (const [k, v] of Object.entries(p ?? {})) {
-          if (v === null) delete out[k];
-          else out[k] = v as T;
-        }
-        return out;
+    if (patch.labels || patch.annotations) {
+      body.metadata = {
+        ...(patch.labels ? { labels: patch.labels } : {}),
+        ...(patch.annotations ? { annotations: patch.annotations } : {}),
       };
-      const response = await this.client.put<Want>(`/api/v1/wants/${id}`, {
-        ...cur,
-        metadata: { ...cur.metadata, labels: merged(cur.metadata?.labels, patch.labels) },
-        spec: { ...cur.spec, params: merged(cur.spec?.params as Record<string, unknown>, patch.params) },
-      });
-      return response.data;
     }
+    if (patch.params) body.spec = { params: patch.params };
+    const response = await this.client.patch<Want>(`/api/v1/wants/${id}`, body);
+    return response.data;
   }
 
   async updateWantOrder(

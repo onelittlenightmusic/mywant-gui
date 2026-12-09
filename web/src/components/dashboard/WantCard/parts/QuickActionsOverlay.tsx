@@ -71,14 +71,14 @@ export const QuickActionsOverlay: React.FC<QuickActionsOverlayProps> = ({
   // Only for a one-cell want on the board — a long one stays whole. Made whole
   // again only into a cell it has to itself: sharing it with small ones, it
   // would be bounced off to the nearest free cell.
-  const labels = want.metadata?.labels ?? {};
+  const labels = want.metadata?.annotations ?? {};
   const wantId = want.metadata?.id || want.id || '';
   const onBoard = labels[CANVAS_LABEL_X] !== undefined && labels[CANVAS_LABEL_Y] !== undefined;
   const oneCell = (parseInt(labels[CANVAS_LABEL_LENGTH] ?? '0', 10) || 0) === 0;
   const size = tileSizeOf(labels);
   const nextSize = nextTileSize(size);
   const sharesCell = useWantStore(st => st.wants.some(w => {
-    const l = w.metadata?.labels;
+    const l = w.metadata?.annotations;
     return (w.metadata?.id || w.id) !== wantId && l?.[CANVAS_LABEL_X] === labels[CANVAS_LABEL_X] && l?.[CANVAS_LABEL_Y] === labels[CANVAS_LABEL_Y];
   }));
   const blockedWhole = nextSize === 1 && sharesCell;
@@ -90,7 +90,7 @@ export const QuickActionsOverlay: React.FC<QuickActionsOverlayProps> = ({
       [CANVAS_LABEL_SIZE]: String(nextSize),
       ...offsetLabels({ x: snapOffset(off.x, nextSize), y: snapOffset(off.y, nextSize) }),
     };
-    const updated = await apiClient.patchWant(wantId, { labels: patch }).catch(() => null);
+    const updated = await apiClient.patchWant(wantId, { annotations: patch }).catch(() => null);
     if (updated) useWantStore.getState().patchWant(updated);
   };
 

@@ -10,6 +10,7 @@ import { Eye, Lightbulb, Zap, Plus } from 'lucide-react';
 import { Want } from '@/types/want';
 import { ChildRole } from './ChildMiniTile';
 import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
+import { wantLabel } from '@/utils/wantLabels';
 
 // ─── Role metadata (kept for CanvasChildOverlay icon/colour access) ───────────
 
@@ -121,13 +122,13 @@ const RoleTag: React.FC<RoleTagProps> = ({ role, compact }) => {
 
 export function shouldUseZoneLayout(childWants: Want[]): boolean {
   return childWants.some(w => {
-    const role = w.metadata?.labels?.['child-role'];
+    const role = wantLabel(w, 'child-role');
     return role === 'monitor' || role === 'thinker' || role === 'doer';
   });
 }
 
 export function getWantRole(want: Want): ChildRole {
-  const r = want.metadata?.labels?.['child-role'];
+  const r = wantLabel(want, 'child-role');
   if (r === 'monitor') return 'monitor';
   if (r === 'thinker') return 'thinker';
   if (r === 'doer') return 'doer';
