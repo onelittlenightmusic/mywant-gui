@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -235,6 +236,41 @@ func (c *Client) UpdateWantParam(id, key string, value any) error {
 	}
 	want.Spec.Params[key] = value
 	return c.request("PUT", "/api/v1/wants/"+id, want, nil)
+}
+
+// ChangeWantAs changes a want's params as a character: PATCH
+// /api/v1/wants/{id}?as=<character>. The change is theirs (their story), and a
+// character whose mind asks before it changes anything waits here for the
+// person's yes — refused (403) if they say no.
+func (c *Client) ChangeWantAs(id, as string, params map[string]any) error {
+	// As long as the server waits for that yes (15 minutes), and a little more.
+	waiting := *c
+	waiting.HTTPClient = &http.Client{Timeout: 16 * time.Minute}
+	return waiting.request("PATCH", "/api/v1/wants/"+id+"?as="+url.QueryEscape(as), map[string]any{"spec": map[string]any{"params": params}}, nil)
+}
+
+// ParamValue attempts to parse the string value as a number or bool,
+// falling back to string if neither matches.
+func ParamValue(s string) any {
+	// Try bool
+	if s == "true" {
+		return true
+	}
+	if s == "false" {
+		return false
+	}
+	// Try int
+	var i int64
+	if _, err := fmt.Sscanf(s, "%d", &i); err == nil && fmt.Sprintf("%d", i) == s {
+		return i
+	}
+	// Try float
+	var f float64
+	if _, err := fmt.Sscanf(s, "%f", &f); err == nil {
+		return f
+	}
+	// Default: string
+	return s
 }
 
 // isMethodNotAllowed: the server has no handler for that method (a 405) —
@@ -497,15 +533,46 @@ func (c *Client) GUIVersion() (*BuildInfo, error) {
 // found as the robot finds what it points to (the summon endpoint's `to`).
 // Where it went: the cell, and the name of what is there.
 func (c *Client) GoCharacter(characterID, to string) (x, y float64, name string, err error) {
-	var resp struct {
-		X  float64 `json:"x"`
-		Y  float64 `json:"y"`
-		To string  `json:"to"`
-	}
-	if err := c.request("POST", "/api/v1/characters/"+characterID+"/summon", map[string]any{"to": to}, &resp); err != nil {
+	w, err := c.GoCharacterSaying(characterID, to, "")
+	if err != nil {
 		return 0, 0, "", err
 	}
-	return resp.X, resp.Y, resp.To, nil
+	return w.X, w.Y, w.To, nil
+}
+
+// Walk is how a walk went: where it ended, the wants that heard what was said
+// on the way, and what was heard — the wants come near, and their answers.
+type Walk struct {
+	X         float64     `json:"x"`
+	Y         float64     `json:"y"`
+	To        string      `json:"to"`
+	Heard     []string    `json:"heard"`
+	Overheard []Overheard `json:"overheard"`
+}
+
+// Overheard is one thing a want was heard to say.
+type Overheard struct {
+	Want string `json:"want"`
+	Say  string `json:"say"`
+}
+
+// GoCharacterSaying is GoCharacter saying something all the way there (the
+// walk is a cell at a time either way): the wants passed near that the words
+// are about hear them and answer.
+func (c *Client) GoCharacterSaying(characterID, to, saying string) (*Walk, error) {
+	var resp Walk
+	body := map[string]any{"to": to}
+	if saying != "" {
+		body["saying"] = saying
+	}
+	// Walked a cell at a time, then the answers waited for: as long as that
+	// is (24s + 15s at most), longer than an answer.
+	walker := *c
+	walker.HTTPClient = &http.Client{Timeout: 2 * time.Minute}
+	if err := walker.request("POST", "/api/v1/characters/"+characterID+"/summon", body, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }
 
 // SummonCharacter moves a character to a cell through the server's own summon

@@ -108,7 +108,7 @@ Examples:
 		}
 
 		// 1. Update the want's parameter via API
-		if err := c.UpdateWantParam(wantID, paramKey, parseParamValue(paramValue)); err != nil {
+		if err := c.UpdateWantParam(wantID, paramKey, client.ParamValue(paramValue)); err != nil {
 			fmt.Printf("Error updating param: %v\n", err)
 			os.Exit(1)
 		}
@@ -146,30 +146,6 @@ func getCurrentSidebarWant(c *client.Client) (string, error) {
 	}
 	id, _ := state["sidebar_want_id"].(string)
 	return id, nil
-}
-
-// parseParamValue attempts to parse the string value as a number or bool,
-// falling back to string if neither matches.
-func parseParamValue(s string) any {
-	// Try bool
-	if s == "true" {
-		return true
-	}
-	if s == "false" {
-		return false
-	}
-	// Try int
-	var i int64
-	if _, err := fmt.Sscanf(s, "%d", &i); err == nil && fmt.Sprintf("%d", i) == s {
-		return i
-	}
-	// Try float
-	var f float64
-	if _, err := fmt.Sscanf(s, "%f", &f); err == nil {
-		return f
-	}
-	// Default: string
-	return s
 }
 
 func init() {
