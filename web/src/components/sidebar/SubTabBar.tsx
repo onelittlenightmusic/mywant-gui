@@ -1,7 +1,8 @@
 import React from 'react';
 import { classNames } from '@/utils/helpers';
 import { CONTROL_TAB, CONTROL_ICON_CLASS } from '@/design/controls';
-import { tabTrayClass, tabClass, tabIconClass, TAB_LABEL, TAB_HOST_ROOM } from '@/design/tabs';
+import { tabTrayClass, tabIconClass, TAB_LABEL, TAB_HOST_ROOM, GLASS_TAB_TRAY, glassTabClass, GLASS_TAB_CARD, GLASS_TAB_FACE } from '@/design/tabs';
+import { GlassLens } from '@liquid-glass';
 import { useHostTabs, iconName } from '@/lib/nativeHost';
 
 /**
@@ -15,7 +16,8 @@ import { useHostTabs, iconName } from '@/lib/nativeHost';
  *
  * Deliberately matches FormTabBar rather than replacing it: that one carries
  * badges and a fixed tab vocabulary for the want form, this one takes whatever
- * tabs it is handed. Same shape, different jobs.
+ * tabs it is handed. Same shape, different jobs. Its card is glass, as the
+ * sidebar's own tabs' is (SidebarTabBar, GlassLens).
  */
 export function SubTabBar<T extends string>({
   tabs,
@@ -35,13 +37,16 @@ export function SubTabBar<T extends string>({
   );
   if (hostBox) return <div ref={hostBox} aria-hidden className={TAB_HOST_ROOM} />;
   return (
-    <div className={tabTrayClass(!!isBottom)}>
+    <div role="tablist" data-glass-host className={classNames(tabTrayClass(!!isBottom), GLASS_TAB_TRAY)}>
+      <GlassLens value={active} orientation="horizontal" />
       {tabs.map(({ id, label, icon: Icon, hasData }) => {
         const isActive = active === id;
         return (
           <button
             key={id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(id)}
             title={label}
             aria-label={label}
@@ -52,18 +57,21 @@ export function SubTabBar<T extends string>({
             className={classNames(
               // Same floor as every other tab strip — see design/controls.ts.
               CONTROL_TAB,
-              tabClass(isActive),
+              glassTabClass(isActive),
               !hasData && !isActive && 'opacity-40',
             )}
           >
-            <div className="relative">
-              <Icon className={classNames(CONTROL_ICON_CLASS.md, 'flex-shrink-0', tabIconClass(isActive))} />
-              {hasData && !isActive && (
-                <span className="absolute -top-1 -right-1.5 w-1.5 h-1.5 rounded-full bg-blue-400 dark:bg-blue-500" />
-              )}
-            </div>
-            <span className={TAB_LABEL}>
-              {label}
+            {isActive && <span data-glass-highlight aria-hidden className={GLASS_TAB_CARD} />}
+            <span className={GLASS_TAB_FACE}>
+              <div className="relative">
+                <Icon className={classNames(CONTROL_ICON_CLASS.md, 'shrink-0', tabIconClass(isActive))} />
+                {hasData && !isActive && (
+                  <span className="absolute -top-1 -right-1.5 w-1.5 h-1.5 rounded-full bg-blue-400 dark:bg-blue-500" />
+                )}
+              </div>
+              <span className={TAB_LABEL}>
+                {label}
+              </span>
             </span>
           </button>
         );

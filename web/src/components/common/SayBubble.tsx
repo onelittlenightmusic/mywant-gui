@@ -7,9 +7,9 @@ export type BubbleTone = 'none' | 'murmur' | 'notify' | 'heard';
 
 const SURFACE: Record<BubbleTone, string> = {
   none: 'bg-white/35 dark:bg-white/5 outline-2 outline-dashed -outline-offset-2 outline-slate-400/60',
-  murmur: 'bg-white dark:bg-gray-800 shadow-sm',
-  notify: 'bg-blue-600 text-white shadow-sm',
-  heard: 'bg-white dark:bg-gray-800 shadow-sm',
+  murmur: 'bg-white dark:bg-gray-800 shadow-xs',
+  notify: 'bg-blue-600 text-white shadow-xs',
+  heard: 'bg-white dark:bg-gray-800 shadow-xs',
 };
 const TAIL: Record<BubbleTone, string> = {
   none: 'border-r-white/35 dark:border-r-white/5',
@@ -29,7 +29,7 @@ export const SayBubble: React.FC<{ tone: BubbleTone; children: React.ReactNode; 
   tone, children, className, title,
 }) => (
   <div title={title} className={classNames('relative flex-1 min-w-0 flex items-center gap-2 rounded-2xl pl-2 pr-1.5 py-1.5', SURFACE[tone], className)}>
-    <span aria-hidden className={classNames('absolute -left-[7px] top-1/2 -mt-[6px] w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px]', TAIL[tone])} />
+    <span aria-hidden className={classNames('absolute left-[-7px] top-1/2 mt-[-6px] w-0 h-0 border-y-[6px] border-y-transparent border-r-8', TAIL[tone])} />
     {children}
   </div>
 );

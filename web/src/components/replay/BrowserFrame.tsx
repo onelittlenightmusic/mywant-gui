@@ -43,7 +43,7 @@ export const BrowserFrame: React.FC<BrowserFrameProps> = ({
   }
 
   return (
-    <div className="mt-2 rounded overflow-hidden border border-gray-300 dark:border-gray-600 bg-black" style={{ height: '24rem' }}>
+    <div className="mt-2 rounded-sm overflow-hidden border border-gray-300 dark:border-gray-600 bg-black" style={{ height: '24rem' }}>
       <div className="flex items-center justify-between px-2 py-1 bg-gray-100 dark:bg-gray-800 border-b border-gray-300 dark:border-gray-600">
         <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-xs" title={iframeUrl}>
           {iframeUrl}

@@ -52,7 +52,7 @@ window.__mywant = {
     React.createElement(
       'div',
       { className: `h-full flex flex-col${className ? ` ${className}` : ''}`, style },
-      top != null && React.createElement('div', { className: 'flex-shrink-0' }, top as React.ReactNode),
+      top != null && React.createElement('div', { className: 'shrink-0' }, top as React.ReactNode),
       React.createElement(
         'div',
         {
@@ -60,7 +60,7 @@ window.__mywant = {
         },
         content,
       ),
-      bottom != null && React.createElement('div', { className: 'flex-shrink-0' }, bottom as React.ReactNode),
+      bottom != null && React.createElement('div', { className: 'shrink-0' }, bottom as React.ReactNode),
     ),
 }
 

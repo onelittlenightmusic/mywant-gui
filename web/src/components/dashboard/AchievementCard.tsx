@@ -71,7 +71,7 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
       actions={actions}
       iconBadgeColor={ink}
       icon={
-        <div className="flex flex-col items-center justify-center gap-0.5 w-full [&_svg]:!w-1/2 [&_svg]:!h-1/2">
+        <div className="flex flex-col items-center justify-center gap-0.5 w-full [&_svg]:w-1/2! [&_svg]:h-1/2!">
           <Medal style={{ color: ink, filter: iconEmbossFilter(!isDark) }} strokeWidth={1.75} />
           <span
             className="text-[8px] sm:text-[10px] font-semibold leading-none text-center max-w-full truncate"
@@ -84,11 +84,11 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
     >
       {/* One pill for the card's own state, matching ThingCard's count pill. */}
       {achievement.unlocksCapability && (
-        <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none">
+        <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none">
           {achievement.unlocked
             ? <Unlock className="w-2.5 h-2.5 text-emerald-500" />
             : <Lock className="w-2.5 h-2.5 text-gray-500 dark:text-gray-400" />}
-          <span className="text-[9px] sm:text-[10px] font-semibold leading-none text-gray-700 dark:text-gray-200 truncate max-w-[7rem]">
+          <span className="text-[9px] sm:text-[10px] font-semibold leading-none text-gray-700 dark:text-gray-200 truncate max-w-28">
             {achievement.unlocksCapability}
           </span>
         </div>

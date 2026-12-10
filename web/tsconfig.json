@@ -23,7 +23,9 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@liquid-glass": ["./vendor/liquid-glass/src/components/liquid-glass"],
+      "@liquid-glass/*": ["./vendor/liquid-glass/src/components/liquid-glass/*"]
     }
   },
   "include": ["src"],

@@ -50,12 +50,12 @@ export const ChildWantsBar: React.FC<ChildWantsBarProps> = ({
       style={{ maxHeight: '45%' }}
     >
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-gray-100 dark:border-gray-800 flex-shrink-0 bg-blue-50 dark:bg-blue-950/40">
-        <Layers className="h-4 w-4 text-blue-500 flex-shrink-0" />
+      <div className="flex items-center gap-2 px-4 py-2 border-b border-gray-100 dark:border-gray-800 shrink-0 bg-blue-50 dark:bg-blue-950/40">
+        <Layers className="h-4 w-4 text-blue-500 shrink-0" />
         <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 truncate max-w-[200px]">
           {parentName}
         </span>
-        <ChevronRight className="h-3 w-3 text-blue-400 flex-shrink-0" />
+        <ChevronRight className="h-3 w-3 text-blue-400 shrink-0" />
         <span className="text-xs text-blue-500 dark:text-blue-400">
           {childCount} {childCount === 1 ? 'child want' : 'child wants'}
         </span>

@@ -88,12 +88,12 @@ export const LogHistory: React.FC<LogHistoryProps> = ({ className = '' }) => {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"><Activity className="h-6 w-6 flex-shrink-0 text-emerald-500" />API Logs</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"><Activity className="h-6 w-6 shrink-0 text-emerald-500" />API Logs</h2>
           <p className="text-gray-600 dark:text-gray-300 mt-1">
             View API operations (POST, PUT, DELETE)
           </p>
         </div>
-        <div className="flex space-x-2 flex-shrink-0">
+        <div className="flex space-x-2 shrink-0">
           <button
             onClick={handleRefresh}
             disabled={loading}
@@ -160,7 +160,7 @@ export const LogHistory: React.FC<LogHistoryProps> = ({ className = '' }) => {
                 {/* Log header */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-start space-x-3 flex-1 min-w-0">
-                    <Icon className="h-5 w-5 mt-0.5 flex-shrink-0" />
+                    <Icon className="h-5 w-5 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center space-x-2 flex-wrap gap-2">
                         <span className={classNames(
@@ -196,10 +196,10 @@ export const LogHistory: React.FC<LogHistoryProps> = ({ className = '' }) => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center space-x-2 ml-4 flex-shrink-0">
+                  <div className="flex items-center space-x-2 ml-4 shrink-0">
                     <button
                       onClick={() => toggleExpand(log.timestamp, index)}
-                      className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded"
+                      className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded-sm"
                       title="View details"
                     >
                       <Eye className="h-4 w-4" />
@@ -242,13 +242,13 @@ export const LogHistory: React.FC<LogHistoryProps> = ({ className = '' }) => {
                     {log.details && (
                       <div className="mt-4 min-w-0">
                         <span className="font-medium text-gray-700 dark:text-gray-200">Details:</span>
-                        <p className="mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-sm break-words">{log.details}</p>
+                        <p className="mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded-sm text-sm wrap-break-word">{log.details}</p>
                       </div>
                     )}
                     {log.errorMsg && (
                       <div className="mt-4 min-w-0">
                         <span className="font-medium text-gray-700 dark:text-gray-200">Error Message:</span>
-                        <p className="mt-1 p-2 bg-red-100 dark:bg-red-900/20 rounded text-sm text-red-800 dark:text-red-300 break-words">{log.errorMsg}</p>
+                        <p className="mt-1 p-2 bg-red-100 dark:bg-red-900/20 rounded-sm text-sm text-red-800 dark:text-red-300 wrap-break-word">{log.errorMsg}</p>
                       </div>
                     )}
                   </div>

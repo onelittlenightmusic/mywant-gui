@@ -15,7 +15,7 @@ export const HEADER_TRAY =
 /** Every button in the tray: a card's shape, whatever it is filled with. */
 export const HEADER_CELL =
   'flex flex-col items-center justify-center gap-0.5 min-w-[40px] sm:min-w-[52px] px-1 sm:px-3 h-full rounded-xl ' +
-  'shadow-[1px_2px_4px_rgba(15,23,42,0.16)] transition-all duration-150 focus:outline-none';
+  'shadow-[1px_2px_4px_rgba(15,23,42,0.16)] transition-all duration-150 focus:outline-hidden';
 
 /** An unlit button: the card's own ground, in the words' colour. */
 export const HEADER_CELL_UNLIT = 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700';

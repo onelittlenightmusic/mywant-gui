@@ -68,7 +68,7 @@ export const TimerClockFace: React.FC<TimerClockFaceProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex items-start gap-2">
-        <svg width="140" height="140" viewBox="0 0 140 140" className="flex-shrink-0">
+        <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0">
           <circle cx={CX} cy={CY} r={R_FACE} fill="none" stroke="#e5e7eb" strokeWidth="1.5" />
           {(clockMode === 'hour' ? HOUR_RING : MINUTE_RING).map((val, idx) => {
             const tickPos  = clockPos(idx, 12, R_AT_TICK);
@@ -118,13 +118,13 @@ export const TimerClockFace: React.FC<TimerClockFaceProps> = ({
               {`${String(displayH12).padStart(2, '0')}:${String(atMin).padStart(2, '0')}`}
             </span>
           </div>
-          <div className="flex gap-0.5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded" {...sp}>
+          <div className="flex gap-0.5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded-sm" {...sp}>
             {(['hour', 'minute'] as ClockMode[]).map((cm) => (
               <button key={cm} type="button"
                 onClick={(e) => { stop(e); setClockMode(cm); }}
                 className={`flex-1 text-[10px] font-mono py-0.5 rounded transition-all ${
                   clockMode === cm
-                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                 }`}
               >
@@ -132,13 +132,13 @@ export const TimerClockFace: React.FC<TimerClockFaceProps> = ({
               </button>
             ))}
           </div>
-          <div className="flex gap-0.5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded" {...sp}>
+          <div className="flex gap-0.5 p-0.5 bg-gray-100 dark:bg-gray-800 rounded-sm" {...sp}>
             {(['AM', 'PM'] as const).map((ampm) => (
               <button key={ampm} type="button"
                 onClick={(e) => { stop(e); handleAmPmToggle(ampm === 'PM'); }}
                 className={`flex-1 text-[10px] font-mono py-0.5 rounded transition-all ${
                   (ampm === 'PM') === isPM
-                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                 }`}
               >

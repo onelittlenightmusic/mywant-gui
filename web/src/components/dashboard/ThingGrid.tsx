@@ -139,7 +139,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
   }
 
   const selectClass =
-    'px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500';
+    'px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500';
 
   const ghostRecord = reorder.ghost ? filtered.find((r) => r.id === reorder.ghost?.id) : undefined;
 
@@ -215,7 +215,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
               style={{ left: reorder.indicator.left, top: reorder.indicator.top, height: reorder.indicator.height, width: reorder.indicator.width, backgroundColor: `${reorder.indicator.color}99` }}
             >
               <div
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center p-1 shadow"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center p-1 shadow-sm"
                 style={{ backgroundColor: `${reorder.indicator.color}cc` }}
               >
                 <Plus size={14} className="text-white" />
@@ -243,7 +243,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
             renderContent={() => (
               <div className="flex items-center gap-2">
                 <span
-                  className="flex items-center justify-center w-6 h-6 rounded-full flex-shrink-0"
+                  className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"
                   style={{ backgroundColor: `${ghostRecord.color}30`, boxShadow: `0 0 0 1.5px ${ghostRecord.color}55` }}
                 >
                   <Icon className="w-3.5 h-3.5" style={{ color: ghostRecord.color }} />

@@ -507,12 +507,12 @@ export const EntityCard: React.FC<EntityCardProps> = ({
           // Wide: room for a row, and the content keeps its own size. Square:
           // one glyph, scaled to 60% of the badge.
           wideBadge
-            ? 'w-[54%] max-w-[15rem] h-[62%] max-h-[5.5rem] px-1.5'
-            : 'w-[46%] aspect-square max-w-[7rem] [&_svg]:w-[60%] [&_svg]:h-[60%]',
+            ? 'w-[54%] max-w-60 h-[62%] max-h-22 px-1.5'
+            : 'w-[46%] aspect-square max-w-28 [&_svg]:w-[60%] [&_svg]:h-[60%]',
           // A bookmark has no rounded corners to speak of; the clip supplies
           // the shape instead.
-          badgeShape === 'bookmark' && '!rounded-none',
-          badgeShape === 'thing' && '!rounded-full',
+          badgeShape === 'bookmark' && 'rounded-none!',
+          badgeShape === 'thing' && 'rounded-full!',
           // A thing's glyph is not scaled down to sit inside a badge: the badge
           // is the small part. See below.
           // Bigger than the 60% a badge glyph gets, because a thing's glyph is
@@ -520,7 +520,7 @@ export const EntityCard: React.FC<EntityCardProps> = ({
           // reaches into the title. At 86% it did: the title is centred in what
           // is left of the card, so a long one grows back towards the badge and
           // the two met.
-          badgeShape === 'thing' && '[&_svg]:!w-[72%] [&_svg]:!h-[72%]',
+          badgeShape === 'thing' && '[&_svg]:w-[72%]! [&_svg]:h-[72%]!',
         )}
         style={{
           ...(iconBadgeBackground && badgeShape !== 'thing'
@@ -632,7 +632,7 @@ export const EntityCard: React.FC<EntityCardProps> = ({
             <span className="truncate">{title}</span>
           </h3>
           {badges && (
-            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">{badges}</div>
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">{badges}</div>
           )}
         </div>
       </div>

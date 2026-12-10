@@ -25,8 +25,8 @@ export const NoticeToast: React.FC = () => {
       role="status"
       // A card like the panels' fields, lifted a little higher than they are.
       className={classNames(
-        'fixed bottom-6 left-1/2 -translate-x-1/2 z-[9000] max-w-[90vw] px-4 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-200',
-        FIELD_CARD_SURFACE, '!shadow-[4px_6px_16px_rgba(15,23,42,0.22)]',
+        'fixed bottom-6 left-1/2 -translate-x-1/2 z-9000 max-w-[90vw] px-4 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-200',
+        FIELD_CARD_SURFACE, 'shadow-[4px_6px_16px_rgba(15,23,42,0.22)]!',
       )}
     >
       {message}

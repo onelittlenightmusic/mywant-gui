@@ -65,7 +65,7 @@ const components = {
   h6: heading('text-[1em]'),
 
   p: ({ children }: { children?: React.ReactNode }) => (
-    <p className="my-1 first:mt-0 last:mb-0 break-words">{children}</p>
+    <p className="my-1 first:mt-0 last:mb-0 wrap-break-word">{children}</p>
   ),
 
   ul: ({ children }: { children?: React.ReactNode }) => (
@@ -75,13 +75,13 @@ const components = {
     <ol className="my-1 pl-4 list-decimal space-y-0.5">{children}</ol>
   ),
   li: ({ children }: { children?: React.ReactNode }) => (
-    <li className="break-words">{children}</li>
+    <li className="wrap-break-word">{children}</li>
   ),
 
   // Inline code. Fenced blocks reach here too, but wrapped in <pre>, which
   // resets these styles via the arbitrary-variant selectors below.
   code: ({ children }: { children?: React.ReactNode }) => (
-    <code className="text-[0.9em] font-mono px-1 py-0.5 rounded bg-gray-200/70 dark:bg-gray-700/70">
+    <code className="text-[0.9em] font-mono px-1 py-0.5 rounded-sm bg-gray-200/70 dark:bg-gray-700/70">
       {children}
     </code>
   ),
@@ -132,7 +132,7 @@ const components = {
   ),
 
   img: ({ src, alt }: { src?: string; alt?: string }) => (
-    <img src={src} alt={alt} className="max-w-full h-auto rounded my-1" />
+    <img src={src} alt={alt} className="max-w-full h-auto rounded-sm my-1" />
   ),
 };
 

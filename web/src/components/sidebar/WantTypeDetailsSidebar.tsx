@@ -98,7 +98,7 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
             reach; embedding it keeps its actions available. `selected` is
             required or EntityCard closes the long-press overlay at once. */}
         {/* order-first for the same reason as the tab body below it. */}
-        <div className={classNames('flex-shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
+        <div className={classNames('shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
           {/* The card takes the list shape; the sidebar holds the full
               definition, so the few fields it needs are read off it. */}
           <WantTypeCard
@@ -180,7 +180,7 @@ const OverviewTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) =
       <TabSection title="Related Types">
         <div className="flex flex-wrap gap-2">
           {wantType.relatedTypes.map((type) => (
-            <div key={type} className="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
+            <div key={type} className="px-2.5 py-1 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
               {type}
             </div>
           ))}
@@ -218,7 +218,7 @@ const ParametersTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType })
                 </div>
               )}
               {param.validation && (
-                <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-700/50 rounded border border-gray-200 dark:border-gray-600">
+                <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-700/50 rounded-sm border border-gray-200 dark:border-gray-600">
                   <span className="text-gray-600 dark:text-gray-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider">Validation Rules:</span>
                   <div className="mt-1 space-y-1">
                     {param.validation.min !== undefined && (
@@ -350,7 +350,7 @@ const ConnectivityTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType 
               <span className="text-gray-600 dark:text-gray-400">Providers (Input Connections):</span>
               <div className="mt-2 space-y-2">
                 {wantType.require.providers.map((provider) => (
-                  <div key={provider.name} className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-100 dark:border-blue-800/50">
+                  <div key={provider.name} className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-sm border border-blue-100 dark:border-blue-800/50">
                     <div className="font-semibold text-blue-900 dark:text-blue-300">{provider.name}</div>
                     <div className="text-[10px] sm:text-xs text-blue-700 dark:text-blue-400 font-mono mt-0.5">{provider.type}</div>
                     {provider.description && (
@@ -371,7 +371,7 @@ const ConnectivityTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType 
               <span className="text-gray-600 dark:text-gray-400">Users (Output Connections):</span>
               <div className="mt-2 space-y-2">
                 {wantType.require.users.map((user) => (
-                  <div key={user.name} className="p-2.5 bg-green-50 dark:bg-green-900/20 rounded border border-green-100 dark:border-green-800/50">
+                  <div key={user.name} className="p-2.5 bg-green-50 dark:bg-green-900/20 rounded-sm border border-green-100 dark:border-green-800/50">
                     <div className="font-semibold text-green-900 dark:text-green-300">{user.name}</div>
                     <div className="text-[10px] sm:text-xs text-green-700 dark:text-green-400 font-mono mt-0.5">{user.type}</div>
                     {user.description && (
@@ -394,7 +394,7 @@ const ConnectivityTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType 
       {wantType.connectivity?.inputs && wantType.connectivity.inputs.length > 0 ? (
         <div className="space-y-2 sm:space-y-3">
           {wantType.connectivity.inputs.map((input) => (
-            <div key={input.name} className="p-2.5 bg-blue-50 dark:bg-blue-900/10 rounded border border-blue-100/50 dark:border-blue-900/30">
+            <div key={input.name} className="p-2.5 bg-blue-50 dark:bg-blue-900/10 rounded-sm border border-blue-100/50 dark:border-blue-900/30">
               <div className="font-semibold text-blue-900 dark:text-blue-300 text-xs sm:text-sm">{input.name}</div>
               <div className="text-[10px] sm:text-xs text-blue-700 dark:text-blue-400 font-mono">{input.type}</div>
               {input.description && (
@@ -412,7 +412,7 @@ const ConnectivityTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType 
       {wantType.connectivity?.outputs && wantType.connectivity.outputs.length > 0 ? (
         <div className="space-y-2 sm:space-y-3">
           {wantType.connectivity.outputs.map((output) => (
-            <div key={output.name} className="p-2.5 bg-green-50 dark:bg-green-900/10 rounded border border-green-100/50 dark:border-green-900/30">
+            <div key={output.name} className="p-2.5 bg-green-50 dark:bg-green-900/10 rounded-sm border border-green-100/50 dark:border-green-900/30">
               <div className="font-semibold text-green-900 dark:text-green-300 text-xs sm:text-sm">{output.name}</div>
               <div className="text-[10px] sm:text-xs text-green-700 dark:text-green-400 font-mono">{output.type}</div>
               {output.description && (
@@ -446,7 +446,7 @@ const AgentsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) => 
                 </div>
               )}
               {agent.example && (
-                <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-700/50 rounded border border-gray-200 dark:border-gray-600">
+                <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-700/50 rounded-sm border border-gray-200 dark:border-gray-600">
                   <span className="text-gray-600 dark:text-gray-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider">Example:</span>
                   <p className="mt-1 text-[10px] sm:text-xs text-gray-700 dark:text-gray-300 font-mono break-all">{agent.example}</p>
                 </div>
@@ -479,7 +479,7 @@ const ExamplesTab: React.FC<{
               <div>
                 <span className="text-gray-600 dark:text-gray-400 font-medium">Want Configuration:</span>
                 <div className="mt-1.5 relative group">
-                  <pre className="text-[10px] sm:text-xs bg-gray-100 dark:bg-gray-900 p-2.5 rounded border border-gray-200 dark:border-gray-700 overflow-x-auto font-mono text-gray-800 dark:text-gray-200 max-h-48">
+                  <pre className="text-[10px] sm:text-xs bg-gray-100 dark:bg-gray-900 p-2.5 rounded-sm border border-gray-200 dark:border-gray-700 overflow-x-auto font-mono text-gray-800 dark:text-gray-200 max-h-48">
                     {JSON.stringify(example.want, null, 2)}
                   </pre>
                 </div>
@@ -498,7 +498,7 @@ const ExamplesTab: React.FC<{
                     onClick={() => onDeployExample(example)}
                     disabled={deployingExample === example.name}
                     className={classNames(
-                      'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all shadow-sm',
+                      'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all shadow-xs',
                       deployingExample === example.name
                         ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-wait'
                         : 'bg-blue-600 text-white hover:bg-blue-700 active:scale-95'
@@ -536,7 +536,7 @@ const ConstraintsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }
               </div>
               <div className="mt-2">
                 <span className="text-gray-600 dark:text-gray-400 font-medium">Validation:</span>
-                <pre className="mt-1 text-[10px] sm:text-xs bg-gray-100 dark:bg-gray-900 p-2 rounded border border-gray-200 dark:border-gray-700 font-mono text-pink-600 dark:text-pink-400 overflow-x-auto">
+                <pre className="mt-1 text-[10px] sm:text-xs bg-gray-100 dark:bg-gray-900 p-2 rounded-sm border border-gray-200 dark:border-gray-700 font-mono text-pink-600 dark:text-pink-400 overflow-x-auto">
                   {constraint.validation}
                 </pre>
               </div>

@@ -151,7 +151,7 @@ export const CommitInput = React.forwardRef<CommitInputHandle, CommitInputProps>
   // Not restyled while a word is composed (see `composing`).
   const looksChanged = hasChanges && !composing.current;
   const sharedClassName = classNames(
-    'w-full px-2 py-1 sm:px-3 sm:py-2 border rounded sm:rounded-md focus:outline-none focus:ring-2 transition-colors text-xs sm:text-sm',
+    'w-full px-2 py-1 sm:px-3 sm:py-2 border rounded-sm sm:rounded-md focus:outline-hidden focus:ring-2 transition-colors text-xs sm:text-sm',
     looksChanged
       ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-400 dark:border-yellow-600 focus:ring-yellow-400 text-gray-900 dark:text-gray-100'
       : transparent
@@ -174,7 +174,7 @@ export const CommitInput = React.forwardRef<CommitInputHandle, CommitInputProps>
           placeholder={props.placeholder}
           disabled={props.disabled}
           rows={2}
-          className={classNames(sharedClassName, 'resize-y min-h-[2.5rem]')}
+          className={classNames(sharedClassName, 'resize-y min-h-10')}
         />
       ) : (
         <input
@@ -190,7 +190,7 @@ export const CommitInput = React.forwardRef<CommitInputHandle, CommitInputProps>
         />
       )}
       {looksChanged && (
-        <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded shadow-sm border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
+        <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-sm shadow-xs border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
           {hint ?? (multiline ? 'Enter to commit / Shift+Enter for newline' : 'Enter to commit')}
         </div>
       )}

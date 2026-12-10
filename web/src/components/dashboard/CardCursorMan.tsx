@@ -29,7 +29,7 @@ export const CardCursorMan: React.FC<CardCursorManProps> = ({ visible }) => {
       // sits beside the CursorMan on the canvas. Only the focused card renders
       // one, so a document-wide lookup finds exactly the right character.
       data-card-cursorman="true"
-      className="absolute z-[100] pointer-events-none flex flex-col items-center"
+      className="absolute z-100 pointer-events-none flex flex-col items-center"
       style={{ top: '-10px', left: '10px', filter: `drop-shadow(0 4px 12px ${shadowColor})` }}
     >
       <CursorManIcon size={Math.round(42 * MY_CHARACTER_SCALE)} />

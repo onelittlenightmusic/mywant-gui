@@ -60,7 +60,7 @@ interface OverlayActionGridProps {
    * CSS classes for the outermost wrapper div.
    * Default: 'absolute inset-0 z-40 rounded-[inherit] overflow-hidden'
    * (matches want-card QuickActionsOverlay placement).
-   * Use 'absolute inset-0 z-20 rounded-sm overflow-hidden' for small inventory slots.
+   * Use 'absolute inset-0 z-20 rounded-xs overflow-hidden' for small inventory slots.
    */
   className?: string;
   /**

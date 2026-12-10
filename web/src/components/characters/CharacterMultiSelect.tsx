@@ -56,13 +56,13 @@ export const CharacterMultiSelect: React.FC<CharacterMultiSelectProps> = ({
             style={selected ? { borderColor: c.color, color: c.color } : undefined}
           >
             <span
-              className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] flex-shrink-0"
+              className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0"
               style={{ backgroundColor: c.color + '33', border: `1px solid ${c.color}` }}
             >
               <CharacterFace character={c} />
             </span>
             <span className="truncate max-w-[80px]">{c.name}</span>
-            {selected && <Check className="w-2.5 h-2.5 flex-shrink-0" />}
+            {selected && <Check className="w-2.5 h-2.5 shrink-0" />}
           </button>
         );
       })}

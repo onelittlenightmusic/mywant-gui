@@ -199,7 +199,7 @@ export const ChildWantCard: React.FC<ChildWantCardProps> = ({
         onTouchMove={longPress.onTouchMove}
         onTouchEnd={longPress.onTouchEnd}
         className={classNames(
-          `relative overflow-hidden rounded-md border hover:shadow-sm transition-all duration-300 cursor-pointer select-none ${CARD_FOCUS_BASE} min-h-[7rem]`,
+          `relative overflow-hidden rounded-md border hover:shadow-xs transition-all duration-300 cursor-pointer select-none ${CARD_FOCUS_BASE} min-h-28`,
           `${CARD_BORDER_BASE} hover:border-gray-300`,
           (isDragOverWant || isDragOver) && !isBeingProcessed && 'border-blue-600 border-2 bg-blue-100 dark:bg-blue-900/30',
           isHighlighted && styles.highlighted,

@@ -52,7 +52,7 @@ export function focusGlowVars(color: string, _isDark: boolean): React.CSSPropert
 
 /** 共通のフォーカス/ボーダースタイル。全カード（Want / WantType / Recipe）で統一して使用する */
 export const CARD_BORDER_BASE = 'border-gray-200 dark:border-gray-700';
-export const CARD_FOCUS_BASE = 'focus:outline-none';
+export const CARD_FOCUS_BASE = 'focus:outline-hidden';
 
 /**
  * グローバルの `.card` から地の色（bg-white / dark:bg-gray-800）だけ除いたもの。
@@ -63,23 +63,23 @@ export const CARD_FOCUS_BASE = 'focus:outline-none';
  * サイドバーのパネル等が引き続き使用する）。
  */
 export const CARD_SHELL_BASE =
-  'rounded-lg shadow-sm border overflow-hidden';
+  'rounded-lg shadow-xs border overflow-hidden';
 
 /**
  * 一覧のグリッドに置く want カードの高さ（表示設定 card_height ごと）。
  * 一覧の先頭の並び順カード（ListOrderCard）も同じ高さで並ぶ。
  */
 export const GRID_CARD_HEIGHT = {
-  sm: 'h-[6rem] sm:h-[10rem]',
-  md: 'h-[9rem] sm:h-[15rem]',
-  lg: 'h-[18rem] sm:h-[30rem]',
+  sm: 'h-24 sm:h-40',
+  md: 'h-36 sm:h-60',
+  lg: 'h-72 sm:h-120',
 } as const;
 
 /**
  * EntityCard（thing・world・device などのカード）の高さ。表示設定に従わず
  * 固定で、thing 一覧の並び順カードもこれに揃える。
  */
-export const ENTITY_CARD_HEIGHT = 'min-h-[6rem] sm:min-h-[10rem]';
+export const ENTITY_CARD_HEIGHT = 'min-h-24 sm:min-h-40';
 
 /**
  * card_opacity レイヤの中に敷く、カード自身の地の色。

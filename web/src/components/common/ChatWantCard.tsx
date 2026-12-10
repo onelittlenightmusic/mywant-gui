@@ -67,21 +67,21 @@ export const ChatWantCard: React.FC<{ card: ChatCardRef; compact?: boolean }> = 
     >
       <span className="flex items-center gap-1.5 min-w-0">
         {isThing
-          ? <Circle className="w-3.5 h-3.5 flex-shrink-0 text-gray-500" />
-          : <Layers className="w-3.5 h-3.5 flex-shrink-0 text-gray-500" />}
+          ? <Circle className="w-3.5 h-3.5 shrink-0 text-gray-500" />
+          : <Layers className="w-3.5 h-3.5 shrink-0 text-gray-500" />}
         <span className="text-xs font-semibold truncate text-gray-900 dark:text-gray-100">{name}</span>
         <span className="flex-1" />
         {status && (
           <span
-            className="text-[10px] font-semibold px-1.5 rounded-full flex-shrink-0"
+            className="text-[10px] font-semibold px-1.5 rounded-full shrink-0"
             style={{ color, backgroundColor: `${color}22` }}
           >
             {status}
           </span>
         )}
         {!isThing && archived
-          ? <Archive className="w-3 h-3 flex-shrink-0 text-gray-400" />
-          : <Crosshair className="w-3 h-3 flex-shrink-0 text-gray-400" />}
+          ? <Archive className="w-3 h-3 shrink-0 text-gray-400" />
+          : <Crosshair className="w-3 h-3 shrink-0 text-gray-400" />}
       </span>
       {!compact && card.type && (
         <span className="block text-[10px] text-gray-500 dark:text-gray-400 truncate">{card.type}</span>

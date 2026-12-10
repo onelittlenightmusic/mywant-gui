@@ -3,7 +3,7 @@ import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
 
 const TitleBar: React.FC<{ stageId: string; position: 'top' | 'bottom' }> = ({ stageId, position }) => (
-  <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1"
+  <div className="shrink-0 flex items-center gap-1.5 px-3 py-1"
     style={{
       background: '#161b22',
       [position === 'top' ? 'borderBottom' : 'borderTop']: '1px solid #30363d',

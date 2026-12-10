@@ -12,7 +12,7 @@ export const usePolling = (
 ) => {
   const { interval, enabled = true, immediate = false } = options;
   const callbackRef = useRef(callback);
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const intervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   // Update callback ref when callback changes
   useEffect(() => {

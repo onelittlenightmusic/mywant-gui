@@ -63,7 +63,7 @@ function DashboardPage() {
 function WarmPanelCover() {
   const { search } = useLocation();
   if (!nativePanelPage || new URLSearchParams(search).get('__panel') !== '__warm') return null;
-  return <div aria-hidden className="fixed inset-0 z-[2147483000] bg-white dark:bg-gray-950" />;
+  return <div aria-hidden className="fixed inset-0 z-2147483000 bg-white dark:bg-gray-950" />;
 }
 
 function DeviceManager() {

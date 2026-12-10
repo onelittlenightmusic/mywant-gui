@@ -150,7 +150,7 @@ export const MarkButton: React.FC<{ mark: Mark; size?: number; className?: strin
     <button
       {...shared}
       className={classNames(
-        'flex items-center justify-center gap-0.5 rounded-full shadow transition-colors text-white',
+        'flex items-center justify-center gap-0.5 rounded-full shadow-sm transition-colors text-white',
         via ? style.bg : 'bg-gray-500',
         // A pill when it carries two marks, a circle when it carries one.
         mark.kind === 'want' && via ? 'px-1' : '',
@@ -163,7 +163,7 @@ export const MarkButton: React.FC<{ mark: Mark; size?: number; className?: strin
       {mark.kind === 'want' && (
         wantType
           ? <WantIcon typeName={wantType} category={category} iconFont={iconFont} size={Math.round(size * 0.62)} isLight={false} />
-          : <span className="text-[9px] font-bold px-0.5 max-w-[4rem] truncate">{mark.name}</span>
+          : <span className="text-[9px] font-bold px-0.5 max-w-16 truncate">{mark.name}</span>
       )}
     </button>
   );

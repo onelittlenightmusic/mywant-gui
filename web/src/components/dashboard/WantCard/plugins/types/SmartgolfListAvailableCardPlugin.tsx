@@ -111,7 +111,7 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
           {day.rows.map((row, i) => (
             <div key={row.time} className="flex gap-2">
               {/* The time, on the line running down. */}
-              <div className="w-10 flex-shrink-0 flex flex-col items-center">
+              <div className="w-10 shrink-0 flex flex-col items-center">
                 <span className="tabular-nums font-bold text-gray-800 dark:text-gray-200 leading-6">{row.time}</span>
                 {i < day.rows.length - 1 && <span className="flex-1 w-0.5 bg-gray-400/40" />}
               </div>

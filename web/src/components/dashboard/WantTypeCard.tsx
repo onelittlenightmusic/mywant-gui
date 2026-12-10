@@ -89,7 +89,7 @@ export const WantTypeCard: React.FC<WantTypeCardProps> = ({
         ),
       }}
       icon={<CatIcon style={SOLID_ICON_STYLE} />}
-      titleIcon={<Zap className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-yellow-500" />}
+      titleIcon={<Zap className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0 text-yellow-500" />}
       className={className}
       badges={
         <>

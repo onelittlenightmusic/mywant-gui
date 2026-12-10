@@ -38,8 +38,8 @@ export const PanelCloseButton: React.FC<{
     title="Close"
     className={classNames(
       CONTROL.md,
-      'min-w-[44px] flex items-center justify-center rounded-lg flex-shrink-0',
-      'text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none',
+      'min-w-[44px] flex items-center justify-center rounded-lg shrink-0',
+      'text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-hidden',
       className,
     )}
   >

@@ -58,7 +58,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       actions={actions}
       iconBadgeColor={character.color}
       icon={<span className="text-4xl sm:text-5xl leading-none select-none"><CharacterFace character={character} /></span>}
-      titleIcon={<User className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0" style={{ color: character.color }} />}
+      titleIcon={<User className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0" style={{ color: character.color }} />}
       badges={
         <>
           {character.assignedDeviceIds.length > 0 && (
@@ -67,7 +67,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             </span>
           )}
           {isMyCursor && (
-            <MousePointer2 className="w-3 h-3 text-amber-500 flex-shrink-0" />
+            <MousePointer2 className="w-3 h-3 text-amber-500 shrink-0" />
           )}
         </>
       }
@@ -77,7 +77,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           bar that only appeared on focus. */}
       {(isMyCursor || character.assignedDeviceIds.length > 0) && (
         <div
-          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none"
+          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none"
           title={isMyCursor ? 'My CursorMan' : undefined}
         >
           {isMyCursor && <MousePointer2 className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />}

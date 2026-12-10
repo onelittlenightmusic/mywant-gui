@@ -100,7 +100,7 @@ const ExpandedCodeView: React.FC<{
   return (
     <div className={`flex flex-col h-full w-full min-h-0 overflow-hidden rounded-xl ${S.container}`}>
       {/* Toolbar */}
-      <div className={`flex items-center justify-between px-4 py-2 flex-shrink-0 ${S.codeToolbar}`}>
+      <div className={`flex items-center justify-between px-4 py-2 shrink-0 ${S.codeToolbar}`}>
         <div className="flex items-center gap-2">
           <span className={`text-[0.65em] font-mono ${S.codeToolbarLabel} uppercase tracking-widest`}>
             {language === 'json' ? 'JSON' : 'TEXT'}
@@ -125,7 +125,7 @@ const ExpandedCodeView: React.FC<{
           {/* Line numbers */}
           {showLineNums && (
             <div
-              className={`select-none flex-shrink-0 text-right pr-3 pt-3 pb-3 pl-3 font-mono text-[0.8em] leading-5 ${S.codeLineNums}`}
+              className={`select-none shrink-0 text-right pr-3 pt-3 pb-3 pl-3 font-mono text-[0.8em] leading-5 ${S.codeLineNums}`}
               aria-hidden="true"
             >
               {Array.from({ length: lineCount }, (_, i) => (
@@ -273,7 +273,7 @@ const FinalResultDisplay: React.FC<{
       <div ref={containerRef} className="wc-result">
         <div className="wc-url">
           {/* QR code — sizing driven by ResizeObserver, position driven by CSS */}
-          <div className="wc-qr flex-shrink-0 bg-white rounded p-0.5 shadow-sm">
+          <div className="wc-qr shrink-0 bg-white rounded-sm p-0.5 shadow-xs">
             <QRCodeSVG value={url} size={qrSize} level="M" />
           </div>
 
@@ -324,7 +324,7 @@ const FinalResultDisplay: React.FC<{
           <button onClick={onView} className={labelClass}>
             [{data.length} items]{isExpanded ? '' : ' — view all'}
           </button>
-          <button onClick={onCopy} className="p-0.5 rounded text-slate-400 dark:text-slate-300" title="Copy to clipboard">
+          <button onClick={onCopy} className="p-0.5 rounded-sm text-slate-400 dark:text-slate-300" title="Copy to clipboard">
             {copied ? <Check className={iconSize} /> : <Copy className={iconSize} />}
           </button>
         </div>
@@ -358,7 +358,7 @@ const FinalResultDisplay: React.FC<{
           <button onClick={onView} className={labelClass}>
             {'{'}&#8203;{fieldCount} fields{'}'}
           </button>
-          <button onClick={onCopy} className="p-0.5 rounded text-slate-400 dark:text-slate-300" title="Copy to clipboard">
+          <button onClick={onCopy} className="p-0.5 rounded-sm text-slate-400 dark:text-slate-300" title="Copy to clipboard">
             {copied ? <Check className={iconSize} /> : <Copy className={iconSize} />}
           </button>
         </div>
@@ -388,7 +388,7 @@ const FinalResultDisplay: React.FC<{
         <span className="truncate">{truncateText(fullText, truncateLimit)}</span>
       </button>
       <button onClick={onCopy}
-        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 dark:text-slate-300"
+        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded-sm text-slate-400 dark:text-slate-300"
         title="Copy to clipboard">
         {copied ? <Check className={iconSize} /> : <Copy className={iconSize} />}
       </button>
@@ -584,7 +584,7 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
             pager's number says which card, but a glance does not read numbers.
             Behind the content and over the card's own ground. */}
         {isPastPage && (
-          <div className="absolute inset-0 z-[5] pointer-events-none bg-amber-500/10" />
+          <div className="absolute inset-0 z-5 pointer-events-none bg-amber-500/10" />
         )}
 
         {/* Dealing through the answers — one control at each edge, overlaid so
@@ -607,7 +607,7 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
               initialFocus={1}
               keyboardEnabled={!!isInnerFocused}
               onClose={() => onExitInnerFocus?.()}
-              className="absolute inset-0 z-[30] rounded-[inherit] overflow-hidden"
+              className="absolute inset-0 z-30 rounded-[inherit] overflow-hidden"
               headerLabel={entries.length > 0 ? (
                 <span className="normal-case tracking-normal font-mono font-normal text-[0.65rem] truncate max-w-[90%]">
                   {entries.map(([k, v]) => `${k}: ${String(v)}`).join('  ')}
@@ -640,7 +640,7 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
           {/* Error display */}
           {hasError && (!isControl || isFocused) && (
             <div className="p-3 bg-red-50 dark:bg-red-900/20 border-b border-red-100 dark:border-red-800 flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
               <p className="text-[0.7em] text-red-700 dark:text-red-300 leading-tight">
                 {truncateText(String(want.state?.current?.error), 100)}
               </p>
@@ -699,7 +699,7 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
 
           {/* Final result text area — suppressed for type renderers */}
           {want.state?.final_result != null && want.state?.final_result !== '' && !isFullScreen && !plugin?.hideFinalResult && !hasTypeRenderer && (
-            <div className={`${isExpanded ? 'flex-1 min-h-0' : 'flex-shrink-0'} ${plugin ? 'p-2 pt-0' : 'pb-2 sm:pb-3'}`}>
+            <div className={`${isExpanded ? 'flex-1 min-h-0' : 'shrink-0'} ${plugin ? 'p-2 pt-0' : 'pb-2 sm:pb-3'}`}>
               <FinalResultDisplay
                 value={want.state!.final_result}
                 isChild={isChild}

@@ -127,7 +127,7 @@ export const CharacterMemoryTab: React.FC<{ character: Character }> = ({ charact
                   <span className="min-w-0 flex-1 text-xs font-medium text-gray-600 dark:text-gray-300 truncate">{m.wantName || m.wantId}</span>
                   <span className="shrink-0 text-[11px] text-gray-400 dark:text-gray-500 tabular-nums">{ago(m.at, now)}</span>
                 </div>
-                <p className="mt-1 text-sm text-gray-800 dark:text-gray-100 leading-snug break-words">「{m.say}」</p>
+                <p className="mt-1 text-sm text-gray-800 dark:text-gray-100 leading-snug wrap-break-word">「{m.say}」</p>
                 <div className="mt-1.5 flex items-center gap-2" title={`心が動いた強さ ${Math.round(m.impact * 100)}%`}>
                   <div className="flex-1 h-1 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
                     <div className={classNames('h-full rounded-full opacity-70', MOOD_DOT[m.mood] ?? MOOD_DOT.calm)}

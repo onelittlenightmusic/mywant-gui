@@ -181,7 +181,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
       aria-checked={done}
       aria-label="Done"
       onClick={(e) => { e.stopPropagation(); if (done) handleReopen(); else handleDone(); }}
-      className="flex items-center gap-1.5 focus:outline-none flex-shrink-0"
+      className="flex items-center gap-1.5 focus:outline-hidden shrink-0"
     >
       <span className={done ? 'text-emerald-500 font-semibold' : 'text-gray-400 dark:text-gray-500'}>
         Done
@@ -266,7 +266,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
       {/* iframe embed */}
       {iframeUrl ? (
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="flex items-center gap-1 px-2 py-1 bg-black/70 flex-shrink-0">
+          <div className="flex items-center gap-1 px-2 py-1 bg-black/70 shrink-0">
             <span className="flex-1 text-white/50 font-mono truncate">{iframeUrl}</span>
             <button onClick={() => setIframeUrl(null)} title="Close" className="text-white/60 hover:text-white px-1"><X className="w-3.5 h-3.5" /></button>
           </div>
@@ -345,12 +345,12 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
               fontSize: '1.05em',
             }}
             className={classNames(
-              'flex-1 w-full resize-none placeholder-black/25 outline-none transition-colors',
+              'flex-1 w-full resize-none placeholder-black/25 outline-hidden transition-colors',
               // The card's own colour while it agrees with the server, and the
               // waiting-to-be-committed yellow while it does not — the same
               // signal, in the same colour, as an edited parameter.
               dirty
-                ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-400 dark:border-yellow-600 rounded px-1 focus:ring-2 focus:ring-yellow-400'
+                ? 'bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-400 dark:border-yellow-600 rounded-sm px-1 focus:ring-2 focus:ring-yellow-400'
                 : 'bg-transparent border-none',
             )}
           />
@@ -360,12 +360,12 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
               key that stores it. Two spellings of one state would have to be
               learned twice. */}
           {dirty && (
-            <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded shadow-sm border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
+            <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-sm shadow-xs border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
               Enter to commit / Shift+Enter for newline
             </div>
           )}
           </div>
-          <div className="flex items-center justify-between flex-shrink-0 gap-2">
+          <div className="flex items-center justify-between shrink-0 gap-2">
             <span className="text-gray-400">{unsaved ? 'not saved yet' : ''}</span>
             <div className="flex items-center gap-3">
               {/* The button under the text box is the one about the text: it
@@ -377,7 +377,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
                 data-inner-focus
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleSave(); }}
-                className="flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-semibold transition-colors flex-shrink-0"
+                className="flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-semibold transition-colors shrink-0"
               >
                 <Check className="w-3 h-3" strokeWidth={3} />
                 Save

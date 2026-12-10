@@ -20,10 +20,10 @@ interface SubscriptionSectionProps {
 }
 
 const inputCls = classNames(
-  'w-full text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 mb-1.5',
+  'w-full text-xs px-2 py-1 rounded-sm border bg-white dark:bg-gray-800 mb-1.5',
   'text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600',
   'border-cyan-200 dark:border-cyan-700',
-  'focus:outline-none focus:ring-1 focus:ring-cyan-400',
+  'focus:outline-hidden focus:ring-1 focus:ring-cyan-400',
 );
 
 /** A subscription's keys as written in its card and its form: "*" for all of them. */
@@ -126,7 +126,7 @@ export const SubscriptionSection: React.FC<SubscriptionSectionProps> = ({
       )}
       renderItemBody={(i) => (
         <div className="flex items-center gap-1 min-w-0">
-          <ArrowRight className="w-2.5 h-2.5 text-cyan-400 dark:text-cyan-500 flex-shrink-0 opacity-40" />
+          <ArrowRight className="w-2.5 h-2.5 text-cyan-400 dark:text-cyan-500 shrink-0 opacity-40" />
           <span className="font-mono text-xs text-cyan-700 dark:text-cyan-300 truncate">
             {keysText(subscriptions[i].stateKeys)}
           </span>

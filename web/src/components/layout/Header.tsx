@@ -32,6 +32,7 @@ import { CursorManIcon } from '@/components/dashboard/CursorManIcon';
 import { useNavBadgeStore, hasAnyNavBadge } from '@/stores/navBadgeStore';
 import { playSound } from '@/utils/sounds';
 import { playHapticClick } from '@/utils/haptic';
+import { GlassLens } from '@liquid-glass';
 
 export interface HeaderProps {
   onCreateWant: () => void;
@@ -332,6 +333,11 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('resize', measure);
   }, [menuOpen]);
   const [focusedIdx, setFocusedIdx] = useState(-1);
+  // Where the menu's glass lens is: the entry pointed at, else the page you
+  // are on (NavCard lensed).
+  const menuLensId = (focusedIdx >= 0 ? navEntries()[focusedIdx]?.id : undefined)
+    ?? navEntries().find(e => e.href && onPage(location.pathname, e.href))?.id
+    ?? null;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   // The Select button's cursor over the header controls, as one ring:
@@ -817,7 +823,7 @@ export const Header: React.FC<HeaderProps> = ({
   // draws the choice (interactProviderSelect). Slides out beside the bubble.
   const providerSelect = (
     <div className={classNames(
-      "transition-all duration-300 ease-in-out overflow-hidden flex-shrink-0",
+      "transition-all duration-300 ease-in-out overflow-hidden shrink-0",
       showProviderSelect ? "opacity-100 max-w-xs" : "opacity-0 max-w-0"
     )}>
       <Slot name="interactProviderSelect" open={showProviderSelect} />
@@ -851,7 +857,7 @@ export const Header: React.FC<HeaderProps> = ({
             onViewReply();
           }}
           aria-label="Chat with the robot"
-          className="relative flex flex-col items-center justify-center gap-0.5 min-w-[40px] sm:min-w-[52px] px-1 sm:px-2 h-full transition-colors duration-150 focus:outline-none text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="relative flex flex-col items-center justify-center gap-0.5 min-w-[40px] sm:min-w-[52px] px-1 sm:px-2 h-full transition-colors duration-150 focus:outline-hidden text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
         >
           <RobotChatIcon size={wide ? 26 : 22} />
           <span className={HEADER_LABEL}>Chat</span>
@@ -868,7 +874,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header
       ref={headerRef}
       className={classNames(
-        "bg-slate-100 dark:bg-gray-900 px-3 sm:px-6 py-2 sm:py-4 fixed left-0 right-0 z-[9001]",
+        "bg-slate-100 dark:bg-gray-900 px-3 sm:px-6 py-2 sm:py-4 fixed left-0 right-0 z-9001",
         // Framed by an app: not drawn, and so 0 tall — --header-height with it.
         nativeHost && "hidden",
         isBottom ? "bottom-0 border-t border-gray-200 dark:border-gray-700" : "border-b border-gray-200 dark:border-gray-700",
@@ -880,7 +886,7 @@ export const Header: React.FC<HeaderProps> = ({
             let the control pill spill over the right-hand cells — onto the mode
             lamp, which vanished under it. The right-hand row gives instead
             (below), clipping at its far end. */}
-        <div className="flex items-center space-x-2 flex-shrink-0 self-stretch" ref={menuRef}>
+        <div className="flex items-center space-x-2 shrink-0 self-stretch" ref={menuRef}>
           {/* Hamburger menu button — opens on hover */}
           <div className="relative self-stretch -my-1 sm:-my-2" onMouseEnter={handleMenuMouseEnter} onMouseLeave={handleMenuMouseLeave}>
             {/* A card on its own, as the right-hand buttons are in their tray;
@@ -888,9 +894,9 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={() => menuOpen ? closeMenu() : openMenu()}
               className={classNames(
-                HEADER_CELL, "relative !rounded-2xl border border-slate-200 dark:border-slate-700 min-w-[56px] sm:min-w-[64px]",
+                HEADER_CELL, "relative rounded-2xl! border border-slate-200 dark:border-slate-700 min-w-[56px] sm:min-w-[64px]",
                 menuOpen
-                  ? "!shadow-[inset_1px_2px_4px_rgba(15,23,42,0.14)] bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white"
+                  ? "shadow-[inset_1px_2px_4px_rgba(15,23,42,0.14)]! bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white"
                   : classNames("text-slate-600 dark:text-slate-300", HEADER_CELL_UNLIT),
                 onHamburgerSlot && 'ring-2 ring-inset ring-sky-400'
               )}
@@ -937,7 +943,7 @@ export const Header: React.FC<HeaderProps> = ({
                   // the menu is pinned to the viewport and the cards absorb the
                   // difference by shrinking their labels.
                   // Above the robot cursor (99999), the highest thing drawn.
-                  "fixed w-[min(24rem,calc(100vw-1rem))] z-[100000]",
+                  "fixed w-[min(24rem,calc(100vw-1rem))] z-100000",
                   isBottom ? "pb-2" : "pt-2"
                 )}
                 role="menu"
@@ -948,7 +954,10 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="absolute inset-x-0 h-2 bg-transparent" style={isBottom ? { bottom: 0 } : { top: 0 }} />
 
                 <div
-                  className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-[6px_8px_20px_rgba(15,23,42,0.22)] overflow-y-auto overscroll-contain"
+                  // One body of glass under the cards: its lens goes to the
+                  // one pointed at (hover, keys, the pad), else where you are.
+                  data-glass-host
+                  className="relative isolate overflow-x-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-[6px_8px_20px_rgba(15,23,42,0.22)] overflow-y-auto overscroll-contain"
                   style={{
                     // Use dynamic viewport height (mobile Safari's URL bar shrinks
                     // the real area vs 100vh) minus the header row and both safe
@@ -958,6 +967,7 @@ export const Header: React.FC<HeaderProps> = ({
                       'calc(100dvh - 4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))',
                   }}
                 >
+                  <GlassLens value={menuLensId} />
                   {/* Main items */}
                   <nav
                     className="p-2 grid gap-1.5"
@@ -976,6 +986,7 @@ export const Header: React.FC<HeaderProps> = ({
                           onClick={chooseEntry}
                           active={onPage(location.pathname, entry.href)}
                           focused={focusedIdx === globalIdx}
+                          lensed={entry.id === menuLensId}
                           badge={(navBadges[entry.id] ?? 0) > 0}
                           onMouseEnter={() => setFocusedIdx(globalIdx)}
                           menuIdx={globalIdx}
@@ -1010,6 +1021,7 @@ export const Header: React.FC<HeaderProps> = ({
                             }}
                             active={!isModal && onPage(location.pathname, entry.href)}
                             focused={focusedIdx === globalIdx}
+                            lensed={entry.id === menuLensId}
                             badge={(navBadges[entry.id] ?? 0) > 0}
                             onMouseEnter={() => setFocusedIdx(globalIdx)}
                             menuIdx={globalIdx}
@@ -1055,7 +1067,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={onMinimapToggle}
                 className={classNames(
-                  'lg:hidden flex flex-col items-center justify-center gap-0.5 min-w-[40px] sm:min-w-[52px] px-1 sm:px-3 h-full transition-all duration-150 focus:outline-none',
+                  'lg:hidden flex flex-col items-center justify-center gap-0.5 min-w-[40px] sm:min-w-[52px] px-1 sm:px-3 h-full transition-all duration-150 focus:outline-hidden',
                   showMinimap
                     ? 'bg-blue-500/90 text-white hover:brightness-110'
                     : classNames('text-slate-600 dark:text-slate-300', HEADER_CELL_UNLIT)
@@ -1188,7 +1200,7 @@ export const Header: React.FC<HeaderProps> = ({
                     isHeaderFocused && hBtns[headerFocusIdx]?.id === 'want' && 'ring-2 ring-inset ring-sky-400'
                   )}
                 >
-                  <span className="relative inline-flex flex-shrink-0">
+                  <span className="relative inline-flex shrink-0">
                     <CreateIcon className="h-6 w-6 sm:h-8 sm:w-8" />
                     <Plus className="h-4 w-4 sm:h-5 sm:w-5 absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2" style={{ strokeWidth: 3 }} />
                   </span>
@@ -1223,7 +1235,7 @@ export const Header: React.FC<HeaderProps> = ({
                     isHeaderFocused && hBtns[headerFocusIdx]?.id === 'thing' && 'ring-2 ring-inset ring-sky-400'
                   )}
                 >
-                  <span className="relative inline-flex flex-shrink-0">
+                  <span className="relative inline-flex shrink-0">
                     <Circle className="h-6 w-6 sm:h-8 sm:w-8" />
                     <Plus className="h-4 w-4 sm:h-5 sm:w-5 absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2" style={{ strokeWidth: 3 }} />
                   </span>
@@ -1292,7 +1304,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {createReveal.mounted && createAt && createPortal(
                   <div
                     ref={createMenuRef}
-                    className="fixed z-[9100] min-w-[168px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 shadow-[6px_8px_20px_rgba(15,23,42,0.22)] overflow-hidden"
+                    className="fixed z-9100 min-w-[168px] rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 shadow-[6px_8px_20px_rgba(15,23,42,0.22)] overflow-hidden"
                     // Opens away from the edge the header is docked to, so it
                     // unfolds over the board rather than off the screen — and
                     // travels out of the ＋ on the way, so what opened it is
@@ -1314,7 +1326,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => { setCreateMenuOpen(false); (action as () => void)(); }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
                       >
-                        <Icon className={classNames('h-5 w-5 flex-shrink-0', tone)} />
+                        <Icon className={classNames('h-5 w-5 shrink-0', tone)} />
                         <span className="whitespace-nowrap">{label}</span>
                       </button>
                     ) : null)}

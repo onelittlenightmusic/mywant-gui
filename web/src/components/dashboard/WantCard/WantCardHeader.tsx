@@ -47,7 +47,7 @@ export interface WantCardHeaderProps {
 }
 
 /** A round control in the head, as the app's own card buttons are. */
-const HEAD_BUTTON = 'flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-white/70 dark:bg-gray-800/70 hover:bg-white dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 shadow-sm backdrop-blur transition-colors duration-150 focus:outline-none';
+const HEAD_BUTTON = 'shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-white/70 dark:bg-gray-800/70 hover:bg-white dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 shadow-xs backdrop-blur-sm transition-colors duration-150 focus:outline-hidden';
 
 // ── Component ────────────────────────────────────────────────────────────────
 
@@ -102,7 +102,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
 
   return (
     <div
-      className="relative z-10 flex-shrink-0 flex items-center justify-between"
+      className="relative z-10 shrink-0 flex items-center justify-between"
       style={{ ...cardInkVars(typeColor, isDarkMode), paddingRight: hostFramed ? 104 : 8 }}
     >
       {/* The head: the tile, its name, what it is saying — takes the spare
@@ -112,7 +112,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
       ) : (
       <div className="flex-1 flex items-center gap-2 min-w-0 py-2.5 pl-4">
         <TypeIcon
-          className="w-3.5 h-3.5 flex-shrink-0"
+          className="w-3.5 h-3.5 shrink-0"
           style={wantTypeIconStyle(want.metadata?.type ?? '', typeCategory, isDarkMode)}
         />
         <span className="text-xs text-gray-500 dark:text-gray-400">{want.metadata?.type}</span>
@@ -124,18 +124,18 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
       )}
 
       {/* Right-side indicators */}
-      <div className="flex items-center gap-2 flex-shrink-0 px-3">
+      <div className="flex items-center gap-2 shrink-0 px-3">
         {/* Card name labels — the catalog name(s) this want's final-result value
             carries (X on the card names it). Shown in the authoring character's
             colour; display only. */}
         {markNames.map(({ name: defName, color }, i) => (
           <span
             key={`${defName}-${i}`}
-            className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-semibold flex-shrink-0 truncate max-w-[80px]"
+            className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-semibold shrink-0 truncate max-w-[80px]"
             style={{ backgroundColor: color }}
             title={defName}
           >
-            <Tag className="w-2 h-2 flex-shrink-0" /> {defName}
+            <Tag className="w-2 h-2 shrink-0" /> {defName}
           </span>
         ))}
 
@@ -144,7 +144,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
         {groupNames.map((gname) => (
           <span
             key={`grp-${gname}`}
-            className="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 flex-shrink-0"
+            className="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 shrink-0"
             title={`Group: ${gname}`}
           >
             <Folder className="w-2.5 h-2.5" />{gname}
@@ -174,7 +174,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
           wide as the screen allows, and back — near YouTube's theatre-mode
           icons), Max (this want on its own page, as "Open w"), Close. */}
       {!hostFramed && (
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {onToggleWide && (
             <button
               onClick={onToggleWide}

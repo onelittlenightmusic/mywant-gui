@@ -83,7 +83,7 @@ export const StatusChangeIcon: React.FC<StatusChangeIconProps> = ({
         // Remounting on each change (key) restarts the CSS bounce; the animation
         // only applies once a real status transition has occurred.
         key={bounceKey}
-        className={`${SIZE_CLASS[size]} flex-shrink-0 ${bounceKey > 0 ? 'animate-status-bounce' : ''}`}
+        className={`${SIZE_CLASS[size]} shrink-0 ${bounceKey > 0 ? 'animate-status-bounce' : ''}`}
         style={{ color }}
         strokeWidth={2.5}
       />

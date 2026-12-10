@@ -70,7 +70,7 @@ export const PanelIdentityRow: React.FC<{
     ) : (
       <>
         {subject && extensionSlot('panelIdentityMark').length > 0 && (
-          <div className="flex-shrink-0" style={{ width: MARK_SIZE, height: MARK_SIZE }}>
+          <div className="shrink-0" style={{ width: MARK_SIZE, height: MARK_SIZE }}>
             <Slot name="panelIdentityMark" subject={subject} size={MARK_SIZE} />
           </div>
         )}
@@ -79,7 +79,7 @@ export const PanelIdentityRow: React.FC<{
         </h2>
       </>
     )}
-    {actions && <div className="flex items-stretch gap-0 flex-shrink-0">{actions}</div>}
+    {actions && <div className="flex items-stretch gap-0 shrink-0">{actions}</div>}
     {onClose && <PanelCloseButton onClick={onClose} />}
   </div>
   );
@@ -96,7 +96,7 @@ function subjectName(subject: PanelSubject): string {
 /** The subject's tile with its name under it, small: the head of a row
  *  whose room beside the tile is its bubble's. */
 const MarkWithName: React.FC<{ subject: PanelSubject; name?: string; size: number; inert?: boolean }> = ({ subject, name, size, inert }) => (
-  <div className="flex-shrink-0 flex flex-col items-center" style={{ width: size + 32 }}>
+  <div className="shrink-0 flex flex-col items-center" style={{ width: size + 32 }}>
     <div style={{ width: size, height: size }}>
       <Slot name="panelIdentityMark" subject={subject} size={size} inert={inert} />
     </div>
@@ -181,7 +181,7 @@ export type PanelActionsPlacement = 'row' | 'bar';
  */
 export const PANEL_ACTION_BUTTON =
   'sidebar-focus-ring flex flex-col items-center justify-center gap-0.5 '
-  + 'px-5 min-w-[7rem] h-full transition-all duration-150 flex-shrink-0';
+  + 'px-5 min-w-28 h-full transition-all duration-150 shrink-0';
 
 export const usePanelActionsPlacement = (): PanelActionsPlacement =>
   useContext(PanelActionsSlot).placement;
@@ -234,7 +234,7 @@ export const PanelShell: React.FC<{
             name and the close land on the same pixel whichever panel is open.
             That is the whole point of there being one row; putting it a few
             pixels lower here would have undone it. */}
-        {!rowEmpty && <div className="flex-shrink-0 px-3 pt-3">
+        {!rowEmpty && <div className="shrink-0 px-3 pt-3">
           <PanelIdentityRow
             title={title}
             onClose={onClose}
@@ -262,7 +262,7 @@ export const PanelShell: React.FC<{
             // fills its bar (h-full, as the want form's submit is) is the same
             // size whichever side it landed on — on top of the edge clearance,
             // not including it: counted in, a phone's 34pt left the buttons 16.
-            className={classNames('flex-shrink-0 flex items-stretch gap-0 border-t border-gray-200 dark:border-gray-700',
+            className={classNames('shrink-0 flex items-stretch gap-0 border-t border-gray-200 dark:border-gray-700',
               !actions && !slotFilled && 'hidden')}
             style={{ paddingBottom: barEdge, minHeight: `calc(50px + ${barEdge})` }}
           >

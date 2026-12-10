@@ -47,14 +47,14 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     <div className={classNames('inline-flex items-center gap-1.5', className)} title={status}>
       <span
         className={classNames(
-          'inline-flex items-center justify-center rounded-full border border-white/20 dark:border-black/20 shadow-none flex-shrink-0',
+          'inline-flex items-center justify-center rounded-full border border-white/20 dark:border-black/20 shadow-none shrink-0',
           dotSizeClasses[size]
         )}
         style={{ backgroundColor: hexColor }}
       />
       {hasWarning && (
         <AlertTriangle
-          className={classNames('flex-shrink-0 text-orange-400', warningSizeClasses[size])}
+          className={classNames('shrink-0 text-orange-400', warningSizeClasses[size])}
           strokeWidth={2.5}
         />
       )}

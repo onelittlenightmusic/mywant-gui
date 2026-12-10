@@ -154,7 +154,7 @@ export const WantChildrenBubble: React.FC<WantChildrenBubbleProps> = ({
         style={{ left: caretLeft, top: '-14px', width: '28px', height: '14px' }}
       >
         <div
-          className="absolute w-5 h-5 rotate-45 border-l border-t border-blue-200 dark:border-blue-700 bg-white/40 dark:bg-gray-900/40 backdrop-blur-sm"
+          className="absolute w-5 h-5 rotate-45 border-l border-t border-blue-200 dark:border-blue-700 bg-white/40 dark:bg-gray-900/40 backdrop-blur-xs"
           style={{ left: '4px', top: '4px' }}
         />
       </div>
@@ -185,29 +185,29 @@ export const WantChildrenBubble: React.FC<WantChildrenBubbleProps> = ({
         )}
 
         {/* Bubble header: parent want info */}
-        <div className="relative z-10 flex items-start gap-3 px-4 py-3 bg-white/40 dark:bg-gray-900/40 border-b border-blue-100/50 dark:border-blue-800/50 backdrop-blur-sm">
+        <div className="relative z-10 flex items-start gap-3 px-4 py-3 bg-white/40 dark:bg-gray-900/40 border-b border-blue-100/50 dark:border-blue-800/50 backdrop-blur-xs">
           <div className="flex-1 min-w-0">
             {/* Principal info: want and goal_text */}
             <div className="flex flex-col gap-1">
               {wantText ? (
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2 min-w-0">
-                    <Layers className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <Layers className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                     <p className="text-sm font-semibold text-gray-900 dark:text-white leading-tight">
                       {wantText}
                     </p>
                   </div>
-                  <StatusChangeIcon status={parentWant.status} size="sm" className="flex-shrink-0" />
+                  <StatusChangeIcon status={parentWant.status} size="sm" className="shrink-0" />
                 </div>
               ) : (
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Layers className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                    <Layers className="h-4 w-4 text-blue-500 shrink-0" />
                     <span className="font-semibold text-gray-900 dark:text-white text-sm truncate">
                       {parentName}
                     </span>
                   </div>
-                  <StatusChangeIcon status={parentWant.status} size="sm" className="flex-shrink-0" />
+                  <StatusChangeIcon status={parentWant.status} size="sm" className="shrink-0" />
                 </div>
               )}
               
@@ -221,7 +221,7 @@ export const WantChildrenBubble: React.FC<WantChildrenBubbleProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-gray-800/50 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors flex-shrink-0 border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
+            className="p-1.5 rounded-full hover:bg-white/50 dark:hover:bg-gray-800/50 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors shrink-0 border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
             title="Close"
           >
             <X className="h-4 w-4" />
@@ -271,7 +271,7 @@ export const WantChildrenBubble: React.FC<WantChildrenBubbleProps> = ({
                 className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-dashed border-blue-300 dark:border-blue-700 hover:border-blue-500 dark:hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all group"
               >
                 <div className="w-10 h-10 bg-white/50 dark:bg-gray-800 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40 rounded-full flex items-center justify-center transition-colors">
-                  <span className="relative inline-flex flex-shrink-0">
+                  <span className="relative inline-flex shrink-0">
                     <Heart className="w-5 h-5 text-blue-400 dark:text-blue-500 group-hover:text-blue-600 transition-colors" />
                     <Plus className="w-2.5 h-2.5 absolute -top-1 -right-1 text-blue-400 dark:text-blue-500 group-hover:text-blue-600 transition-colors" style={{ strokeWidth: 3 }} />
                   </span>

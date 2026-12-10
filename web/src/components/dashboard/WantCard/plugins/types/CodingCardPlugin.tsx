@@ -135,7 +135,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
       // In an app that draws the talk, it draws the box to write in too, under it.
       bottom={hostDrawsChats ? undefined :
         <div
-          className={`flex flex-col gap-1 pr-1 ${pillAtBottom ? 'pl-[4.75rem]' : 'pl-1'} ${compact ? 'pb-1' : 'pb-1.5'}`}
+          className={`flex flex-col gap-1 pr-1 ${pillAtBottom ? 'pl-19' : 'pl-1'} ${compact ? 'pb-1' : 'pb-1.5'}`}
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
         >
@@ -159,7 +159,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
               className="
                 flex-1 resize-none rounded-lg border border-gray-200 dark:border-gray-600
                 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
-                px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500
+                px-2 py-1.5 focus:outline-hidden focus:ring-1 focus:ring-blue-500
                 placeholder-gray-400 dark:placeholder-gray-500
                 disabled:opacity-50
               "
@@ -175,7 +175,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
                 onClick={handleStop}
                 onMouseDown={(e) => e.stopPropagation()}
                 className="
-                  flex-shrink-0 p-1.5 rounded-lg
+                  shrink-0 p-1.5 rounded-lg
                   bg-red-600 hover:bg-red-700 text-white
                   transition-colors
                 "
@@ -189,7 +189,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
                 onClick={(e) => { e.stopPropagation(); handleSend(); }}
                 disabled={!inputText.trim() || sending || !wantName}
                 className="
-                  flex-shrink-0 p-1.5 rounded-lg
+                  shrink-0 p-1.5 rounded-lg
                   bg-blue-600 hover:bg-blue-700
                   disabled:bg-gray-300 dark:disabled:bg-gray-600
                   text-white disabled:text-gray-400
@@ -211,7 +211,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
                 onMouseDown={(e) => e.stopPropagation()}
                 disabled={sending}
                 className={`
-                  flex-shrink-0 p-1.5 rounded-lg transition-colors
+                  shrink-0 p-1.5 rounded-lg transition-colors
                   ${micListening
                     ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
                     : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-300'}
@@ -231,7 +231,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
                 onMouseDown={(e) => e.stopPropagation()}
                 disabled={isAwaiting || !wantId}
                 className="
-                  flex-shrink-0 p-1.5 rounded-lg transition-colors
+                  shrink-0 p-1.5 rounded-lg transition-colors
                   bg-red-600 hover:bg-red-700 text-white disabled:opacity-40
                 "
                 title={isAwaiting
@@ -251,7 +251,7 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
               conversation, not the machinery behind it. The only survivor is
               the in-flight pulse, and it takes a row only while it is on. */}
           {(isAwaiting || yielded) && (
-            <div className="flex-shrink-0 flex items-center justify-end">
+            <div className="shrink-0 flex items-center justify-end">
               {/* Steady amber for "your turn", pulsing yellow for "still going":
                   a dot that pulses reads as activity, and the whole point of the
                   first one is that there is none. */}

@@ -44,7 +44,7 @@ export const NumberSliderInput: React.FC<NumberSliderInputProps> = ({
           {value}
         </span>
         {isDirty && (
-          <div className={classNames('absolute right-0 -top-5 font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded shadow-sm border border-yellow-200 pointer-events-none', size('text-[10px]'))}>
+          <div className={classNames('absolute right-0 -top-5 font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-sm shadow-xs border border-yellow-200 pointer-events-none', size('text-[10px]'))}>
             OK?
           </div>
         )}

@@ -35,7 +35,7 @@ export const TimerEveryDial: React.FC<TimerEveryDialProps> = ({
 
   return (
     <div className="flex items-center gap-2">
-      <svg width="140" height="140" viewBox="0 0 140 140" className="flex-shrink-0">
+      <svg width="140" height="140" viewBox="0 0 140 140" className="shrink-0">
         <circle cx={CX} cy={CY} r={R_FACE} fill="none" stroke={ringStroke} strokeWidth="1.5"
           style={{ transition: 'stroke 0.2s' }} />
         <path

@@ -33,12 +33,12 @@ export const ResultPager: React.FC<{ pages: ResultPages }> = ({ pages }) => {
   const stop = (e: React.MouseEvent) => { e.stopPropagation(); e.preventDefault(); };
 
   const edge =
-    'pointer-events-auto flex h-6 w-5 items-center justify-center rounded ' +
+    'pointer-events-auto flex h-6 w-5 items-center justify-center rounded-sm ' +
     'bg-black/25 text-white/85 backdrop-blur-[1px] transition-colors ' +
     'hover:bg-black/45 hover:text-white';
 
   return (
-    <div className="absolute inset-0 z-[25] pointer-events-none">
+    <div className="absolute inset-0 z-25 pointer-events-none">
       {page < total - 1 && (
         <button
           type="button"

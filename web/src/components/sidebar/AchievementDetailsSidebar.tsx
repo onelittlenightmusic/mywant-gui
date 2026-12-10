@@ -87,16 +87,16 @@ export const AchievementDetailsSidebar: React.FC<AchievementDetailsSidebarProps>
         {achievement.unlocksCapability && (
           <TabSection title="Capability">
             <div className={classNames(
-              'flex items-center gap-1.5 text-xs rounded px-2 py-1.5',
+              'flex items-center gap-1.5 text-xs rounded-sm px-2 py-1.5',
               achievement.unlocked
                 ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20'
                 : 'text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800',
             )}>
               {achievement.unlocked
-                ? <Unlock className="w-3 h-3 flex-shrink-0" />
-                : <Lock className="w-3 h-3 flex-shrink-0" />}
+                ? <Unlock className="w-3 h-3 shrink-0" />
+                : <Lock className="w-3 h-3 shrink-0" />}
               <span className="font-mono truncate">{achievement.unlocksCapability}</span>
-              <span className="ml-auto flex-shrink-0">{achievement.unlocked ? 'unlocked' : 'locked'}</span>
+              <span className="ml-auto shrink-0">{achievement.unlocked ? 'unlocked' : 'locked'}</span>
             </div>
           </TabSection>
         )}

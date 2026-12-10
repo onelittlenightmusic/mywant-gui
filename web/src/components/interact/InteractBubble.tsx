@@ -174,7 +174,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
       {/* Robot Icon -> Character Icon */}
       <div
         className={classNames(
-          "relative flex items-center justify-center rounded-full flex-shrink-0 cursor-pointer select-none transition-all duration-150",
+          "relative flex items-center justify-center rounded-full shrink-0 cursor-pointer select-none transition-all duration-150",
           inline ? 'h-8 w-8' : 'h-10 w-10 shadow-lg',
           myCharacter
             ? "bg-slate-900/40 hover:scale-105"
@@ -228,9 +228,9 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
             ),
       )}>
         {/* Triangle pointer (left side) */}
-        <div className={classNames('absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[7px]', inline && 'hidden')}>
-          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-[8px] border-r-gray-300 dark:border-r-gray-600" />
-          <div className="absolute top-[1px] left-[2px] w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-r-[6px] border-r-white dark:border-r-gray-800" />
+        <div className={classNames('absolute left-0 top-1/2 -translate-y-1/2 translate-x-[-7px]', inline && 'hidden')}>
+          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-8 border-r-gray-300 dark:border-r-gray-600" />
+          <div className="absolute top-px left-[2px] w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-r-[6px] border-r-white dark:border-r-gray-800" />
         </div>
 
         {/* Riff preview — a rolled proposal sits here, above the input. Re-roll
@@ -240,7 +240,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
             <button onClick={rollRiff} disabled={rolling} title="もう一回振る" className="text-purple-500 hover:text-purple-600 disabled:opacity-40">
               <Dices className={classNames('h-4 w-4', rolling && 'animate-spin')} />
             </button>
-            <span className={classNames('font-medium', inline && 'truncate max-w-[12rem] xl:max-w-[16rem]')} title={pendingRiff.text}>{pendingRiff.text}</span>
+            <span className={classNames('font-medium', inline && 'truncate max-w-48 xl:max-w-[16rem]')} title={pendingRiff.text}>{pendingRiff.text}</span>
             <button onClick={deployPending} title="作る（/riff deploy）" className="text-emerald-500 hover:text-emerald-600">
               <Sparkles className="h-4 w-4" />
             </button>
@@ -283,7 +283,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
             placeholder={placeholders[placeholderIndex]}
             disabled={disabled}
             className={classNames(
-              'bg-transparent border-none outline-none',
+              'bg-transparent border-none outline-hidden',
               'text-base placeholder-gray-400 focus:ring-0',
               inline ? 'w-40 xl:w-56 p-0 text-sm' : 'w-64',
               'text-gray-900 dark:text-gray-100'

@@ -182,7 +182,7 @@ export const LabelAutocomplete = React.forwardRef<CommitInputHandle, LabelAutoco
                 key={index}
                 type="button"
                 onClick={() => handleKeySelect(key)}
-                className="w-full text-left px-3 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 focus:outline-none focus:bg-blue-50 dark:focus:bg-blue-900/30 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                className="w-full text-left px-3 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 focus:outline-hidden focus:bg-blue-50 dark:focus:bg-blue-900/30 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
               >
                 <span className="text-sm text-gray-700 dark:text-gray-200 font-medium">{key}</span>
               </button>
@@ -233,7 +233,7 @@ export const LabelAutocomplete = React.forwardRef<CommitInputHandle, LabelAutoco
                 key={index}
                 type="button"
                 onClick={() => handleValueSelect(value)}
-                className="w-full text-left px-3 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 focus:outline-none focus:bg-blue-50 dark:focus:bg-blue-900/30 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                className="w-full text-left px-3 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 focus:outline-hidden focus:bg-blue-50 dark:focus:bg-blue-900/30 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
               >
                 <span className="text-sm text-gray-700 dark:text-gray-200">{value}</span>
               </button>

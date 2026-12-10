@@ -92,10 +92,10 @@ export const WorldCard: React.FC<WorldCardProps> = ({
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
           />
           {/* Scrim so the centred icon and bottom bar stay readable over the canvas shot. */}
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-white/80 via-white/30 to-white/80 dark:from-gray-900/85 dark:via-gray-900/40 dark:to-gray-900/85" />
+          <div className="absolute inset-0 pointer-events-none bg-linear-to-b from-white/80 via-white/30 to-white/80 dark:from-gray-900/85 dark:via-gray-900/40 dark:to-gray-900/85" />
         </>
       ) : undefined}
-      titleIcon={<Layers className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-primary-500" />}
+      titleIcon={<Layers className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0 text-primary-500" />}
       badges={world.current ? (
         <span className="flex items-center gap-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
           <Check className="w-3 h-3" />Current
@@ -105,7 +105,7 @@ export const WorldCard: React.FC<WorldCardProps> = ({
       {/* "Current world" badge — bottom-right pill, same style as thing/device. */}
       {world.current && (
         <div
-          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none"
+          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none"
           title="Current world"
         >
           <Check className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" strokeWidth={3} />

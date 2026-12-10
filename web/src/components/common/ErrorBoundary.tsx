@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
           <div className="max-w-md w-full bg-white shadow-lg rounded-lg p-6">
             <div className="flex items-center">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <svg
                   className="h-8 w-8 text-red-400"
                   fill="none"
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     <summary className="text-sm text-gray-700 cursor-pointer">
                       Error details
                     </summary>
-                    <pre className="mt-2 text-xs text-gray-600 bg-gray-100 p-2 rounded overflow-auto">
+                    <pre className="mt-2 text-xs text-gray-600 bg-gray-100 p-2 rounded-sm overflow-auto">
                       {this.state.error.toString()}
                     </pre>
                   </details>

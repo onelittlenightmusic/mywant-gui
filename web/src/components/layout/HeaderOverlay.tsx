@@ -33,7 +33,7 @@ export const HeaderOverlay: React.FC<HeaderOverlayProps> = ({
 
   return (
     <div
-      className={classNames('fixed left-0 right-0 z-[9003] overflow-hidden', isBottom ? 'bottom-0' : '')}
+      className={classNames('fixed left-0 right-0 z-9003 overflow-hidden', isBottom ? 'bottom-0' : '')}
       style={{
         ...(isBottom ? {} : { top: 'env(safe-area-inset-top, 0px)' }),
         height: 'var(--header-height, 64px)',

@@ -104,7 +104,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                   </p>
                   {bigButton}
                   {status === 'failed' && err && (
-                    <p className="text-[10px] text-rose-500 max-w-full break-words">{err}</p>
+                    <p className="text-[10px] text-rose-500 max-w-full wrap-break-word">{err}</p>
                   )}
                   <p className="text-[10px] text-gray-400">
                     リダイレクト URI:&nbsp;
@@ -129,7 +129,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                   : <Check className="w-5 h-5 text-emerald-500" strokeWidth={2.5} />}
               </div>
               {status === 'failed' ? (
-                <p className="text-xs text-rose-500 max-w-full break-words">{err || 'バックアップに失敗しました'}</p>
+                <p className="text-xs text-rose-500 max-w-full wrap-break-word">{err || 'バックアップに失敗しました'}</p>
               ) : lastAt ? (
                 <p className="text-xs text-gray-600 dark:text-gray-300">
                   最終バックアップ <span className="font-medium">{formatRelativeTime(lastAt)}</span>

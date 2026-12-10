@@ -70,7 +70,7 @@ export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, com
       aria-label="承認"
     >
       <div className="flex items-start gap-1.5 text-amber-800 dark:text-amber-200">
-        <ShieldQuestion className="h-4 w-4 mt-[1px] flex-shrink-0" />
+        <ShieldQuestion className="h-4 w-4 mt-px shrink-0" />
         <span className="font-mono break-all">{waiting.title}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">

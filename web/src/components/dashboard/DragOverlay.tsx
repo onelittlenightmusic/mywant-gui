@@ -81,7 +81,7 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ ghostState }) => {
 
     return (
       <div
-        className="fixed pointer-events-none z-[9999] transition-transform duration-200 ease-out"
+        className="fixed pointer-events-none z-9999 transition-transform duration-200 ease-out"
         style={{
           left: mousePos.x,
           top: mousePos.y,
@@ -138,7 +138,7 @@ export const DragOverlay: React.FC<DragOverlayProps> = ({ ghostState }) => {
                 // matches the badge treatment WantCard already uses for
                 // subtype icons.
                 <span
-                  className="flex items-center justify-center w-6 h-6 rounded-full flex-shrink-0"
+                  className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"
                   style={{ backgroundColor: `${typeGhostColor}30`, boxShadow: `0 0 0 1.5px ${typeGhostColor}55` }}
                 >
                   <TypeIcon className="w-3.5 h-3.5" style={wantTypeIconStyle(want.metadata?.type ?? '', matchedType?.category ?? '', isDarkMode)} />

@@ -692,7 +692,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   if (nativePanelPage) {
     return isOpen ? (
       <div data-sidebar="true" ref={containerRef}
-        className={classNames('fixed inset-0 z-[60] flex flex-col bg-white dark:bg-gray-900', overflowHidden ? 'overflow-hidden' : 'overflow-y-auto')}
+        className={classNames('fixed inset-0 z-60 flex flex-col bg-white dark:bg-gray-900', overflowHidden ? 'overflow-hidden' : 'overflow-y-auto')}
         // Down to the screen's bottom edge, its tabs along it: the app's
         // shrunk tab bar and pill are along the sheet's top (MiniDock), and a
         // Mac's drawer has none.
@@ -797,18 +797,18 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
             a control rather than as trim: a wider, thicker bar with room around
             it, which is also the touch target. */}
         {/* The strip the app's bar is drawn over, when the app draws the frame. */}
-        {hostFrame && <div aria-hidden className="flex-shrink-0" style={{ height: HOST_PANEL_BAR }} />}
+        {hostFrame && <div aria-hidden className="shrink-0" style={{ height: HOST_PANEL_BAR }} />}
         {/* What a panel adds to its header (a selected want's status and
             Reload) is the page's own, so it stays — a row of its own under the
             app's bar. */}
         {hostFrame && !chromeless && headerActions && (
-          <div className="flex-shrink-0 flex items-stretch justify-end relative z-20 border-b border-gray-200 dark:border-gray-700" style={{ minHeight: 44 }}>
+          <div className="shrink-0 flex items-stretch justify-end relative z-20 border-b border-gray-200 dark:border-gray-700" style={{ minHeight: 44 }}>
             {headerActions}
           </div>
         )}
         {isMobileSheet && mobileSheetBottom && !hostFrame && (
           <div
-            className="flex-shrink-0 flex justify-center pt-2.5 pb-2 cursor-pointer relative z-20"
+            className="shrink-0 flex justify-center pt-2.5 pb-2 cursor-pointer relative z-20"
             onClick={onClose}
             role="button"
             aria-label="閉じる（下スワイプでも閉じます）"
@@ -822,7 +822,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         {!chromeless && !hostFrame && (
         <div
           className={classNames(
-            'flex-shrink-0 bg-white dark:bg-gray-900 flex items-stretch justify-between z-20 relative',
+            'shrink-0 bg-white dark:bg-gray-900 flex items-stretch justify-between z-20 relative',
             isBottom
               ? 'order-last border-t border-gray-200 dark:border-gray-700'
               : 'border-b border-gray-200 dark:border-gray-700'
@@ -832,12 +832,12 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
           <div className="flex items-center gap-2 flex-1 min-w-0 px-3 sm:px-4 py-1.5 sm:py-2">
             {title && (
               <h2 className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-100 truncate flex items-center gap-1.5">
-                {TitleIcon && <TitleIcon className={classNames('h-4 w-4 flex-shrink-0', titleIconClassName || '')} style={titleIconStyle} />}
+                {TitleIcon && <TitleIcon className={classNames('h-4 w-4 shrink-0', titleIconClassName || '')} style={titleIconStyle} />}
                 {title}
               </h2>
             )}
           </div>
-          <div className="flex items-stretch gap-0 flex-shrink-0">
+          <div className="flex items-stretch gap-0 shrink-0">
             {headerActions && <div className="flex items-stretch gap-0">{headerActions}</div>}
             {/* The same button the card-topped panels put on their card — see
                 PanelCloseButton. A panel decides where its close goes; what one
@@ -851,7 +851,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
             docked to the top) */}
         {isMobileSheet && !mobileSheetBottom && !hostFrame && (
           <div
-            className="flex-shrink-0 flex justify-center pt-1 pb-2 cursor-pointer"
+            className="shrink-0 flex justify-center pt-1 pb-2 cursor-pointer"
             onClick={onClose}
           >
             <div className="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full" />

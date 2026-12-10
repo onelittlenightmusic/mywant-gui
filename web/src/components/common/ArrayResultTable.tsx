@@ -37,8 +37,8 @@ const CompactTable: React.FC<{ data: Record<string, unknown>[]; maxRows: number;
   const fontClass = size === 'compact' ? 'text-[0.55em]' : 'text-xs sm:text-sm';
   const cellPad   = size === 'compact' ? 'px-1.5 py-0.5' : 'px-2 py-1';
   const cellClass = size === 'compact'
-    ? 'max-w-[10rem] truncate whitespace-nowrap'
-    : 'break-words whitespace-pre-wrap max-w-[28rem]';
+    ? 'max-w-40 truncate whitespace-nowrap'
+    : 'wrap-break-word whitespace-pre-wrap max-w-md';
 
   return (
     <div className={S.container}>
@@ -116,7 +116,7 @@ const FilterableTable: React.FC<{ data: Record<string, unknown>[] }> = ({ data }
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* ── Filter bar ─────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 px-1 pb-2 flex-shrink-0">
+      <div className="flex items-center gap-2 px-1 pb-2 shrink-0">
         <div className="relative flex-1">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
           <input
@@ -124,7 +124,7 @@ const FilterableTable: React.FC<{ data: Record<string, unknown>[] }> = ({ data }
             value={globalFilter}
             onChange={e => setGlobalFilter(e.target.value)}
             placeholder="Filter rows…"
-            className="w-full pl-7 pr-7 py-1.5 text-xs rounded-md border border-gray-300/60 bg-white/80 text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-400/60 dark:border-gray-600/40 dark:bg-gray-800/60 dark:text-gray-200 dark:placeholder-slate-500 dark:focus:ring-blue-500/40"
+            className="w-full pl-7 pr-7 py-1.5 text-xs rounded-md border border-gray-300/60 bg-white/80 text-slate-700 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-400/60 dark:border-gray-600/40 dark:bg-gray-800/60 dark:text-gray-200 dark:placeholder-slate-500 dark:focus:ring-blue-500/40"
           />
           {globalFilter && (
             <button
@@ -135,13 +135,13 @@ const FilterableTable: React.FC<{ data: Record<string, unknown>[] }> = ({ data }
             </button>
           )}
         </div>
-        <span className="text-[0.6rem] font-mono text-slate-400 dark:text-slate-500 flex-shrink-0 tabular-nums">
+        <span className="text-[0.6rem] font-mono text-slate-400 dark:text-slate-500 shrink-0 tabular-nums">
           {filteredCount}/{totalCount}
         </span>
       </div>
 
       {/* ── Table ──────────────────────────────────────────────────────── */}
-      <div className={`flex-1 overflow-auto rounded min-h-0 border border-gray-300/40 dark:border-gray-600/30`}>
+      <div className={`flex-1 overflow-auto rounded-sm min-h-0 border border-gray-300/40 dark:border-gray-600/30`}>
         <table className="text-xs font-mono w-full border-collapse">
           <thead className="sticky top-0 z-10 bg-gray-100 dark:bg-gray-800">
             {table.getHeaderGroups().map(hg => (
@@ -187,7 +187,7 @@ const FilterableTable: React.FC<{ data: Record<string, unknown>[] }> = ({ data }
                   {row.getVisibleCells().map(cell => (
                     <td
                       key={cell.id}
-                      className={`px-2 py-1 ${S.valCell} break-words whitespace-pre-wrap max-w-[28rem]`}
+                      className={`px-2 py-1 ${S.valCell} wrap-break-word whitespace-pre-wrap max-w-md`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>

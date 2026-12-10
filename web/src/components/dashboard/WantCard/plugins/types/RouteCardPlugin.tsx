@@ -446,10 +446,10 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
         content={map}
         bottom={
           <div className="flex items-center gap-2 px-2 py-1 text-gray-600 dark:text-gray-300 min-w-0">
-            <ModeIcon className="w-4 h-4 flex-shrink-0" style={{ color: MODES[mode].color }} />
+            <ModeIcon className="w-4 h-4 shrink-0" style={{ color: MODES[mode].color }} />
             <span className="truncate">{shown(from) || '?'} → {to || '?'}</span>
             {solved && (
-              <span className="ml-auto flex-shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
+              <span className="ml-auto shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
                 {solved.km.toFixed(1)}km · {solved.minutes}分
               </span>
             )}
@@ -472,7 +472,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
               {shown(from) || '?'} → {to || '?'}
             </span>
             {solved && (
-              <span className="ml-auto flex-shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
+              <span className="ml-auto shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
                 {solved.km.toFixed(1)}km · {solved.minutes}分
               </span>
             )}

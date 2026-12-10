@@ -326,7 +326,7 @@ export const WantGrid: React.FC<WantGridProps> = ({
       <div className="flex items-center justify-center py-16">
         <button onClick={() => onCreateWant?.()} className="flex flex-col items-center gap-4 p-8 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors group">
           <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20 rounded-full flex items-center justify-center transition-colors">
-            <span className="relative inline-flex flex-shrink-0">
+            <span className="relative inline-flex shrink-0">
               <Heart className="w-12 h-12 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" />
               <Plus className="w-5 h-5 absolute -top-2 -right-2 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" style={{ strokeWidth: 3 }} />
             </span>
@@ -375,7 +375,7 @@ export const WantGrid: React.FC<WantGridProps> = ({
           style={{ left: reorderIndicator.left, top: reorderIndicator.top, height: reorderIndicator.height, width: reorderIndicator.width, backgroundColor: `${reorderIndicator.color}99` }}
         >
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center p-1 shadow"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center p-1 shadow-sm"
             style={{ backgroundColor: `${reorderIndicator.color}cc` }}
           >
             <Plus size={14} className="text-white" />
@@ -511,11 +511,11 @@ const isSelected = isSelectMode ? (wantId && selectedWantIds.has(wantId)) : sele
               handleReorderDrop(draggedId, filteredWants.length - 1, 'after');
             }
           }}
-          className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors group h-full min-h-[6rem] sm:min-h-[10rem]"
+          className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors group h-full min-h-24 sm:min-h-40"
         >
           <CardCursorMan visible={focusedSlotId === '__add-want__'} />
           <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 dark:bg-gray-800 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20 rounded-full flex items-center justify-center transition-colors mb-2 sm:mb-3">
-            <span className="relative inline-flex flex-shrink-0">
+            <span className="relative inline-flex shrink-0">
               <Heart className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" />
               <Plus className="w-3 h-3 sm:w-4 sm:h-4 absolute -top-1.5 -right-1.5 sm:-top-2 sm:-right-2 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" style={{ strokeWidth: 3 }} />
             </span>
@@ -559,7 +559,7 @@ const isSelected = isSelectMode ? (wantId && selectedWantIds.has(wantId)) : sele
         data-keyboard-nav-selected={focusedSlotId === '__open-archive__'}
         data-free-cursor-item
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }}
-        className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-amber-300 dark:border-amber-700 hover:border-amber-500 dark:hover:border-amber-500 transition-colors group h-full min-h-[6rem] sm:min-h-[10rem]"
+        className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-amber-300 dark:border-amber-700 hover:border-amber-500 dark:hover:border-amber-500 transition-colors group h-full min-h-24 sm:min-h-40"
       >
         <CardCursorMan visible={focusedSlotId === '__open-archive__'} />
         <div className="w-12 h-12 sm:w-16 sm:h-16 bg-amber-50 dark:bg-amber-900/20 group-hover:bg-amber-100 dark:group-hover:bg-amber-800/30 rounded-full flex items-center justify-center transition-colors mb-2 sm:mb-3 relative">

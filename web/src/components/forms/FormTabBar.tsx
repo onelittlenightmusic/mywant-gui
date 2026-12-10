@@ -85,7 +85,7 @@ export function FormTabBar({
             )}
           >
             <div className="relative">
-              <Icon className={classNames(CONTROL_ICON_CLASS.md, 'flex-shrink-0', tabIconClass(isActive))} />
+              <Icon className={classNames(CONTROL_ICON_CLASS.md, 'shrink-0', tabIconClass(isActive))} />
               {badge !== null && (
                 <CountBadge
                   // "required, and not filled in" is exactly what the alert

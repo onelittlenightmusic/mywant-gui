@@ -106,20 +106,20 @@ export const FocusableChip = forwardRef<HTMLButtonElement, FocusableChipProps>((
       className={`
         inline-flex items-center gap-2 px-3 py-1.5 rounded-full
         border transition-all duration-150
-        focus:outline-none font-medium text-sm
+        focus:outline-hidden font-medium text-sm
         ${getColorClasses(colorScheme)}
       `}
       aria-label={`${item.display} - Press Enter to edit, Delete to remove, Arrow keys to navigate`}
     >
       {/* Optional icon */}
       {item.icon && (
-        <span className="flex-shrink-0">
+        <span className="shrink-0">
           {item.icon}
         </span>
       )}
 
       {/* Chip text */}
-      <span className="flex-shrink-0">
+      <span className="shrink-0">
         {item.display}
       </span>
 
@@ -128,8 +128,8 @@ export const FocusableChip = forwardRef<HTMLButtonElement, FocusableChipProps>((
         type="button"
         onClick={handleRemoveClick}
         className={`
-          flex-shrink-0 ml-1 p-0.5 rounded-full
-          transition-colors focus:outline-none
+          shrink-0 ml-1 p-0.5 rounded-full
+          transition-colors focus:outline-hidden
           ${getRemoveButtonClasses(colorScheme)}
         `}
         aria-label={`Remove ${item.display}`}

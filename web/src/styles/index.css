@@ -1,29 +1,71 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import './theme.css';
 
-/* Prevent iOS Safari from showing the native image/link context menu on long press.
-   Applied globally so background-image elements inside cards are also covered. */
-* {
-  -webkit-touch-callout: none;
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
 }
 
-/* ── Motion tokens ────────────────────────────────────────────────────────── */
-/* Single source of truth for transition timing so every surface (sidebars,
+@utility card {
+  @apply bg-white rounded-lg shadow-xs border border-gray-200 dark:bg-gray-800 dark:border-gray-700 overflow-hidden;
+}
+
+@utility btn-primary {
+  @apply bg-primary-600 hover:bg-primary-700 focus:ring-primary-500 focus:ring-offset-2 text-white font-medium py-1.5 px-3 sm:py-2 sm:px-4 rounded-md transition duration-150 ease-in-out focus:outline-hidden focus:ring-2 focus:ring-offset-2 text-sm sm:text-base dark:focus:ring-offset-gray-900;
+}
+
+@utility btn-secondary {
+  @apply bg-gray-600 hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-2 text-white font-medium py-2 px-4 rounded-md transition duration-150 ease-in-out focus:outline-hidden focus:ring-2 focus:ring-offset-2 dark:bg-gray-500 dark:hover:bg-gray-400 dark:focus:ring-offset-gray-900;
+}
+
+@utility btn-danger {
+  @apply bg-red-600 hover:bg-red-700 focus:ring-red-500 focus:ring-offset-2 text-white font-medium py-2 px-4 rounded-md transition duration-150 ease-in-out focus:outline-hidden focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+}
+
+@utility input {
+  @apply block w-full rounded-md border-gray-300 shadow-xs text-base sm:text-sm dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100;
+}
+
+@utility label {
+  @apply block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300;
+}
+
+@layer utilities {
+  /* Prevent iOS Safari from showing the native image/link context menu on long press.
+   Applied globally so background-image elements inside cards are also covered. */
+  * {
+    -webkit-touch-callout: none;
+  }
+
+  /* ── Motion tokens ────────────────────────────────────────────────────────── */
+  /* Single source of truth for transition timing so every surface (sidebars,
    modals, grids, route changes) shares one motion language.
    fast  : micro feedback (hovers, small fades)
    base  : structural moves (panels, cards, view swaps)
    settle: the shared "Nintendo" curve — fast start, soft landing
    pop   : slight overshoot for playful entrances */
-:root {
-  --motion-fast: 180ms;
-  --motion-base: 280ms;
-  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+  :root {
+    --motion-fast: 180ms;
+    --motion-base: 280ms;
+    --ease-settle: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
 
-/* ── Shape tokens ─────────────────────────────────────────────────────────── */
-/* One corner radius per KIND of surface, so a thing and the frame drawn around
+  /* ── Shape tokens ─────────────────────────────────────────────────────────── */
+  /* One corner radius per KIND of surface, so a thing and the frame drawn around
    it can't disagree about what shape it is. The board had four answers at once
    — a tile at 0, its focus outline at 6, the select overlay covering it at 10,
    a child tile at 4 — which reads as a rounded frame floating over a square
@@ -41,27 +83,27 @@
             of the app already use — the token names that convention so a new
             panel stops picking 10 or 12 by hand.
    pill   : badges, chips, toggles. */
-:root {
-  --r-tile: 0px;
-  --r-control: 6px;
-  --r-card: 8px;
-  --r-pill: 9999px;
-}
+  :root {
+    --r-tile: 0px;
+    --r-control: 6px;
+    --r-card: 8px;
+    --r-pill: 9999px;
+  }
 
-/* ── Card ink ─────────────────────────────────────────────────────────────── */
-/* A card's name/label takes the card's own colour instead of a flat grey. The
+  /* ── Card ink ─────────────────────────────────────────────────────────────── */
+  /* A card's name/label takes the card's own colour instead of a flat grey. The
    card root sets --card-ink (see cardInkVars); labels opt in with .card-ink and
    fall back to the neutral greys when a card sets no colour. Values are left
    alone on purpose — their colours carry meaning. */
-.card-ink {
-  color: var(--card-ink, rgb(75 85 99));
-}
-:is(.dark) .card-ink {
-  color: var(--card-ink, rgb(209 213 219));
-}
+  .card-ink {
+    color: var(--card-ink, rgb(75 85 99));
+  }
+  :is(.dark) .card-ink {
+    color: var(--card-ink, rgb(209 213 219));
+  }
 
-/* ── Hover ring ───────────────────────────────────────────────────────────── */
-/* The same affordance the browser extension's CursorMan draws over whatever it
+  /* ── Hover ring ───────────────────────────────────────────────────────────── */
+  /* The same affordance the browser extension's CursorMan draws over whatever it
    is pointing at (.mwc-highlight in webext/cursorOverlayCore.ts): a frame in
    the character's own colour that snaps on. Here it rides a ::after layer
    rather than the element's border, so hovering never changes the border width
@@ -69,25 +111,29 @@
    is a real border, so the focused card keeps its ring while another card is
    hovered (and shows both when it is itself hovered).
    Colours come from --mw-ring* set inline by each card (character colour). */
-.mw-hover-ring {
-  position: relative;
-}
-.mw-hover-ring::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  /* Hovered: a faint wash of the character's colour, no more — the card in
+  .mw-hover-ring {
+    position: relative;
+  }
+  .mw-hover-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    /* Hovered: a faint wash of the character's colour, no more — the card in
      focus is the one lifted (see the focus block below). No line and no blur
      at its edge: a line reads as a connection on this board, and a glow bled
      inward read as a stain. */
-  background: color-mix(in srgb, var(--mw-focus-color, #38bdf8) 8%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 20;
-  transition: opacity var(--motion-fast) ease-out;
-}
-/* Two ways to be the card in question, one way to look it.
+    background: color-mix(
+      in srgb,
+      var(--mw-focus-color, #38bdf8) 8%,
+      transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity var(--motion-fast) ease-out;
+  }
+  /* Two ways to be the card in question, one way to look it.
  *
  * The pointer hovering it and the character standing on it are the same
  * statement — "this one" — and answering them with two different mechanisms is
@@ -98,20 +144,20 @@
  * Outside the hover media query on purpose. A device with no pointer still has
  * a character, and the ring it stands in is exactly the case that block would
  * have excluded. */
-.mw-hover-ring.mw-ring-on::after {
-  opacity: 1;
-  inset: 0;
-}
-
-@media (hover: hover) {
-  .mw-hover-ring:hover::after {
+  .mw-hover-ring.mw-ring-on::after {
     opacity: 1;
     inset: 0;
   }
-}
 
-/* ── Inner-focus ring ─────────────────────────────────────────────────────── */
-/* Which control inside an operated card the keys are on. Walking the ring with
+  @media (hover: hover) {
+    .mw-hover-ring:hover::after {
+      opacity: 1;
+      inset: 0;
+    }
+  }
+
+  /* ── Inner-focus ring ─────────────────────────────────────────────────────── */
+  /* Which control inside an operated card the keys are on. Walking the ring with
    Tab or the arrows moved the caret and nothing on screen said so; the only way
    to find out which button you were about to press was to press it.
 
@@ -124,54 +170,93 @@
    controls of any shape, and offset outward so it frames the control instead of
    biting into its label. Plugins opt in by wearing the class beside
    data-inner-focus; see useInnerFocusRing. */
-.mw-inner-focus-ring {
-  border-radius: 6px;
-  transition: box-shadow var(--motion-fast) ease-out;
-}
-/* !important, reluctantly: the base layer clears the focus ring from every
+  .mw-inner-focus-ring {
+    border-radius: 6px;
+    transition: box-shadow var(--motion-fast) ease-out;
+  }
+  /* !important, reluctantly: the base layer clears the focus ring from every
    button, [role=button] and [tabindex] with `box-shadow: none !important`, so
    this frame — the one case that exists precisely to be seen — cannot win the
    cascade any other way. Scoped to a class nothing else wears. */
-.mw-inner-focus-ring:focus,
-.mw-inner-focus-ring:focus-visible {
-  outline: none !important;
-  /* A blur, not a hard 2px ring — the same treatment every highlight frame in
+  .mw-inner-focus-ring:focus,
+  .mw-inner-focus-ring:focus-visible {
+    outline: none !important;
+    /* A blur, not a hard 2px ring — the same treatment every highlight frame in
      the app is being tried as. */
-  box-shadow:
-    0 0 3px var(--mw-ring, #38bdf8),
-    0 0 11px var(--mw-ring-soft, transparent),
-    0 0 22px var(--mw-ring-faint, transparent) !important;
-}
+    box-shadow:
+      0 0 3px var(--mw-ring, #38bdf8),
+      0 0 11px var(--mw-ring-soft, transparent),
+      0 0 22px var(--mw-ring-faint, transparent) !important;
+  }
 
-/* ── RecipeSlideDeck slide animations ─────────────────────────────────────── */
-/* Exit: slide out with fade to prevent ghost content bleed.
+  /* ── RecipeSlideDeck slide animations ─────────────────────────────────────── */
+  /* Exit: slide out with fade to prevent ghost content bleed.
    Enter: translateX only — no opacity so internal content animations
    (slide-down, fadeIn, etc.) are always clipped by overflow:hidden on the
    slide wrapper and don't peek through during the transition. */
-@keyframes slideExitLeft {
-  from { transform: translateX(0);     opacity: 1; }
-  to   { transform: translateX(-100%); opacity: 0; }
-}
-@keyframes slideExitRight {
-  from { transform: translateX(0);    opacity: 1; }
-  to   { transform: translateX(100%); opacity: 0; }
-}
-@keyframes slideEnterRight {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
-}
-@keyframes slideEnterLeft {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-.animate-slide-exit-left   { animation: slideExitLeft   0.22s ease-in  forwards; will-change: transform; }
-.animate-slide-exit-right  { animation: slideExitRight  0.22s ease-in  forwards; will-change: transform; }
-.animate-slide-enter-right { animation: slideEnterRight 0.22s ease-out forwards; will-change: transform; }
-.animate-slide-enter-left  { animation: slideEnterLeft  0.22s ease-out forwards; will-change: transform; }
+  @keyframes slideExitLeft {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes slideExitRight {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+  @keyframes slideEnterRight {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slideEnterLeft {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  .animate-slide-exit-left {
+    animation: slideExitLeft 0.22s ease-in forwards;
+    will-change: transform;
+  }
+  .animate-slide-exit-right {
+    animation: slideExitRight 0.22s ease-in forwards;
+    will-change: transform;
+  }
+  .animate-slide-enter-right {
+    animation: slideEnterRight 0.22s ease-out forwards;
+    will-change: transform;
+  }
+  .animate-slide-enter-left {
+    animation: slideEnterLeft 0.22s ease-out forwards;
+    will-change: transform;
+  }
 
-@keyframes canvasChildPop {
-  from { opacity: 0; transform: scale(0.5); }
-  to   { opacity: 1; transform: scale(1); }
+  @keyframes canvasChildPop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 @layer base {
@@ -306,26 +391,6 @@
 }
 
 @layer components {
-  .card {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200 dark:bg-gray-800 dark:border-gray-700 overflow-hidden;
-  }
-
-  .btn-primary {
-    @apply bg-primary-600 hover:bg-primary-700 focus:ring-primary-500 focus:ring-offset-2 text-white font-medium py-1.5 px-3 sm:py-2 sm:px-4 rounded-md transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 text-sm sm:text-base dark:focus:ring-offset-gray-900;
-  }
-
-  .btn-secondary {
-    @apply bg-gray-600 hover:bg-gray-700 focus:ring-gray-500 focus:ring-offset-2 text-white font-medium py-2 px-4 rounded-md transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 dark:bg-gray-500 dark:hover:bg-gray-400 dark:focus:ring-offset-gray-900;
-  }
-
-  .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 focus:ring-red-500 focus:ring-offset-2 text-white font-medium py-2 px-4 rounded-md transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
-  }
-
-  .input {
-    @apply block w-full rounded-md border-gray-300 shadow-sm text-base sm:text-sm dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100;
-  }
-
   /* Target all inputs to prevent iOS zoom */
   input, textarea, select {
     font-size: 16px !important;
@@ -334,10 +399,6 @@
     input, textarea, select {
       font-size: inherit !important;
     }
-  }
-
-  .label {
-    @apply block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300;
   }
 }
 

@@ -64,13 +64,13 @@ export const LinkifiedText: React.FC<LinkifiedTextProps> = ({ text, onOpenIframe
       {nodes}
       {popover && (
         <span
-          className="fixed z-[9999] flex gap-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl p-1.5"
+          className="fixed z-9999 flex gap-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl p-1.5"
           style={{ top: popover.y, left: Math.min(popover.x, window.innerWidth - 200) }}
           onMouseDown={(e) => e.stopPropagation()}
         >
           {onOpenIframe && (
             <button
-              className="flex items-center gap-1 px-2 py-1 rounded text-xs text-white/80 hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="flex items-center gap-1 px-2 py-1 rounded-sm text-xs text-white/80 hover:bg-white/10 transition-colors whitespace-nowrap"
               onClick={(e) => { e.stopPropagation(); onOpenIframe(popover.url); setPopover(null); }}
             >
               <Monitor className="w-3 h-3" />
@@ -78,7 +78,7 @@ export const LinkifiedText: React.FC<LinkifiedTextProps> = ({ text, onOpenIframe
             </button>
           )}
           <button
-            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-white/80 hover:bg-white/10 transition-colors whitespace-nowrap"
+            className="flex items-center gap-1 px-2 py-1 rounded-sm text-xs text-white/80 hover:bg-white/10 transition-colors whitespace-nowrap"
             onClick={(e) => { e.stopPropagation(); window.open(popover.url, '_blank'); setPopover(null); }}
           >
             <ExternalLink className="w-3 h-3" />

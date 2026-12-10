@@ -93,7 +93,7 @@ export const ListOrderCard: React.FC<{
       {children}
       <span className="relative z-10 flex h-full items-center gap-3 px-4 sm:px-6 text-white">
         <face.Icon
-          className="w-10 h-10 sm:w-16 sm:h-16 flex-shrink-0"
+          className="w-10 h-10 sm:w-16 sm:h-16 shrink-0"
           strokeWidth={1.75}
           style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }}
         />

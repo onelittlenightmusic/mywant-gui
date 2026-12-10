@@ -88,7 +88,7 @@ export const OverlayTextStage: React.FC<OverlayTextStageProps> = ({
           className={design.input}
         />
       </div>
-      <div className="flex-shrink-0 grid grid-cols-2 h-10">
+      <div className="shrink-0 grid grid-cols-2 h-10">
         <OverlayCell icon={<ArrowLeft className="w-4 h-4 text-white" />} label={backLabel} title={`${backLabel} (Esc)`}
           tone="cancel" onClick={onBack} />
         <OverlayCell icon={submitIcon ?? <Check className="w-4 h-4 text-white" />} label={submitLabel} title={`${submitLabel} (Enter)`}

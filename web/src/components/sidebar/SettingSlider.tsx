@@ -81,7 +81,7 @@ export function SettingSlider<T extends string | number>({
             ))}
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 min-w-[5.5rem] text-xs font-medium text-indigo-600 dark:text-indigo-300">
+        <span className="inline-flex items-center gap-1 min-w-22 text-xs font-medium text-indigo-600 dark:text-indigo-300">
           {current?.icon}{current?.label}
         </span>
       </div>

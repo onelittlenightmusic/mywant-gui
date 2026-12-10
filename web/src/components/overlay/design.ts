@@ -138,7 +138,7 @@ export const GRID_OVERLAY_DESIGN: OverlayDesign = {
   backdrop: 'bg-black/60',
   input:
     'w-full rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1 text-sm text-slate-100 ' +
-    'placeholder-slate-500 outline-none focus:border-sky-500',
+    'placeholder-slate-500 outline-hidden focus:border-sky-500',
   // Keyframes in WantCard.module.css.
   enterAnimation: 'quickActionsIn 150ms ease-out forwards',
   cellEnterAnimation: 'quickActionBtnIn 150ms ease-out both',
@@ -196,7 +196,7 @@ export const SHEET_OVERLAY_DESIGN: OverlayDesign = {
   disabled: 'bg-slate-100 dark:bg-slate-800/40 text-slate-300 dark:text-slate-600 shadow-none cursor-not-allowed',
   cell:
     'rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 ' +
-    'shadow-[2px_3px_6px_rgba(15,23,42,0.12)] [&_svg]:!text-inherit',
+    'shadow-[2px_3px_6px_rgba(15,23,42,0.12)] [&_svg]:text-inherit!',
   cellInteractive:
     'hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_4px_10px_rgba(15,23,42,0.16)] ' +
     'active:translate-x-px active:translate-y-px active:shadow-none',
@@ -214,7 +214,7 @@ export const SHEET_OVERLAY_DESIGN: OverlayDesign = {
   backdrop: 'bg-slate-50/85 dark:bg-slate-900/85 backdrop-blur-[2px]',
   input:
     'w-full rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 px-2.5 py-1 text-sm ' +
-    'text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-sky-500',
+    'text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-hidden focus:border-sky-500',
   enterAnimation: 'quickActionsIn 150ms ease-out forwards',
   cellEnterAnimation: 'quickActionBtnIn 150ms ease-out both',
   // Portable values paint a cell's fill per tone and one ink for every word,

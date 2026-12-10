@@ -30,7 +30,7 @@ const GrafanaContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded
       <div className="flex items-center justify-center h-full text-gray-400 dark:text-gray-500 p-4">
         <div className="text-center">
           <div className="text-2xl mb-2">📊</div>
-          <div>Set <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">dashboard_uid</code> and <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">panel_id</code> in params</div>
+          <div>Set <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded-sm">dashboard_uid</code> and <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded-sm">panel_id</code> in params</div>
         </div>
       </div>
     );

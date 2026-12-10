@@ -292,7 +292,7 @@ export const AddCard: React.FC<{
     data-free-cursor-item
     className={classNames(
       'flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-lg sm:rounded-xl border-2 border-dashed',
-      'w-full h-full transition-colors group min-h-[3rem] sm:min-h-[5rem] bg-transparent',
+      'w-full h-full transition-colors group min-h-12 sm:min-h-20 bg-transparent',
       borderClass,
       isFocused ? 'mw-card-focus' : '',
     )}
@@ -578,7 +578,7 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
     <div className="space-y-2 sm:space-y-3">
       {emptyState && count === 0 && editingIndex === null && emptyState}
 
-      <div data-card-grid={enterFrom ?? ''} className="grid grid-cols-3 gap-1 sm:gap-2 outline-none" {...(navGridProps ?? {})}>
+      <div data-card-grid={enterFrom ?? ''} className="grid grid-cols-3 gap-1 sm:gap-2 outline-hidden" {...(navGridProps ?? {})}>
         {Array.from({ length: count }, (_, i) => {
           const bgOverride = getItemBgIcon?.(i) ?? null;
           const itemScheme = getItemScheme?.(i) ?? scheme;
@@ -592,7 +592,7 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
               overlay={look?.ornament}
               className={classNames(
                 'relative p-1.5 h-14 transition-all duration-150 group',
-                look ? look.className : classNames('rounded-lg sm:rounded-xl shadow-sm', itemScheme.cardBg, itemScheme.cardHover),
+                look ? look.className : classNames('rounded-lg sm:rounded-xl shadow-xs', itemScheme.cardBg, itemScheme.cardHover),
                 onClickItem ? 'cursor-pointer' : '',
                 isFocused ? 'mw-card-focus' : '',
               )}

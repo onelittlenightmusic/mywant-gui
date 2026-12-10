@@ -17,7 +17,7 @@ interface AgentCardProps {
   className?: string;
 }
 
-const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
   do: Zap,
   monitor: Monitor,
   think: Brain,
@@ -75,7 +75,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({
       className={className}
       iconBadgeColor={TYPE_HEX[agentType] ?? MENU_COLORS.agents}
       icon={<TypeIcon style={{ color: TYPE_HEX[agentType] ?? MENU_COLORS.agents }} />}
-      titleIcon={<Bot className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-blue-500" />}
+      titleIcon={<Bot className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0 text-blue-500" />}
       badges={
         <span className={classNames(
           'inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-medium',

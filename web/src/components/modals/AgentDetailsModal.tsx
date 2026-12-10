@@ -65,7 +65,7 @@ export const AgentDetailsModal: React.FC<AgentDetailsModalProps> = ({
     <div className="flex justify-end">
       <button
         onClick={onClose}
-        className="px-6 py-2 text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-sm"
+        className="px-6 py-2 text-sm font-bold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-xs"
       >
         Close
       </button>

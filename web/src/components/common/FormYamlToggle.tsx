@@ -22,7 +22,7 @@ export const FormYamlToggle: React.FC<FormYamlToggleProps> = ({
         onClick={() => onModeChange('form')}
         className={`flex items-center gap-1 px-1.5 py-0.5 rounded-xl text-[11px] font-medium transition-colors ${
           mode === 'form'
-            ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+            ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs'
             : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
         }`}
         title="Edit using form"
@@ -36,7 +36,7 @@ export const FormYamlToggle: React.FC<FormYamlToggleProps> = ({
         onClick={() => onModeChange('yaml')}
         className={`flex items-center gap-1 px-1.5 py-0.5 rounded-xl text-[11px] font-medium transition-colors ${
           mode === 'yaml'
-            ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+            ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs'
             : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
         }`}
         title="Edit as YAML"

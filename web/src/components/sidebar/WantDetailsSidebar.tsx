@@ -640,7 +640,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
         * plain DOM order would sink beneath it. Both being order-first keeps
         * their relative order while lifting the pair over the bar.
         */}
-      <div className={classNames('flex-shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
+      <div className={classNames('shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
         {/* Who this is, on the card that is already showing it — see
             PanelIdentityRow, which the thing panel wears too. In an app's
             sheet the card below wears it (the corner card itself: its tile
@@ -692,7 +692,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
           }}
           // The keys on the card: it comes up (half the lift — a big
           // surface), its wash and dot on the layer over it (below).
-          className={classNames('relative h-full rounded-xl outline-none', cardFocused && 'mw-card-lift-half')}
+          className={classNames('relative h-full rounded-xl outline-hidden', cardFocused && 'mw-card-lift-half')}
         >
           {/* In a phone app's sheet the card is the app's native card frame,
               put over the room left here for it (useHostCardSlot). A Mac's

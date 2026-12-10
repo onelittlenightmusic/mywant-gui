@@ -153,7 +153,7 @@ const PictureContentSection: React.FC<WantCardPluginProps> = ({
     <WantCardLayout
       content={
         <div
-          className="relative w-full h-full min-h-[96px] flex items-center justify-center overflow-hidden rounded"
+          className="relative w-full h-full min-h-[96px] flex items-center justify-center overflow-hidden rounded-sm"
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
         >
@@ -168,7 +168,7 @@ const PictureContentSection: React.FC<WantCardPluginProps> = ({
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-cover"
               />
-              <div className="absolute right-1 top-1/2 -translate-y-1/2 scale-75 origin-right rounded-full bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <div className="absolute right-1 top-1/2 -translate-y-1/2 scale-75 origin-right rounded-full bg-white/70 dark:bg-gray-900/60 backdrop-blur-xs">
                 {dial}
               </div>
             </>
@@ -185,7 +185,7 @@ const PictureContentSection: React.FC<WantCardPluginProps> = ({
                 onChange={(e) => setDraft(e.target.value)}
                 onBlur={saveLink}
                 onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-                className="w-full text-[11px] px-1.5 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white/80 dark:bg-gray-900/60 text-gray-800 dark:text-gray-100"
+                className="w-full text-[11px] px-1.5 py-1 rounded-sm border border-gray-300 dark:border-gray-600 bg-white/80 dark:bg-gray-900/60 text-gray-800 dark:text-gray-100"
               />
             </div>
           )}

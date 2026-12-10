@@ -187,8 +187,8 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
       className={classNames(
         'mwp-pill', isDark && 'mwp-dark', paused && 'mwp-paused',
         compact
-          ? classNames('absolute left-0 inset-y-0 z-10', open ? 'shadow-lg' : 'shadow-sm')
-          : 'flex self-stretch flex-shrink-0 -my-1 sm:-my-2',
+          ? classNames('absolute left-0 inset-y-0 z-10', open ? 'shadow-lg' : 'shadow-xs')
+          : 'flex self-stretch shrink-0 -my-1 sm:-my-2',
       )}
       style={{ ...designVars, ...(compact ? { width: open && fullW ? fullW : shrunkW, transition: motion } : {}) }}
     >
@@ -203,7 +203,7 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
             // this button's sound, and the two together land as one thud.
             aria-expanded={open}
             aria-label={`Global control: ${!known ? 'unknown' : paused ? 'paused' : 'running'}${called ? ', needs you' : ''}${attention ? ', something new' : ''}`}
-            className={classNames(statusClass, 'aspect-square !min-w-0 !px-0', shrunk && 'mwp-end')}
+            className={classNames(statusClass, 'aspect-square min-w-0! px-0!', shrunk && 'mwp-end')}
           >
             {statusSign}
             {/* Inside the circle's curve — the pill clips its corners now. */}
@@ -297,7 +297,7 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
       // A real width, not aspect-square: a width derived from a stretched
       // height counts as nothing while the row is being laid out, so the
       // header made no room for the pill and it spilled over its neighbours.
-      className="relative self-stretch flex-shrink-0 -my-1 w-[52px]"
+      className="relative self-stretch shrink-0 -my-1 w-[52px]"
     >
       {pill}
     </div>

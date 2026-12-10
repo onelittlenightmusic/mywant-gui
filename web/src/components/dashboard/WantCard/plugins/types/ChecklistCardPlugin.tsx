@@ -25,7 +25,7 @@ function normalize(raw: unknown): Item[] {
   });
 }
 
-const ROW = 'group relative flex gap-2 rounded-lg p-2 shadow-sm bg-gray-50/80 dark:bg-gray-800/50';
+const ROW = 'group relative flex gap-2 rounded-lg p-2 shadow-xs bg-gray-50/80 dark:bg-gray-800/50';
 
 /**
  * An item's text, as one line — and, when that line cannot hold it, a chevron
@@ -68,7 +68,7 @@ const ItemText: React.FC<{
     if (e.key === 'Escape') { e.preventDefault(); onCancel(); e.currentTarget.blur(); }
   };
   const textClass = classNames(
-    'flex-1 min-w-0 bg-transparent outline-none text-sm border-b border-transparent focus:border-gray-300 dark:focus:border-gray-600',
+    'flex-1 min-w-0 bg-transparent outline-hidden text-sm border-b border-transparent focus:border-gray-300 dark:focus:border-gray-600',
     done && 'line-through text-gray-400',
   );
   return (
@@ -85,7 +85,7 @@ const ItemText: React.FC<{
           onMouseDown={(e) => e.stopPropagation()}
           onKeyDown={keys}
           placeholder="項目…"
-          className={classNames(textClass, 'resize-none overflow-hidden leading-snug break-words')}
+          className={classNames(textClass, 'resize-none overflow-hidden leading-snug wrap-break-word')}
         />
       ) : (
         <input
@@ -108,7 +108,7 @@ const ItemText: React.FC<{
           aria-expanded={open}
           onClick={(e) => { e.stopPropagation(); onToggle(); }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="w-4 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 flex-shrink-0"
+          className="w-4 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0"
           title={open ? 'たたむ' : '全文を表示'}
         >
           <ChevronDown className={classNames('w-3.5 h-3.5 transition-transform', open && 'rotate-180')} />
@@ -197,7 +197,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
       onClick={(e) => { e.stopPropagation(); toggle(it.id); }}
       onMouseDown={(e) => e.stopPropagation()}
       className={classNames(
-        'w-5 h-5 rounded-[6px] border flex items-center justify-center flex-shrink-0 transition-colors',
+        'w-5 h-5 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors',
         it.done
           ? 'bg-emerald-500 border-emerald-500 text-white'
           : 'border-gray-300 dark:border-gray-600 hover:border-emerald-400',
@@ -216,7 +216,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           className="h-full flex flex-col gap-1.5 p-2 overflow-hidden cursor-pointer"
           onClick={() => { /* selection/expansion handled by the card */ }}
         >
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 shrink-0">
             <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={3} />
             {doneCount} / {items.length}
           </div>
@@ -226,7 +226,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
             ) : items.slice(0, 5).map((it) => (
               <div key={it.id} className="flex items-center gap-1.5 text-xs">
                 <span className={classNames(
-                  'w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center flex-shrink-0',
+                  'w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center shrink-0',
                   it.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 dark:border-gray-600',
                 )}>
                   {it.done && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
@@ -249,7 +249,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
   return (
     <WantCardLayout content={
       <div className="h-full flex flex-col min-h-0 p-2 gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 flex-shrink-0">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 shrink-0">
           <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={3} />
           {doneCount} / {items.length}
         </div>
@@ -261,7 +261,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           onMouseDown={(e) => e.stopPropagation()}
           // On the items' own light ground, in dark ink: a grey (or the card's
           // ink) straight on a navy checklist's cover all but vanished.
-          className="flex items-center justify-center gap-1 flex-shrink-0 py-1.5 rounded-lg border-2 border-dashed border-gray-400 dark:border-gray-500 bg-white/90 dark:bg-gray-800/80 text-sm font-semibold text-gray-800 dark:text-gray-100 shadow-sm hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+          className="flex items-center justify-center gap-1 shrink-0 py-1.5 rounded-lg border-2 border-dashed border-gray-400 dark:border-gray-500 bg-white/90 dark:bg-gray-800/80 text-sm font-semibold text-gray-800 dark:text-gray-100 shadow-xs hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} /> 追加
         </button>
@@ -309,7 +309,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
                   onCancel={() => setDraft(null)}
                 />
                 <span
-                  className="opacity-0 group-hover:opacity-60 hover:!opacity-100 cursor-grab active:cursor-grabbing text-gray-400 flex-shrink-0"
+                  className="opacity-0 group-hover:opacity-60 hover:opacity-100! cursor-grab active:cursor-grabbing text-gray-400 shrink-0"
                   title="ドラッグで入れ替え"
                 >
                   <GripVertical className="w-3.5 h-3.5" />
@@ -318,7 +318,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
                   type="button"
                   onClick={(e) => { e.stopPropagation(); remove(it.id); }}
                   onMouseDown={(e) => e.stopPropagation()}
-                  className="opacity-0 group-hover:opacity-70 hover:!opacity-100 w-4 h-4 flex items-center justify-center text-gray-400 hover:text-rose-500 flex-shrink-0"
+                  className="opacity-0 group-hover:opacity-70 hover:opacity-100! w-4 h-4 flex items-center justify-center text-gray-400 hover:text-rose-500 shrink-0"
                   title="削除"
                 >
                   <X className="w-3 h-3" />

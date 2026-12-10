@@ -75,7 +75,7 @@ const TokenRow: React.FC<{
             value={t.literal}
             onChange={e => { const next = tokens.slice(); next[i] = { literal: e.target.value }; onChange(next); }}
             placeholder="文字"
-            className="px-1.5 py-0.5 w-16 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-800 dark:text-gray-100 outline-none focus:border-blue-400"
+            className="px-1.5 py-0.5 w-16 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-800 dark:text-gray-100 outline-hidden focus:border-blue-400"
           />
         )}
         <button
@@ -90,7 +90,7 @@ const TokenRow: React.FC<{
     <select
       value=""
       onChange={e => { if (e.target.value) onChange([...tokens, { field: e.target.value }]); e.currentTarget.value = ''; }}
-      className="px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-600 dark:text-gray-300 outline-none"
+      className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-600 dark:text-gray-300 outline-hidden"
       title="フィールドを追加"
     >
       <option value="">＋ field</option>
@@ -98,7 +98,7 @@ const TokenRow: React.FC<{
     </select>
     <button
       onClick={() => onChange([...tokens, { literal: '' }])}
-      className="px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+      className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
       title="自由文字列を追加"
     >
       ＋ text
@@ -230,7 +230,7 @@ export const DerivedFieldEditor: React.FC<{
           value={key}
           onChange={e => setKey(e.target.value)}
           placeholder="new field key"
-          className="flex-1 px-2 py-1 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-xs text-gray-800 dark:text-gray-100 outline-none focus:border-blue-400"
+          className="flex-1 px-2 py-1 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-xs text-gray-800 dark:text-gray-100 outline-hidden focus:border-blue-400"
         />
         <div className="flex rounded-md overflow-hidden border border-gray-300 dark:border-gray-600">
           <button onClick={() => handleModeChange('text')} className={`px-2 py-1 flex items-center gap-1 text-[11px] ${mode === 'text' ? 'bg-blue-500 text-white' : 'bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300'}`}><Type className="w-3 h-3" />Text</button>
@@ -274,7 +274,7 @@ export const DerivedFieldEditor: React.FC<{
                 value={e.key}
                 onChange={ev => { const next = jsonEntries.slice(); next[i] = { ...next[i], key: ev.target.value }; setJsonEntries(next); }}
                 placeholder="key"
-                className="mt-1 px-2 py-1 w-20 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-800 dark:text-gray-100 outline-none focus:border-blue-400"
+                className="mt-1 px-2 py-1 w-20 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-800 dark:text-gray-100 outline-hidden focus:border-blue-400"
               />
               <span className="mt-1.5 text-gray-400">:</span>
               <div className="flex-1">
@@ -288,8 +288,8 @@ export const DerivedFieldEditor: React.FC<{
       )}
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button onClick={() => { reset(); setOpen(false); }} className="px-2.5 py-1 rounded text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">キャンセル</button>
-        <button onClick={handleSave} disabled={saving || !key.trim()} className="inline-flex items-center gap-1 px-3 py-1 rounded bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-500 disabled:opacity-50">
+        <button onClick={() => { reset(); setOpen(false); }} className="px-2.5 py-1 rounded-sm text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">キャンセル</button>
+        <button onClick={handleSave} disabled={saving || !key.trim()} className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-500 disabled:opacity-50">
           <Save className="w-3 h-3" /> Save
         </button>
       </div>

@@ -287,7 +287,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             {INTERACTION_MODES.map((mode, i) => (
               <button key={mode.id} onClick={() => updateConfig({ interaction_mode: mode.id })}
                 className={optBtn((config.interaction_mode ?? 'edit') === mode.id, isFocused(1, i), "flex-1")}>
-                <mode.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                <mode.icon className="w-3.5 h-3.5 shrink-0" />
                 {mode.label}
               </button>
             ))}
@@ -308,7 +308,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 disabled={overlayDesign.saving}
                 className={optBtn(overlayDesign.current === d.id, false)}
               >
-                <LayoutGrid className="w-3.5 h-3.5 flex-shrink-0" />
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
                 {d.name}
               </button>
             ))}

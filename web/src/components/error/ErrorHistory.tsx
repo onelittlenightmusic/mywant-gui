@@ -129,7 +129,7 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
         <button
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 flex-shrink-0"
+          className="flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 shrink-0"
         >
           <RefreshCw className={classNames('h-4 w-4 mr-2', loading && 'animate-spin')} />
           Refresh
@@ -183,7 +183,7 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
                 {/* Error header */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-start space-x-3">
-                    <Icon className="h-5 w-5 mt-0.5 flex-shrink-0" />
+                    <Icon className="h-5 w-5 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center space-x-2">
                         <h4 className="text-sm font-medium truncate">
@@ -222,7 +222,7 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
                   <div className="flex items-center space-x-2 ml-4">
                     <button
                       onClick={() => selectError(selectedError?.id === errorEntry.id ? null : errorEntry)}
-                      className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded"
+                      className="p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 rounded-sm"
                       title="View details"
                     >
                       <Eye className="h-4 w-4" />
@@ -230,7 +230,7 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
                     {!errorEntry.resolved && (
                       <button
                         onClick={() => handleMarkResolved(errorEntry.id)}
-                        className="p-1 text-green-400 hover:text-green-600 rounded"
+                        className="p-1 text-green-400 hover:text-green-600 rounded-sm"
                         title="Mark as resolved"
                       >
                         <CheckCircle className="h-4 w-4" />
@@ -238,14 +238,14 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
                     )}
                     <button
                       onClick={() => startEditingNotes(errorEntry)}
-                      className="p-1 text-blue-400 hover:text-blue-600 rounded"
+                      className="p-1 text-blue-400 hover:text-blue-600 rounded-sm"
                       title="Add/edit notes"
                     >
                       <MessageSquare className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDeleteError(errorEntry.id)}
-                      className="p-1 text-red-400 hover:text-red-600 rounded"
+                      className="p-1 text-red-400 hover:text-red-600 rounded-sm"
                       title="Delete error"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -329,7 +329,7 @@ export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) =>
                     {errorEntry.requestData && (
                       <div className="mt-4 min-w-0">
                         <span className="font-medium text-gray-700 dark:text-gray-200">Request Data:</span>
-                        <pre className="mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded text-xs overflow-x-auto min-w-0">
+                        <pre className="mt-1 p-2 bg-gray-100 dark:bg-gray-700 rounded-sm text-xs overflow-x-auto min-w-0">
                           {JSON.stringify(errorEntry.requestData, null, 2)}
                         </pre>
                       </div>

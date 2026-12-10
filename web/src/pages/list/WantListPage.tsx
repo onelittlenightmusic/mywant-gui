@@ -517,7 +517,7 @@ export const WantListPage: React.FC<{
               record={t}
               selected
               corner
-              className="!scale-100 !h-full"
+              className="scale-100! h-full!"
               onView={() => act('open')}
               onAddWant={() => act('add-want')}
               onDelete={(r) => { void deleteThingRecord(r); }}
@@ -543,7 +543,7 @@ export const WantListPage: React.FC<{
             selected
             selectedWant={w}
             onView={() => act('open')}
-            className="!scale-100 !h-full"
+            className="scale-100! h-full!"
             onViewAgents={() => act('agents')}
             onViewResults={() => act('results')}
             onViewChat={() => act('chat')}
@@ -704,7 +704,7 @@ const HostCardFrame: React.FC<{
           that scale: the frame may be another shape (a sheet's card row). */}
       <div className="flex flex-col"
         style={{ width: 420, height: size.h * 420 / size.w, transform: `scale(${size.w / 420})`, transformOrigin: 'top left' }}>
-        {head && <div className="flex-shrink-0" style={headStyle} onClick={onHeadTap}><SubjectSays subject={head} inert /></div>}
+        {head && <div className="shrink-0" style={headStyle} onClick={onHeadTap}><SubjectSays subject={head} inert /></div>}
         <div className="flex-1 min-h-0">{children}</div>
       </div>
       </HostFramedPanel.Provider>

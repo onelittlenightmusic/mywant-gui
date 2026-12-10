@@ -113,7 +113,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
                  hover:decoration-solid hover:decoration-current"
     >
       <CardFrameTitle>{store || '—'}</CardFrameTitle>
-      <ExternalLink className="w-[0.7em] h-[0.7em] flex-shrink-0 self-center opacity-40 group-hover:opacity-80" />
+      <ExternalLink className="w-[0.7em] h-[0.7em] shrink-0 self-center opacity-40 group-hover:opacity-80" />
     </button>
   ) : (
     <CardFrameTitle>{store || '—'}</CardFrameTitle>
@@ -137,7 +137,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
           <span className="flex items-baseline gap-1.5 min-w-0">
             {storeName}
             {room && (
-              <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[0.7em] font-bold
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[0.7em] font-bold
                                bg-emerald-100 text-emerald-700
                                dark:bg-emerald-900/50 dark:text-emerald-300">
                 {room}

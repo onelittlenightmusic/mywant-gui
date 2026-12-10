@@ -41,7 +41,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             // Behind everything (-1): sits above the outer div's own background
             // color but below all content, so pages/header/sidebar paint over it
             // without needing to raise their own stacking (raising the content
-            // wrapper to z-10 previously trapped the fixed header's z-[9001] in a
+            // wrapper to z-10 previously trapped the fixed header's z-9001 in a
             // lower context, letting the sidebar cover it on mobile).
             zIndex: -1,
             backgroundImage: `url(${bgUrl})`,

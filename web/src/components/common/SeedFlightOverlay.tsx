@@ -38,7 +38,7 @@ const Ghost: React.FC<{ flight: SeedFlight; onDone: (kind: FlightKind) => void }
   return (
     <div
       aria-hidden
-      className="fixed z-[300] pointer-events-none flex items-center gap-3 rounded-2xl p-3 bg-white dark:bg-gray-800 shadow-2xl overflow-hidden"
+      className="fixed z-300 pointer-events-none flex items-center gap-3 rounded-2xl p-3 bg-white dark:bg-gray-800 shadow-2xl overflow-hidden"
       style={{
         top: rect.top,
         left: rect.left,
@@ -49,7 +49,7 @@ const Ghost: React.FC<{ flight: SeedFlight; onDone: (kind: FlightKind) => void }
       }}
     >
       <div
-        className="flex items-center justify-center rounded-2xl flex-shrink-0"
+        className="flex items-center justify-center rounded-2xl shrink-0"
         style={{
           backgroundColor: `${flight.color}3a`,
           width: 'min(40%, 5rem)',

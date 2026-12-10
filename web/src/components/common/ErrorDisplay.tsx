@@ -37,7 +37,7 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
   return (
     <div className={`p-4 border rounded-md ${getErrorColor()} ${className}`}>
       <div className="flex items-start">
-        <Icon className="h-5 w-5 mt-0.5 mr-3 flex-shrink-0" />
+        <Icon className="h-5 w-5 mt-0.5 mr-3 shrink-0" />
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium">
             {errorObj.type === 'validation' ? 'Configuration Error' : 'Request Failed'}
@@ -47,7 +47,7 @@ export const ErrorDisplay: React.FC<ErrorDisplayProps> = ({
               <div className="space-y-2">
                 <p>{errorObj.details}</p>
                 {errorObj.details.includes('Available standard types:') && (
-                  <div className="bg-white bg-opacity-50 dark:bg-black dark:bg-opacity-20 p-3 rounded border dark:border-current">
+                  <div className="bg-white bg-opacity-50 dark:bg-black dark:bg-opacity-20 p-3 rounded-sm border dark:border-current">
                     <p className="font-medium mb-2">This error occurs when:</p>
                     <ul className="list-disc list-inside space-y-1 text-xs">
                       <li>A want type is misspelled or doesn't exist</li>

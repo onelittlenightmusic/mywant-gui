@@ -333,7 +333,7 @@ export const StateFieldCard: React.FC<{
         showBgIcon={true}
         headerLeft={
           <span className="flex items-center gap-1 min-w-0">
-            <span className={classNames('flex-shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', badge)}>{typeName}</span>
+            <span className={classNames('shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', badge)}>{typeName}</span>
             <span className={classNames(FIELD_CARD_LABEL, 'truncate')}>{name}</span>
           </span>
         }
@@ -344,10 +344,10 @@ export const StateFieldCard: React.FC<{
           // out — then what the field is, last and quiet.
           <div className="flex flex-col gap-2 pt-1">
             {typeof value === 'object' && value !== null ? (
-              <pre className="max-h-80 overflow-auto text-xs leading-relaxed font-mono text-gray-700 dark:text-gray-200 whitespace-pre-wrap break-words">{JSON.stringify(value, null, 2)}</pre>
+              <pre className="max-h-80 overflow-auto text-xs leading-relaxed font-mono text-gray-700 dark:text-gray-200 whitespace-pre-wrap wrap-break-word">{JSON.stringify(value, null, 2)}</pre>
             ) : (
               <div className={classNames(
-                'text-sm leading-relaxed whitespace-pre-wrap break-words',
+                'text-sm leading-relaxed whitespace-pre-wrap wrap-break-word',
                 typeof value === 'string' && !value ? 'text-gray-400 dark:text-gray-500 italic' : 'text-gray-800 dark:text-gray-100',
               )}>
                 {typeof value === 'string' ? (value || '空') : displayVal}
@@ -363,7 +363,7 @@ export const StateFieldCard: React.FC<{
             <span key={bounceKey} className={classNames('flex items-center gap-1.5', bounceKey > 0 ? 'animate-value-bounce origin-bottom-right' : '')}>
               <span className={classNames('text-[10px] font-bold', value ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400')}>{value ? 'ON' : 'OFF'}</span>
               <span className={classNames('relative w-8 h-[18px] rounded-full', value ? 'bg-green-600 dark:bg-green-500' : 'bg-gray-300 dark:bg-gray-600')}>
-                <span className={classNames('absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow', value ? 'right-0.5' : 'left-0.5')} />
+                <span className={classNames('absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow-sm', value ? 'right-0.5' : 'left-0.5')} />
               </span>
             </span>
           </div>

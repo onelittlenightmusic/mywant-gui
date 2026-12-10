@@ -100,7 +100,7 @@ export const CharactersModal: React.FC<CharactersModalProps> = ({
             >
               {/* Avatar + color dot */}
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-lg flex-shrink-0"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0"
                 style={{ backgroundColor: c.color + '33', border: `2px solid ${c.color}` }}
               >
                 {c.avatar}
@@ -112,7 +112,7 @@ export const CharactersModal: React.FC<CharactersModalProps> = ({
 
               {/* Assigned device count badge */}
               {c.assignedDeviceIds.length > 0 && (
-                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
                   {c.assignedDeviceIds.length} device{c.assignedDeviceIds.length !== 1 ? 's' : ''}
                 </span>
               )}
@@ -147,7 +147,7 @@ export const CharactersModal: React.FC<CharactersModalProps> = ({
               value={edit.name}
               onChange={e => setEdit(s => s && ({ ...s, name: e.target.value }))}
               placeholder="Name…"
-              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
               autoFocus
               onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') setEdit(null); }}
             />

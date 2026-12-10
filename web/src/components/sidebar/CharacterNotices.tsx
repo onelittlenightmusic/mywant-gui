@@ -129,7 +129,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                 </span>
                 <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400 tabular-nums">{when}</span>
               </div>
-              <p className={classNames('mt-0.5 text-sm break-words',
+              <p className={classNames('mt-0.5 text-sm wrap-break-word',
                 n.read ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-100')}>{n.text}</p>
               {n.moment && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{n.moment}</p>}
               <div className="mt-2 flex items-center gap-2">

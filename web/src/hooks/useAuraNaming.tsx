@@ -174,10 +174,10 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div className={classNames(
-        'flex items-center gap-0.5 rounded-full pl-1.5 pr-1 py-0.5 bg-white dark:bg-gray-900 shadow ring-1',
+        'flex items-center gap-0.5 rounded-full pl-1.5 pr-1 py-0.5 bg-white dark:bg-gray-900 shadow-sm ring-1',
         editor.mode === 'edit' && editor.sel === 'delete' ? 'ring-gray-300 dark:ring-gray-700' : 'ring-emerald-400',
       )}>
-        <Tag className="w-2.5 h-2.5 flex-shrink-0 text-emerald-500" />
+        <Tag className="w-2.5 h-2.5 shrink-0 text-emerald-500" />
         <input
           autoFocus
           value={nameInput}
@@ -185,7 +185,7 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
           onKeyDown={onEditorKeyDown}
           onBlur={() => { if (editor.mode === 'create') commitName(); else setEditor(null); }}
           placeholder={`name this ${catalogKind}…`}
-          className="w-24 bg-transparent text-[11px] font-semibold outline-none"
+          className="w-24 bg-transparent text-[11px] font-semibold outline-hidden"
         />
       </div>
       {editor.mode === 'edit' && (
@@ -193,7 +193,7 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => { e.stopPropagation(); deleteName(); }}
           className={classNames(
-            'pointer-events-auto flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white shadow',
+            'pointer-events-auto flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm',
             editor.sel === 'delete' ? 'bg-red-600 ring-2 ring-red-300' : 'bg-red-500/80',
           )}
           title="Delete this name"

@@ -11,7 +11,7 @@
  *
  * Usage:
  *   const { gridProps } = useCardGridNavigation({ count, cols, isActive, focusedIndex, setFocusedIndex, ... });
- *   <div {...gridProps} className="grid grid-cols-2 gap-2 outline-none"> ... </div>
+ *   <div {...gridProps} className="grid grid-cols-2 gap-2 outline-hidden"> ... </div>
  */
 import { useRef, useEffect, useCallback } from 'react';
 import { copyText } from '@/utils/clipboard';

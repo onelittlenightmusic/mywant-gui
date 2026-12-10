@@ -78,7 +78,7 @@ export const NotificationHistory: React.FC = () => {
           <button
             onClick={fetchEntries}
             disabled={loading}
-            className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-sm transition-colors"
           >
             <RefreshCw className={classNames('h-3.5 w-3.5', loading ? 'animate-spin' : '')} />
             Refresh
@@ -86,7 +86,7 @@ export const NotificationHistory: React.FC = () => {
           {entries.length > 0 && (
             <button
               onClick={handleClear}
-              className="flex items-center gap-1 px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+              className="flex items-center gap-1 px-2 py-1 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-sm transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear
@@ -122,7 +122,7 @@ export const NotificationHistory: React.FC = () => {
                 className="flex items-start gap-3 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
               >
                 <div className={classNames(
-                  'mt-0.5 flex-shrink-0 p-1.5 rounded-lg',
+                  'mt-0.5 shrink-0 p-1.5 rounded-lg',
                   failed
                     ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
@@ -132,7 +132,7 @@ export const NotificationHistory: React.FC = () => {
 
                 <div className="flex-1 min-w-0">
                   {/* Full text, wrapped — the bubble truncates nothing and neither does this */}
-                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200 break-words">
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200 wrap-break-word">
                     {entry.message}
                   </p>
                   <div className="flex items-center gap-3 mt-0.5 flex-wrap">

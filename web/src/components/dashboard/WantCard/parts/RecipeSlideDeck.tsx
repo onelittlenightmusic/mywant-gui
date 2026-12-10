@@ -213,7 +213,7 @@ export const RecipeSlideDeck = forwardRef<RecipeSlideDeckHandle, RecipeSlideDeck
   return (
     <div className="relative flex flex-col h-full">
       {/* Unified top indicator: slide dots + balloon dot */}
-      <div className="flex-shrink-0 flex items-center justify-center gap-1.5 px-3 pt-1 pb-0.5">
+      <div className="shrink-0 flex items-center justify-center gap-1.5 px-3 pt-1 pb-0.5">
         {slides.map((w, i) => {
           const r = (getWantRole(w) ?? 'other') as ChildRole;
           const p = ZONE_PALETTES[r] ?? ZONE_PALETTES.other;
@@ -363,7 +363,7 @@ export const RecipeSlideDeck = forwardRef<RecipeSlideDeckHandle, RecipeSlideDeck
             className="absolute left-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-7 h-12 rounded-r-lg bg-black/25 hover:bg-black/45 active:bg-black/60 transition-colors"
             aria-label="Previous"
           >
-            <ChevronLeft className="w-4 h-4 text-white drop-shadow" />
+            <ChevronLeft className="w-4 h-4 text-white drop-shadow-sm" />
           </button>
         )}
 
@@ -374,7 +374,7 @@ export const RecipeSlideDeck = forwardRef<RecipeSlideDeckHandle, RecipeSlideDeck
             className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-7 h-12 rounded-l-lg bg-black/25 hover:bg-black/45 active:bg-black/60 transition-colors"
             aria-label="Next"
           >
-            <ChevronRight className="w-4 h-4 text-white drop-shadow" />
+            <ChevronRight className="w-4 h-4 text-white drop-shadow-sm" />
           </button>
         )}
       </div>

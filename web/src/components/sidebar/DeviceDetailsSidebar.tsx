@@ -26,7 +26,7 @@ const ControllerSection: React.FC = () => {
           type="checkbox"
           checked={swapAB}
           onChange={e => setBrowserSwapAB(e.target.checked)}
-          className="rounded border-gray-300 dark:border-gray-600"
+          className="rounded-sm border-gray-300 dark:border-gray-600"
         />
         A と B を入れ替える
       </label>

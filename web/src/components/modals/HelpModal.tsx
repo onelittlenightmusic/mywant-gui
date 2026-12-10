@@ -94,16 +94,16 @@ export const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
 
           <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-start">
             {/* Gamepad Diagram Simulation */}
-            <div className="relative w-64 h-40 bg-gray-100 dark:bg-gray-800 rounded-[40px] border-4 border-gray-200 dark:border-gray-700 flex-shrink-0">
+            <div className="relative w-64 h-40 bg-gray-100 dark:bg-gray-800 rounded-[40px] border-4 border-gray-200 dark:border-gray-700 shrink-0">
               {/* Left Side: D-Pad */}
               <div className="absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12">
                 <div className="absolute inset-0 flex flex-col items-center justify-between py-1">
-                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-sm" />
-                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-sm" />
+                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-xs" />
+                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-xs" />
                 </div>
                 <div className="absolute inset-0 flex items-center justify-between px-1">
-                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-sm" />
-                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-sm" />
+                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-xs" />
+                   <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-xs" />
                 </div>
                 <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[9px] font-bold text-gray-500">D-PAD: NAV</div>
               </div>
@@ -175,7 +175,7 @@ const ShortcutRow: React.FC<{ keys: string[]; label: string; either?: boolean }>
             <span className="text-[10px] text-gray-400 dark:text-gray-600">/</span>
           )}
           <kbd
-            className="min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[10px] font-bold text-gray-600 dark:text-gray-400 shadow-[0_1px_0_rgba(0,0,0,0.1)] dark:shadow-none"
+            className="min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded-sm bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-[10px] font-bold text-gray-600 dark:text-gray-400 shadow-[0_1px_0_rgba(0,0,0,0.1)] dark:shadow-none"
           >
             {k}
           </kbd>

@@ -190,19 +190,19 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
             row would push the actions off a narrow bar, and the count already
             says how many there are. */}
         {selectedItems && selectedItems.length > 0 && (
-          <div className="flex items-center gap-0.5 max-w-[7rem] sm:max-w-[13rem] overflow-hidden">
+          <div className="flex items-center gap-0.5 max-w-28 sm:max-w-52 overflow-hidden">
             {selectedItems.slice(0, 8).map(it => (
               <span
                 key={it.id}
                 title={it.label}
-                className="flex items-center justify-center w-4 h-4 rounded-[3px] bg-white/20 dark:bg-black/20 flex-shrink-0"
+                className="flex items-center justify-center w-4 h-4 rounded-[3px] bg-white/20 dark:bg-black/20 shrink-0"
                 style={it.color ? { color: it.color } : undefined}
               >
                 {it.icon}
               </span>
             ))}
             {selectedItems.length > 8 && (
-              <span className="text-white/60 dark:text-black/60 text-[9px] leading-none flex-shrink-0">
+              <span className="text-white/60 dark:text-black/60 text-[9px] leading-none shrink-0">
                 +{selectedItems.length - 8}
               </span>
             )}
@@ -223,7 +223,7 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
             onClick={onClearSelection}
             disabled={!hasSelection}
             title="Clear the selection (stay in select mode)"
-            className="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded text-white/70 hover:text-white hover:bg-white/10 dark:text-black/70 dark:hover:text-black dark:hover:bg-black/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-sm text-white/70 hover:text-white hover:bg-white/10 dark:text-black/70 dark:hover:text-black dark:hover:bg-black/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <Eraser className="w-4 h-4" />
             <span className="text-[9px] font-bold uppercase tracking-tighter hidden sm:block">Clear</span>
@@ -235,7 +235,7 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
       <div className="flex flex-1 items-stretch justify-center">
         {groupingOpen ? (
           <div className="flex items-center gap-2 px-3 sm:px-6 w-full max-w-md mx-auto">
-            <FolderPlus className="w-5 h-5 text-white dark:text-black flex-shrink-0" />
+            <FolderPlus className="w-5 h-5 text-white dark:text-black shrink-0" />
             <input
               ref={groupInputRef}
               value={groupName}
@@ -248,19 +248,19 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
                 else if (e.key === 'Escape' && !isEditing) { e.preventDefault(); setGroupingOpen(false); setGroupName(''); }
               }}
               placeholder="Constellation name…"
-              className="flex-1 min-w-0 bg-white/90 dark:bg-black/40 text-gray-900 dark:text-white text-sm rounded px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-white/70"
+              className="flex-1 min-w-0 bg-white/90 dark:bg-black/40 text-gray-900 dark:text-white text-sm rounded-sm px-2.5 py-1.5 outline-hidden focus:ring-2 focus:ring-white/70"
             />
             <button
               onClick={submitGroup}
               disabled={!groupName.trim()}
-              className="flex items-center gap-1 px-3 py-1.5 rounded bg-white/90 dark:bg-black/50 text-gray-900 dark:text-white text-xs font-bold disabled:opacity-40"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-sm bg-white/90 dark:bg-black/50 text-gray-900 dark:text-white text-xs font-bold disabled:opacity-40"
             >
               <Check className="w-4 h-4" /> <span className="hidden sm:inline">{isEditing ? 'Save' : 'Create'}</span>
             </button>
             {isEditing && onDeleteConstellation && (
               <button
                 onClick={onDeleteConstellation}
-                className="flex items-center gap-1 px-3 py-1.5 rounded bg-rose-600/90 text-white text-xs font-bold hover:brightness-110"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-sm bg-rose-600/90 text-white text-xs font-bold hover:brightness-110"
                 title="Delete this group"
               >
                 <Trash2 className="w-4 h-4" /> <span className="hidden sm:inline">Delete group</span>
@@ -368,7 +368,7 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
       <div className="flex items-center px-3 sm:px-6 min-w-[72px] sm:min-w-[96px] justify-end">
         <button
           onClick={onExit}
-          className="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded text-white/70 hover:text-white hover:bg-white/10 dark:text-black/70 dark:hover:text-black dark:hover:bg-black/10 transition-colors"
+          className="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-sm text-white/70 hover:text-white hover:bg-white/10 dark:text-black/70 dark:hover:text-black dark:hover:bg-black/10 transition-colors"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
           <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-tighter hidden sm:block">Exit</span>

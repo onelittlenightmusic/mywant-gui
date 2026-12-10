@@ -228,11 +228,11 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
       badgeShape="thing"
       iconBadgeColor={record.color}
       icon={
-        <div className="flex flex-col items-center justify-center gap-0.5 w-full [&_svg]:!w-1/2 [&_svg]:!h-1/2">
+        <div className="flex flex-col items-center justify-center gap-0.5 w-full [&_svg]:w-1/2! [&_svg]:h-1/2!">
           {/* The thing's own colour, lifted to read — the glyph is the object
               now, not a pale mark on a disc. See EntityCard's thing badge. */}
           {/* Over the badge's disc: a clock is a face of its own. */}
-          <ThingPicture source={picture} isLight={!isDark} kind={pictureKind === 'clock' ? 'clock' : 'glyph'} className="relative z-[1]" />
+          <ThingPicture source={picture} isLight={!isDark} kind={pictureKind === 'clock' ? 'clock' : 'glyph'} className="relative z-1" />
           <span
             className="text-[8px] sm:text-[10px] font-semibold leading-none text-center max-w-full truncate"
             style={{ color: vividIconColor(record.color, !isDark) }}
@@ -241,7 +241,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
           </span>
         </div>
       }
-      titleIcon={<Icon className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0" style={{ color: record.color }} />}
+      titleIcon={<Icon className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0" style={{ color: record.color }} />}
       backgroundNode={backgroundSrc ? (
         /*
          * The picture this thing is drawn over — see backgroundSrc for where
@@ -284,7 +284,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
       {onCanvas && !corner && (
         <div
           className={classNames(
-            'absolute z-20 w-6 h-6 rounded-full flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-sm border border-white/30 dark:border-white/10',
+            'absolute z-20 w-6 h-6 rounded-full flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-xs border border-white/30 dark:border-white/10',
             // Top-right normally; while selecting, the checkbox has that corner
             // and the character marker has the top-left, so it takes the one
             // corner nothing else wants.
@@ -300,7 +300,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
       {archived && (
         <div
           className={classNames(
-            'absolute z-20 w-6 h-6 rounded-full flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-sm border border-white/30 dark:border-white/10',
+            'absolute z-20 w-6 h-6 rounded-full flex items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-xs border border-white/30 dark:border-white/10',
             selectMode ? 'bottom-1.5 right-1.5' : 'top-1.5 right-1.5',
           )}
           title="Archived"
@@ -326,7 +326,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
           card. Bottom left, out of the way of the mark top-right, and where the
           other cards keep their fine print. */}
       {(record.topWantTypes.length > 0 || constellations.length > 0) && (
-        <div className="absolute bottom-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none">
+        <div className="absolute bottom-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none">
           {/* Groups come first and keep their own pointer events: these chips
               are the only way into group editing, so they had to come with the
               bar rather than go with it. */}
@@ -366,7 +366,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
                 iconFont={iconFont}
                 size={18}
                 iconStyle={{ color, filter: emboss }}
-                className="flex-shrink-0"
+                className="shrink-0"
               />
             );
           })}

@@ -22,7 +22,7 @@ const StatCard: React.FC<{ item: StatItem; variant: 'compact' | 'default' }> = (
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-4 py-2">
         <div className="flex items-center">
-          <div className={`flex-shrink-0 p-2 rounded-full ${item.color}`}>
+          <div className={`shrink-0 p-2 rounded-full ${item.color}`}>
             {item.icon}
           </div>
           <div className="ml-3">
@@ -37,7 +37,7 @@ const StatCard: React.FC<{ item: StatItem; variant: 'compact' | 'default' }> = (
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex items-center">
-        <div className={`flex-shrink-0 p-3 rounded-full ${item.color}`}>
+        <div className={`shrink-0 p-3 rounded-full ${item.color}`}>
           <div className="text-xl">
             {item.icon}
           </div>

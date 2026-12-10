@@ -77,7 +77,7 @@ const AuraContentSection: React.FC<WantCardPluginProps> = ({
           onClick={(e) => { e.stopPropagation(); handleToggleActive(); }}
           onMouseDown={(e) => e.stopPropagation()}
           disabled={pending}
-          className="relative focus:outline-none"
+          className="relative focus:outline-hidden"
           aria-label="Aura active"
           style={{ opacity: pending ? 0.7 : 1 }}
         >

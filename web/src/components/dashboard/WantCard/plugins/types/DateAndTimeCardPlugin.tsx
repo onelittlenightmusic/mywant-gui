@@ -17,8 +17,8 @@ async function putState(id: string, key: string, value: unknown) {
 
 const selectCls =
   'bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 ' +
-  'rounded text-gray-800 dark:text-gray-100 px-1 py-0.5 ' +
-  'focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
+  'rounded-sm text-gray-800 dark:text-gray-100 px-1 py-0.5 ' +
+  'focus:outline-hidden focus:ring-1 focus:ring-blue-500 cursor-pointer';
 
 // ── AM/PM badge ───────────────────────────────────────────────────────────────
 
@@ -179,7 +179,7 @@ const AnalogClock: React.FC<AnalogClockProps> = ({
     // is maximised and the frame hands its eyecatch the top half. flex-1 +
     // min-h-0 so the AM/PM badge keeps its natural height and the dial takes
     // the rest. Passing `size` opts back into a fixed square.
-    <div className={size ? 'flex flex-col items-center gap-0.5 flex-shrink-0'
+    <div className={size ? 'flex flex-col items-center gap-0.5 shrink-0'
                          : 'flex flex-col items-center justify-center gap-0.5 w-full h-full min-h-0 min-w-0'}>
       <svg ref={svgRef} width={size ?? '100%'} height={size ?? '100%'} viewBox="0 0 140 140"
         className={size ? undefined : 'flex-1 min-h-0 w-full'}
@@ -407,7 +407,7 @@ const SevenSegClock: React.FC<SevenSegClockProps> = ({
   ];
 
   return (
-    <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
+    <div className="flex flex-col items-center gap-0.5 shrink-0">
       <svg width={svgW * scale} height={svgH * scale} viewBox={`0 0 ${svgW} ${svgH}`}
         style={{ background: '#0c0a09', borderRadius: 4 * scale }}>
         {/* Digits & colons */}

@@ -214,12 +214,12 @@ export const CharacterDisplaySettings: React.FC<Props> = ({ character, onSave })
                 onChange={e => put({ canvas_bg_url: e.target.value })}
                 placeholder="https://… (empty = none)"
                 data-free-cursor-item
-                className="w-full px-2 py-1 rounded-md text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-2 py-1 rounded-md text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
               />
               {d.canvas_bg_url && (
                 <div className="flex items-center gap-2 mt-1">
                   <div
-                    className="w-10 h-10 rounded-md border border-gray-300 dark:border-gray-600 bg-center bg-cover flex-shrink-0"
+                    className="w-10 h-10 rounded-md border border-gray-300 dark:border-gray-600 bg-center bg-cover shrink-0"
                     style={{ backgroundImage: `url(${JSON.stringify(d.canvas_bg_url)})` }}
                   />
                   <Pill label="Clear" icon={<X className="w-3 h-3" />} active={false} onClick={() => put({ canvas_bg_url: '' })} />

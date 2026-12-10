@@ -95,7 +95,7 @@ export const SaveAsRecipeModal: React.FC<SaveAsRecipeModalProps> = ({
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             placeholder="my-workflow-recipe"
           />
         </div>
@@ -108,7 +108,7 @@ export const SaveAsRecipeModal: React.FC<SaveAsRecipeModalProps> = ({
             type="text"
             value={description}
             onChange={e => setDescription(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             placeholder="Optional description"
           />
         </div>
@@ -122,7 +122,7 @@ export const SaveAsRecipeModal: React.FC<SaveAsRecipeModalProps> = ({
               type="text"
               value={version}
               onChange={e => setVersion(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               placeholder="1.0.0"
             />
           </div>
@@ -133,7 +133,7 @@ export const SaveAsRecipeModal: React.FC<SaveAsRecipeModalProps> = ({
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             >
               {CATEGORY_OPTIONS.map(opt => (
                 <option key={opt} value={opt}>{opt}</option>
@@ -150,7 +150,7 @@ export const SaveAsRecipeModal: React.FC<SaveAsRecipeModalProps> = ({
             type="text"
             value={customType}
             onChange={e => setCustomType(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             placeholder="e.g. my-workflow"
           />
         </div>

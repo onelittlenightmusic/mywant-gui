@@ -41,7 +41,7 @@ export const CreateSidebar: React.FC<CreateSidebarProps> = ({
         <div className="sticky top-0 bg-white dark:bg-gray-900 px-8 py-6 border-b border-gray-200 dark:border-gray-700 z-10">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white truncate">{title}</h2>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {headerAction && (
                 <div>
                   {headerAction}

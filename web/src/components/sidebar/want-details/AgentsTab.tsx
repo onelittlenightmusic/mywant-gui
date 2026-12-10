@@ -53,10 +53,10 @@ export const AgentsTab: React.FC<{ want: Want }> = ({ want }) => {
           {(event.agent_type || event.activity || event.error) && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-400">
               {event.agent_type && (
-                <span className="px-1.5 py-px rounded bg-gray-100 dark:bg-gray-700 font-medium">{event.agent_type}</span>
+                <span className="px-1.5 py-px rounded-sm bg-gray-100 dark:bg-gray-700 font-medium">{event.agent_type}</span>
               )}
               {event.activity && <span>{event.activity}</span>}
-              {event.error && <span className="w-full text-red-600 dark:text-red-400 break-words">{event.error}</span>}
+              {event.error && <span className="w-full text-red-600 dark:text-red-400 wrap-break-word">{event.error}</span>}
             </div>
           )}
         </HistoryCard>

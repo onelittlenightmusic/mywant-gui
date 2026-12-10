@@ -332,7 +332,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
             if (e.key === 'Enter') handleSave();
             if (e.key === 'Escape') onEditingChange(false);
           }}
-          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+          className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
         />
 
         <div>

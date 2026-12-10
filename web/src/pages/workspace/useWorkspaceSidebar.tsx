@@ -170,7 +170,7 @@ export function useWorkspaceSidebar(api: WorkspaceSidebarApi) {
         <button
           onClick={() => sidebar.toggleHeaderAction?.('refresh')}
           className={classNames(
-            "flex flex-col items-center justify-center gap-0.5 px-5 h-full transition-all duration-150 flex-shrink-0 focus:outline-none",
+            "flex flex-col items-center justify-center gap-0.5 px-5 h-full transition-all duration-150 shrink-0 focus:outline-hidden",
             headerState.autoRefresh
               ? "text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/20"
               : "text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800"

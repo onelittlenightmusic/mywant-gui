@@ -167,8 +167,8 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
     <div
       className={classNames(
         'flex items-end gap-3',
-        isDashboardRight ? 'fixed right-4 sm:right-[500px] z-[100] h-auto pr-0 sm:pr-6 items-start' : (
-          isInlineHeader ? 'relative' : 'fixed left-1/2 transform -translate-x-1/2 z-[100] pointer-events-auto w-[calc(100%-2rem)] sm:w-auto'
+        isDashboardRight ? 'fixed right-4 sm:right-[500px] z-100 h-auto pr-0 sm:pr-6 items-start' : (
+          isInlineHeader ? 'relative' : 'fixed left-1/2 transform -translate-x-1/2 z-100 pointer-events-auto w-[calc(100%-2rem)] sm:w-auto'
         ),
         isAnimating ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
         !isDashboardRight && !isInlineHeader ? 'transition-opacity duration-300' : ''
@@ -189,12 +189,12 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
                 </div>
               </div>
 
-              <div className="flex gap-1 flex-shrink-0 ml-2">
+              <div className="flex gap-1 shrink-0 ml-2">
                 <button
                   onClick={handleCancel}
                   disabled={isLoading || loading}
                   className={classNames(
-                    "flex items-center justify-center h-6 w-6 rounded bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors",
+                    "flex items-center justify-center h-6 w-6 rounded-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors",
                     focusedBtn === 'cancel' && 'ring-2 mw-focus-ring'
                   )}
                   title="Cancel (N)"
@@ -205,7 +205,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
                   onClick={handleConfirm}
                   disabled={isLoading || loading}
                   className={classNames(
-                    "flex items-center justify-center h-6 w-6 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 disabled:opacity-50 transition-colors",
+                    "flex items-center justify-center h-6 w-6 rounded-sm bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 disabled:opacity-50 transition-colors",
                     focusedBtn === 'confirm' && 'ring-2 mw-focus-ring'
                   )}
                   title="Confirm (Y)"
@@ -220,7 +220,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
             </div>
           </div>
 
-          <div className="flex-shrink-0">
+          <div className="shrink-0">
             <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600 shadow-lg">
               <Bot className="h-5 w-5 text-white" />
             </div>
@@ -231,7 +231,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
       {/* Layout 2: Bottom Center (Standard) */}
       {!isInlineHeader && !isDashboardRight && (
         <>
-          <div className="flex-shrink-0">
+          <div className="shrink-0">
             <div className="flex items-center justify-center h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-blue-600 shadow-lg">
               <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
             </div>
@@ -250,19 +250,19 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
                 <p className="text-sm font-bold text-gray-900 dark:text-white mb-2">
                   {title}
                 </p>
-                <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed break-words">
+                <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed wrap-break-word">
                   {children || message}
                 </div>
               </div>
 
-              <div className="flex gap-2 flex-shrink-0 pt-1">
+              <div className="flex gap-2 shrink-0 pt-1">
                 <button
                   onClick={handleCancel}
                   disabled={isLoading || loading}
                   className={classNames(
-                    'flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 aspect-square flex-shrink-0 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700',
+                    'flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 aspect-square shrink-0 rounded-xl shadow-xs border border-gray-200 dark:border-gray-700',
                     'bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-red-600',
-                    'focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-gray-300',
+                    'focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-gray-300',
                     'disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200',
                     focusedBtn === 'cancel' && 'ring-[3px] mw-focus-ring'
                   )}
@@ -274,9 +274,9 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
                   onClick={handleConfirm}
                   disabled={isLoading || loading}
                   className={classNames(
-                    'flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 aspect-square flex-shrink-0 rounded-xl shadow-md',
+                    'flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 aspect-square shrink-0 rounded-xl shadow-md',
                     'bg-blue-600 text-white hover:bg-blue-700',
-                    'focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500',
+                    'focus:outline-hidden focus:ring-2 focus:ring-offset-1 focus:ring-blue-500',
                     'disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200',
                     focusedBtn === 'confirm' && 'ring-[3px] mw-focus-ring'
                   )}
@@ -300,7 +300,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
           'flex flex-col sm:flex-row items-center sm:items-stretch gap-2 sm:gap-0 transition-all duration-300 w-full max-w-[calc(100vw-2rem)] sm:max-w-none',
           (isAnimatingRobot || isAnimatingBubble) ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
         )}>
-          <div className="flex items-center justify-center flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-full shadow-lg">
+          <div className="flex items-center justify-center shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-full shadow-lg">
             <Bot className="h-7 w-7 sm:h-9 sm:w-9 text-white" />
           </div>
 
@@ -318,7 +318,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
               onClick={handleCancel}
               disabled={isLoading || loading}
               className={classNames(
-                'flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 aspect-square flex-shrink-0 rounded-lg shadow-lg',
+                'flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 aspect-square shrink-0 rounded-lg shadow-lg',
                 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-red-500',
                 'disabled:opacity-50 disabled:cursor-not-allowed transition-all',
                 focusedBtn === 'cancel' && 'ring-[3px] mw-focus-ring'
@@ -331,7 +331,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
               onClick={handleConfirm}
               disabled={isLoading || loading}
               className={classNames(
-                'flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 aspect-square flex-shrink-0 rounded-lg shadow-lg',
+                'flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 aspect-square shrink-0 rounded-lg shadow-lg',
                 'bg-blue-600 text-white hover:bg-blue-700',
                 'disabled:opacity-50 disabled:cursor-not-allowed transition-all',
                 focusedBtn === 'confirm' && 'ring-[3px] mw-focus-ring'

@@ -903,7 +903,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
   ) : isRecommendationMode ? (
     <Plus className="w-6 h-6" />
   ) : (
-    <span className="relative inline-flex flex-shrink-0">
+    <span className="relative inline-flex shrink-0">
       <Heart className="w-6 h-6" />
       <Plus className="w-3 h-3 absolute -top-1 -right-1.5" style={{ strokeWidth: 3.5 }} />
     </span>
@@ -919,7 +919,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
     (document.getElementById('want-form') as HTMLFormElement | null)?.requestSubmit();
   });
   const submitButton = (round: boolean) => round && submitDocked ? null : hostActionsRoom ? (
-    <div ref={hostActionsRoom} aria-hidden className={round ? 'w-11 h-11 self-center flex-shrink-0 mx-2 rounded-full invisible' : classNames(PANEL_ACTION_BUTTON, 'invisible')} />
+    <div ref={hostActionsRoom} aria-hidden className={round ? 'w-11 h-11 self-center shrink-0 mx-2 rounded-full invisible' : classNames(PANEL_ACTION_BUTTON, 'invisible')} />
   ) : (
     <button
       ref={addButtonRef}
@@ -934,7 +934,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
       onBlur={() => setAddButtonFocused(false)}
       className={classNames(
         round
-          ? 'w-11 h-11 self-center flex-shrink-0 mx-2 rounded-full shadow-md flex items-center justify-center transition-all duration-150 sidebar-focus-ring'
+          ? 'w-11 h-11 self-center shrink-0 mx-2 rounded-full shadow-md flex items-center justify-center transition-all duration-150 sidebar-focus-ring'
           : PANEL_ACTION_BUTTON,
         submitDisabled
           ? (round ? 'bg-gray-400 text-white cursor-not-allowed opacity-60' : 'bg-gray-400/30 cursor-not-allowed grayscale opacity-50')
@@ -954,13 +954,13 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
   // Example: loads a want type's example parameters — about the type, so
   // beside its card (the type card's row), opening downward over the fields.
   const exampleControl = !isEditing && !!selectedTypeId && allExamples.length > 0 ? (
-    <div ref={exampleMenuRef} className="relative flex-shrink-0">
+    <div ref={exampleMenuRef} className="relative shrink-0">
       <button
         type="button"
         tabIndex={-1}
         onClick={() => setShowExampleMenu(v => !v)}
         className={classNames(
-          'h-12 w-12 flex items-center justify-center rounded-lg border shadow-sm transition-all duration-150 focus:outline-none',
+          'h-12 w-12 flex items-center justify-center rounded-lg border shadow-xs transition-all duration-150 focus:outline-hidden',
           showExampleMenu
             ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700'
             : 'text-gray-500 dark:text-gray-300 bg-white dark:bg-gray-800 border-gray-300/80 dark:border-black/60 hover:text-gray-700 dark:hover:text-white'
@@ -1042,7 +1042,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
             {/* ── Phase 1: Type/Recipe selector or Recommendation selector ── */}
             {isRecommendationMode ? (
               <div className={classNames(
-                selectedRecId && selectedRecommendation ? 'flex-shrink-0' : 'flex-1 min-h-0 flex flex-col'
+                selectedRecId && selectedRecommendation ? 'shrink-0' : 'flex-1 min-h-0 flex flex-col'
               )}>
                 {selectedRecId && selectedRecommendation ? (
                   <button
@@ -1095,9 +1095,9 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                 {seed && (() => {
                   const SeedIcon = resolveLucideIcon(seed.icon);
                   return (
-                    <div className="px-1 pb-3 flex-shrink-0">
+                    <div className="px-1 pb-3 shrink-0">
                       <div className="flex items-center gap-3">
-                        <span className="text-xl sm:text-2xl font-bold text-gray-400 dark:text-gray-500 flex-shrink-0 select-none">With</span>
+                        <span className="text-xl sm:text-2xl font-bold text-gray-400 dark:text-gray-500 shrink-0 select-none">With</span>
                       <div
                         ref={seedChipRef}
                         className="relative flex items-center gap-4 rounded-2xl p-4 sm:p-5 overflow-hidden bg-white dark:bg-gray-800 flex-1 min-w-0"
@@ -1106,7 +1106,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                       >
                         {/* Large icon badge, thing-card style — subtype colour, no ring. */}
                         <div
-                          className="flex items-center justify-center rounded-2xl w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0"
+                          className="flex items-center justify-center rounded-2xl w-16 h-16 sm:w-20 sm:h-20 shrink-0"
                           style={{ backgroundColor: `${seed.color}3a` }}
                         >
                           {SeedIcon && <SeedIcon className="w-9 h-9 sm:w-11 sm:h-11" style={{ color: seed.color }} strokeWidth={1.75} />}
@@ -1135,7 +1135,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                           <button
                             type="button"
                             onClick={onBackToThing}
-                            className="flex-shrink-0 self-start text-xs px-2.5 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 bg-white/60 dark:bg-gray-900/60"
+                            className="shrink-0 self-start text-xs px-2.5 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 bg-white/60 dark:bg-gray-900/60"
                           >
                             ← Thing
                           </button>
@@ -1149,8 +1149,8 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                           selection of five does not become five big cards with
                           the type picker pushed off the screen. */}
                       {seeds.length > 1 && (
-                        <div className="mt-2 flex items-center gap-1.5 flex-wrap pl-[3.25rem]">
-                          <span className="text-sm font-bold text-gray-400 dark:text-gray-500 flex-shrink-0 select-none">and</span>
+                        <div className="mt-2 flex items-center gap-1.5 flex-wrap pl-13">
+                          <span className="text-sm font-bold text-gray-400 dark:text-gray-500 shrink-0 select-none">and</span>
                           {seeds.slice(1).map((sd, i) => {
                             const MoreIcon = resolveLucideIcon(sd.icon);
                             return (
@@ -1161,7 +1161,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                                 title={`${sd.subtype}: ${sd.value}`}
                               >
                                 <div
-                                  className="flex items-center justify-center rounded-md w-6 h-6 flex-shrink-0"
+                                  className="flex items-center justify-center rounded-md w-6 h-6 shrink-0"
                                   style={{ backgroundColor: `${sd.color}3a` }}
                                 >
                                   {MoreIcon && <MoreIcon className="w-3.5 h-3.5" style={{ color: sd.color }} strokeWidth={1.75} />}
@@ -1183,7 +1183,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                   );
                 })()}
                 {!seed && (
-                  <div className="px-1 pb-2 flex-shrink-0">
+                  <div className="px-1 pb-2 shrink-0">
                     <p className="text-xl sm:text-2xl font-bold text-gray-600 dark:text-gray-300">
                       I want… <span className="text-sm font-normal text-gray-400 dark:text-gray-500">choose a want type below.</span>
                     </p>
@@ -1226,7 +1226,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                         above the tabs, and lifted over them with the body when
                         the tabs go along the bottom, so the tabs are the last
                         thing in the panel in both. */}
-                    <div className={classNames('flex-shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
+                    <div className={classNames('shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
                     {/* The sentence the form has been saying all along —
                         "With <thing> … I want <type>" — keeps its shape once a
                         type is chosen. Only the blank at the end gets filled;
@@ -1234,19 +1234,19 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                         form reads as one continuing thought rather than two
                         screens. */}
                     {seeds.length > 0 && (
-                      <div className="flex-shrink-0 flex items-center gap-2 px-1 pb-2 flex-wrap">
-                        <span className="text-sm font-bold text-gray-400 dark:text-gray-500 flex-shrink-0 select-none">With</span>
+                      <div className="shrink-0 flex items-center gap-2 px-1 pb-2 flex-wrap">
+                        <span className="text-sm font-bold text-gray-400 dark:text-gray-500 shrink-0 select-none">With</span>
                         {seeds.map((sd, i) => {
                           const SeedIcon = resolveLucideIcon(sd.icon);
                           return (
                             <React.Fragment key={`${sd.sourceMemoId}-${i}`}>
-                              {i > 0 && <span className="text-sm font-bold text-gray-400 dark:text-gray-500 flex-shrink-0 select-none">+</span>}
+                              {i > 0 && <span className="text-sm font-bold text-gray-400 dark:text-gray-500 shrink-0 select-none">+</span>}
                               <div
                                 className="flex items-center gap-2 rounded-lg px-2 py-1 min-w-0 bg-white dark:bg-gray-800"
                                 style={menuTintBg(MENU_COLORS.thing)}
                               >
                                 <div
-                                  className="flex items-center justify-center rounded-md w-6 h-6 flex-shrink-0"
+                                  className="flex items-center justify-center rounded-md w-6 h-6 shrink-0"
                                   style={{ backgroundColor: `${sd.color}3a` }}
                                 >
                                   {SeedIcon && <SeedIcon className="w-3.5 h-3.5" style={{ color: sd.color }} strokeWidth={1.75} />}
@@ -1261,7 +1261,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                             </React.Fragment>
                           );
                         })}
-                        <span className="text-sm font-bold text-gray-400 dark:text-gray-500 flex-shrink-0 select-none">, I want…</span>
+                        <span className="text-sm font-bold text-gray-400 dark:text-gray-500 shrink-0 select-none">, I want…</span>
                       </div>
                     )}
                     {/* Chosen type header — the same card the picker grid shows,
@@ -1271,7 +1271,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                     <div className="flex items-stretch gap-2">
                     <div
                       ref={typeCardRef}
-                      className="relative flex-1 min-w-0 h-12 rounded-lg overflow-hidden border border-gray-300/80 dark:border-black/60 shadow-sm"
+                      className="relative flex-1 min-w-0 h-12 rounded-lg overflow-hidden border border-gray-300/80 dark:border-black/60 shadow-xs"
                     >
                       {/* The card IS the header — the type's own background runs
                           the full width with its name over it, rather than a
@@ -1321,7 +1321,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                             setType('');
                             setName('');
                           }}
-                          className="sidebar-focus-ring px-2 py-1 text-[10px] font-medium rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors flex-shrink-0"
+                          className="sidebar-focus-ring px-2 py-1 text-[10px] font-medium rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors shrink-0"
                         >
                           Change
                         </button>
@@ -1382,7 +1382,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
                             </label>
                             {selectedOwner ? (
                               <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-amber-50 dark:bg-amber-900/20">
-                                <Crown className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                                <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                                 <span className="text-xs text-amber-800 dark:text-amber-200 font-mono truncate flex-1">
                                   {selectedOwner.metadata?.name || selectedOwner.id}
                                 </span>
@@ -1539,7 +1539,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
 
         {/* Error Display — over the tabs, with the body. */}
         {(validationError || apiError || error || missingRequired.length > 0) && (
-          <div className={classNames('flex-shrink-0 px-3 space-y-2', isBottom ? 'order-first' : '')}>
+          <div className={classNames('shrink-0 px-3 space-y-2', isBottom ? 'order-first' : '')}>
             {missingRequired.length > 0 && !validationError && !apiError && !error && (
               <div className="text-xs text-amber-700 dark:text-amber-400">
                 必須のパラメータが未入力です: {missingRequired.join(', ')}

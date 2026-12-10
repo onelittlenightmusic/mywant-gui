@@ -94,7 +94,7 @@ export const CharacterSelect: React.FC<CharacterSelectProps> = ({
           )}
         >
           <span
-            className="w-6 h-6 rounded-full flex items-center justify-center text-sm flex-shrink-0"
+            className="w-6 h-6 rounded-full flex items-center justify-center text-sm shrink-0"
             style={{ backgroundColor: c.color + '33', border: `1.5px solid ${c.color}` }}
           >
             <CharacterFace character={c} />
@@ -129,7 +129,7 @@ export const CharacterSelect: React.FC<CharacterSelectProps> = ({
         ) : (
           <span className="truncate">{characters.length === 0 ? 'No characters' : '— none —'}</span>
         )}
-        <ChevronDown className="w-3 h-3 ml-auto flex-shrink-0 text-gray-400" />
+        <ChevronDown className="w-3 h-3 ml-auto shrink-0 text-gray-400" />
       </button>
 
       {dropdown}

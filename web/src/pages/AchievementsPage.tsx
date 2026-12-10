@@ -246,7 +246,7 @@ export const AchievementsPage: React.FC = () => {
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Capability (empty = any)</label>
                       <input
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         placeholder="e.g. hotel_agency"
                         value={newRule.condition?.agentCapability ?? ''}
                         onChange={(e) => setNewRule((r) => ({ ...r, condition: { ...r.condition!, agentCapability: e.target.value } }))}
@@ -256,7 +256,7 @@ export const AchievementsPage: React.FC = () => {
                       <label className="text-xs text-gray-500 mb-1 block">Min completions</label>
                       <input
                         type="number" min={1}
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         value={newRule.condition?.completedCount ?? 1}
                         onChange={(e) => setNewRule((r) => ({ ...r, condition: { ...r.condition!, completedCount: Number(e.target.value) } }))}
                       />
@@ -264,7 +264,7 @@ export const AchievementsPage: React.FC = () => {
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Award title *</label>
                       <input
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         placeholder="e.g. ホテル達人"
                         value={newRule.award?.title ?? ''}
                         onChange={(e) => setNewRule((r) => ({ ...r, award: { ...r.award!, title: e.target.value } }))}
@@ -273,7 +273,7 @@ export const AchievementsPage: React.FC = () => {
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Unlocks capability</label>
                       <input
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         placeholder="e.g. hotel_expert"
                         value={newRule.award?.unlocksCapability ?? ''}
                         onChange={(e) => setNewRule((r) => ({ ...r, award: { ...r.award!, unlocksCapability: e.target.value } }))}
@@ -282,7 +282,7 @@ export const AchievementsPage: React.FC = () => {
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Level</label>
                       <select
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         value={newRule.award?.level ?? 1}
                         onChange={(e) => setNewRule((r) => ({ ...r, award: { ...r.award!, level: Number(e.target.value) } }))}
                       >
@@ -294,7 +294,7 @@ export const AchievementsPage: React.FC = () => {
                     <div>
                       <label className="text-xs text-gray-500 mb-1 block">Category</label>
                       <select
-                        className="w-full text-sm px-2 py-1.5 border rounded dark:bg-gray-700 dark:border-gray-600"
+                        className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
                         value={newRule.award?.category ?? 'execution'}
                         onChange={(e) => setNewRule((r) => ({ ...r, award: { ...r.award!, category: e.target.value } }))}
                       >
@@ -305,8 +305,8 @@ export const AchievementsPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <button onClick={() => setShowNewRule(false)} className="text-sm px-3 py-1.5 border rounded text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</button>
-                    <button onClick={handleCreateRule} className="text-sm px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded">Create</button>
+                    <button onClick={() => setShowNewRule(false)} className="text-sm px-3 py-1.5 border rounded-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</button>
+                    <button onClick={handleCreateRule} className="text-sm px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-sm">Create</button>
                   </div>
                 </div>
               )}
@@ -335,9 +335,9 @@ const RuleCard: React.FC<{ rule: AchievementRule; onDelete: () => void }> = ({ r
   <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex items-start justify-between gap-4">
     <div className="flex-1 min-w-0">
       <div className="flex items-center gap-2 mb-1">
-        <span className={classNames('w-2 h-2 rounded-full flex-shrink-0', rule.active ? 'bg-green-500' : 'bg-gray-400')} />
+        <span className={classNames('w-2 h-2 rounded-full shrink-0', rule.active ? 'bg-green-500' : 'bg-gray-400')} />
         <span className="font-medium text-sm text-gray-800 dark:text-gray-200">{rule.award.title}</span>
-        <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+        <span className="text-xs px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
           {rule.award.level === 3 ? '🥇' : rule.award.level === 2 ? '🥈' : '🥉'} {rule.award.category}
         </span>
       </div>
@@ -351,7 +351,7 @@ const RuleCard: React.FC<{ rule: AchievementRule; onDelete: () => void }> = ({ r
       )}
       <p className="text-xs text-gray-400 mt-1 font-mono">{rule.id}</p>
     </div>
-    <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors flex-shrink-0">
+    <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-sm transition-colors shrink-0">
       <Trash2 className="w-3.5 h-3.5" />
     </button>
   </div>

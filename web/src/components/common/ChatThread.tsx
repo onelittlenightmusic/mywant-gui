@@ -104,12 +104,12 @@ export const ActivityLine: React.FC<{ activity: CCActivity; compact?: boolean }>
   // unless clicking it would actually reveal something.
   const summary = (
     <>
-      <Icon className="h-3 w-3 mt-[3px] flex-shrink-0" />
+      <Icon className="h-3 w-3 mt-[3px] shrink-0" />
       {kind === 'tool' || kind === 'phase' ? (
         <span className="font-mono truncate">{text}</span>
       ) : (
         // Notes are prose the agent wrote, so they wrap and keep their breaks.
-        <span className="whitespace-pre-wrap break-words italic">{text}</span>
+        <span className="whitespace-pre-wrap wrap-break-word italic">{text}</span>
       )}
     </>
   );
@@ -141,15 +141,15 @@ export const ActivityLine: React.FC<{ activity: CCActivity; compact?: boolean }>
         title={open ? 'Hide the call' : 'Show the call'}
       >
         {open
-          ? <ChevronDown className="h-3 w-3 mt-[3px] flex-shrink-0" />
-          : <ChevronRight className="h-3 w-3 mt-[3px] flex-shrink-0" />}
+          ? <ChevronDown className="h-3 w-3 mt-[3px] shrink-0" />
+          : <ChevronRight className="h-3 w-3 mt-[3px] shrink-0" />}
         {summary}
       </button>
       {open && (
         <div className="relative mt-1 ml-5 mr-1">
           <button
             onClick={handleCopy}
-            className="absolute right-1.5 top-1.5 p-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-gray-100/80 dark:bg-gray-800/80"
+            className="absolute right-1.5 top-1.5 p-0.5 rounded-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-gray-100/80 dark:bg-gray-800/80"
             title="Copy"
           >
             {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -466,7 +466,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
     return (
       <span
         title={c.name}
-        className={classNames('flex-shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800',
+        className={classNames('shrink-0 inline-flex items-center justify-center rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800',
           compact ? 'h-5 w-5 text-xs' : 'h-7 w-7 text-base')}
       >
         <CharacterFace character={c} />
@@ -475,7 +475,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
   };
 
   const bubble = (role: 'user' | 'assistant') => classNames(
-    'rounded-lg break-words',
+    'rounded-lg wrap-break-word',
     compact ? 'max-w-[88%] px-2 py-1' : 'max-w-[80%] px-3 py-2 text-sm',
     role === 'user'
       ? 'bg-blue-600 text-white'
@@ -518,7 +518,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
             {entry.role === 'assistant' && looksLikeMarkdown(entry.text) ? (
               <MarkdownContent fontScale="text-[1em]">{entry.text}</MarkdownContent>
             ) : (
-              <p className="whitespace-pre-wrap break-words">{entry.text}</p>
+              <p className="whitespace-pre-wrap wrap-break-word">{entry.text}</p>
             )}
             {entry.role === 'assistant' && entry.about && (
               <AnswerFeedback about={entry.about} compact={compact} />
@@ -551,7 +551,7 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
               with half-written syntax, which a parser turns into flickering
               garbage. Markdown kicks in once the reply is final. */}
           <div className={bubble('assistant')}>
-            <p className="whitespace-pre-wrap break-words">{streamingText}<span className="animate-pulse">▊</span></p>
+            <p className="whitespace-pre-wrap wrap-break-word">{streamingText}<span className="animate-pulse">▊</span></p>
           </div>
         </div>
       )}

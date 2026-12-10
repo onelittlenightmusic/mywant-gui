@@ -227,7 +227,7 @@ export const CollapsibleFormSection = forwardRef<HTMLButtonElement, CollapsibleF
           className={`
             sidebar-section-btn focusable-section-header
             w-full text-left px-3 py-2 rounded-lg
-            transition-all duration-200 focus:outline-none
+            transition-all duration-200 focus:outline-hidden
             relative
             ${getHeaderColorClasses(colorScheme)}
 
@@ -251,7 +251,7 @@ export const CollapsibleFormSection = forwardRef<HTMLButtonElement, CollapsibleF
 
               {/* Section Icon */}
               <span className="text-gray-700 dark:text-gray-300 w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center">
-                {React.cloneElement(icon as React.ReactElement, { className: 'w-4 h-4 sm:w-5 sm:h-5' })}
+                {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-4 h-4 sm:w-5 sm:h-5' })}
               </span>
 
               {/* Section Title */}
@@ -320,7 +320,7 @@ export const CollapsibleFormSection = forwardRef<HTMLButtonElement, CollapsibleF
               onClick={onAddItem}
               className={`
                 px-2 py-1 text-xs font-medium rounded transition-colors
-                focus:outline-none
+                focus:outline-hidden
                 ${colorScheme === 'blue'
                   ? 'text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900/30'
                   : colorScheme === 'amber'

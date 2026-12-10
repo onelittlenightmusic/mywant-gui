@@ -438,7 +438,7 @@ export const SettingsTab: React.FC<{
           onClick={() => setActiveSettingsTab(tab)}
           className="sticky top-0 z-10 -mx-1 px-1 py-1.5 mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 backdrop-blur-md cursor-default"
         >
-          <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+          <Icon className="w-3.5 h-3.5 shrink-0" />
           <span>{label}</span>
           {!!count && <CountBadge tone="info" size={14}>{count}</CountBadge>}
         </h3>
@@ -451,7 +451,7 @@ export const SettingsTab: React.FC<{
     <div className="h-full flex flex-col relative">
       {/* G: Saved indicator — absolute overlay, takes no layout space */}
       {savedIndicator && (
-        <div className="absolute top-0.5 right-2 z-20 flex items-center gap-1 text-[10px] text-green-600 dark:text-green-400 bg-white/90 dark:bg-gray-800/90 rounded px-1.5 py-0.5 pointer-events-none">
+        <div className="absolute top-0.5 right-2 z-20 flex items-center gap-1 text-[10px] text-green-600 dark:text-green-400 bg-white/90 dark:bg-gray-800/90 rounded-sm px-1.5 py-0.5 pointer-events-none">
           <Check className="w-2.5 h-2.5" />
           <span>Saved</span>
         </div>
@@ -498,12 +498,12 @@ export const SettingsTab: React.FC<{
                           if (e.key === 'Escape') { setEditedName(want.metadata?.name || ''); setIsEditingName(false); }
                         }}
                         autoFocus
-                        className="text-sm font-medium bg-white dark:bg-slate-800 border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 min-w-0 w-full focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="text-sm font-medium bg-white dark:bg-slate-800 border border-blue-400 dark:border-blue-500 rounded-sm px-1.5 py-0.5 min-w-0 w-full focus:outline-hidden focus:ring-1 focus:ring-blue-500"
                       />
                     ) : (
                       <span
                         onClick={() => { setEditedName(want.metadata?.name || ''); setIsEditingName(true); }}
-                        className="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 rounded px-1.5 py-0.5 -mx-1.5 -my-0.5 transition-colors truncate"
+                        className="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 rounded-sm px-1.5 py-0.5 -mx-1.5 -my-0.5 transition-colors truncate"
                         title="Click to edit"
                       >
                         {want.metadata?.name || 'N/A'}
@@ -566,10 +566,10 @@ export const SettingsTab: React.FC<{
             {want.status === 'failed' && want.state?.current?.error && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
                 <div className="flex items-start">
-                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 mr-3 flex-shrink-0" />
+                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5 mr-3 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <h4 className="text-base font-medium text-red-800 dark:text-red-300 mb-3">Error Details</h4>
-                    <p className="text-sm text-red-600 dark:text-red-400 break-words leading-relaxed">
+                    <p className="text-sm text-red-600 dark:text-red-400 wrap-break-word leading-relaxed">
                       {typeof want.state.current.error === 'string' ? want.state.current.error : JSON.stringify(want.state.current.error)}
                     </p>
                   </div>
@@ -689,7 +689,7 @@ export const SettingsTab: React.FC<{
                   <h4 className="text-sm font-medium text-gray-900 dark:text-white">Configuration</h4>
                   <button
                     onClick={onEdit}
-                    className="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 shadow-sm text-xs font-medium rounded text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    className="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 shadow-xs text-xs font-medium rounded-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                   >
                     <Edit className="h-3 w-3 mr-1" />
                     Edit
@@ -710,14 +710,14 @@ export const SettingsTab: React.FC<{
                     <button
                       onClick={onCancel}
                       disabled={updateLoading}
-                      className="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 shadow-sm text-xs font-medium rounded text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 shadow-xs text-xs font-medium rounded-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={onSave}
                       disabled={updateLoading}
-                      className="inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-xs font-medium rounded text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="inline-flex items-center px-3 py-1.5 border border-transparent shadow-xs text-xs font-medium rounded-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
                     >
                       {updateLoading ? (
                         <LoadingSpinner size="sm" className="mr-1" />

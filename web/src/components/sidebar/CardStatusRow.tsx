@@ -23,7 +23,7 @@ export const CardStatusRow: React.FC<{ items: CardStatusItem[] }> = ({ items }) 
       {items.map(({ key, icon, label, title, onClick }) => {
         const content = (
           <>
-            <span className="flex-shrink-0 inline-flex items-center">{icon}</span>
+            <span className="shrink-0 inline-flex items-center">{icon}</span>
             <span className="truncate">{label}</span>
           </>
         );

@@ -108,7 +108,7 @@ export const MinimapCard: React.FC<MinimapCardProps> = ({ want, isSelected, onCl
   return (
     <div
       className={classNames(
-        'relative rounded border cursor-pointer transition-all duration-200 overflow-hidden',
+        'relative rounded-sm border cursor-pointer transition-all duration-200 overflow-hidden',
         'flex items-center justify-center',
         'hover:border-blue-400 hover:shadow-md',
         isSelected ? 'border-blue-400 border-2' : 'border-white/20 dark:border-white/10',
@@ -158,7 +158,7 @@ const MinimapDraftCard: React.FC<MinimapDraftCardProps> = ({ want, isSelected, o
   return (
     <div
       className={classNames(
-        'rounded border-2 border-dashed cursor-pointer transition-all duration-200',
+        'rounded-sm border-2 border-dashed cursor-pointer transition-all duration-200',
         'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700',
         'hover:border-blue-400 dark:hover:border-blue-300',
         isSelected ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/30' : 'border-gray-400 dark:border-gray-600',
@@ -194,7 +194,7 @@ export const MinimapFrame: React.FC<{ isOpen: boolean; isCanvasMode?: boolean; c
     return (
       // Opaque underneath: the surface is see-through, and under it in a
       // sheet is the page this map belongs to, not the board.
-      <div className="fixed inset-0 z-[60] bg-white dark:bg-gray-950">
+      <div className="fixed inset-0 z-60 bg-white dark:bg-gray-950">
         <div data-minimap-panel="true"
           className={classNames('absolute inset-0 overflow-y-auto p-3', minimapSurfaceClass(isCanvasMode))}
           style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)', paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 88px)' }}>
@@ -224,7 +224,7 @@ export const MinimapFrame: React.FC<{ isOpen: boolean; isCanvasMode?: boolean; c
         isOpen
           ? "translate-y-0"
           : classNames(
-            isHeaderBottom ? "translate-y-[calc(100%_+_var(--minimap-edge))]" : "translate-y-[calc(-100%_-_var(--minimap-edge))]",
+            isHeaderBottom ? "translate-y-[calc(100%+var(--minimap-edge))]" : "translate-y-[calc(-100%-var(--minimap-edge))]",
             "lg:translate-y-0",
           ),
         "z-30"
@@ -284,7 +284,7 @@ export const MinimapTile: React.FC<{
   return (
     <div
       className={classNames(
-        'relative rounded border cursor-pointer transition-all duration-200 overflow-hidden',
+        'relative rounded-sm border cursor-pointer transition-all duration-200 overflow-hidden',
         'flex items-center justify-center',
         'hover:border-blue-400 hover:shadow-md',
         selected ? 'border-blue-400 border-2' : 'border-white/20 dark:border-white/10',
@@ -409,7 +409,7 @@ export const WantMinimap = forwardRef<WantMinimapRef, WantMinimapProps>(({
           })}
 
           <div
-            className="rounded border border-dashed border-gray-300 bg-gray-100 dark:border-gray-700 dark:bg-gray-800 opacity-50"
+            className="rounded-sm border border-dashed border-gray-300 bg-gray-100 dark:border-gray-700 dark:bg-gray-800 opacity-50"
             style={{ height: '40px' }}
             title="Add Want (placeholder)"
           />

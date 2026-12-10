@@ -88,7 +88,7 @@ export const ReplyChoices: React.FC<{
 
   if (idle) {
     return (
-      <div className="flex flex-shrink-0 flex-wrap gap-1 self-center">
+      <div className="flex shrink-0 flex-wrap gap-1 self-center">
         {offering && suggestions.map(s => (
           <button
             key={s.id}
@@ -117,7 +117,7 @@ export const ReplyChoices: React.FC<{
   }
   if (!choices.length) return null;
   return (
-    <div className="flex flex-shrink-0 gap-1 self-center">
+    <div className="flex shrink-0 gap-1 self-center">
       {choices.map(choice => (
         <button
           key={choice}

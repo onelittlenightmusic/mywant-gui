@@ -191,9 +191,9 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
       icon={<Smartphone style={{ color: isOnline ? '#22c55e' : '#94a3b8' }} />}
       titleIcon={
         isActive
-          ? <RadioTower className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-blue-500 animate-pulse" />
+          ? <RadioTower className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0 text-blue-500 animate-pulse" />
           : <Smartphone className={classNames(
-              'h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0',
+              'h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0',
               isOnline ? 'text-green-500' : 'text-gray-400',
             )} />
       }
@@ -222,7 +222,7 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
     >
       {/* Status pill, sitting over the icon badge at the top-left: location
           sending state, home browser, and a "this device" marker. */}
-      <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none">
+      <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none">
         <span title={isActive ? 'Sending location' : 'Location stopped'} className="inline-flex">
           {isActive
             ? <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 animate-pulse" />

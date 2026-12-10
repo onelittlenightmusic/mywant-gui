@@ -116,7 +116,7 @@ export const WantDetailsModal: React.FC<WantDetailsModalProps> = ({
         <button
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center px-4 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50"
+          className="flex items-center px-4 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all shadow-xs disabled:opacity-50"
         >
           {loading ? <LoadingSpinner size="sm" className="mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
           Refresh

@@ -57,7 +57,7 @@ const MiniValuePill: React.FC<{ name: string; value: unknown }> = ({ name, value
   })();
   return (
     <div
-      className={classNames('flex items-center gap-1 rounded-md px-1.5 py-0.5 min-w-[3.5rem] max-w-[7rem]', scheme.cardBg)}
+      className={classNames('flex items-center gap-1 rounded-md px-1.5 py-0.5 min-w-14 max-w-28', scheme.cardBg)}
       title={displayVal}
     >
       <BgIcon
@@ -159,7 +159,7 @@ export const JsonFieldCard: React.FC<{
   return (
     <div
       className={classNames(
-        'relative h-14 overflow-hidden rounded-lg sm:rounded-xl p-2 sm:p-2.5 shadow-sm bg-amber-50/70 dark:bg-amber-900/15 border',
+        'relative h-14 overflow-hidden rounded-lg sm:rounded-xl p-2 sm:p-2.5 shadow-xs bg-amber-50/70 dark:bg-amber-900/15 border',
         isFocused
           ? 'mw-card-focus border-amber-200/60 dark:border-amber-800/40'
           : 'border-amber-200/60 dark:border-amber-800/40',

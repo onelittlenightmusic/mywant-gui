@@ -88,7 +88,7 @@ export const OverlayBubble = React.forwardRef<HTMLDivElement, OverlayBubbleProps
       onMouseDown={contain ? (e) => e.stopPropagation() : undefined}
     >
       <div ref={setFrameEl}
-        className={classNames('relative h-full w-full', design.frame, nativeHost && '!border-0')}
+        className={classNames('relative h-full w-full', design.frame, nativeHost && 'border-0!')}
         style={fill ? { background: fill, borderColor: fill } : undefined}>
         {children}
       </div>

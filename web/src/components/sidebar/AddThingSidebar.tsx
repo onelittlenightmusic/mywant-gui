@@ -282,7 +282,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
     return (
       <div ref={panelRef} className="h-full flex flex-col">
         <ThingPanelTabs tab={tab} onChange={setTab} />
-        <div className={classNames('p-4 pb-2 flex-shrink-0', isBottom ? 'order-first' : '')}>
+        <div className={classNames('p-4 pb-2 shrink-0', isBottom ? 'order-first' : '')}>
           <div className="relative">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
             <input
@@ -292,7 +292,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
               onChange={e => setPinFilter(e.target.value)}
               onKeyDown={e => { if (e.key === 'Escape') onCancel?.(); }}
               placeholder="Search things..."
-              className="w-full pl-7 pr-2 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full pl-7 pr-2 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400"
             />
           </div>
           <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
@@ -343,10 +343,10 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
                     className={classNames(
                       // The want type picker's card, at its size: one shape
                       // for every picker (BadgeNameLayout).
-                      'relative w-full aspect-[2/1] rounded-lg overflow-hidden border shadow-sm transition-all focus:outline-none',
+                      'relative w-full aspect-2/1 rounded-lg overflow-hidden border shadow-xs transition-all focus:outline-hidden',
                       already
                         ? 'border-gray-200 dark:border-gray-700 opacity-55 cursor-not-allowed'
-                        : 'border-gray-300/80 dark:border-black/60 hover:shadow-md hover:outline hover:outline-2 hover:outline-amber-400 hover:z-10',
+                        : 'border-gray-300/80 dark:border-black/60 hover:shadow-md hover:outline-solid hover:outline-2 hover:outline-amber-400 hover:z-10',
                       busy && 'animate-pulse',
                       focusedPin === r.id && !already && 'ring-2 ring-amber-400 ring-offset-1 ring-offset-white dark:ring-offset-gray-900 z-10 scale-[1.03]',
                     )}
@@ -410,7 +410,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
       {!editing && <ThingPanelTabs tab={tab} onChange={setTab} />}
       <div className={classNames('relative p-4 flex-1 min-h-0 flex flex-col gap-4', isBottom ? 'order-first' : '')}>
       {/* The name itself — first, because it is what the user came to write. */}
-      <div className="flex-shrink-0">
+      <div className="shrink-0">
         <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
           Name
         </label>
@@ -426,7 +426,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
           }}
           placeholder={editing ? undefined : 'Optional — the category, if left empty'}
           className={classNames(
-            'w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-400',
+            'w-full px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 focus:outline-hidden focus:ring-2 focus:ring-amber-400',
             editing
               ? 'bg-gray-100 dark:bg-gray-900 text-gray-500 dark:text-gray-400 cursor-default'
               : 'bg-white dark:bg-gray-800',
@@ -436,7 +436,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
 
       {/* Category picker */}
       <div className="flex-1 min-h-0 flex flex-col">
-        <div className="flex items-center gap-2 mb-1.5 flex-shrink-0">
+        <div className="flex items-center gap-2 mb-1.5 shrink-0">
           <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
             Category
           </label>
@@ -447,7 +447,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
               value={filter}
               onChange={e => setFilter(e.target.value)}
               placeholder="Filter"
-              className="w-28 pl-6 pr-2 py-1 text-xs rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-none"
+              className="w-28 pl-6 pr-2 py-1 text-xs rounded-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 focus:outline-hidden"
             />
           </div>
         </div>
@@ -495,7 +495,7 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
                 } : {})}
                 className={classNames(
                   // The want type picker's card, at its size (BadgeNameLayout).
-                  'relative w-full aspect-[2/1] rounded-lg border shadow-sm transition-colors overflow-hidden',
+                  'relative w-full aspect-2/1 rounded-lg border shadow-xs transition-colors overflow-hidden',
                   selected
                     ? 'border-transparent'
                     : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600',
@@ -628,7 +628,7 @@ const ThingCancel: React.FC<{ onCancel: () => void }> = ({ onCancel }) => (
   <button
     type="button"
     onClick={onCancel}
-    className="px-3 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 flex-shrink-0"
+    className="px-3 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 shrink-0"
   >
     Cancel
   </button>

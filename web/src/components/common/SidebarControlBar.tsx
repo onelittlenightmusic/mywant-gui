@@ -63,7 +63,7 @@ export const SidebarControlBar: React.FC<SidebarControlBarProps> = ({
   return (
     <div
       className={classNames(
-        'flex-shrink-0 h-9 sm:h-14 relative overflow-hidden border-gray-200 dark:border-gray-700',
+        'shrink-0 h-9 sm:h-14 relative overflow-hidden border-gray-200 dark:border-gray-700',
         isBottom ? 'order-last border-t' : 'border-b',
         className ?? '',
       )}

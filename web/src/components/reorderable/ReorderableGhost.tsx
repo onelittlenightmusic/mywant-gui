@@ -105,7 +105,7 @@ export const ReorderableGhost: React.FC<ReorderableGhostProps> = ({ state, color
     <div
       ref={nodeRef}
       className={classNames(
-        'fixed pointer-events-none z-[9999] ease-out',
+        'fixed pointer-events-none z-9999 ease-out',
         state.isKbMode ? 'transition-[left,top,opacity] duration-200' : 'transition-transform duration-200',
       )}
       style={{

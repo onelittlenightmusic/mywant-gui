@@ -29,7 +29,7 @@ const StatCard: React.FC<{ icon: React.ElementType; tone: string; label: string;
   icon: Icon, tone, label, value,
 }) => (
   <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center">
-    <Icon className={classNames('h-8 w-8 flex-shrink-0', tone)} />
+    <Icon className={classNames('h-8 w-8 shrink-0', tone)} />
     <div className="ml-3">
       <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</p>
       <p className="text-2xl font-semibold text-gray-900 dark:text-white">{value}</p>

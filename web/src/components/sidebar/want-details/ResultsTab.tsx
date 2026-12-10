@@ -85,7 +85,7 @@ const UserCustomSection: React.FC<{
       <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">User Custom</span>
       <span className="text-[10px] text-gray-400 dark:text-gray-500">({entries.length})</span>
     </div>
-    <div data-card-grid className="grid grid-cols-3 gap-2 sm:gap-3 outline-none" {...navGridProps}>
+    <div data-card-grid className="grid grid-cols-3 gap-2 sm:gap-3 outline-hidden" {...navGridProps}>
       {entries.map(([k, v], i) => (
         isPlainObject(v)
           ? <JsonFieldCard key={k} name={k} value={v as Record<string, unknown>} declaredSubType={subTypes?.get(k)} exposes={exposes} onGoToExpose={onGoToExpose} onDelete={onDeleteField ? () => onDeleteField(k) : undefined} onEdit={onEditField ? () => onEditField(k) : undefined}
@@ -243,7 +243,7 @@ export const ResultsTab: React.FC<{
                         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{rec.description}</div>
                       )}
                     </div>
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="shrink-0 w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Plus className="h-5 w-5" />
                     </div>
                   </button>
@@ -267,10 +267,10 @@ export const ResultsTab: React.FC<{
               <div className="space-y-3">
                 {proposedBreakdown.map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-2.5 rounded-md bg-white/60 dark:bg-gray-800/60 border border-purple-100/50 dark:border-purple-800/50">
-                    <div className="mt-1 w-5 h-5 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-[10px] font-bold text-purple-600 dark:text-purple-400 flex-shrink-0">{idx + 1}</div>
+                    <div className="mt-1 w-5 h-5 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-[10px] font-bold text-purple-600 dark:text-purple-400 shrink-0">{idx + 1}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900 text-[10px] font-bold text-purple-700 dark:text-purple-300 uppercase tracking-tight">{item.type}</span>
+                        <span className="px-1.5 py-0.5 rounded-sm bg-purple-100 dark:bg-purple-900 text-[10px] font-bold text-purple-700 dark:text-purple-300 uppercase tracking-tight">{item.type}</span>
                       </div>
                       <p className="text-xs text-gray-700 dark:text-gray-200 font-medium leading-normal">{item.description}</p>
                     </div>

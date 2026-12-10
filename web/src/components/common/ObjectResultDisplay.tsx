@@ -39,8 +39,8 @@ export const ObjectResultDisplay: React.FC<ObjectResultDisplayProps> = ({
   // its rendering is unchanged.
   const fontClass = size === 'compact' ? 'text-[0.55em]' : 'text-xs sm:text-sm';
   const cellPad = size === 'compact' ? 'px-1.5 py-0.5' : 'px-2 py-1';
-  const keyMaxWidth = size === 'compact' ? 'max-w-[6rem]' : 'max-w-[10rem]';
-  const valMaxWidth = size === 'compact' ? 'max-w-[12rem]' : 'max-w-[20rem]';
+  const keyMaxWidth = size === 'compact' ? 'max-w-24' : 'max-w-40';
+  const valMaxWidth = size === 'compact' ? 'max-w-48' : 'max-w-[20rem]';
 
   return (
     <div className={S.container}>

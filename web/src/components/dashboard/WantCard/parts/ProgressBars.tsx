@@ -24,7 +24,7 @@ export const ProgressBars: React.FC<ProgressBarsProps> = ({ achievingPercentage 
 
   return (
     <div
-      className="flex items-center flex-shrink-0 pointer-events-none select-none"
+      className="flex items-center shrink-0 pointer-events-none select-none"
       title={`${clamped}%`}
     >
       {/* Battery body */}

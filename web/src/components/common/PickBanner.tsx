@@ -153,7 +153,7 @@ const AskingWantTile: React.FC<{ asker: NonNullable<PickRequest['asker']> }> = (
 const AskingWant: React.FC<{ asker: NonNullable<PickRequest['asker']> }> = ({ asker }) => {
   if (!asker.wantType && !asker.wantId) return null;
   return (
-    <div className="flex flex-col items-center gap-0.5 flex-shrink-0 w-14">
+    <div className="flex flex-col items-center gap-0.5 shrink-0 w-14">
       <AskingWantTile asker={asker} />
       <span className="mt-1 max-w-full truncate text-[10px] text-gray-600 dark:text-gray-300" title={asker.wantName || asker.wantType}>
         {asker.wantName || asker.wantType}
@@ -174,7 +174,7 @@ const AskingParam = React.forwardRef<HTMLDivElement, { req: PickRequest }>(({ re
   // type's tint, its badge and name, its kind's icon large and faint, and
   // 未入力 where the value would be.
   return (
-    <div ref={ref} className="w-36 h-14 flex-shrink-0">
+    <div ref={ref} className="w-36 h-14 shrink-0">
       <DisplayCard
         className={classNames('relative mw-postit p-1.5 h-14 w-full', style.tint)}
         dataAttrs={{ 'data-pick-card': '' }}
@@ -185,7 +185,7 @@ const AskingParam = React.forwardRef<HTMLDivElement, { req: PickRequest }>(({ re
         bgIconStyle={subColor ? { color: subColor } : undefined}
         headerLeft={
           <span className="flex items-center gap-1 min-w-0">
-            <span data-pick-badge className={classNames('flex-shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', style.badge)}>
+            <span data-pick-badge className={classNames('shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', style.badge)}>
               {style.typeName}
             </span>
             <span data-pick-name className="text-[11px] font-semibold card-ink truncate leading-none">
@@ -194,7 +194,7 @@ const AskingParam = React.forwardRef<HTMLDivElement, { req: PickRequest }>(({ re
           </span>
         }
         headerRight={
-          <span className="w-4 h-4 flex items-center justify-center rounded bg-sky-500 text-white">
+          <span className="w-4 h-4 flex items-center justify-center rounded-sm bg-sky-500 text-white">
             <Pipette className="w-2.5 h-2.5" />
           </span>
         }
@@ -261,12 +261,12 @@ export const PickBanner: React.FC = () => {
     <div
       role="status"
       aria-label={`「${request.label}」を選ぶ`}
-      className="fixed left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 rounded-2xl bg-white/95 dark:bg-gray-900/95 border border-sky-500/60 shadow-xl pl-3 pr-2 py-2 max-w-[calc(100vw-24px)]"
+      className="fixed left-1/2 -translate-x-1/2 z-1000 flex items-center gap-3 rounded-2xl bg-white/95 dark:bg-gray-900/95 border border-sky-500/60 shadow-xl pl-3 pr-2 py-2 max-w-[calc(100vw-24px)]"
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
     >
       {request.asker && <AskingWant asker={request.asker} />}
       <AskingParam req={request} />
-      <ArrowLeft className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" aria-hidden />
+      <ArrowLeft className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden />
       <span className="flex flex-col min-w-0 text-sm text-gray-800 dark:text-gray-100">
         <span className="font-semibold whitespace-nowrap">選んでください</span>
         <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">B / Esc でやめる</span>
@@ -275,7 +275,7 @@ export const PickBanner: React.FC = () => {
         type="button"
         onClick={cancelPick}
         aria-label="やめる"
-        className="ml-1 w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-200/70 dark:hover:bg-gray-700/70"
+        className="ml-1 w-7 h-7 shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-200/70 dark:hover:bg-gray-700/70"
       >
         <X className="w-4 h-4" />
       </button>

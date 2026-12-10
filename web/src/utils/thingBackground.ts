@@ -63,5 +63,5 @@ export function kindBackgroundSrc(background: string | undefined): string | unde
  * picture back by the same amount.
  */
 export const THING_BACKGROUND_SCRIM =
-  'absolute inset-0 pointer-events-none bg-gradient-to-b from-white/60 via-white/20 to-white/60'
+  'absolute inset-0 pointer-events-none bg-linear-to-b from-white/60 via-white/20 to-white/60'
   + ' dark:from-gray-900/60 dark:via-gray-900/25 dark:to-gray-900/60';

@@ -39,10 +39,10 @@ interface ExposeSectionProps {
 }
 
 const inputCls = classNames(
-  'w-full text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 mb-1.5',
+  'w-full text-xs px-2 py-1 rounded-sm border bg-white dark:bg-gray-800 mb-1.5',
   'text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600',
   'border-purple-200 dark:border-purple-700',
-  'focus:outline-none focus:ring-1 focus:ring-purple-400',
+  'focus:outline-hidden focus:ring-1 focus:ring-purple-400',
 );
 
 export const ExposeSection: React.FC<ExposeSectionProps> = ({
@@ -191,10 +191,10 @@ export const ExposeSection: React.FC<ExposeSectionProps> = ({
         return (
           <div className="flex items-center gap-1">
             {isGoal
-              ? <Target className="w-2.5 h-2.5 text-purple-400 dark:text-purple-500 flex-shrink-0 opacity-60" />
+              ? <Target className="w-2.5 h-2.5 text-purple-400 dark:text-purple-500 shrink-0 opacity-60" />
               : isGlobalParam
-              ? <Globe className="w-2.5 h-2.5 text-teal-400 dark:text-teal-500 flex-shrink-0 opacity-70" />
-              : <ArrowRight className="w-2.5 h-2.5 text-purple-400 dark:text-purple-500 flex-shrink-0 opacity-40" />
+              ? <Globe className="w-2.5 h-2.5 text-teal-400 dark:text-teal-500 shrink-0 opacity-70" />
+              : <ArrowRight className="w-2.5 h-2.5 text-purple-400 dark:text-purple-500 shrink-0 opacity-40" />
             }
             <span className={classNames(
               'font-mono text-xs truncate',
@@ -237,7 +237,7 @@ export const ExposeSection: React.FC<ExposeSectionProps> = ({
               type="button"
               onClick={() => setMode('state')}
               className={classNames(
-                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border transition-colors',
+                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm border transition-colors',
                 mode === 'state'
                   ? 'bg-purple-100 dark:bg-purple-900 border-purple-400 text-purple-700 dark:text-purple-300'
                   : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400',
@@ -249,7 +249,7 @@ export const ExposeSection: React.FC<ExposeSectionProps> = ({
               type="button"
               onClick={() => setMode('goal')}
               className={classNames(
-                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border transition-colors',
+                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm border transition-colors',
                 mode === 'goal'
                   ? 'bg-purple-100 dark:bg-purple-900 border-purple-400 text-purple-700 dark:text-purple-300'
                   : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400',
@@ -261,7 +261,7 @@ export const ExposeSection: React.FC<ExposeSectionProps> = ({
               type="button"
               onClick={() => setMode('globalParam')}
               className={classNames(
-                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border transition-colors',
+                'flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-sm border transition-colors',
                 mode === 'globalParam'
                   ? 'bg-teal-100 dark:bg-teal-900 border-teal-400 text-teal-700 dark:text-teal-300'
                   : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400',

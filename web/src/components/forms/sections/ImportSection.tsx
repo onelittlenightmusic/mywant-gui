@@ -23,10 +23,10 @@ interface ImportSectionProps {
 }
 
 const inputCls = classNames(
-  'w-full text-xs px-2 py-1 rounded border bg-white dark:bg-gray-800 mb-1.5',
+  'w-full text-xs px-2 py-1 rounded-sm border bg-white dark:bg-gray-800 mb-1.5',
   'text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600',
   'border-teal-200 dark:border-teal-700',
-  'focus:outline-none focus:ring-1 focus:ring-teal-400',
+  'focus:outline-hidden focus:ring-1 focus:ring-teal-400',
 );
 
 export const ImportSection: React.FC<ImportSectionProps> = ({
@@ -159,7 +159,7 @@ export const ImportSection: React.FC<ImportSectionProps> = ({
         const [, lk] = entries[i];
         return (
           <div className="flex items-center gap-1">
-            <ArrowRight className="w-2.5 h-2.5 text-teal-400 dark:text-teal-500 flex-shrink-0 opacity-40" />
+            <ArrowRight className="w-2.5 h-2.5 text-teal-400 dark:text-teal-500 shrink-0 opacity-40" />
             <span className="font-mono text-xs text-teal-700 dark:text-teal-300 truncate">{lk}</span>
           </div>
         );

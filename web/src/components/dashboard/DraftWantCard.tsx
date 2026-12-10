@@ -57,7 +57,7 @@ export const DraftWantCard: React.FC<DraftWantCardProps> = ({
         data-keyboard-nav-selected={selected}
         data-keyboard-nav-id={wantId}
         className={classNames(
-          `card hover:shadow-md dark:hover:shadow-blue-900/20 transition-all duration-300 cursor-pointer group relative overflow-hidden h-full min-h-[6rem] sm:min-h-[10rem] flex flex-col ${CARD_FOCUS_BASE}`,
+          `card hover:shadow-md dark:hover:shadow-blue-900/20 transition-all duration-300 cursor-pointer group relative overflow-hidden h-full min-h-24 sm:min-h-40 flex flex-col ${CARD_FOCUS_BASE}`,
           CARD_BORDER_BASE,
           'border-dashed border-2',
           selected
@@ -86,7 +86,7 @@ export const DraftWantCard: React.FC<DraftWantCardProps> = ({
           <div className="flex items-center gap-2 flex-1 min-w-0">
             {isThinking ? (
               <>
-                <div className="flex gap-1 flex-shrink-0">
+                <div className="flex gap-1 shrink-0">
                   <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                   <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                   <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -106,7 +106,7 @@ export const DraftWantCard: React.FC<DraftWantCardProps> = ({
 
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
-            className="flex-shrink-0 p-1 ml-1 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-all"
+            className="shrink-0 p-1 ml-1 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-sm transition-all"
             title="Delete Draft"
           >
             <Trash2 className="w-3.5 h-3.5" />

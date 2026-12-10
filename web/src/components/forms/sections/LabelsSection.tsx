@@ -127,7 +127,7 @@ export const LabelsSection = forwardRef<HTMLButtonElement, LabelsSectionProps>((
             hideBgIcon: true,
             ornament: (
               <span aria-hidden="true" className="pointer-events-none">
-                <span className="absolute left-[-10px] top-1/2 -mt-px w-[22px] h-0.5 rounded-sm bg-[#c9a77c]" />
+                <span className="absolute left-[-10px] top-1/2 -mt-px w-[22px] h-0.5 rounded-xs bg-[#c9a77c]" />
                 <span className="absolute left-2 top-1/2 -mt-1 w-2 h-2 rounded-full bg-white dark:bg-gray-900 shadow-[inset_0_1px_2px_rgba(0,0,0,.2)]" />
               </span>
             ),

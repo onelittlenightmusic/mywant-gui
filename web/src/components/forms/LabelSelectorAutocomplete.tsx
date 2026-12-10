@@ -222,7 +222,7 @@ export const LabelSelectorAutocomplete = React.forwardRef<CommitInputHandle, Lab
                   key={index}
                   type="button"
                   onClick={() => handleKeySelect(key)}
-                  className={`w-full text-left px-3 py-2 focus:outline-none border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
+                  className={`w-full text-left px-3 py-2 focus:outline-hidden border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
                     index === keySelectedIndex
                       ? 'bg-blue-500 text-white'
                       : 'hover:bg-blue-50 dark:hover:bg-blue-900/30'
@@ -297,7 +297,7 @@ export const LabelSelectorAutocomplete = React.forwardRef<CommitInputHandle, Lab
                   key={index}
                   type="button"
                   onClick={() => handleValueSelect(value)}
-                  className={`w-full text-left px-3 py-2 focus:outline-none border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
+                  className={`w-full text-left px-3 py-2 focus:outline-hidden border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
                     index === valueSelectedIndex
                       ? 'bg-blue-500 text-white'
                       : 'hover:bg-blue-50 dark:hover:bg-blue-900/30'

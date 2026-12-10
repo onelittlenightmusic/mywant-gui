@@ -19,7 +19,7 @@ import { HistoryCard } from './HistoryCard';
 const lineCount = (text: string) => text.split('\n').filter(l => l.trim().length > 0).length;
 
 const LogBody: React.FC<{ text: string }> = ({ text }) => (
-  <pre className="text-[11px] text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words font-mono max-h-64 overflow-auto rounded-md bg-gray-50 dark:bg-gray-900 px-2 py-1.5">
+  <pre className="text-[11px] text-gray-700 dark:text-gray-300 whitespace-pre-wrap wrap-break-word font-mono max-h-64 overflow-auto rounded-md bg-gray-50 dark:bg-gray-900 px-2 py-1.5">
     {text}
   </pre>
 );

@@ -48,7 +48,7 @@ export const AvatarImagePicker: React.FC<{
       onDrop={e => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]); }}
     >
       {image && (
-        <span className="relative flex-shrink-0">
+        <span className="relative shrink-0">
           <img src={image} alt="" className="w-10 h-10 rounded-full object-cover" draggable={false} />
           <button
             type="button"

@@ -52,7 +52,7 @@ const CornerReflecting: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-3 z-[9000] pointer-events-none px-3 py-1 rounded-full bg-gray-900/75 text-white text-xs font-mono dark:bg-gray-100/80 dark:text-gray-900"
+      className="fixed right-3 z-9000 pointer-events-none px-3 py-1 rounded-full bg-gray-900/75 text-white text-xs font-mono dark:bg-gray-100/80 dark:text-gray-900"
       style={{ bottom: headerAtBottom ? `calc(${edge} + var(--header-height, 0px))` : edge }}
     >
       {/* The dots in a box of their own width, so the word does not shift. */}

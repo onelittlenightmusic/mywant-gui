@@ -1202,7 +1202,7 @@ export const WantCard: React.FC<WantCardProps> = ({
         {/* His shadow on the card, so it goes wherever he does. */}
         {showCursorMan && (
           <div
-            className="absolute z-[5] pointer-events-none"
+            className="absolute z-5 pointer-events-none"
             style={{
               top: '30px',
               left: '6px',
@@ -1301,8 +1301,8 @@ export const WantCard: React.FC<WantCardProps> = ({
             used to say, and a card that changes what it tells you depending on
             whether it is focused is a card you have to focus to read. */}
         {!isFullScreen && (
-          <div className={`absolute ${isHeaderBottom ? 'bottom-1.5' : 'top-1.5'} left-2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-sm border border-white/20 dark:border-white/10 pointer-events-none`}>
-            <TypeIcon className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" style={typeIconStyle} />
+          <div className={`absolute ${isHeaderBottom ? 'bottom-1.5' : 'top-1.5'} left-2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none`}>
+            <TypeIcon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" style={typeIconStyle} />
             <StatusChangeIcon status={want.status} size="md" />
           </div>
         )}
@@ -1319,25 +1319,25 @@ export const WantCard: React.FC<WantCardProps> = ({
           {/* iframe embed mode — only rendered here when not expanded (expanded portal renders its own) */}
           {iframeUrl && !expandShowing ? (
             <div className="absolute inset-0 flex flex-col bg-white dark:bg-gray-900 rounded-[inherit] overflow-hidden">
-              <div className="flex items-center gap-1.5 px-2 py-1 bg-black/80 flex-shrink-0">
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-black/80 shrink-0">
                 <span className="flex-1 text-[0.6rem] font-mono text-white/60 truncate">{iframeUrl}</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); if (iframeRef.current) iframeRef.current.src = iframeUrl; }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="再読み込み"
                 >
                   <RefreshCw className="w-3 h-3" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); window.open(iframeUrl, '_blank'); }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="新しいタブで開く"
                 >
                   <ExternalLink className="w-3 h-3" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setIframeUrl(null); }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="閉じる"
                 >
                   <XIcon className="w-3 h-3" />
@@ -1467,7 +1467,7 @@ export const WantCard: React.FC<WantCardProps> = ({
             onClick={(e) => { e.stopPropagation(); e.preventDefault(); addAura(); }}
             onPointerDown={(e) => e.stopPropagation()}
             className={classNames(
-              'absolute bottom-1 right-1 z-[26] flex items-center gap-1 rounded-full px-3 py-1',
+              'absolute bottom-1 right-1 z-26 flex items-center gap-1 rounded-full px-3 py-1',
               'transition-colors pointer-events-auto',
               cardAura.myNamedDef
                 ? 'bg-amber-400/85 text-amber-950'
@@ -1481,7 +1481,7 @@ export const WantCard: React.FC<WantCardProps> = ({
               fill={cardAura.myNamedDef ? 'currentColor' : 'none'}
             />
             {cardAura.myNamedDef && (
-              <span className="text-[18px] font-semibold leading-none max-w-[12rem] truncate">
+              <span className="text-[18px] font-semibold leading-none max-w-48 truncate">
                 {cardAura.myNamedDef.name}
               </span>
             )}
@@ -1496,7 +1496,7 @@ export const WantCard: React.FC<WantCardProps> = ({
             the quick-actions overlay: naming is a thing you do TO the card,
             and the overlay is a menu about it. */}
         {cardAura.isOpen && (
-          <div className="absolute inset-0 z-[28] flex items-center justify-center rounded-[inherit] bg-black/55 backdrop-blur-[1px]">
+          <div className="absolute inset-0 z-28 flex items-center justify-center rounded-[inherit] bg-black/55 backdrop-blur-[1px]">
             {cardAura.editorNode}
           </div>
         )}
@@ -1556,21 +1556,21 @@ export const WantCard: React.FC<WantCardProps> = ({
           <CardActionsOutlet actions={expandedActions} />
           {iframeUrl ? (
             <div className="absolute inset-0 flex flex-col bg-white dark:bg-gray-900 overflow-hidden">
-              <div className="flex items-center gap-1.5 px-2 py-1 bg-black/80 flex-shrink-0">
+              <div className="flex items-center gap-1.5 px-2 py-1 bg-black/80 shrink-0">
                 <span className="flex-1 text-[0.6rem] font-mono text-white/60 truncate">{iframeUrl}</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); if (iframeRef.current) iframeRef.current.src = iframeUrl; }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="再読み込み"
                 ><RefreshCw className="w-3 h-3" /></button>
                 <button
                   onClick={(e) => { e.stopPropagation(); window.open(iframeUrl, '_blank'); }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="新しいタブで開く"
                 ><ExternalLink className="w-3 h-3" /></button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setIframeUrl(null); }}
-                  className="p-0.5 rounded text-white/60 hover:text-white transition-colors"
+                  className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
                   title="閉じる"
                 ><XIcon className="w-3 h-3" /></button>
               </div>

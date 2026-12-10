@@ -71,11 +71,11 @@ export const BaseModal: React.FC<BaseModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] overflow-y-auto">
+    <div className="fixed inset-0 z-200 overflow-y-auto">
       {/* Backdrop */}
       <div
         className={classNames(
-          "fixed inset-0 bg-gray-900 bg-opacity-50 backdrop-blur-sm transition-opacity",
+          "fixed inset-0 bg-gray-900 bg-opacity-50 backdrop-blur-xs transition-opacity",
           visible ? "opacity-100" : "opacity-0"
         )}
         style={{ transitionDuration: 'var(--motion-fast)' }}

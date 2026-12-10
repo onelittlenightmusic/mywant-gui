@@ -57,7 +57,7 @@ const CopyValueButton: React.FC<{ value: string }> = ({ value }) => {
   return (
     <button
       onClick={handleCopy}
-      className="opacity-0 group-hover/kv:opacity-100 flex-shrink-0 p-0.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-opacity"
+      className="opacity-0 group-hover/kv:opacity-100 shrink-0 p-0.5 rounded-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition-opacity"
       title="Copy value"
     >
       {copied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3 text-gray-400" />}
@@ -105,9 +105,9 @@ export const NestedCard: React.FC<{
           onClick={() => setIsOpen(o => !o)}
           className={`w-full flex items-center gap-1.5 ${padClass} text-left ${NC_HEADER[di]} hover:brightness-[0.97] dark:hover:brightness-110 transition-colors`}
         >
-          <ChevronDown className={`${iconClass} text-gray-400 flex-shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
+          <ChevronDown className={`${iconClass} text-gray-400 shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
           {label && <span className="font-mono text-gray-600 dark:text-gray-300 truncate">{label}</span>}
-          <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
+          <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
             [{(data as unknown[]).length}]
           </span>
         </button>
@@ -138,9 +138,9 @@ export const NestedCard: React.FC<{
           onClick={() => setIsOpen(o => !o)}
           className={`w-full flex items-center gap-1.5 ${padClass} text-left ${NC_HEADER[di]} hover:brightness-[0.97] dark:hover:brightness-110 transition-colors`}
         >
-          <ChevronDown className={`${iconClass} text-gray-400 flex-shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
+          <ChevronDown className={`${iconClass} text-gray-400 shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
           {label && <span className="font-mono text-gray-600 dark:text-gray-300 truncate">{label}</span>}
-          <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
+          <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
             {`{${entries.length}}`}
           </span>
         </button>
@@ -162,9 +162,9 @@ export const NestedCard: React.FC<{
         onClick={() => setIsOpen(o => !o)}
         className={`w-full flex items-center gap-1.5 ${padClass} text-left ${NC_HEADER[di]} hover:brightness-[0.97] dark:hover:brightness-110 transition-colors`}
       >
-        <ChevronDown className={`${iconClass} text-gray-400 flex-shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
+        <ChevronDown className={`${iconClass} text-gray-400 shrink-0 transition-transform duration-150 ${isOpen ? '' : '-rotate-90'}`} />
         {label && <span className="font-mono text-gray-600 dark:text-gray-300 truncate">{label}</span>}
-        <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto flex-shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
+        <span className={`font-mono text-gray-400 dark:text-gray-500 ml-auto shrink-0 ${isOpen ? 'opacity-0' : ''}`}>
           {typeHint}
         </span>
       </button>
@@ -184,7 +184,7 @@ export const NestedCard: React.FC<{
             return (
               <div key={key} className={`flex items-baseline gap-2 ${rowPad} group/kv`}>
                 <span
-                  className="font-mono text-gray-400 dark:text-gray-500 flex-shrink-0 truncate"
+                  className="font-mono text-gray-400 dark:text-gray-500 shrink-0 truncate"
                   style={{ minWidth: size === 'compact' ? '3rem' : '4rem', maxWidth: size === 'compact' ? '6rem' : '9rem' }}
                   title={isArr ? `[${key}]` : key}
                 >

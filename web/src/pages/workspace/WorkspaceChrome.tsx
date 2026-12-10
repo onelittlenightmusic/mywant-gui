@@ -106,7 +106,7 @@ export const WorkspaceModals: React.FC<{
       {/* Mobile Touch Drag Ghost */}
       {ws.draggingTemplate && ws.touchPos && (
         <div
-          className="fixed z-[9999] pointer-events-none bg-blue-600/90 text-white px-3 py-1.5 rounded-lg shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in duration-200"
+          className="fixed z-9999 pointer-events-none bg-blue-600/90 text-white px-3 py-1.5 rounded-lg shadow-2xl flex items-center gap-2 animate-in fade-in zoom-in duration-200"
           style={{
             left: ws.touchPos.x,
             top: ws.touchPos.y,

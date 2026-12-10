@@ -29,12 +29,12 @@ export const WantCardLayout: React.FC<WantCardLayoutProps> = ({
   style,
 }) => (
   <div className={`h-full flex flex-col${className ? ` ${className}` : ''}`} style={style}>
-    {top != null && <div className="flex-shrink-0">{top}</div>}
+    {top != null && <div className="shrink-0">{top}</div>}
     <div
       className={`flex-1 min-h-0 overflow-hidden${centerContent ? ' flex items-center justify-center' : ''}`}
     >
       {content}
     </div>
-    {bottom != null && <div className="flex-shrink-0">{bottom}</div>}
+    {bottom != null && <div className="shrink-0">{bottom}</div>}
   </div>
 );

@@ -11,6 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Liquid Glass (vendor/liquid-glass, a git submodule): its components as they are.
+      '@liquid-glass': path.resolve(__dirname, './vendor/liquid-glass/src/components/liquid-glass'),
     },
   },
   server: {

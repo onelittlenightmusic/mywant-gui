@@ -144,7 +144,7 @@ const ChoiceContentSection: React.FC<WantCardPluginProps> = ({
     return (
       <div className="flex flex-col h-full w-full min-h-0 px-4 py-3 gap-2" onMouseDown={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="flex-shrink-0 font-semibold text-gray-500 dark:text-gray-400 pb-1 border-b border-gray-200 dark:border-gray-700">
+        <div className="shrink-0 font-semibold text-gray-500 dark:text-gray-400 pb-1 border-b border-gray-200 dark:border-gray-700">
           {choiceTargetParam || 'Selection'}
           <span className="ml-2 font-normal text-gray-400 dark:text-gray-500 tabular-nums">
             {choices.length} options
@@ -165,7 +165,7 @@ const ChoiceContentSection: React.FC<WantCardPluginProps> = ({
                   className={[
                     'relative w-full text-left px-3 py-2 rounded-lg transition-colors',
                     isSelected
-                      ? 'bg-blue-500 text-white font-medium shadow-sm'
+                      ? 'bg-blue-500 text-white font-medium shadow-xs'
                       : 'text-gray-800 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-700 dark:hover:text-blue-300',
                   ].join(' ')}
                 >

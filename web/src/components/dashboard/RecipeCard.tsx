@@ -88,7 +88,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
       className={className}
       iconBadgeColor={MENU_COLORS.recipes}
       icon={<BookOpen style={{ color: MENU_COLORS.recipes }} />}
-      titleIcon={<BookOpen className="h-2 w-2 sm:h-3.5 sm:w-3.5 flex-shrink-0 text-indigo-500" />}
+      titleIcon={<BookOpen className="h-2 w-2 sm:h-3.5 sm:w-3.5 shrink-0 text-indigo-500" />}
       badges={
         <>
           <span className="px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-[8px] sm:text-[10px] text-gray-600 dark:text-gray-400">

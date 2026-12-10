@@ -271,10 +271,10 @@ export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroup
         onKeyDown={handleKeyDown}
         className={[
           'relative flex items-center gap-1 px-2.5 py-1 text-xs rounded-xl',
-          'focus:outline-none transition-all duration-150',
-          wrap ? 'flex-shrink-0 text-center break-words' : 'flex-shrink-0 whitespace-nowrap',
+          'focus:outline-hidden transition-all duration-150',
+          wrap ? 'shrink-0 text-center wrap-break-word' : 'shrink-0 whitespace-nowrap',
           isSelected
-            ? 'bg-blue-500 dark:bg-blue-600 text-white font-medium shadow-sm'
+            ? 'bg-blue-500 dark:bg-blue-600 text-white font-medium shadow-xs'
             : isCursor
               ? 'bg-blue-200 dark:bg-blue-700/50 text-blue-700 dark:text-blue-200'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 bg-transparent',
@@ -282,7 +282,7 @@ export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroup
         ].filter(Boolean).join(' ')}
         style={wrap ? { maxWidth: '5.5rem' } : undefined}
       >
-        {OptIcon && <OptIcon className="w-3 h-3 flex-shrink-0" />}
+        {OptIcon && <OptIcon className="w-3 h-3 shrink-0" />}
         {wrap ? (
           <span style={{
             display: '-webkit-box',

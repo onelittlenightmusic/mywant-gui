@@ -244,8 +244,8 @@ export const SelectInput = forwardRef<SelectInputHandle, SelectInputProps>(({
         }}
         className={classNames(
           'w-full flex items-center justify-between gap-2',
-          compact ? 'px-2 py-0.5 rounded border text-[11px]' : 'px-2 py-1 sm:px-3 sm:py-2 rounded sm:rounded-md border text-xs sm:text-sm',
-          'text-left transition-colors focus:outline-none focus:ring-2',
+          compact ? 'px-2 py-0.5 rounded-sm border text-[11px]' : 'px-2 py-1 sm:px-3 sm:py-2 rounded-sm sm:rounded-md border text-xs sm:text-sm',
+          'text-left transition-colors focus:outline-hidden focus:ring-2',
           isOpen
             ? `border-blue-400 ring-2 ring-blue-400 ${transparent ? 'bg-white/80 dark:bg-gray-800/70' : 'bg-white dark:bg-gray-800'}`
             : `${transparent ? 'border-gray-200/70 dark:border-gray-600/60 bg-white/70 dark:bg-gray-800/60' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'}`,
@@ -262,7 +262,7 @@ export const SelectInput = forwardRef<SelectInputHandle, SelectInputProps>(({
         </span>
         <ChevronDown
           className={classNames(
-            'w-4 h-4 flex-shrink-0 text-gray-400 transition-transform duration-150',
+            'w-4 h-4 shrink-0 text-gray-400 transition-transform duration-150',
             isOpen ? 'rotate-180' : '',
           )}
         />

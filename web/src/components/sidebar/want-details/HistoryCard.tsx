@@ -39,7 +39,7 @@ export const HistoryCard: React.FC<{
   return (
     <div className="flex gap-2.5" {...dataAttrs}>
       {/* The timeline: its dot, and the line on down to the next. */}
-      <div className="w-3 flex-shrink-0 flex flex-col items-center">
+      <div className="w-3 shrink-0 flex flex-col items-center">
         <span className={classNames('mt-3.5 w-2.5 h-2.5 rounded-full ring-[3px]', k.dot)} />
         {!last && <span className="flex-1 w-0.5 mt-1 bg-gray-400/40 dark:bg-gray-500/50" />}
       </div>
@@ -47,17 +47,17 @@ export const HistoryCard: React.FC<{
         'flex-1 min-w-0 mb-2 rounded-xl px-2.5 py-2 transition-colors',
         lit
           ? 'bg-sky-50 dark:bg-sky-900/30 ring-2 ring-sky-400'
-          : 'bg-white dark:bg-gray-800 shadow-sm',
+          : 'bg-white dark:bg-gray-800 shadow-xs',
       )}>
         <div className="flex items-start gap-2 min-w-0">
-          <span className={classNames('w-6 h-6 flex-shrink-0 rounded-lg flex items-center justify-center', k.chip, k.ink)}>
+          <span className={classNames('w-6 h-6 shrink-0 rounded-lg flex items-center justify-center', k.chip, k.ink)}>
             <k.Icon className="w-3.5 h-3.5" />
           </span>
-          <div className="flex-1 min-w-0 pt-0.5 text-[13px] font-semibold leading-snug text-gray-900 dark:text-gray-100 break-words">
+          <div className="flex-1 min-w-0 pt-0.5 text-[13px] font-semibold leading-snug text-gray-900 dark:text-gray-100 wrap-break-word">
             {title}
           </div>
           {(when || meta) && (
-            <div className="flex-shrink-0 pt-0.5 text-right text-[10px] leading-tight text-gray-500 dark:text-gray-400">
+            <div className="shrink-0 pt-0.5 text-right text-[10px] leading-tight text-gray-500 dark:text-gray-400">
               {when && <div>{when}</div>}
               {meta && <div>{meta}</div>}
             </div>

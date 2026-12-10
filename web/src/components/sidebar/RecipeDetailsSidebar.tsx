@@ -96,7 +96,7 @@ export const RecipeDetailsSidebar: React.FC<RecipeDetailsSidebarProps> = ({
           bottom the content is re-ordered above the tab bar, and a card left at
           DOM order would sink below it. Both being order-first keeps DOM order
           between them, so the card stays first. */}
-      <div className={classNames('flex-shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
+      <div className={classNames('shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
         <RecipeCard
           recipe={recipe}
           selected
@@ -224,7 +224,7 @@ const ParametersTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
                 )}
                 <div>
                   <p className="text-xs text-gray-600 mb-2">Default Value:</p>
-                  <pre className="text-xs text-gray-800 bg-gray-50 p-3 rounded border overflow-x-auto whitespace-pre-wrap">
+                  <pre className="text-xs text-gray-800 bg-gray-50 p-3 rounded-sm border overflow-x-auto whitespace-pre-wrap">
                     {formatParameterValue(param.default)}
                   </pre>
                 </div>
@@ -272,7 +272,7 @@ const RecipeWantCard: React.FC<RecipeWantCardProps> = ({ want, index }) => {
   return (
     <div
       className={classNames(
-        "relative overflow-hidden rounded-md border hover:shadow-sm transition-all duration-200 cursor-default",
+        "relative overflow-hidden rounded-md border hover:shadow-xs transition-all duration-200 cursor-default",
         "border-gray-200 hover:border-gray-300"
       )}
       style={backgroundImage ? {
@@ -305,7 +305,7 @@ const RecipeWantCard: React.FC<RecipeWantCardProps> = ({ want, index }) => {
             <h5 className="text-xs font-medium text-gray-700 mb-1">Parameters</h5>
             <div className="flex flex-wrap gap-1">
               {Object.entries(params).map(([key, value]) => (
-                <span key={key} className="text-xs bg-blue-50 text-blue-800 px-2 py-1 rounded border border-blue-200">
+                <span key={key} className="text-xs bg-blue-50 text-blue-800 px-2 py-1 rounded-sm border border-blue-200">
                   <span className="font-medium">{key}:</span> {String(value).substring(0, 20)}
                   {String(value).length > 20 ? '...' : ''}
                 </span>
@@ -323,7 +323,7 @@ const RecipeWantCard: React.FC<RecipeWantCardProps> = ({ want, index }) => {
                 const labelText = `${key}=${value}`;
                 const displayText = truncateText(labelText, 20);
                 return (
-                  <span key={key} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded border border-green-300" title={labelText.length > 20 ? labelText : undefined}>
+                  <span key={key} className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-sm border border-green-300" title={labelText.length > 20 ? labelText : undefined}>
                     {displayText}
                   </span>
                 );
@@ -338,7 +338,7 @@ const RecipeWantCard: React.FC<RecipeWantCardProps> = ({ want, index }) => {
             <h5 className="text-xs font-medium text-gray-700 mb-1">Dependencies</h5>
             <div className="flex flex-wrap gap-1">
               {using.map((selector, idx) => (
-                <span key={idx} className="text-xs bg-amber-50 text-amber-800 px-2 py-1 rounded border border-amber-200">
+                <span key={idx} className="text-xs bg-amber-50 text-amber-800 px-2 py-1 rounded-sm border border-amber-200">
                   {Object.entries(selector as Record<string, string>)
                     .map(([k, v]) => `${k}:${v}`)
                     .join(', ')}
@@ -426,7 +426,7 @@ const ExamplesTab: React.FC<ExamplesTabProps> = ({
               {example.expectedBehavior && (
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Expected behavior:</p>
-                  <p className="text-xs text-gray-600 bg-gray-50 p-2 rounded border">{example.expectedBehavior}</p>
+                  <p className="text-xs text-gray-600 bg-gray-50 p-2 rounded-sm border">{example.expectedBehavior}</p>
                 </div>
               )}
               {example.params && Object.keys(example.params).length > 0 && (

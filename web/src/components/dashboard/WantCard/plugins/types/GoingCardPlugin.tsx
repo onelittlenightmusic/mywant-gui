@@ -109,7 +109,7 @@ const GoingContentSection: React.FC<WantCardPluginProps> = ({
           onClick={(e) => { e.stopPropagation(); handleToggle(); }}
           onMouseDown={(e) => e.stopPropagation()}
           disabled={pending}
-          className="relative focus:outline-none"
+          className="relative focus:outline-hidden"
           aria-label="Going"
           style={{ opacity: pending ? 0.7 : 1 }}
         >

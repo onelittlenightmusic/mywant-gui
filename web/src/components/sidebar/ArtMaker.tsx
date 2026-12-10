@@ -243,7 +243,7 @@ export const ArtMaker: React.FC<{
 
   return (
     <DisplayCard
-      className={classNames('relative rounded-lg sm:rounded-xl p-1.5 shadow-sm', scheme.cardBg, className)}
+      className={classNames('relative rounded-lg sm:rounded-xl p-1.5 shadow-xs', scheme.cardBg, className)}
       BgIcon={BgIcon}
       bgIconColor={scheme.bgIconColor}
       inkColor={scheme.color}
@@ -252,11 +252,11 @@ export const ArtMaker: React.FC<{
       <div className="relative space-y-1.5">
         {(shown || (current && step.at !== 'choosing')) && (
           <div className="flex items-center gap-3">
-            {shown && <img src={shown.image} alt="" className="w-24 h-24 rounded-lg object-cover shadow-sm" />}
+            {shown && <img src={shown.image} alt="" className="w-24 h-24 rounded-lg object-cover shadow-xs" />}
             <FloorPreview image={shown?.image ?? current!} />
           </div>
         )}
-        {shown?.prompt && <div className="text-xs text-gray-500 dark:text-gray-400 break-words">「{shown.prompt}」</div>}
+        {shown?.prompt && <div className="text-xs text-gray-500 dark:text-gray-400 wrap-break-word">「{shown.prompt}」</div>}
 
         {/* The words it will be drawn from: read, changed, or asked for again. */}
         {(step.at === 'prompt' || step.at === 'drawing' || (step.at === 'describing' && step.instead !== undefined)) && (
@@ -287,7 +287,7 @@ export const ArtMaker: React.FC<{
             // under it, which blurs to nowhere): the keys are not here now.
             if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) keysHere.current = false;
           }}
-          className="flex w-max max-w-full overflow-x-auto rounded-md outline-none"
+          className="flex w-max max-w-full overflow-x-auto rounded-md outline-hidden"
         >{cells}</div>
         <input ref={fileRef} type="file" accept="image/*" className="hidden"
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f); }} />

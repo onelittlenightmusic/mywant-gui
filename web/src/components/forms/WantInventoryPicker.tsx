@@ -78,13 +78,13 @@ export const WantSlot: React.FC<WantSlotProps> = ({
         size={iconSize}
         isLight={isLight}
         iconStyle={typeIconStyle}
-        iconClassName="flex-shrink-0"
+        iconClassName="shrink-0"
       />;
 
   return (
     <div
       className={[
-        'relative rounded-sm overflow-hidden flex-shrink-0',
+        'relative rounded-xs overflow-hidden shrink-0',
         'border border-black/50 dark:border-black/70',
         'shadow-[inset_2px_2px_0px_rgba(255,255,255,0.22),inset_-2px_-2px_0px_rgba(0,0,0,0.35)]',
         className,
@@ -447,7 +447,7 @@ function WantInventoryPicker({
           }}
           className={[
             'relative w-full rounded-lg overflow-hidden cursor-grab active:cursor-grabbing',
-            'border border-gray-300/80 dark:border-black/60 shadow-sm hover:shadow-md',
+            'border border-gray-300/80 dark:border-black/60 shadow-xs hover:shadow-md',
             // Pointing at a slot and having the keys on it are the same
             // statement, so they wear the same glow — see .mw-hover-ring and
             // .inventory-slot-focus.
@@ -507,7 +507,7 @@ function WantInventoryPicker({
   return (
     <div className="flex flex-col gap-1.5 sm:gap-2 p-2 sm:p-3 h-full min-h-0">
       {/* Search + Sort row */}
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div className="relative flex-1 min-w-0">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-400 pointer-events-none" />
           <input
@@ -516,10 +516,10 @@ function WantInventoryPicker({
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search..."
-            className="w-full pl-6 sm:pl-7 pr-2 py-1 sm:py-1.5 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
+            className="w-full pl-6 sm:pl-7 pr-2 py-1 sm:py-1.5 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-sky-400 focus:border-transparent"
           />
         </div>
-        <div className="flex rounded border sm:rounded-md border-gray-300 dark:border-gray-600 overflow-hidden text-[10px] sm:text-xs flex-shrink-0">
+        <div className="flex rounded-sm border sm:rounded-md border-gray-300 dark:border-gray-600 overflow-hidden text-[10px] sm:text-xs shrink-0">
           <button
             type="button"
             onClick={() => setSortMode('recent')}
@@ -585,9 +585,9 @@ function WantInventoryPicker({
                     key={label}
                     className="flex gap-2 sm:gap-3 py-1"
                   >
-                    <div className="w-12 sm:w-16 flex-shrink-0 flex flex-col gap-0.5 border-l-2 pl-1.5 sm:pl-2" style={{ borderColor: accent }}>
+                    <div className="w-12 sm:w-16 shrink-0 flex flex-col gap-0.5 border-l-2 pl-1.5 sm:pl-2" style={{ borderColor: accent }}>
                       <span
-                        className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide leading-tight break-words"
+                        className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide leading-tight wrap-break-word"
                         style={{ color: accent }}
                         title={label}
                       >
@@ -607,14 +607,14 @@ function WantInventoryPicker({
       {/* Minecraft-style tooltip — hidden while overlay is open */}
       {tooltip && !overlay && (
         <div
-          className="fixed z-[9999] pointer-events-none"
+          className="fixed z-9999 pointer-events-none"
           style={{
             left: tooltip.x,
             top: tooltip.above ? undefined : tooltip.y,
             bottom: tooltip.above ? window.innerHeight - tooltip.y : undefined,
           }}
         >
-          <div className="bg-gray-900 border border-gray-600 rounded px-2.5 py-2 text-white shadow-xl max-w-[188px]">
+          <div className="bg-gray-900 border border-gray-600 rounded-sm px-2.5 py-2 text-white shadow-xl max-w-[188px]">
             <p className="text-xs font-semibold leading-tight">{tooltip.item.title}</p>
             {tooltip.item.category && (
               <p className="text-[10px] text-gray-400 mt-0.5 capitalize">{tooltip.item.category}</p>

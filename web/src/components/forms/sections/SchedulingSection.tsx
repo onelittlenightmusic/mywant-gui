@@ -28,7 +28,7 @@ interface SchedulingSectionProps {
 // ── Color scheme ──────────────────────────────────────────────────────────────
 
 const CARD_BG    = 'bg-amber-50/70 dark:bg-amber-900/15';
-const CARD_HOVER = 'hover:shadow hover:bg-amber-100/70 dark:hover:bg-amber-900/25';
+const CARD_HOVER = 'hover:shadow-sm hover:bg-amber-100/70 dark:hover:bg-amber-900/25';
 const BG_ICON_COLOR = 'text-amber-400 dark:text-amber-600';
 const ICON_COLOR    = 'text-amber-500 dark:text-amber-400';
 const FORM_BORDER   = 'border-amber-300 dark:border-amber-600';
@@ -199,7 +199,7 @@ export const SchedulingSection = forwardRef<HTMLButtonElement, SchedulingSection
 
   return (
     <div className="space-y-3 pt-1" ref={ref as any}>
-      <div className="grid grid-cols-2 gap-2 outline-none" {...navGridProps}>
+      <div className="grid grid-cols-2 gap-2 outline-hidden" {...navGridProps}>
         {schedules.map((s, idx) => {
           if (editingIndex === idx) {
             return (
@@ -231,7 +231,7 @@ export const SchedulingSection = forwardRef<HTMLButtonElement, SchedulingSection
             <DisplayCard
               key={idx}
               className={classNames(
-                'relative rounded-xl p-2.5 shadow-sm transition-all duration-150 group cursor-pointer',
+                'relative rounded-xl p-2.5 shadow-xs transition-all duration-150 group cursor-pointer',
                 CARD_BG, CARD_HOVER,
                 navFocused === idx && 'mw-card-focus',
               )}
@@ -241,8 +241,8 @@ export const SchedulingSection = forwardRef<HTMLButtonElement, SchedulingSection
               headerLeft={
                 <>
                   {s.fromGlobalParam
-                    ? <Link2 className={classNames('w-2.5 h-2.5 flex-shrink-0', ICON_COLOR)} />
-                    : <Clock className={classNames('w-2.5 h-2.5 flex-shrink-0', ICON_COLOR)} />}
+                    ? <Link2 className={classNames('w-2.5 h-2.5 shrink-0', ICON_COLOR)} />
+                    : <Clock className={classNames('w-2.5 h-2.5 shrink-0', ICON_COLOR)} />}
                   <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 truncate leading-none font-mono">
                     {scheduleLabel(s)}
                   </span>
@@ -329,7 +329,7 @@ const ScheduleFormBody: React.FC<{
           className={classNames(
             'flex-1 text-[10px] font-mono font-semibold py-0.5 rounded-md transition-all',
             form.inputMode === m
-              ? 'bg-white dark:bg-gray-700 text-amber-600 dark:text-amber-400 shadow-sm'
+              ? 'bg-white dark:bg-gray-700 text-amber-600 dark:text-amber-400 shadow-xs'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300',
           )}
         >

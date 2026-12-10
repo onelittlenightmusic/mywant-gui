@@ -89,7 +89,7 @@ export const CardActionButton: React.FC<CardActionButtonProps> = ({
         {icon}
       </span>
       <span
-        className="text-[0.62em] leading-[1.15] text-center max-w-[7em] break-words"
+        className="text-[0.62em] leading-[1.15] text-center max-w-[7em] wrap-break-word"
       >
         {caption}
       </span>

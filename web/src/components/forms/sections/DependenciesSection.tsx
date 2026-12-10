@@ -112,7 +112,7 @@ export const DependenciesSection = forwardRef<HTMLButtonElement, DependenciesSec
           const [k] = Object.entries(dependencies[i])[0] ?? [''];
           return (
             <>
-              <KeyRound className={classNames('w-2.5 h-2.5 flex-shrink-0', TEAL_SCHEME.iconColor)} />
+              <KeyRound className={classNames('w-2.5 h-2.5 shrink-0', TEAL_SCHEME.iconColor)} />
               <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 truncate leading-none font-mono">{k}</span>
             </>
           );
@@ -121,7 +121,7 @@ export const DependenciesSection = forwardRef<HTMLButtonElement, DependenciesSec
           const [, v] = Object.entries(dependencies[i])[0] ?? ['', ''];
           return (
             <div className="flex items-center gap-1">
-              <Type className={classNames('w-2.5 h-2.5 flex-shrink-0 opacity-70', TEAL_SCHEME.iconColor)} />
+              <Type className={classNames('w-2.5 h-2.5 shrink-0 opacity-70', TEAL_SCHEME.iconColor)} />
               <span className="font-mono text-xs text-teal-700 dark:text-teal-300 truncate">
                 {v || <span className="italic text-teal-400 dark:text-teal-600">any</span>}
               </span>

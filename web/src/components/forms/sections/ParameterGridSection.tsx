@@ -667,7 +667,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
           zIndex: -1,
         }}
       />
-      <div {...gridProps} data-card-grid className="grid grid-cols-3 gap-1 sm:gap-2 outline-none">
+      <div {...gridProps} data-card-grid className="grid grid-cols-3 gap-1 sm:gap-2 outline-hidden">
         {filteredParams.map((param, index) => {
             const hasEnum = !!(param.validation?.enum?.length);
             const isArray = param.type === 'array';
@@ -735,11 +735,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                 <DisplayCard
                   key={param.name}
                   className={classNames(
-                    'col-span-full relative rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 transition-all duration-150 cursor-pointer shadow-sm',
+                    'col-span-full relative rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 transition-all duration-150 cursor-pointer shadow-xs',
                     isFocused
                       ? classNames('mw-card-focus', `${ts.cardBg} ${ts.cardHover}`)
                       : `${ts.cardBg} ${ts.cardHover}`,
-                    isSpotlit && 'outline outline-2 outline-offset-2 outline-sky-400',
+                    isSpotlit && 'outline-solid outline-2 outline-offset-2 outline-sky-400',
                   )}
                   BgIcon={BgIcon}
                   bgIconColor={subTypeColor ? '' : ts.bgIconColor}
@@ -790,11 +790,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                 <DisplayCard
                   key={param.name}
                   className={classNames(
-                    'col-span-full relative rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 transition-all duration-150 cursor-pointer shadow-sm',
+                    'col-span-full relative rounded-lg sm:rounded-xl p-1.5 sm:p-2.5 transition-all duration-150 cursor-pointer shadow-xs',
                     isFocused
                       ? classNames('mw-card-focus', `${ts.cardBg} ${ts.cardHover}`)
                       : `${ts.cardBg} ${ts.cardHover}`,
-                    isSpotlit && 'outline outline-2 outline-offset-2 outline-sky-400',
+                    isSpotlit && 'outline-solid outline-2 outline-offset-2 outline-sky-400',
                   )}
                   BgIcon={BgIcon}
                   bgIconColor={subTypeColor ? '' : ts.bgIconColor}
@@ -840,7 +840,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                             <div className="space-y-1">
                               {Object.entries(item as Record<string, any>).map(([k, v]) => (
                                 <div key={k} className="flex items-center gap-1">
-                                  <span className="text-[9px] text-gray-400 dark:text-gray-500 truncate w-16 flex-shrink-0">{k}</span>
+                                  <span className="text-[9px] text-gray-400 dark:text-gray-500 truncate w-16 shrink-0">{k}</span>
                                   <CommitInput
                                     type="text"
                                     value={String(v ?? '')}
@@ -884,7 +884,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                     <button
                       type="button"
                       onClick={e => { e.stopPropagation(); handleItemAdd(); }}
-                      className="flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-indigo-200 dark:border-indigo-700/60 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors group min-h-[4rem] bg-transparent"
+                      className="flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-indigo-200 dark:border-indigo-700/60 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors group min-h-16 bg-transparent"
                     >
                       <Plus className="w-4 h-4 text-indigo-300 dark:text-indigo-600 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors" />
                       <span className="text-[9px] text-indigo-300 dark:text-indigo-600 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">Add item</span>
@@ -909,11 +909,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                   // (index.css .mw-card-focus) — not turned white.
                   isFocused && 'mw-card-focus',
                   isModified
-                      ? 'bg-amber-50/60 dark:bg-amber-900/20 shadow hover:shadow-md hover:bg-amber-100/60 dark:hover:bg-amber-900/30'
+                      ? 'bg-amber-50/60 dark:bg-amber-900/20 shadow-sm hover:shadow-md hover:bg-amber-100/60 dark:hover:bg-amber-900/30'
                       : param.required && isEmpty
                         // Wanted and not given: the want waits for it, so it is
                         // ringed, not merely tinted, to be found at a glance.
-                        ? 'bg-red-50 dark:bg-red-900/25 ring-2 ring-inset ring-red-400/70 dark:ring-red-500/60 shadow-sm hover:shadow hover:bg-red-100/60 dark:hover:bg-red-900/35'
+                        ? 'bg-red-50 dark:bg-red-900/25 ring-2 ring-inset ring-red-400/70 dark:ring-red-500/60 shadow-xs hover:shadow-sm hover:bg-red-100/60 dark:hover:bg-red-900/35'
                         : `${typeStyle.tint} hover:shadow-md`
                 )}
                 bgIconLarge
@@ -956,7 +956,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                 }}
                 headerLeft={
                   <span className="flex items-center gap-1 min-w-0">
-                    <span className={classNames('flex-shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', typeStyle.badge)}>
+                    <span className={classNames('shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', typeStyle.badge)}>
                       {typeStyle.typeName}
                     </span>
                     <span className="text-[11px] font-semibold card-ink truncate leading-none">
@@ -974,7 +974,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         title="キャンバスや一覧から選ぶ"
                         aria-label={`Pick ${param.title || param.name}`}
                         className={classNames(
-                          'w-4 h-4 flex items-center justify-center rounded transition-colors',
+                          'w-4 h-4 flex items-center justify-center rounded-sm transition-colors',
                           pickingParam === param.name
                             ? 'bg-sky-500 text-white'
                             : 'text-sky-600/80 dark:text-sky-400/80 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-100/60 dark:hover:bg-sky-900/30',
@@ -1098,7 +1098,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         type="checkbox"
                         checked={Boolean(currentValue ?? param.default ?? false)}
                         onChange={e => handleUpdateParam(param.name, String(e.target.checked), 'bool')}
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded mt-0.5"
+                        className="w-5 h-5 text-blue-600 border-gray-300 rounded-sm mt-0.5"
                       />
                     ) : (
                       <>
@@ -1191,7 +1191,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                               if (onApplyRecommendation) onApplyRecommendation(rec);
                               else handleUpdateParam(param.name, String(rec.value), param.type);
                             }}
-                            className="animate-card-enter inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-[10px] font-medium border border-dashed border-gray-400/70 dark:border-gray-500/70 bg-transparent text-gray-500 dark:text-gray-400 hover:border-solid hover:bg-white dark:hover:bg-gray-900 hover:text-gray-800 dark:hover:text-gray-100 transition-colors max-w-[8.5rem]"
+                            className="animate-card-enter inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-[10px] font-medium border border-dashed border-gray-400/70 dark:border-gray-500/70 bg-transparent text-gray-500 dark:text-gray-400 hover:border-solid hover:bg-white dark:hover:bg-gray-900 hover:text-gray-800 dark:hover:text-gray-100 transition-colors max-w-34"
                             style={{ animationDelay: `${ri * 45}ms` }}
                             title={rec.sourceName === 'thing'
                               ? 'Remembered value'
@@ -1207,10 +1207,10 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                                 iconFont={iconFont}
                                 size={11}
                                 iconStyle={wantTypeIconStyle(rec.sourceType, recCategory(rec.sourceType), isDarkMode)}
-                                className="flex-shrink-0"
+                                className="shrink-0"
                               />
                             ) : (
-                              <NotebookPen className="w-2.5 h-2.5 flex-shrink-0 opacity-70" />
+                              <NotebookPen className="w-2.5 h-2.5 shrink-0 opacity-70" />
                             )}
                             <span className="truncate">{String(rec.value)}</span>
                           </button>
@@ -1226,7 +1226,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                     )}
                     {isSlider && !isParamRef && (!hasGlobal || isOverride) ? (
                       <div className="w-full flex items-center gap-2">
-                        <span className="text-xs font-mono text-gray-700 dark:text-gray-300 min-w-[2.5rem] text-right tabular-nums">
+                        <span className="text-xs font-mono text-gray-700 dark:text-gray-300 min-w-10 text-right tabular-nums">
                           {displayValue || String(sliderMin)}
                         </span>
                         <div className="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
@@ -1238,7 +1238,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                       </div>
                     ) : isParamRef ? (
                       <div className="flex items-center gap-1.5">
-                        <Globe className="w-2.5 h-2.5 text-teal-500 dark:text-teal-400 flex-shrink-0" />
+                        <Globe className="w-2.5 h-2.5 text-teal-500 dark:text-teal-400 shrink-0" />
                         <span className="text-xs text-teal-600 dark:text-teal-400 truncate">
                           {paramRef || <span className="italic text-[10px] text-gray-400 dark:text-gray-600">— select —</span>}
                         </span>
@@ -1271,7 +1271,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         >
                           <span className={classNames('text-[10px] font-bold', on ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400')}>{on ? 'ON' : 'OFF'}</span>
                           <span className={classNames('relative w-8 h-[18px] rounded-full transition-colors', on ? 'bg-green-600 dark:bg-green-500' : 'bg-gray-300 dark:bg-gray-600')}>
-                            <span className={classNames('absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-all', on ? 'right-0.5' : 'left-0.5')} />
+                            <span className={classNames('absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-all', on ? 'right-0.5' : 'left-0.5')} />
                           </span>
                         </button>
                       );
@@ -1282,7 +1282,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                       // of picking by face; the id is what gets stored, and
                       // nobody needs to read it.
                       <span className={classNames(
-                        'text-[10px] font-medium px-2 py-0.5 rounded border truncate',
+                        'text-[10px] font-medium px-2 py-0.5 rounded-sm border truncate',
                         ts.cardBg, ts.iconColor, ts.formBorder,
                       )}>
                         {characterOptions.find(o => o.value === displayValue)?.label
@@ -1295,7 +1295,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         typeStyle.badge,
                       )}>
                         <span className="truncate">{String(hasGlobal && !isOverride && globalValue !== undefined ? globalValue : displayValue) || '—'}</span>
-                        <ChevronDown className="w-3 h-3 flex-shrink-0" />
+                        <ChevronDown className="w-3 h-3 shrink-0" />
                       </span>
                     ) : (() => {
                       // Words between quotes, so they read as words given;
@@ -1369,7 +1369,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
               key={`extra-${key}`}
               dataAttrs={{ 'data-robot-target': 'param_field', 'data-robot-param': key, 'data-param-key': key }}
               className={classNames(
-                'relative rounded-lg sm:rounded-xl p-1.5 transition-all duration-150 cursor-pointer shadow-sm',
+                'relative rounded-lg sm:rounded-xl p-1.5 transition-all duration-150 cursor-pointer shadow-xs',
                 !isExtraEditing && 'h-14',
                 isExtraFocused
                   ? classNames('mw-card-focus', `${BLUE_SCHEME.cardBg} ${BLUE_SCHEME.cardHover}`)
@@ -1468,7 +1468,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                 if (e.key === 'Escape') setPendingKey(null);
               }}
               placeholder="key name"
-              className="w-full text-xs px-2 py-1 rounded border border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-400"
+              className="w-full text-xs px-2 py-1 rounded-sm border border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-hidden focus:ring-1 focus:ring-blue-400"
             />
           </FormCard>
         )}
@@ -1479,7 +1479,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
         <button
           type="button"
           onClick={() => setShowOptional(v => !v)}
-          className="text-xs text-blue-500 dark:text-blue-400 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+          className="text-xs text-blue-500 dark:text-blue-400 flex items-center gap-1 px-2 py-0.5 rounded-sm hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
         >
           {showOptional ? '▼ Hide' : '▶ Show'} optional ({hiddenOptionalCount})
         </button>

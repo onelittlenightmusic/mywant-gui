@@ -55,8 +55,8 @@ export const PlannedWantCard: React.FC<PlannedWantCardProps> = ({ step, animatio
   return (
     <div
       className={classNames(
-        'relative rounded-md border-2 border-dashed p-3 min-h-[5rem]',
-        'bg-white/30 dark:bg-gray-900/20 backdrop-blur-sm',
+        'relative rounded-md border-2 border-dashed p-3 min-h-20',
+        'bg-white/30 dark:bg-gray-900/20 backdrop-blur-xs',
         'transition-all duration-400',
         palette.borderRest,
         shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2',
@@ -90,7 +90,7 @@ export const PlannedWantCard: React.FC<PlannedWantCardProps> = ({ step, animatio
 
       {/* Confidence badge */}
       <div className="mt-2 flex items-center gap-1.5">
-        <span className={classNames('text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider', badge.className)}>
+        <span className={classNames('text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider', badge.className)}>
           {badge.label}
         </span>
         {step.providedBy && (

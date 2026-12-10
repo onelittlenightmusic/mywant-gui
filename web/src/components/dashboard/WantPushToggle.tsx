@@ -53,7 +53,7 @@ export const WantPushToggle: React.FC<{ wantId: string }> = ({ wantId }) => {
       disabled={busy || state === 'denied'}
       title={label}
       aria-label={label}
-      className={`fixed z-50 rounded-full bg-white/85 dark:bg-gray-800/85 backdrop-blur
+      className={`fixed z-50 rounded-full bg-white/85 dark:bg-gray-800/85 backdrop-blur-sm
         p-2 shadow-md active:scale-95 disabled:opacity-60 ${tone}`}
       style={{
         top: 'calc(env(safe-area-inset-top, 0px) + 8px)',

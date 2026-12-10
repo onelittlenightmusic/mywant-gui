@@ -103,13 +103,13 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
               <div className="flex items-center gap-2">
                 {startWebhookId && (
                   <button onClick={(e) => { e.stopPropagation(); postWebhook(startWebhookId, 'start_recording'); }}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 transition-colors">
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-red-600 text-white hover:bg-red-700 transition-colors">
                     <Circle className="w-3 h-3 fill-current" /> Record
                   </button>
                 )}
                 {debugStartWebhookId && (
                   <button onClick={(e) => { e.stopPropagation(); postWebhook(debugStartWebhookId, 'start_debug_recording'); }}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-orange-600 text-white hover:bg-orange-700 transition-colors">
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-orange-600 text-white hover:bg-orange-700 transition-colors">
                     <Circle className="w-3 h-3 fill-current" /> Record in debug
                   </button>
                 )}
@@ -123,12 +123,12 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
 
             {/* Debug recording active: Finish button */}
             {debugRecordingActive && (
-              <div className="flex items-center gap-2 p-2 rounded bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
-                <span className="inline-block w-2 h-2 rounded-full bg-orange-500 animate-pulse flex-shrink-0" />
+              <div className="flex items-center gap-2 p-2 rounded-sm bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+                <span className="inline-block w-2 h-2 rounded-full bg-orange-500 animate-pulse shrink-0" />
                 <span className="text-orange-700 dark:text-orange-300 flex-1">Recording debug Chrome…</span>
                 {debugStopWebhookId && (
                   <button onClick={(e) => { e.stopPropagation(); postWebhook(debugStopWebhookId, 'stop_debug_recording'); }}
-                    className="flex items-center gap-1 px-2 py-1 rounded bg-orange-600 text-white hover:bg-orange-700 transition-colors flex-shrink-0">
+                    className="flex items-center gap-1 px-2 py-1 rounded-sm bg-orange-600 text-white hover:bg-orange-700 transition-colors shrink-0">
                     Finish
                   </button>
                 )}
@@ -137,7 +137,7 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
 
             {/* Debug recording error */}
             {debugRecordingError && !debugRecordingActive && (
-              <div className="flex items-start gap-2 p-2 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+              <div className="flex items-start gap-2 p-2 rounded-sm bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                 <span className="text-red-700 dark:text-red-300 flex-1 break-all">
                   Debug recording failed: {debugRecordingError}
                 </span>
@@ -149,14 +149,14 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
               <div>
                 {!replayActive ? (
                   <button onClick={(e) => { e.stopPropagation(); postWebhook(replayWebhookId, 'start_replay'); }}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-green-600 text-white hover:bg-green-700 transition-colors">
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-green-600 text-white hover:bg-green-700 transition-colors">
                     ▶ Replay
                   </button>
                 ) : (
                   <button
                     onClick={(e) => { e.stopPropagation(); setReplayBubbleStyle(calcBubbleStyle(e)); setShowReplayBubble(true); }}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border border-green-300 dark:border-green-700 hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 border border-green-300 dark:border-green-700 hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse shrink-0" />
                     Replaying…
                   </button>
                 )}
@@ -165,13 +165,13 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
 
             {/* Replay result */}
             {replayResult && !replayActive && (
-              <div className="p-2 rounded bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+              <div className="p-2 rounded-sm bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-green-700 dark:text-green-300 mb-1">Replay result</p>
                     {replayResult.selected_text && (
                       <p className="text-green-800 dark:text-green-200 break-all">
-                        Selected: <span className="font-mono bg-green-100 dark:bg-green-900 px-1 rounded">{replayResult.selected_text}</span>
+                        Selected: <span className="font-mono bg-green-100 dark:bg-green-900 px-1 rounded-sm">{replayResult.selected_text}</span>
                       </p>
                     )}
                     {replayResult.url && (
@@ -181,7 +181,7 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
                   {replayScreenshotUrl && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setScreenshotBubbleStyle(calcBubbleStyle(e, 1.3)); setShowScreenshotBubble(true); }}
-                      className="flex-shrink-0 p-1 rounded bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-800 transition-colors">
+                      className="shrink-0 p-1 rounded-sm bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-800 transition-colors">
                       <Camera className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -191,7 +191,7 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
 
             {/* Replay error */}
             {replayError && !replayActive && (
-              <div className="flex items-start gap-2 p-2 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+              <div className="flex items-start gap-2 p-2 rounded-sm bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                 <span className="text-red-700 dark:text-red-300 flex-1 break-all">Replay failed: {replayError}</span>
               </div>
             )}
@@ -202,18 +202,18 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
       {/* Floating Replay Bubble */}
       {showReplayBubble && createPortal(
         <div ref={replayBubbleRef}
-          className="z-[9999] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
+          className="z-9999 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
           style={replayBubbleStyle}>
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 shrink-0">
             <div className="flex items-center gap-2">
-              {replayActive && <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />}
+              {replayActive && <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />}
               <span className="font-semibold text-gray-800 dark:text-gray-100">
                 {replayActive ? 'Replaying…' : 'Replay'}
               </span>
               <span className="text-gray-400 dark:text-gray-500 truncate max-w-[120px]">{wantName}</span>
             </div>
             <button onClick={() => setShowReplayBubble(false)}
-              className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-800 transition-colors">
+              className="p-1 rounded-sm text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-800 transition-colors">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -233,16 +233,16 @@ const ReplayContentSection: React.FC<WantCardPluginProps> = ({ want, isChild }) 
       {/* Floating Screenshot Bubble */}
       {showScreenshotBubble && replayScreenshotUrl && createPortal(
         <div ref={screenshotBubbleRef}
-          className="z-[9999] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
+          className="z-9999 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
           style={screenshotBubbleStyle}>
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 shrink-0">
             <div className="flex items-center gap-2">
               <Camera className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
               <span className="font-semibold text-gray-800 dark:text-gray-100">Screenshot</span>
               <span className="text-gray-400 dark:text-gray-500 truncate max-w-[120px]">{wantName}</span>
             </div>
             <button onClick={() => setShowScreenshotBubble(false)}
-              className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-800 transition-colors">
+              className="p-1 rounded-sm text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-800 transition-colors">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>

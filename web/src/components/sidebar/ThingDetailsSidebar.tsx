@@ -104,7 +104,7 @@ const ThingNameField: React.FC<{ record: ThingRecord }> = ({ record }) => {
           }}
           className={classNames(
             'min-w-0 w-full text-sm font-medium px-1.5 py-0.5 -mx-1.5 -my-0.5 rounded-md border bg-transparent',
-            'text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400',
+            'text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-amber-400',
             problem ? 'border-red-400' : 'border-transparent hover:border-gray-300 dark:hover:border-gray-600 focus:border-gray-300 dark:focus:border-gray-600',
           )}
         />
@@ -283,7 +283,7 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
       {/* No top padding: the identity row above (supplied by the host) already
           carries it, exactly as it does in the want panel where the two sit in
           one block. */}
-      <div className={classNames('flex-shrink-0 px-3', isBottom ? 'order-first' : '')}>
+      <div className={classNames('shrink-0 px-3', isBottom ? 'order-first' : '')}>
         <div className="h-32 sm:h-36" data-sidebar-primary="true" data-free-cursor-item tabIndex={-1}>
           {/* selected: EntityCard closes any overlay opened on a card that is
               not selected (see its effect on `selected && showActions`), so an
@@ -390,7 +390,7 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
               No recorded history yet. New firings appear here as this value is named from wants.
             </p>
           ) : (
-            <div {...historyGridProps} className="space-y-2 outline-none pt-1 pr-1.5">
+            <div {...historyGridProps} className="space-y-2 outline-hidden pt-1 pr-1.5">
               {events.map((ev, i) => (
                 <MemoEventCard
                   key={`${ev.at}-${i}`}

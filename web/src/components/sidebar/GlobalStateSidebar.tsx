@@ -25,7 +25,7 @@ const CopyValueButton: React.FC<{ value: string }> = ({ value }) => {
       type="button"
       onClick={e => { e.stopPropagation(); navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
       title="Copy value"
-      className="w-4 h-4 flex items-center justify-center text-gray-300 dark:text-gray-600 hover:text-blue-400 dark:hover:text-blue-500 transition-colors flex-shrink-0"
+      className="w-4 h-4 flex items-center justify-center text-gray-300 dark:text-gray-600 hover:text-blue-400 dark:hover:text-blue-500 transition-colors shrink-0"
     >
       {copied ? <Check className="w-2.5 h-2.5 text-green-500" /> : <Copy className="w-2.5 h-2.5" />}
     </button>
@@ -59,13 +59,13 @@ function TypeToggle({ value, onChange }: { value: ParamType; onChange: (v: Param
             type="button"
             onClick={e => { e.stopPropagation(); onChange(t); }}
             className={[
-              'flex-1 flex items-center justify-center gap-0.5 py-1 text-[10px] rounded-xl transition-all duration-150 whitespace-nowrap focus:outline-none',
+              'flex-1 flex items-center justify-center gap-0.5 py-1 text-[10px] rounded-xl transition-all duration-150 whitespace-nowrap focus:outline-hidden',
               isSelected
-                ? 'bg-blue-500 dark:bg-blue-600 text-white font-medium shadow-sm'
+                ? 'bg-blue-500 dark:bg-blue-600 text-white font-medium shadow-xs'
                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
             ].join(' ')}
           >
-            <Icon className="w-2.5 h-2.5 flex-shrink-0" />
+            <Icon className="w-2.5 h-2.5 shrink-0" />
             {TYPE_LABELS[t]}
           </button>
         );
@@ -110,7 +110,7 @@ function TypedValueInput({
         value={String(value ?? '')}
         onChange={e => onChange(e.target.value)}
         onClick={e => e.stopPropagation()}
-        className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded border border-cyan-200 dark:border-cyan-800/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+        className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded-sm border border-cyan-200 dark:border-cyan-800/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 focus:outline-hidden focus:ring-1 focus:ring-cyan-400"
       >
         {def.validation!.enum!.map(opt => (
           <option key={String(opt)} value={String(opt)}>{String(opt)}</option>
@@ -143,7 +143,7 @@ function TypedValueInput({
         step={def.type === 'float64' ? 'any' : 1}
         onChange={e => onChange(e.target.value === '' ? '' : (def.type === 'float64' ? parseFloat(e.target.value) : parseInt(e.target.value, 10)))}
         onClick={e => e.stopPropagation()}
-        className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded border border-amber-200 dark:border-amber-800/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-amber-400"
+        className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded-sm border border-amber-200 dark:border-amber-800/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 focus:outline-hidden focus:ring-1 focus:ring-amber-400"
       />
     );
   }
@@ -155,12 +155,12 @@ function TypedValueInput({
         type="button"
         onClick={e => { e.stopPropagation(); onChange(!boolVal); }}
         className={classNames(
-          'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none flex-shrink-0',
+          'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-hidden shrink-0',
           boolVal ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'
         )}
       >
         <span className={classNames(
-          'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform',
+          'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform',
           boolVal ? 'translate-x-4' : 'translate-x-0.5'
         )} />
       </button>
@@ -174,7 +174,7 @@ function TypedValueInput({
       value={typeof value === 'object' ? JSON.stringify(value) : String(value ?? '')}
       onChange={e => onChange(e.target.value)}
       onClick={e => e.stopPropagation()}
-      className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded border border-blue-100 dark:border-blue-900/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-400"
+      className="flex-1 min-w-0 text-xs px-1.5 py-1 rounded-sm border border-blue-100 dark:border-blue-900/40 bg-white/80 dark:bg-gray-900/40 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-hidden focus:ring-1 focus:ring-blue-400"
     />
   );
 }
@@ -386,13 +386,13 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         {error && (
-          <div className="mb-2 px-2 py-1.5 rounded bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs">
+          <div className="mb-2 px-2 py-1.5 rounded-sm bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs">
             {error}
           </div>
         )}
 
         {/* Card grid */}
-        <div {...gridProps} className="grid grid-cols-2 gap-2 outline-none">
+        <div {...gridProps} className="grid grid-cols-2 gap-2 outline-hidden">
           {rows.map((row, index) => {
             const def = defByName.get(row.key);
             const syntheticDef: ParameterDef = def ?? { name: row.key, type: row.type, description: '', required: false };
@@ -416,7 +416,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
                         {def ? (def.label || def.name) : (editBuffer.key || 'Edit param')}
                       </span>
                       {editBuffer.subType && (
-                        <span className="text-[9px] px-1 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 flex-shrink-0 flex items-center gap-0.5">
+                        <span className="text-[9px] px-1 py-0.5 rounded-sm bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 shrink-0 flex items-center gap-0.5">
                           {EditSubTypeIcon ? <EditSubTypeIcon className="w-2 h-2" /> : <Tag className="w-2 h-2" />}
                           {editBuffer.subType}
                         </span>
@@ -438,7 +438,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
                         value={editBuffer.key}
                         onChange={e => setEditBuffer(b => ({ ...b, key: e.target.value }))}
                         placeholder="key name"
-                        className="w-full text-xs px-2 py-1 rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                        className="w-full text-xs px-2 py-1 rounded-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-hidden focus:ring-1 focus:ring-blue-400"
                       />
                     )}
                     <TypedValueInput
@@ -470,7 +470,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
               <DisplayCard
                 key={index}
                 className={classNames(
-                  'relative rounded-xl p-1.5 h-14 transition-all duration-150 cursor-pointer shadow-sm group',
+                  'relative rounded-xl p-1.5 h-14 transition-all duration-150 cursor-pointer shadow-xs group',
                   isFocused
                     ? classNames('mw-card-focus', `${scheme.cardBg} ${scheme.cardHover}`)
                     : `${scheme.cardBg} ${scheme.cardHover}`
@@ -487,13 +487,13 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
                       {def ? (def.label || def.name) : row.key}
                     </span>
                     {row.subType && SubTypeIcon && (
-                      <span className="text-[9px] px-1 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 flex-shrink-0 flex items-center gap-0.5">
+                      <span className="text-[9px] px-1 py-0.5 rounded-sm bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 shrink-0 flex items-center gap-0.5">
                         <SubTypeIcon className="w-2 h-2" />
                         {row.subType}
                       </span>
                     )}
                     {row.subType && !SubTypeIcon && (
-                      <span className="text-[9px] px-1 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 flex-shrink-0 flex items-center gap-0.5">
+                      <span className="text-[9px] px-1 py-0.5 rounded-sm bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 shrink-0 flex items-center gap-0.5">
                         <Tag className="w-2 h-2" />
                         {row.subType}
                       </span>
@@ -555,7 +555,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
                     {editBuffer.key || 'New parameter'}
                   </span>
                   {editBuffer.subType && (
-                    <span className="text-[9px] px-1 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 flex-shrink-0 flex items-center gap-0.5">
+                    <span className="text-[9px] px-1 py-0.5 rounded-sm bg-blue-100 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 shrink-0 flex items-center gap-0.5">
                       {EditSubTypeIcon ? <EditSubTypeIcon className="w-2 h-2" /> : <Tag className="w-2 h-2" />}
                       {editBuffer.subType}
                     </span>
@@ -579,7 +579,7 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
                   value={editBuffer.key}
                   onChange={e => setEditBuffer(b => ({ ...b, key: e.target.value }))}
                   placeholder="key name"
-                  className="w-full text-xs px-2 py-1 rounded border border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  className="w-full text-xs px-2 py-1 rounded-sm border border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 placeholder-gray-300 dark:placeholder-gray-600 focus:outline-hidden focus:ring-1 focus:ring-blue-400"
                 />
                 <TypedValueInput
                   def={{ name: editBuffer.key || 'new', type: editBuffer.type, description: '', required: false }}
@@ -663,7 +663,7 @@ const GlobalStateFieldGrid: React.FC<{
   }, [isActive]);
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3 outline-none" {...gridProps}>
+    <div className="grid grid-cols-3 gap-2 sm:gap-3 outline-hidden" {...gridProps}>
       {entries.map(([k, v], i) => {
         const shared = {
           name: k,
@@ -784,7 +784,7 @@ export const GlobalStateSidebar: React.FC<GlobalStateSidebarProps> = ({ summaryP
       >
         <div className="flex flex-col h-full">
           {/* Action Bar / Status Info */}
-          <div className="flex-shrink-0 px-3 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-900/30">
+          <div className="shrink-0 px-3 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between border-b border-gray-100 dark:border-gray-800 bg-gray-50/30 dark:bg-gray-900/30">
             <span className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium italic">
               {subtitleText || 'Loading...'}
             </span>
@@ -840,9 +840,9 @@ export const GlobalStateSidebar: React.FC<GlobalStateSidebarProps> = ({ summaryP
                     </div>
                     <button
                       onClick={onRadarModeToggle}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${radarMode ? 'bg-orange-500' : 'bg-gray-200 dark:bg-gray-700'}`}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-hidden ${radarMode ? 'bg-orange-500' : 'bg-gray-200 dark:bg-gray-700'}`}
                     >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${radarMode ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${radarMode ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
                 )}

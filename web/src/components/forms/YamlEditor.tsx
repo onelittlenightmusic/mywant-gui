@@ -24,7 +24,7 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
   readOnly = false
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<EditorView>();
+  const viewRef = useRef<EditorView | undefined>(undefined);
 
   useEffect(() => {
     if (!editorRef.current) return;

@@ -132,14 +132,14 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
           <div className="text-[10px] text-gray-400 truncate">→ {action} · {kind}</div>
         </div>
         <button type="button" onClick={onRemove} aria-label="聞くのをやめる" title="聞くのをやめる"
-          className="flex-none self-start p-1 rounded text-gray-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          className="flex-none self-start p-1 rounded-sm text-gray-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">
           <X className="w-3.5 h-3.5" />
         </button>
       </SayBubble>
       <ArrowRight className="flex-none w-4 h-4 text-violet-500" aria-hidden />
       <WantCube type={hearerType} category={categoryOf(hearerType, hearerDef)} size={44}
         label={hearer.metadata?.name} title={`${hearer.metadata?.name} が聞く`}
-        badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
+        badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
     </div>
   );
 };
@@ -266,7 +266,7 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
         </SayBubble>
         <ArrowRight className="flex-none w-4 h-4 text-violet-500" aria-hidden />
         <WantCube type={hearerType} category={categoryOf(hearerType)} size={44} label={hearer.metadata?.name} title={hearer.metadata?.name}
-          badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
+          badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
       </div>
 
       {/* The choices for the slot being filled. */}

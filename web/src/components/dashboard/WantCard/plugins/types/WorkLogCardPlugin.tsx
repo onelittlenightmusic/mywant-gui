@@ -31,7 +31,7 @@ const WorkLogContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
 
   const content = (
     <div className="h-full flex flex-col px-2 py-1.5 gap-1.5 overflow-hidden">
-      <div className="flex items-center justify-between flex-shrink-0 text-gray-400 dark:text-gray-500">
+      <div className="flex items-center justify-between shrink-0 text-gray-400 dark:text-gray-500">
         <span className="flex items-center gap-1">
           <NotebookPen className="w-3 h-3" />
           {totalLogged ?? 0} logged
@@ -48,11 +48,11 @@ const WorkLogContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
           {entries.map((entry, i) => (
             <div
               key={`${entry.ts}-${entry.field}-${i}`}
-              className="flex flex-col rounded bg-gray-50 dark:bg-gray-800/60 px-1.5 py-1 leading-tight"
+              className="flex flex-col rounded-sm bg-gray-50 dark:bg-gray-800/60 px-1.5 py-1 leading-tight"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-semibold text-gray-700 dark:text-gray-200 truncate">{entry.field}</span>
-                <span className="text-gray-400 dark:text-gray-500 flex-shrink-0">{formatTime(entry.ts)}</span>
+                <span className="text-gray-400 dark:text-gray-500 shrink-0">{formatTime(entry.ts)}</span>
               </div>
               <div className="font-medium text-gray-800 dark:text-gray-100 truncate">
                 {formatValue(entry.new_value)}

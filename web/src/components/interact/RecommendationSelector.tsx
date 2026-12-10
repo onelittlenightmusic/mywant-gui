@@ -54,7 +54,7 @@ export const RecommendationSelector: React.FC<RecommendationSelectorProps> = ({
   return (
     <div className="space-y-3 h-full flex flex-col">
       {/* Header with robot icon */}
-      <div className="flex items-center gap-2 pb-2 border-b border-gray-200 flex-shrink-0">
+      <div className="flex items-center gap-2 pb-2 border-b border-gray-200 shrink-0">
         <div className="flex items-center justify-center h-8 w-8 rounded-full bg-blue-600">
           <Bot className="h-5 w-5 text-white" />
         </div>
@@ -71,7 +71,7 @@ export const RecommendationSelector: React.FC<RecommendationSelectorProps> = ({
             onClick={() => onSelect(rec)}
             className={classNames(
               'w-full text-left p-4 rounded-lg border-2 transition-all',
-              'hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500',
+              'hover:shadow-md focus:outline-hidden focus:ring-2 focus:ring-blue-500',
               selectedId === rec.id
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-200 hover:border-blue-300'
@@ -91,7 +91,7 @@ export const RecommendationSelector: React.FC<RecommendationSelectorProps> = ({
                 </span>
               </div>
               {selectedId === rec.id && (
-                <CheckCircle2 className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
               )}
             </div>
 
@@ -119,7 +119,7 @@ export const RecommendationSelector: React.FC<RecommendationSelectorProps> = ({
               <div className="mt-3 space-y-1">
                 {Array.isArray(rec.metadata.pros_cons.pros) && rec.metadata.pros_cons.pros.length > 0 && (
                   <div className="flex items-start gap-2 text-xs">
-                    <CheckCircle2 className="h-3 w-3 text-green-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle2 className="h-3 w-3 text-green-600 mt-0.5 shrink-0" />
                     <span className="text-gray-700">
                       {rec.metadata.pros_cons.pros.join(', ')}
                     </span>
@@ -127,7 +127,7 @@ export const RecommendationSelector: React.FC<RecommendationSelectorProps> = ({
                 )}
                 {Array.isArray(rec.metadata.pros_cons.cons) && rec.metadata.pros_cons.cons.length > 0 && (
                   <div className="flex items-start gap-2 text-xs">
-                    <AlertCircle className="h-3 w-3 text-yellow-600 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="h-3 w-3 text-yellow-600 mt-0.5 shrink-0" />
                     <span className="text-gray-700">
                       {rec.metadata.pros_cons.cons.join(', ')}
                     </span>

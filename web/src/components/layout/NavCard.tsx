@@ -47,10 +47,12 @@ export interface NavCardProps {
   onMouseEnter?: () => void;
   /** Index the menu's keyboard navigation scrolls to. */
   menuIdx?: number;
+  /** The menu's glass lens is on it (Header's GlassLens): the one pointed at. */
+  lensed?: boolean;
 }
 
 export const NavCard: React.FC<NavCardProps> = ({
-  icon: Icon, label, color, to, onClick, active, focused, badge, onMouseEnter, menuIdx,
+  icon: Icon, label, color, to, onClick, active, focused, badge, onMouseEnter, menuIdx, lensed,
 }) => {
   const className = classNames(
     'nav-card relative flex items-center gap-1.5 px-2 py-2 rounded-xl font-medium transition-[color,box-shadow] text-left',
@@ -58,9 +60,11 @@ export const NavCard: React.FC<NavCardProps> = ({
     // and a blue edge, not by a tinted ground.
     FIELD_CARD_SURFACE, FIELD_CARD_HOVER,
     active
-      ? 'text-primary-700 dark:text-primary-300 !border-primary-400 dark:!border-primary-500'
+      ? 'text-primary-700 dark:text-primary-300 border-primary-400! dark:border-primary-500!'
       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100',
-    focused && !active && 'ring-2 ring-inset ring-sky-400 dark:ring-sky-400',
+    // The one pointed at is under the menu's glass lens (lensed); without it,
+    // a ring says so.
+    focused && !active && !lensed && 'ring-2 ring-inset ring-sky-400 dark:ring-sky-400',
   );
 
   // The one number the CSS needs: how many characters must survive on a line.
@@ -68,14 +72,22 @@ export const NavCard: React.FC<NavCardProps> = ({
 
   const inner = (
     <>
-      <Icon className="nav-card-icon flex-shrink-0" style={{ color }} />
-      <span className="nav-card-label min-w-0 flex-1 leading-tight break-words line-clamp-2">
+      {/* Where the menu's glass lens rests — hidden while it moves. */}
+      {lensed && (
+        <span
+          data-glass-highlight
+          aria-hidden
+          className="absolute inset-0 rounded-xl bg-sky-100 dark:bg-sky-900 [[data-glass-moving]_&]:opacity-0"
+        />
+      )}
+      <Icon className="nav-card-icon shrink-0 relative z-20" style={{ color }} />
+      <span className="nav-card-label relative z-20 min-w-0 flex-1 leading-tight wrap-break-word line-clamp-2">
         {label}
       </span>
       {badge && (
         <span
           aria-hidden
-          className="absolute top-1 right-1 block w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-800"
+          className="absolute z-20 top-1 right-1 block w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-800"
           style={{ background: color ?? '#ef4444' }}
         />
       )}
@@ -86,7 +98,10 @@ export const NavCard: React.FC<NavCardProps> = ({
     className,
     style,
     onMouseEnter,
-    role: 'menuitem' as const,
+    // A radio for the glass lens to find (GlassLens reads radios and tabs):
+    // checked is the one pointed at.
+    role: 'radio' as const,
+    'aria-checked': !!lensed,
     'data-menu-idx': menuIdx,
   };
 

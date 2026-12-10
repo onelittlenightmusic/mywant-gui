@@ -1,4 +1,5 @@
 import * as React from 'react';
+import * as LiquidGlass from '@liquid-glass';
 import * as ReactJsxRuntime from 'react/jsx-runtime';
 import * as ReactDOM from 'react-dom';
 import * as ReactDOMClient from 'react-dom/client';
@@ -61,6 +62,8 @@ export function exposeModules(): ModuleTable {
     'react-dom': ReactDOM,
     'react-dom/client': ReactDOMClient,
     'react-router-dom': ReactRouterDOM,
+    // Liquid Glass's components: one engine (one WebGL context) for the page.
+    '@liquid-glass': LiquidGlass,
   };
   for (const [file, mod] of Object.entries(sourceModules)) {
     for (const name of aliasesOf(file)) table[name] = mod;

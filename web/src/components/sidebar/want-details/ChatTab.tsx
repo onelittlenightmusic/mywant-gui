@@ -124,7 +124,7 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
   return (
     <div className="flex flex-col h-full">
       {/* Phase indicator */}
-      <div className="flex-shrink-0 px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
+      <div className="shrink-0 px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex items-center gap-2">
         <span className="text-xs text-gray-500 dark:text-gray-400">Phase:</span>
         {phase && <span className={phaseBadgeClass}>{phase}</span>}
         {sessionBadge && (
@@ -192,7 +192,7 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
       />
 
       {/* Input area */}
-      <div className="flex-shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+      <div className="shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
         {sendError && <p className="text-xs text-red-500 mb-2">{sendError}</p>}
         <div className="flex gap-2 items-end">
           <ReplyChoices want={want} typed={inputText} disabled={sending} onChoose={handleSend} />
@@ -202,14 +202,14 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
             onKeyDown={handleKeyDown}
             placeholder="Send a message... (Enter to send, Shift+Enter for newline)"
             rows={2}
-            className="flex-1 resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
+            className="flex-1 resize-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-hidden focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
           />
           {micSupported && (
             <button
               onClick={handleMicClick}
               disabled={sending}
               className={classNames(
-                'flex-shrink-0 p-2 rounded-lg transition-colors disabled:opacity-50',
+                'shrink-0 p-2 rounded-lg transition-colors disabled:opacity-50',
                 micListening
                   ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
                   : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-300'
@@ -225,7 +225,7 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
           {busy ? (
             <button
               onClick={handleStop}
-              className="flex-shrink-0 p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors"
+              className="shrink-0 p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors"
               title="Stop (the conversation so far is forgotten)"
             >
               <Square className="h-4 w-4" fill="currentColor" />
@@ -234,7 +234,7 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
             <button
               onClick={() => handleSend()}
               disabled={!inputText.trim() || sending || !wantName}
-              className="flex-shrink-0 p-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white disabled:text-gray-400 dark:disabled:text-gray-500 transition-colors"
+              className="shrink-0 p-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white disabled:text-gray-400 dark:disabled:text-gray-500 transition-colors"
               title="Send (Enter)"
             >
               {sending ? <LoadingSpinner size="sm" /> : <Send className="h-4 w-4" />}

@@ -34,7 +34,7 @@ export default function RecipeDetailsModal({
     <div className="flex justify-end">
       <button
         onClick={onClose}
-        className="px-6 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
+        className="px-6 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-xs"
       >
         Close
       </button>
@@ -93,7 +93,7 @@ export default function RecipeDetailsModal({
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {recipe.recipe.parameters.map((param) => (
-                <div key={param.name} className="border border-gray-100 rounded-xl p-4 bg-white shadow-sm">
+                <div key={param.name} className="border border-gray-100 rounded-xl p-4 bg-white shadow-xs">
                   <dt className="text-sm font-bold text-gray-700 mb-1">{param.name}</dt>
                   {param.description && <p className="text-xs text-gray-500 mb-2">{param.description}</p>}
                   <dd className="text-xs text-blue-600 font-mono bg-blue-50 p-3 rounded-lg border border-blue-100 overflow-x-auto">
@@ -123,7 +123,7 @@ export default function RecipeDetailsModal({
                       </span>
                     )}
                   </h4>
-                  <span className="text-xs font-bold bg-white text-blue-600 border border-blue-100 px-3 py-1 rounded-full shadow-sm">
+                  <span className="text-xs font-bold bg-white text-blue-600 border border-blue-100 px-3 py-1 rounded-full shadow-xs">
                     {want.type || want.metadata?.type || 'Unknown type'}
                   </span>
                 </div>
@@ -165,7 +165,7 @@ export default function RecipeDetailsModal({
                         <h5 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Labels</h5>
                         <div className="flex flex-wrap gap-1">
                           {Object.entries(want.metadata?.labels || want.labels || {}).map(([key, value]) => (
-                            <span key={key} className="text-[10px] font-bold bg-green-100 text-green-700 border border-green-200 px-2 py-0.5 rounded-md shadow-sm">
+                            <span key={key} className="text-[10px] font-bold bg-green-100 text-green-700 border border-green-200 px-2 py-0.5 rounded-md shadow-xs">
                               {truncateText(`${key}=${value}`, 25)}
                             </span>
                           ))}

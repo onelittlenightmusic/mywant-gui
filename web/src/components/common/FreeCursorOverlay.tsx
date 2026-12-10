@@ -20,7 +20,7 @@ export const FreeCursorOverlay: React.FC<Pick<UseGlobalFreeCursorResult, 'cursor
     <>
       <div
         ref={highlightRef}
-        className="fixed z-[199] pointer-events-none rounded-md opacity-0"
+        className="fixed z-199 pointer-events-none rounded-md opacity-0"
         style={{
           boxSizing: 'border-box',
           borderWidth: 2,
@@ -31,7 +31,7 @@ export const FreeCursorOverlay: React.FC<Pick<UseGlobalFreeCursorResult, 'cursor
       <div
         ref={cursorRef}
         data-testid="free-cursor"
-        className="fixed left-0 top-0 z-[200] pointer-events-none"
+        className="fixed left-0 top-0 z-200 pointer-events-none"
         style={{ willChange: 'transform' }}
       >
         <CursorManIcon size={Math.round(28 * MY_CHARACTER_SCALE)} />

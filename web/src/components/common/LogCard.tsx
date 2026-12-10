@@ -101,7 +101,7 @@ export const LogCard: React.FC<LogCardProps> = ({
     <div ref={wrapRef} className="relative">
       <DisplayCard
         className={classNames(
-          'relative w-full rounded-lg sm:rounded-xl p-2 shadow-sm',
+          'relative w-full rounded-lg sm:rounded-xl p-2 shadow-xs',
           'bg-gray-50/80 dark:bg-gray-800/50',
           isFocused ? 'mw-card-focus' : '',
         )}
@@ -111,7 +111,7 @@ export const LogCard: React.FC<LogCardProps> = ({
         headerLeft={
           <>
             <span
-              className="flex items-center justify-center w-6 h-6 rounded-md flex-shrink-0"
+              className="flex items-center justify-center w-6 h-6 rounded-md shrink-0"
               style={{ backgroundColor: `${color}22`, boxShadow: `inset 0 0 0 1.5px ${color}55` }}
             >
               {wantType ? (

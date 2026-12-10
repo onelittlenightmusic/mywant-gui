@@ -70,7 +70,7 @@ export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
           tabs) the card still leads. `headerContent` existed as a prop but was
           never rendered — this is where it belongs. */}
       {headerContent && (
-        <div className={classNames('flex-shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
+        <div className={classNames('shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
           {headerContent}
         </div>
       )}
@@ -167,6 +167,6 @@ export const InfoRow: React.FC<{
   // cards are, a place the arrows and the cursor stop at.
   <div className={classNames('flex flex-col gap-1 rounded-lg sm:rounded-xl px-2 py-1.5 min-w-0', FIELD_CARD_SURFACE)} data-free-cursor-item>
     <dt className={FIELD_CARD_LABEL}>{label}</dt>
-    <dd className="text-sm font-medium text-slate-900 dark:text-slate-100 break-words min-w-0">{value}</dd>
+    <dd className="text-sm font-medium text-slate-900 dark:text-slate-100 wrap-break-word min-w-0">{value}</dd>
   </div>
 );

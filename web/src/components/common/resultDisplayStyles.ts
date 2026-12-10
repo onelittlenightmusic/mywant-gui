@@ -9,7 +9,7 @@
 export const RESULT_DISPLAY_STYLES = {
   /** Outer container: rounded border + themed background */
   container:
-    'overflow-x-auto rounded border border-gray-300/40 dark:border-gray-600/30 bg-gray-100/60 dark:bg-gray-900/80',
+    'overflow-x-auto rounded-sm border border-gray-300/40 dark:border-gray-600/30 bg-gray-100/60 dark:bg-gray-900/80',
 
   /** Alternating row highlight (odd rows) */
   rowAlt: 'bg-black/5 dark:bg-white/5',

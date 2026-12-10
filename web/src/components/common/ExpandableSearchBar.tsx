@@ -59,7 +59,7 @@ export const ExpandableSearchBar: React.FC<ExpandableSearchBarProps> = ({
       <button
         onClick={handleExpand}
         className={classNames(
-          'p-2 rounded-full transition-all duration-200 flex-shrink-0',
+          'p-2 rounded-full transition-all duration-200 shrink-0',
           isExpanded || isFocused
             ? 'text-gray-900 bg-transparent'
             : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
@@ -72,7 +72,7 @@ export const ExpandableSearchBar: React.FC<ExpandableSearchBarProps> = ({
       {/* Search Input (expands when clicked) */}
       <div
         className={classNames(
-          'overflow-hidden transition-all duration-300 ease-in-out flex-shrink-0',
+          'overflow-hidden transition-all duration-300 ease-in-out shrink-0',
           isExpanded ? 'w-64' : 'w-0'
         )}
       >
@@ -84,7 +84,7 @@ export const ExpandableSearchBar: React.FC<ExpandableSearchBarProps> = ({
           onChange={(e) => onChange(e.target.value)}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          className="w-full px-4 py-2 bg-gray-100 text-gray-900 placeholder-gray-500 rounded-full border-0 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+          className="w-full px-4 py-2 bg-gray-100 text-gray-900 placeholder-gray-500 rounded-full border-0 focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
         />
       </div>
 
@@ -92,7 +92,7 @@ export const ExpandableSearchBar: React.FC<ExpandableSearchBarProps> = ({
       {isExpanded && value && (
         <button
           onClick={handleClear}
-          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+          className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors shrink-0"
           title="Clear search"
         >
           <X className="h-4 w-4" />

@@ -114,7 +114,7 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-500 dark:text-gray-400">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundImage: fogImage }} />まだ見ていない
+          <span className="inline-block h-2.5 w-2.5 rounded-xs" style={{ backgroundImage: fogImage }} />まだ見ていない
         </span>
         <span>薄いところ: 今は見えない</span>
         <span>右上の点: 聞いたときの気分</span>

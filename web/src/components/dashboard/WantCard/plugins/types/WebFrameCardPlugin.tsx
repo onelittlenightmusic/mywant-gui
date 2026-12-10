@@ -508,7 +508,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
   if (!url) {
     return (
       <div className="flex items-center justify-center h-full text-gray-400 dark:text-gray-500 p-4">
-        Set <code className="mx-1 bg-gray-100 dark:bg-gray-700 px-1 rounded">target_url</code> in params
+        Set <code className="mx-1 bg-gray-100 dark:bg-gray-700 px-1 rounded-sm">target_url</code> in params
       </div>
     );
   }
@@ -524,13 +524,13 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
     return (
       <button
         onClick={(e) => { e.stopPropagation(); standIn.onPress(); }}
-        className="relative w-full h-full min-h-0 overflow-hidden bg-gradient-to-br from-sky-300 to-sky-600 text-left"
+        className="relative w-full h-full min-h-0 overflow-hidden bg-linear-to-br from-sky-300 to-sky-600 text-left"
         title={standIn.label}
       >
         {standIn.image && <img src={standIn.image} alt="" className="absolute inset-0 w-full h-full object-cover object-top" />}
         {/* At the foot: the card's own badges sit along its top edge. */}
-        <span className="absolute left-2 right-12 bottom-2 flex items-center gap-1.5 px-2 py-1 rounded bg-black/70 text-white text-[0.65rem]">
-          <ExternalLink className="w-3 h-3 flex-shrink-0" />
+        <span className="absolute left-2 right-12 bottom-2 flex items-center gap-1.5 px-2 py-1 rounded-sm bg-black/70 text-white text-[0.65rem]">
+          <ExternalLink className="w-3 h-3 shrink-0" />
           <span className="truncate">{standIn.label}</span>
         </span>
       </button>
@@ -604,7 +604,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
           />
         )}
         {keysHere && (
-          <div aria-hidden className="absolute inset-0 z-[5] pointer-events-none ring-4 ring-inset ring-sky-400/80" />
+          <div aria-hidden className="absolute inset-0 z-5 pointer-events-none ring-4 ring-inset ring-sky-400/80" />
         )}
         {/* The browser extension's pill, for how the page is moved through —
             the same cells, nothing of the card's own: a control pill

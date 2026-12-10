@@ -32,7 +32,7 @@ export const TimerPickerContent: React.FC<TimerPickerContentProps> = ({
           <button key={m} type="button" onClick={() => onModeChange(m)}
             className={`flex-1 text-[10px] font-mono font-semibold py-0.5 rounded-md transition-all ${
               mode === m
-                ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-xs'
                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >

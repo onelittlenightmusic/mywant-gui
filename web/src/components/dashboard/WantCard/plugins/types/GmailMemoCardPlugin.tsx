@@ -115,7 +115,7 @@ const GmailMemoContentSection: React.FC<WantCardPluginProps> = ({ want, isFocuse
                 style={{ backgroundColor: t.color }}
                 title={t.id}
               >
-                {Icon && <Icon className="w-[1em] h-[1em] flex-shrink-0" />}
+                {Icon && <Icon className="w-[1em] h-[1em] shrink-0" />}
                 <span className="truncate">{t.value}</span>
               </span>
             );

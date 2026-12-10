@@ -360,7 +360,7 @@ export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wa
               )}
               style={c.color ? { borderColor: `${c.color}80`, color: c.color } : undefined}
             >
-              <Folder className="h-3 w-3 flex-shrink-0" />
+              <Folder className="h-3 w-3 shrink-0" />
               <span className="truncate">{c.name}</span>
               <span className="text-gray-400">{c.members.length}</span>
             </button>
@@ -710,10 +710,10 @@ const ThemeRow: React.FC<{
             and a chevron only ever hid them — while making the row's controls a
             place you had to unfold before you could walk to them. */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <div className="relative flex-shrink-0">
+          <div className="relative shrink-0">
             <button
               type="button"
-              className="flex items-center rounded p-0.5 -m-0.5 hover:bg-gray-200 dark:hover:bg-gray-700"
+              className="flex items-center rounded-sm p-0.5 -m-0.5 hover:bg-gray-200 dark:hover:bg-gray-700"
               onClick={() => setShowPalette((v) => !v)}
               title="テーマの色を選ぶ"
             >
@@ -727,7 +727,7 @@ const ThemeRow: React.FC<{
               <>
                 {/* Click-away, so the strip is a quick aside and not a mode. */}
                 <div className="fixed inset-0 z-20" onClick={() => setShowPalette(false)} />
-                <div className="absolute left-0 top-full mt-1 z-30 flex flex-wrap gap-1 p-1.5 w-[8.5rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
+                <div className="absolute left-0 top-full mt-1 z-30 flex flex-wrap gap-1 p-1.5 w-34 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
                   {CONSTELLATION_COLORS.map((c) => (
                     <button
                       key={c}
@@ -763,7 +763,7 @@ const ThemeRow: React.FC<{
           >
             {theme.name}
           </span>
-          <span className="text-[11px] text-gray-400 flex-shrink-0">{members.length}</span>
+          <span className="text-[11px] text-gray-400 shrink-0">{members.length}</span>
           {/* What this theme turned out to be. A constellation of two stations
               is a 線, and the mark is how that is said everywhere else on the
               board — on the line between them, on the form's own card — so the
@@ -810,7 +810,7 @@ const ThemeRow: React.FC<{
             scroll edge. */}
         <div className="overflow-x-auto px-2 py-2">
           <div
-            className="relative flex gap-2 outline-none"
+            className="relative flex gap-2 outline-hidden"
             {...gridProps}
             onDragOver={reorderGroup.containerProps.onDragOver}
             onDragLeave={reorderGroup.containerProps.onDragLeave}
@@ -858,14 +858,14 @@ const ThemeRow: React.FC<{
 
             {/* Add a member — the ＋ at the end of the row. */}
             {!removing && (
-              <div ref={addBoxRef} className="relative flex-shrink-0 self-stretch">
+              <div ref={addBoxRef} className="relative shrink-0 self-stretch">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => { setAddFilter(''); setAddingOpen((v) => !v); }}
                   title={`${theme.name} に thing を追加`}
                   className={classNames(
-                    'flex h-full min-h-[3.5rem] w-14 flex-col items-center justify-center rounded-lg border border-dashed',
+                    'flex h-full min-h-14 w-14 flex-col items-center justify-center rounded-lg border border-dashed',
                     'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200',
                     'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500',
                     'hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40',
@@ -881,7 +881,7 @@ const ThemeRow: React.FC<{
                       value={addFilter}
                       onChange={(e) => setAddFilter(e.target.value)}
                       placeholder="thing を検索"
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm outline-hidden focus:border-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                     />
                     <div className="mt-1 max-h-56 overflow-y-auto">
                       {addCandidates.length === 0 && (
@@ -892,10 +892,10 @@ const ThemeRow: React.FC<{
                           key={r.id}
                           type="button"
                           onClick={() => { onAdd([r.id]); setAddingOpen(false); }}
-                          className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                          className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
                         >
                           <span className="truncate text-gray-900 dark:text-gray-100">{r.value}</span>
-                          <span className="ml-auto flex-shrink-0 text-[10px] text-gray-400">{r.catalogKey}</span>
+                          <span className="ml-auto shrink-0 text-[10px] text-gray-400">{r.catalogKey}</span>
                         </button>
                       ))}
                     </div>
@@ -1073,7 +1073,7 @@ const ThemeMemberCard: React.FC<{
     >
       <DisplayCard
         className={classNames(
-          'relative rounded-lg sm:rounded-xl p-1.5 shadow-sm h-14',
+          'relative rounded-lg sm:rounded-xl p-1.5 shadow-xs h-14',
           INDIGO_SCHEME.cardBg,
           isFocused ? 'mw-card-focus' : '',
           marked ? 'opacity-50' : '',
