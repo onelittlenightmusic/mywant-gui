@@ -9,6 +9,7 @@ import { useIconFont } from '@/hooks/useDisplaySettings';
 import { useMarkJumpStore } from '@/stores/markJumpStore';
 import { hasExtensionRoute } from '@/extensions/registry';
 import { classNames } from '@/utils/helpers';
+import { nativePanelPage, postToHost } from '@/lib/nativeHost';
 import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 
 /**
@@ -89,6 +90,14 @@ export function useMarkJump(): (mark: Mark) => void {
   const location = useLocation();
 
   return (mark: Mark) => {
+    // On an app's panel page (a sheet beside the board — the chat, a want's
+    // details), the board is the page underneath, not this one: the app is
+    // asked to walk there (the board's "go"), and the sheet steps aside. Gone
+    // to here, the board opened inside the sheet as its map.
+    if (nativePanelPage && (mark.kind === 'want' || mark.kind === 'thing')) {
+      if (mark.id) postToHost({ type: 'card-act', act: 'go', kind: mark.kind, id: mark.id });
+      return;
+    }
     if (mark.kind === 'thing') {
       if (!mark.id) return;
       requestJump({ kind: 'thing', id: mark.id, name: mark.name });

@@ -20,7 +20,9 @@ import { Want } from '@/types/want';
 import { formatRelativeTime, classNames } from '@/utils/helpers';
 import { MarkdownContent, looksLikeMarkdown } from '@/components/common/MarkdownContent';
 import { ChatWantCard, type ChatCardRef } from '@/components/common/ChatWantCard';
+import { ChatEmbeddedWantCard } from '@/components/common/ChatEmbeddedWantCard';
 import { ChoiceTiles } from '@/components/common/ChoiceTiles';
+import { AskPicker, type AskQuestion } from '@/components/common/AskPicker';
 import { MindAsk } from '@/components/common/MindAsk';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 import { useCharacterStore } from '@/stores/characterStore';
@@ -56,6 +58,9 @@ export interface CCResponse {
   /** The reply asks something, answered with these (はい / いいえ) — offered
    *  beside the input until something is said (replyChoices, ReplyChoices). */
   choices?: string[];
+  /** The reply puts a want's question to the person (the engine's asks.go):
+   *  drawn as its picker (AskPicker), the same as the robot's bubble. */
+  question?: AskQuestion;
 }
 
 /** Which picture answer a reply is, so it can be marked right or wrong. */
@@ -72,7 +77,7 @@ export interface CCActivity {
 
 /** A message bubble or a working-log line, in the order they are shown. */
 export type ChatItem =
-  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] }
+  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion }
   | { kind: 'activity'; activity: CCActivity }
   | { kind: 'reset'; timestamp: string };
 
@@ -179,6 +184,12 @@ export function readChat(want: Want) {
   };
 }
 
+/** Whether the last answer puts a want's question (AskPicker answers it). */
+export function lastResponseAsks(want: Want): boolean {
+  const { responses } = readChat(want);
+  return !!responses[responses.length - 1]?.question;
+}
+
 /**
  * The replies the last answer asks for — none once anything has been said
  * after it, or while the agent is working.
@@ -215,7 +226,7 @@ function inSeq(messages: CCMessage[], responses: CCResponse[]): boolean {
   return [...messages, ...responses].every(m => typeof m.seq === 'number');
 }
 
-type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[] };
+type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion };
 
 /**
  * The messages and the replies as one conversation.
@@ -238,6 +249,7 @@ function conversationOf(messages: CCMessage[], responses: CCResponse[], traces: 
     role: 'assistant', text: res.text, timestamp: res.timestamp,
     about: res.picture_id && res.answer_id ? { pictureId: res.picture_id, answerId: res.answer_id } : undefined,
     cards: res.cards?.length ? res.cards : undefined,
+    question: res.question,
   });
   if (inSeq(messages, responses)) {
     return [
@@ -441,6 +453,10 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
   // Only the latest question's tiles can be pressed, and only while it waits.
   let lastChoiceAt = -1;
   items.forEach((it, i) => { if (it.kind === 'message' && it.cards?.some(isChoice)) lastChoiceAt = i; });
+  // Only the latest question a want put through the robot can be answered,
+  // and only while it waits.
+  let lastAskAt = -1;
+  items.forEach((it, i) => { if (it.kind === 'message' && it.question) lastAskAt = i; });
 
   // Keep the newest message in view. The first run happens on mount, and a
   // reopened thread must already be at the bottom rather than travel there —
@@ -524,13 +540,25 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
               <AnswerFeedback about={entry.about} compact={compact} />
             )}
             {entry.role === 'assistant' && entry.cards?.filter(c => !isChoice(c)).map(card => (
-              <ChatWantCard key={card.id} card={card} compact={compact} />
+              // The browser's chat has room for the want's own card, live;
+              // a compact thread (inside a card) keeps the small one.
+              compact
+                ? <ChatWantCard key={card.id} card={card} compact />
+                : <ChatEmbeddedWantCard key={card.id} card={card} />
             ))}
             {entry.role === 'assistant' && entry.cards?.some(isChoice) && (
               <ChoiceTiles
                 tiles={entry.cards.filter(isChoice)}
                 compact={compact}
                 onChoose={onChoose && i === lastChoiceAt && entry.cards.filter(isChoice).every(c => waiting.includes(c.name)) ? onChoose : undefined}
+              />
+            )}
+            {entry.role === 'assistant' && entry.question && (
+              <AskPicker
+                ask={entry.question}
+                hideQuestion
+                compact={compact}
+                onChoose={onChoose && i === lastAskAt && waiting.length > 0 ? onChoose : undefined}
               />
             )}
             {!compact && entry.timestamp && (

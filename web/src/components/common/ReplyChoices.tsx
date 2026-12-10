@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Want } from '@/types/want';
 import { apiClient, type RobotSuggestion } from '@/api/client';
-import { replyChoices } from './ChatThread';
+import { replyChoices, lastResponseAsks } from './ChatThread';
 import { WantIcon } from '@/components/dashboard/WantIcon';
 import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
@@ -30,7 +30,10 @@ export const ReplyChoices: React.FC<{
   disabled?: boolean;
   onChoose: (choice: string) => void;
 }> = ({ want, typed, disabled, onChoose }) => {
-  const choices = typed.trim() ? [] : replyChoices(want);
+  // A want's question is answered on its card in the thread (AskPicker), not
+  // by pills here.
+  const asking = !!lastResponseAsks(want);
+  const choices = typed.trim() || asking ? [] : replyChoices(want);
   const isRobot = want.metadata?.type === 'robot';
   const [suggestions, setSuggestions] = useState<RobotSuggestion[]>([]);
   const [taking, setTaking] = useState(false);
@@ -56,7 +59,7 @@ export const ReplyChoices: React.FC<{
   }, [isRobot]);
   useEffect(() => { if (suggestions.length && saidAtOffer === null) setSaidAtOffer(said); }, [suggestions.length, said, saidAtOffer]);
   // The robot's chat, asked nothing and nothing typed: its pills, and ↻.
-  const idle = isRobot && !choices.length && !typed.trim();
+  const idle = isRobot && !asking && !choices.length && !typed.trim();
   const offering = idle && suggestions.length > 0 && (saidAtOffer === null || said === saidAtOffer);
 
   // A pill pressed is its words said in the chat, as if typed (onChoose, as
