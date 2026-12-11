@@ -145,12 +145,14 @@ export const TimingsSection: React.FC<{
  * sideways slide is the pill's (touch-action pan-y): one up or down still
  * scrolls the panel.
  */
-function SwipePill<T extends string>({ choices, at, onChoose, onDark }: {
+export function SwipePill<T extends string>({ choices, at, onChoose, onDark, label: groupLabel = '伝え方' }: {
   choices: Array<{ telling: T; label: string; Icon: React.ElementType }>;
   at: T;
   onChoose: (t: T) => void;
   /** Drawn on a blue bubble: its rest light on it. */
   onDark?: boolean;
+  /** What the pill chooses, for a screen reader. */
+  label?: string;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [sliding, setSliding] = React.useState<T | null>(null);
@@ -168,7 +170,7 @@ function SwipePill<T extends string>({ choices, at, onChoose, onDark }: {
   };
   const shown = sliding ?? at;
   return (
-    <div ref={ref} role="radiogroup" aria-label="伝え方"
+    <div ref={ref} role="radiogroup" aria-label={groupLabel}
       className={classNames('shrink-0 inline-flex rounded-full p-0.5 select-none', onDark ? 'bg-white/20' : 'bg-slate-900/5 dark:bg-white/10')}
       style={{ touchAction: 'pan-y' }}
       onPointerDown={e => {
@@ -207,7 +209,8 @@ function SwipePill<T extends string>({ choices, at, onChoose, onDark }: {
             className={classNames(
               'flex items-center justify-center w-7 h-7 rounded-full transition-colors',
               on
-                ? classNames('bg-white shadow-xs', telling === 'notify' ? 'text-blue-600' : 'text-gray-800')
+                // Lit on a blue bubble (the choice that made it blue): blue.
+                ? classNames('bg-white shadow-xs', onDark ? 'text-blue-600' : 'text-gray-800')
                 : onDark ? 'text-white/60 hover:text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200',
             )}
           >

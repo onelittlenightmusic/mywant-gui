@@ -22,7 +22,7 @@ import { MarkdownContent, looksLikeMarkdown } from '@/components/common/Markdown
 import { ChatWantCard, type ChatCardRef } from '@/components/common/ChatWantCard';
 import { ChatEmbeddedWantCard } from '@/components/common/ChatEmbeddedWantCard';
 import { ChoiceTiles } from '@/components/common/ChoiceTiles';
-import { AskPicker, type AskQuestion } from '@/components/common/AskPicker';
+import { AskPicker, askFromChoices, type AskQuestion } from '@/components/common/AskPicker';
 import { MindAsk } from '@/components/common/MindAsk';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 import { useCharacterStore } from '@/stores/characterStore';
@@ -77,7 +77,7 @@ export interface CCActivity {
 
 /** A message bubble or a working-log line, in the order they are shown. */
 export type ChatItem =
-  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion }
+  | { kind: 'message'; role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion; choices?: string[] }
   | { kind: 'activity'; activity: CCActivity }
   | { kind: 'reset'; timestamp: string };
 
@@ -187,7 +187,9 @@ export function readChat(want: Want) {
 /** Whether the last answer puts a want's question (AskPicker answers it). */
 export function lastResponseAsks(want: Want): boolean {
   const { responses } = readChat(want);
-  return !!responses[responses.length - 1]?.question;
+  const last = responses[responses.length - 1];
+  // Plain choices beside choice tiles are the tiles' (ChoiceTiles), not a card's.
+  return !!last?.question || (!!last?.choices?.length && !last.cards?.some(c => c.kind === 'choice'));
 }
 
 /**
@@ -226,7 +228,7 @@ function inSeq(messages: CCMessage[], responses: CCResponse[]): boolean {
   return [...messages, ...responses].every(m => typeof m.seq === 'number');
 }
 
-type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion };
+type ConversationLine = { role: 'user' | 'assistant' | 'trace'; text: string; by?: string; timestamp?: string; about?: AnswerRef; cards?: ChatCardRef[]; question?: AskQuestion; choices?: string[] };
 
 /**
  * The messages and the replies as one conversation.
@@ -250,6 +252,7 @@ function conversationOf(messages: CCMessage[], responses: CCResponse[], traces: 
     about: res.picture_id && res.answer_id ? { pictureId: res.picture_id, answerId: res.answer_id } : undefined,
     cards: res.cards?.length ? res.cards : undefined,
     question: res.question,
+    choices: res.choices?.length ? res.choices : undefined,
   });
   if (inSeq(messages, responses)) {
     return [
@@ -456,7 +459,10 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
   // Only the latest question a want put through the robot can be answered,
   // and only while it waits.
   let lastAskAt = -1;
-  items.forEach((it, i) => { if (it.kind === 'message' && it.question) lastAskAt = i; });
+  // A reply's plain choices (はい / いいえ) are a question too, drawn alike —
+  // those beside choice tiles are the tiles' own.
+  const asks = (it: ChatItem) => it.kind === 'message' && (!!it.question || (!!it.choices?.length && !it.cards?.some(isChoice)));
+  items.forEach((it, i) => { if (asks(it)) lastAskAt = i; });
 
   // Keep the newest message in view. The first run happens on mount, and a
   // reopened thread must already be at the bottom rather than travel there —
@@ -553,9 +559,9 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                 onChoose={onChoose && i === lastChoiceAt && entry.cards.filter(isChoice).every(c => waiting.includes(c.name)) ? onChoose : undefined}
               />
             )}
-            {entry.role === 'assistant' && entry.question && (
+            {entry.role === 'assistant' && (entry.question || (entry.choices?.length && !entry.cards?.some(isChoice))) && (
               <AskPicker
-                ask={entry.question}
+                ask={entry.question ?? askFromChoices(`chat-${i}`, entry.choices!)}
                 hideQuestion
                 compact={compact}
                 onChoose={onChoose && i === lastAskAt && waiting.length > 0 ? onChoose : undefined}

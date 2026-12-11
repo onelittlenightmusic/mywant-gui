@@ -833,6 +833,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
       expose: exposes.length > 0 ? exposes.length : null,
       import: Object.keys(imports).length > 0 ? Object.keys(imports).length : null,
       timing: null,
+      answer: null,
       yaml: null,
     };
   }, [selectedWantType, params, name, selectedTypeId, labels, when, using, imports]);

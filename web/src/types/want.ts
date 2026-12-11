@@ -129,6 +129,15 @@ export interface VoiceSpec {
   notify?: string[];
 }
 
+/** Whom it answers by its type's capabilities (want-spec AnswerSpec): the
+ *  wants on the board, and the outside too — a person or another agent alike
+ *  (outside within want). A list left out: the type's own — every one to the
+ *  wants, none to the outside. */
+export interface AnswerSpec {
+  want?: string[];
+  outside?: string[];
+}
+
 /** One kind of murmur a want hears: from wants of `type`, at its `timings`,
  *  the `nearest` of them on the board (default 1) — woken by it to answer. */
 export interface HearSpec {
@@ -147,6 +156,8 @@ export interface WantSpec {
   voice?: VoiceSpec;
   /** Whose murmurs it hears (the canvas's wire: Hear). */
   hear?: HearSpec[];
+  /** Whom it answers by its capabilities (Want Settings' Answer). */
+  answer?: AnswerSpec;
   params?: Record<string, unknown>;
   using?: Array<Record<string, string>>;
   recipe?: string;

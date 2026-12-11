@@ -36,7 +36,8 @@ import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { FORM_TAB_META, FormTab, SETTINGS_FORM_TABS } from '@/components/forms/FormTabBar';
 import { CountBadge } from '@/components/common/CountBadge';
 import { TimingsSection } from './TimingsSection';
-import type { VoiceSpec } from '@/types/want';
+import { AnswersSection, answersAsked } from './AnswersSection';
+import type { VoiceSpec, AnswerSpec } from '@/types/want';
 import { ArtMaker } from '@/components/sidebar/ArtMaker';
 import { artOf, artContextOf } from '@/lib/art';
 
@@ -252,6 +253,23 @@ export const SettingsTab: React.FC<{
       setLocalUpdateError(error instanceof Error ? error.message : 'Failed to update the timings');
     }
   }, [want, labels, updateWant, onWantUpdate]);
+
+  // Handler for whom it answers by its capabilities — saves to spec.answer
+  // (undefined: back to the type's own).
+  const handleAnswerChange = useCallback(async (answer: AnswerSpec | undefined) => {
+    if (!want.metadata?.id) return;
+    const { answer: _old, ...rest } = want.spec ?? {};
+    try {
+      await updateWant(want.metadata.id, {
+        metadata: want.metadata,
+        spec: answer ? { ...rest, answer } : rest,
+      });
+      onWantUpdate?.();
+      showSaved();
+    } catch (error) {
+      setLocalUpdateError(error instanceof Error ? error.message : 'Failed to update whom it answers');
+    }
+  }, [want, updateWant, onWantUpdate]);
 
   // Handler for dependency changes - saves to API
   const handleDependenciesChange = useCallback(async (newUsing: Array<Record<string, string>>) => {
@@ -618,6 +636,12 @@ export const SettingsTab: React.FC<{
             {/* TIMING: when it murmurs and notifies — only for a type that names its timings */}
             {!!wantTypeDef?.timings?.length && section('timing',
               <TimingsSection timings={wantTypeDef.timings} voice={want.spec?.voice} labels={labels} onChange={handleVoiceChange} want={want}
+                typeName={want.metadata?.type} category={wantTypeDef.metadata?.category} />
+            )}
+
+            {/* ANSWER: whom it answers by its capabilities — only for a type that has any */}
+            {!!wantTypeDef?.capabilities?.some(answersAsked) && section('answer',
+              <AnswersSection capabilities={wantTypeDef.capabilities} answer={want.spec?.answer} onChange={handleAnswerChange} want={want}
                 typeName={want.metadata?.type} category={wantTypeDef.metadata?.category} />
             )}
 

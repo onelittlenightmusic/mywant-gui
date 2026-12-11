@@ -197,8 +197,23 @@ export interface TimingDef {
   notify?: boolean;
 }
 
+/** What a want of a type can answer beyond its own result (want-spec
+ *  WantCapabilityDef): in words (reads / prompt / skill), or as data
+ *  (returns). One that only attends to a need answers nothing. */
+export interface CapabilityDef {
+  name: string;
+  description: string;
+  reads?: string[];
+  prompt?: string;
+  skill?: string;
+  attends?: string[];
+  returns?: { from: string; key?: string; labels?: Record<string, string> };
+}
+
 export interface WantTypeDetailResponse {
   timings?: TimingDef[];
+  /** What a want of it can answer when asked (spec.answer chooses whom). */
+  capabilities?: CapabilityDef[];
   metadata: WantTypeMetadata;
   parameters: ParameterDef[];
   state: StateDef[];

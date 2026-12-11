@@ -112,6 +112,8 @@ interface HostBridge {
   chatThreads?: boolean;
   /** The app draws pick mode's banner itself (a control of kind 'pick'). */
   pickBanner?: boolean;
+  /** The app draws a question's choices itself (a control of kind 'choices'). */
+  choices?: boolean;
   /** The app moves a scrolling box at the page's word (a `scroll` message) —
    *  see hostScroll. */
   scrollDrive?: boolean;
@@ -1051,7 +1053,7 @@ export function hostDragShape(rect: DOMRect, shape: 'circle'): void {
 // phase: 'press' for a button pressed once; 'down' and 'up' for what is held
 // (the pad's arrows and face buttons).
 
-export type HostControlKind = 'pill' | 'pad' | 'ring' | 'frame' | 'tabs' | 'chat' | 'pick' | 'actions';
+export type HostControlKind = 'pill' | 'pad' | 'ring' | 'frame' | 'tabs' | 'chat' | 'pick' | 'actions' | 'choices';
 export type HostInputPhase = 'press' | 'down' | 'up';
 
 export interface HostControlItem {
@@ -1104,6 +1106,8 @@ export interface HostControl {
   /** What of `at` is on screen — the box it scrolls in, in the page's px:
    *  the app draws it cut to this (a chat's room, half scrolled away). */
   clip?: { x: number; y: number; w: number; h: number };
+  /** A grid's columns (choices). */
+  columns?: number;
 }
 
 export interface HostControls { type: 'controls'; list: HostControl[] }
@@ -1338,5 +1342,57 @@ export function useHostChatThread(wantId: string | undefined): RefCallback<HTMLE
     raf = requestAnimationFrame(look);
     return () => { cancelAnimationFrame(raf); removeHostControl(id); };
   }, [el, wantId, id]);
+  return setEl;
+}
+
+// ── A question's choices, drawn by the app ──────────────────────────────────
+//
+// An app that says so (choices) draws the answers to a want's question — the
+// robot's bubble, its chat — as its own buttons, in the room the page keeps
+// for them (AskPicker): a native control of kind 'choices', its items the
+// answers (tone: yes, no, leave, done, choice, reply; active: recommended or
+// taken), laid out in `columns`, followed every frame as the board pans and
+// the chat scrolls, and cut by the box it scrolls in (clip).
+
+/** The app draws questions' choices (see above). */
+export const hostDrawsChoices: boolean = nativeHost && !!window.__mywantHost?.choices;
+
+/** Room for a question's choices, for the app to draw them in: the ref goes on the room. */
+export function useHostChoices(items: HostControlItem[], columns: number, onPress: (id: string) => void): RefCallback<HTMLElement> {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const id = useRef(`choices-${Math.random().toString(36).slice(2)}`).current;
+  const press = useRef(onPress);
+  press.current = onPress;
+  const itemsKey = JSON.stringify(items);
+  useEffect(() => {
+    if (!hostDrawsChoices || !el || items.length === 0) return;
+    let last = '';
+    let raf = 0;
+    const look = () => {
+      const r = el.getBoundingClientRect();
+      let left = 0, top = 0, right = window.innerWidth, bottom = window.innerHeight;
+      const box = scrollBoxOf(el);
+      if (box) {
+        left = Math.max(left, box.left); top = Math.max(top, box.top);
+        right = Math.min(right, box.right); bottom = Math.min(bottom, box.bottom);
+      }
+      const seen = r.width > 0 && r.height > 0 && r.right > left && r.left < right && r.bottom > top && r.top < bottom;
+      const control: HostControl | null = seen ? {
+        id, kind: 'choices', items, columns,
+        at: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
+        clip: { x: Math.round(left), y: Math.round(top), w: Math.round(right - left), h: Math.round(bottom - top) },
+      } : null;
+      const key = JSON.stringify(control);
+      if (key !== last) {
+        last = key;
+        if (control) setHostControl(id, control, (item, phase) => { if (phase === 'press') press.current(item); });
+        else removeHostControl(id);
+      }
+      raf = requestAnimationFrame(look);
+    };
+    raf = requestAnimationFrame(look);
+    return () => { cancelAnimationFrame(raf); removeHostControl(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [el, itemsKey, columns, id]);
   return setEl;
 }

@@ -30,8 +30,8 @@ export const ReplyChoices: React.FC<{
   disabled?: boolean;
   onChoose: (choice: string) => void;
 }> = ({ want, typed, disabled, onChoose }) => {
-  // A want's question is answered on its card in the thread (AskPicker), not
-  // by pills here.
+  // A question — a want's, or a reply's plain choices — is answered on its
+  // card in the thread (AskPicker), not by pills here.
   const asking = !!lastResponseAsks(want);
   const choices = typed.trim() || asking ? [] : replyChoices(want);
   const isRobot = want.metadata?.type === 'robot';
