@@ -9,6 +9,7 @@ import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
 import { CardCursorMan } from '@/components/dashboard/CardCursorMan';
 import { CursorManSVG } from '@/components/dashboard/CursorManIcon';
 import { Character, CharacterDisplay } from '@/types/character';
+import type { CapabilityResponse } from '@/types/agent';
 import { apiClient } from '@/api/client';
 import { useSSEEvent } from '@/hooks/useSSEEvent';
 import { classNames } from '@/utils/helpers';
@@ -29,7 +30,24 @@ interface NewCharForm {
   color: string;
   /** A picture chosen before the character exists: set once it does. */
   avatarImage?: string;
+  /** Its mind (a capability labelled mind); '' — a person; FM_MIND — answered
+   *  on the device by Apple's Foundation Models, as the robot is. */
+  mind: string;
+  /** Where the mind's agent works (its cwd). */
+  cwd: string;
+  /** The mind asks the person before it changes a want (else the label ask-before-change=false). */
+  askBeforeChange: boolean;
 }
+
+/**
+ * The on-device mind: no agent, the label robot=true — a character acting as
+ * a robot, answered by the robot's model (Apple's Foundation Models, on this
+ * Mac or the phone) with its tools, walking and speaking as itself
+ * (the server's robot_body.go).
+ */
+const FM_MIND = '@fm';
+
+const NEW_FORM: NewCharForm = { name: '', avatar: '🧙', color: '#6366f1', mind: '', cwd: '', askBeforeChange: true };
 
 export default function CharactersPage() {
   const toggleCardOverlay = useCardOverlayStore(s => s.toggleCardOverlay);
@@ -38,7 +56,7 @@ export default function CharactersPage() {
   // (opened by the card's Edit overlay action).
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [newForm, setNewForm] = useState<NewCharForm>({ name: '', avatar: '🧙', color: '#6366f1' });
+  const [newForm, setNewForm] = useState<NewCharForm>(NEW_FORM);
 
   const myCharacterId = useCharacterStore(s => s.myCharacterId);
   const myDefaultColor = useCharacterStore(s => s.myDefaultCursorColor);
@@ -93,7 +111,7 @@ export default function CharactersPage() {
 
   const startCreating = () => {
     setCreating(true);
-    setNewForm({ name: '', avatar: '🧙', color: '#6366f1' });
+    setNewForm(NEW_FORM);
     setTimeout(() => newNameRef.current?.focus(), 50);
   };
 
@@ -101,8 +119,17 @@ export default function CharactersPage() {
     if (!newForm.name.trim()) return;
     setSaving(true);
     try {
-      const created = await apiClient.createCharacter({ name: newForm.name.trim(), avatar: newForm.avatar, color: newForm.color });
+      const onDevice = newForm.mind === FM_MIND;
+      const mind = newForm.mind && !onDevice
+        ? { agent: newForm.mind, ...(newForm.cwd.trim() ? { params: { cwd: newForm.cwd.trim() } } : {}) }
+        : undefined;
+      const created = await apiClient.createCharacter({
+        name: newForm.name.trim(), avatar: newForm.avatar, color: newForm.color, mind,
+        ...(onDevice ? { labels: { robot: 'true' } } : {}),
+      });
       if (newForm.avatarImage) await apiClient.setCharacterAvatarImage(created.id, newForm.avatarImage);
+      // A mind that changes wants without asking first (asking is the default).
+      if (mind && !newForm.askBeforeChange) await apiClient.setCharacterLabel(created.id, 'ask-before-change', 'false');
       await load();
       setCreating(false);
     } finally {
@@ -336,9 +363,13 @@ interface NewCharacterFormProps {
 
 const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
   form, nameRef, onChange, onSave, onCancel, saving,
-}) => (
+}) => {
+  // What its mind can be (the capabilities labelled mind).
+  const [minds, setMinds] = useState<CapabilityResponse[]>([]);
+  useEffect(() => { apiClient.listMinds().then(setMinds).catch(() => setMinds([])); }, []);
+  return (
   // No card chrome or heading: the sidebar already frames this and titles it.
-  <div className="relative h-full flex flex-col gap-3 p-4">
+  <div className="relative h-full flex flex-col gap-3 p-4 overflow-y-auto">
 
     {/* No onKeyDown: Enter/Escape are handled once, by the page's
         useInputActions hook, so keyboard and gamepad take the same path. They
@@ -391,6 +422,53 @@ const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
       </div>
     </div>
 
+    {/* Its mind: who answers what is said to it — chosen now, for good. */}
+    <div>
+      <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider">Mind</p>
+      <div className="flex flex-wrap gap-1">
+        {[
+          { name: '', description: '人が動かす（心なし）' } as CapabilityResponse,
+          { name: FM_MIND, description: '端末内の Apple Foundation Models が答える（ロボットと同じモデルと道具。無料、通信は外に出ない）' } as CapabilityResponse,
+          ...minds,
+        ].map(m => (
+          <button
+            key={m.name || 'person'}
+            type="button"
+            title={m.description}
+            onClick={() => onChange({ ...form, mind: m.name })}
+            className={classNames(
+              'px-2.5 py-1 rounded-lg text-xs transition-all',
+              form.mind === m.name
+                ? 'ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200'
+                : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200',
+            )}
+          >{m.name === FM_MIND ? 'Apple FM（端末内）' : m.name ? m.name.replace(/^mind_/, '') : 'なし（人）'}</button>
+        ))}
+      </div>
+      {form.mind === FM_MIND && (
+        <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
+          端末内の Apple Foundation Models が、ロボットと同じ道具で答えます（歩く・見る・want を作る）。無料で、通信は外に出ません。
+        </p>
+      )}
+      {form.mind && form.mind !== FM_MIND && (
+        <div className="mt-2 flex flex-col gap-2">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400">{minds.find(m => m.name === form.mind)?.description}</p>
+          <input
+            type="text"
+            value={form.cwd}
+            onChange={e => onChange({ ...form, cwd: e.target.value })}
+            placeholder="作業フォルダ（例 ~/work/mywant。空ならホーム）"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+          />
+          <label className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-200">
+            <input type="checkbox" checked={form.askBeforeChange}
+              onChange={e => onChange({ ...form, askBeforeChange: e.target.checked })} />
+            want を変える前に許可を求める
+          </label>
+        </div>
+      )}
+    </div>
+
     <div className="flex items-center gap-2 py-1 px-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
       <div
         className="w-8 h-8 rounded-full flex items-center justify-center text-lg shrink-0"
@@ -414,7 +492,8 @@ const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
     <PanelFloatButton label="Create character" icon={Users} onPress={onSave}
       disabled={saving || !form.name.trim()} color="bg-indigo-600" />
   </div>
-);
+  );
+};
 
 /* ── Default CursorMan card ──────────────────────────────────────────────── */
 interface DefaultCursorCardProps {

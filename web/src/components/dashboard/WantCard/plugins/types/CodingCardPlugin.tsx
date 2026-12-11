@@ -140,8 +140,12 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
           onTouchStart={(e) => e.stopPropagation()}
         >
           {sendError && <p className="text-red-500 px-0.5">{sendError}</p>}
-          <div className="flex gap-1.5 items-end">
+          {/* Its suggestions on their own row: beside the field, a robot's
+              offers took the whole row and left the field no room. */}
+          <div className="empty:hidden flex flex-wrap gap-1">
             <ReplyChoices want={want} typed={inputText} disabled={sending} onChoose={handleSend} />
+          </div>
+          <div className="flex gap-1.5 items-end">
             {/* The card's inner focus lands here — writing to the agent is
                 what operating this want means. Tab steps on to the mic and
                 send buttons; see useInnerFocusRing. */}

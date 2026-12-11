@@ -49,6 +49,13 @@ export interface Character {
   /** The character's labels, as a want or a thing carries them. */
   labels?: Record<string, string>;
   /**
+   * What answers what is said to them: the capability their mouth requires
+   * (mind_claude_code — Claude Code over ACP) and what it is started with
+   * (cwd, mode). None: a person — what is said to them is kept, nobody
+   * answers. Chosen when they are made, and theirs for good.
+   */
+  mind?: CharacterMind;
+  /**
    * How fast this character's movement is ANIMATED on the canvas: 1 (or unset)
    * is the normal pace, 2 and 3 are the same motion at double and treble speed.
    *
@@ -247,4 +254,10 @@ export interface RemoteCursor {
   message?: string;
   /** Unix ms the message was first said — drives bubble expiry on the viewer. */
   messageAt?: number;
+}
+
+/** A character's mind (Character.mind). */
+export interface CharacterMind {
+  agent: string;
+  params?: Record<string, unknown>;
 }

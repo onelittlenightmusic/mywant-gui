@@ -194,8 +194,13 @@ export const ChatTab: React.FC<{ want: Want }> = ({ want }) => {
       {/* Input area */}
       <div className="shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
         {sendError && <p className="text-xs text-red-500 mb-2">{sendError}</p>}
-        <div className="flex gap-2 items-end">
+        {/* What it suggests, on a row of its own above the field: beside it,
+            a robot's offers (they never shrink) took the whole row and left
+            the field no room at all. */}
+        <div className="mb-2 empty:hidden flex flex-wrap gap-1">
           <ReplyChoices want={want} typed={inputText} disabled={sending} onChoose={handleSend} />
+        </div>
+        <div className="flex gap-2 items-end">
           <textarea
             value={inputText}
             onChange={e => setInputText(e.target.value)}

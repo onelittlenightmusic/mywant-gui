@@ -452,9 +452,13 @@ html.native-host ::-webkit-scrollbar {
 }
 
 /* Firefox */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #c1c1c1 #f1f1f1;
+/* In the base layer: every element's default, which a utility says otherwise
+   to ([scrollbar-width:none]) — outside any layer it outranked them all. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c1c1c1 #f1f1f1;
+  }
 }
 
 .dark * {

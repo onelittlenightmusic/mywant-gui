@@ -12,7 +12,8 @@ import { CharacterBadge } from '@/components/dashboard/CharacterBadge';
  * one (the seenBoard slot: the canvas draws a window onto its own board, only
  * what they saw on it); this lays over it what is the character's — the
  * cells they have not seen (fog), those they saw but do not see now (a veil),
- * the mood of what they heard on a tile (a dot), and the characters, as the
+ * the mood of what they heard on a tile (a dot), the way they went (a line
+ * through where they stood, in their colour), and the characters, as the
  * board draws them. Without a board there is no map.
  */
 
@@ -61,6 +62,9 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
   const time = (at: string) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const at = (x: number, y: number): React.CSSProperties => ({ position: 'absolute', left: (x - x0) * step, top: (y - y0) * step });
   const byId = new Map(characters.map(c => [c.id, c]));
+  // The way they went: a cell's middle for each place they stood, in order.
+  const way = (seen.path ?? []).map(p => `${((p.x - x0 + 0.5) * step).toFixed(1)},${((p.y - y0 + 0.5) * step).toFixed(1)}`);
+  const wayInk = character.color || '#64748b';
 
   // Not seen: fog. Seen, but out of sight now: a veil, so what is there is faint.
   const cover: React.ReactNode[] = [];
@@ -94,6 +98,16 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
             <Slot name="seenBoard" x0={x0} y0={y0} cols={COLS} rows={ROWS} step={step} tiles={seen.tiles} />
             <div className="absolute inset-0" style={{ zIndex: 2 }}>
               {cover}
+              {way.length > 1 && (
+                <svg className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden>
+                  <polyline points={way.join(' ')} fill="none" stroke={wayInk} strokeOpacity={0.75}
+                    strokeWidth={Math.max(2, step * 0.09)} strokeLinecap="round" strokeLinejoin="round"
+                    strokeDasharray={`${step * 0.28} ${step * 0.16}`} />
+                  {/* Where the day's way began. */}
+                  <circle cx={way[0].split(',')[0]} cy={way[0].split(',')[1]} r={Math.max(2.5, step * 0.1)}
+                    fill={wayInk} fillOpacity={0.85} />
+                </svg>
+              )}
               {seen.tiles.filter(t => t.mood).map(t => (
                 <span key={`m-${t.id}`} className="absolute rounded-full"
                   title={`${t.name}${t.say ? `「${t.say}」` : ''}`}
@@ -118,6 +132,9 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
         </span>
         <span>薄いところ: 今は見えない</span>
         <span>右上の点: 聞いたときの気分</span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: wayInk }} />今日歩いた道
+        </span>
       </div>
     </div>
   );

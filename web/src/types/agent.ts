@@ -31,6 +31,8 @@ export interface CapabilityResponse {
   gives: string[];
   requires?: string[];
   description?: string;
+  /** What it is, in set words — `mind: acp` for one a character's mind can be. */
+  labels?: Record<string, string>;
 }
 
 export interface CreateCapabilityRequest {
