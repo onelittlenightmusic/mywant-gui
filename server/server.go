@@ -71,6 +71,19 @@ func New(config Config) *Server {
 		proxy.ServeHTTP(w, r)
 	})
 
+	// The board's Agent Card and its A2A interface (the backend's
+	// agent_card.go): proxied as the API is, behind the same Basic auth — the
+	// card says so, as the request for it came through it.
+	s.mux.HandleFunc("/.well-known/agent-card.json", func(w http.ResponseWriter, r *http.Request) {
+		proxy.ServeHTTP(w, r)
+	})
+	s.mux.HandleFunc("/a2a/", func(w http.ResponseWriter, r *http.Request) {
+		proxy.ServeHTTP(w, r)
+	})
+	s.mux.HandleFunc("/a2a", func(w http.ResponseWriter, r *http.Request) {
+		proxy.ServeHTTP(w, r)
+	})
+
 	// This process's own build, as opposed to /health, which answers for the
 	// backend. Served here rather than proxied, and deliberately behind Basic
 	// auth like the rest of the API: healthz below is the anonymous endpoint,
