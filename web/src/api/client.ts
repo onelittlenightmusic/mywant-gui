@@ -97,13 +97,25 @@ import axios, { AxiosInstance, AxiosError, AxiosHeaders } from 'axios';
 
 /** One murmur as the engine keeps it (want-spec Murmur), the parts read here. */
 export interface WantMurmur {
-  metadata?: { id?: string; at?: string };
+  metadata?: { id?: string; at?: string; labels?: Record<string, string> };
   spec?: {
     from?: { kind?: string; id?: string; name?: string; type?: string };
     to?: { kind?: string; id?: string; name?: string };
     timings?: string[];
     text?: string;
+    replyTo?: string;
   };
+}
+
+/** A line of a want's conversation (GET /wants/{id}/conversation). */
+export type ConversationKind = 'chat-message' | 'chat-response' | 'murmur' | 'heard' | 'outside' | 'inquiry' | 'answer';
+export interface ConversationLine {
+  kind: ConversationKind;
+  /** Said by this want. */
+  mine: boolean;
+  murmur: WantMurmur;
+  /** A chat line as the chat shows it. */
+  chat?: Record<string, any>;
 }
 import { wantsFromWire } from './wantWire';
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
@@ -723,6 +735,14 @@ class MyWantApiClient {
 
   /** What a want said (as=speaker) or heard (as=hearer), newest first — the
    *  engine's kept murmurs (GET /api/v1/wants/{id}/murmurs). */
+  // Everything said to a want and by it — its chat, its murmurs, what it was
+  // asked by a capability and answered — oldest first, each line with its
+  // kind; one record, kept by the server (GET /wants/{id}/conversation).
+  async getWantConversation(id: string, limit = 200): Promise<ConversationLine[]> {
+    const res = await this.deduplicatedGet<{ lines?: ConversationLine[] }>(`/api/v1/wants/${encodeURIComponent(id)}/conversation?limit=${limit}`);
+    return res?.lines ?? [];
+  }
+
   async getWantMurmurs(id: string, as: 'speaker' | 'hearer', limit = 50): Promise<WantMurmur[]> {
     const res = await this.deduplicatedGet<{ items?: WantMurmur[] }>(`/api/v1/wants/${encodeURIComponent(id)}/murmurs?as=${as}&limit=${limit}`);
     return res?.items ?? [];

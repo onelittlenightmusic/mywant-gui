@@ -41,6 +41,7 @@ import { usePanelTab } from '@/stores/panelTabStore';
 import { TabType, RequestedTab, normalizeTab, HistorySubTab, HISTORY_SUB_TAB_LIST } from './want-details/shared';
 import { WiringTab } from './want-details/WiringTab';
 import { ChatTab } from './want-details/ChatTab';
+import { ConversationTab } from './want-details/ConversationView';
 import { SettingsTab } from './want-details/SettingsTab';
 import { ResultsTab } from './want-details/ResultsTab';
 import { HistoryTab } from './want-details/HistoryTab';
@@ -361,7 +362,6 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
     const detailsId = selectedWantDetails?.metadata?.id || selectedWantDetails?.id;
     if (!detailsId || detailsId !== wantId) return;
     if (activeTab === 'versions' && seriesWants.length <= 1) setActiveTab('results');
-    if (activeTab === 'chat' && selectedWantDetails?.state?.current?.interactive !== true) setActiveTab('results');
   }, [activeTab, seriesWants.length, selectedWantDetails, wantId]);
 
   // SSE push: immediately refetch when this want is changed from another tab/browser.
@@ -587,7 +587,10 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
       badge: (importBadge ?? 0) + (exposeBadge ?? 0) || null },
     { id: 'history' as TabType, label: 'History', icon: History },
     ...(hasMultipleVersions ? [{ id: 'versions' as TabType, label: 'Versions', icon: History }] : []),
-    ...(isInteractiveWant ? [{ id: 'chat' as TabType, label: 'Chat', icon: MessageSquare }] : []),
+    // Every want has a chat: one that is talked to, its thread and the box to
+    // talk in; any other, what it has said and been asked — its conversation
+    // as the server keeps it (murmurs, inquiries and answers).
+    { id: 'chat' as TabType, label: 'Chat', icon: MessageSquare },
   ];
 
   // Get current tab index
@@ -858,7 +861,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
             )}
             {showPrevTab && prevTabId === 'chat' && (
               <div className={classNames('absolute inset-0 overflow-hidden pointer-events-none', isMovingRight ? 'animate-slide-out-left' : 'animate-slide-out-right')} data-leaving>
-                <ChatTab want={wantDetails} />
+                {isInteractiveWant ? <ChatTab want={wantDetails} /> : <ConversationTab want={wantDetails} />}
               </div>
             )}
 
@@ -962,7 +965,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
 
             {activeTab === 'chat' && (
               <div className={classNames('relative z-10 h-full', isMovingRight ? 'animate-slide-in-right' : 'animate-slide-in-left')}>
-                <ChatTab want={wantDetails} />
+                {isInteractiveWant ? <ChatTab want={wantDetails} /> : <ConversationTab want={wantDetails} />}
               </div>
             )}
           </>

@@ -1015,6 +1015,16 @@ function _markCancelChord(): void {
   }
 }
 
+/**
+ * B held to hurry the stick's walk (useStickPoll): a modifier, not a press —
+ * held past CANCEL_LONG_MS it opened the shape guide on the want underfoot,
+ * which took the stick from the walk; and let go, it backed out of what was
+ * open. Only while it is down, and nothing else has taken it yet.
+ */
+export function markCancelHeldAsModifier(): void {
+  if (_cancelHeld && _cancelLongTimer !== null) _markCancelChord();
+}
+
 function _emit(action: GamepadActionType): void {
   // Upgrade direction → warp-<dir> while A button is held
   const effectiveAction: GamepadActionType =
