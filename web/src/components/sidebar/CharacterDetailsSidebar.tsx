@@ -21,6 +21,7 @@ import { CHARACTER_SHAPES, characterShapePath, type CharacterShapeId } from '@/s
 import { CharacterBadge } from '@/components/dashboard/CharacterBadge';
 import { AvatarImagePicker } from '@/components/characters/AvatarImagePicker';
 import { apiClient } from '@/api/client';
+import { useCharacterStore } from '@/stores/characterStore';
 import { CharacterChatTab } from './CharacterChatTab';
 import { CharacterMemoryTab } from './CharacterMemoryTab';
 import { CharacterWiringTab } from './CharacterWiringTab';
@@ -51,6 +52,46 @@ interface CharacterDetailsSidebarProps {
  * the same keyboard/gamepad path as every other card action.
  */
 /** The sheet's tabs: who this is, talking to them, how they like the app, what its story says, and (with an extension) their skills. */
+/**
+ * Who the character is, in their own words: what their mouth answers when
+ * asked who they are (character_chat's capability "about"), before their
+ * name, mind and home. Saved when the field is left.
+ */
+const AboutEditor: React.FC<{ character: Character }> = ({ character }) => {
+  const [text, setText] = useState(character.about ?? '');
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  useEffect(() => { setText(character.about ?? ''); }, [character.id, character.about]);
+  const save = async () => {
+    if (text.trim() === (character.about ?? '').trim()) return;
+    setState('saving');
+    try {
+      await apiClient.setCharacterAbout(character.id, text.trim());
+      await useCharacterStore.getState().fetchCharacters();
+      setState('saved');
+    } catch {
+      setState('error');
+    }
+  };
+  return (
+    <div className="space-y-1">
+      <textarea
+        value={text}
+        onChange={e => { setText(e.target.value); setState('idle'); }}
+        onBlur={() => { void save(); }}
+        rows={3}
+        maxLength={2000}
+        placeholder={`${character.name} は誰？（聞かれたら最初に話すこと）`}
+        className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm text-gray-900 dark:text-gray-100"
+        aria-label="自己紹介"
+      />
+      <p className="text-[11px] text-gray-500 dark:text-gray-400">
+        {state === 'saving' ? '保存中…' : state === 'saved' ? '保存しました' : state === 'error' ? '保存できませんでした'
+          : '「自分は誰？」と聞かれたら、名前・mind・ふだんいる場所と一緒に答えます。'}
+      </p>
+    </div>
+  );
+};
+
 export const CHARACTER_SHEET_TABS = ['about', 'chat', 'seen', 'wiring', 'display', 'story', 'notices', 'skills'] as const;
 export type CharacterSheetTab = typeof CHARACTER_SHEET_TABS[number];
 type SheetTab = CharacterSheetTab;
@@ -307,6 +348,10 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
                   canvas's tile, aura and speeds, from mywant-guiex. */}
               <Slot name="characterDetails" character={character} />
             </div>
+          </TabSection>
+
+          <TabSection title="自己紹介">
+            <AboutEditor character={character} />
           </TabSection>
 
           <TabSection title="ID">

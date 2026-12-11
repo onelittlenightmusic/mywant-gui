@@ -69,6 +69,9 @@ export interface CharacterSeen {
   mood: string;
   /** Each cell seen, with when it was seen last. */
   seen: { x: number; y: number; at: string }[];
+  /** Where they stood, in the order they stood there — the way they went
+   *  today, the last where they stand now. */
+  path?: { x: number; y: number; at: string }[];
   /** What is on a seen cell: now — seen from where they stand now; mood and
    *  say — what they remember hearing from it. */
   tiles: CharacterSeenTile[];
@@ -1735,7 +1738,12 @@ class MyWantApiClient {
     return response.data;
   }
 
-  async createCharacter(req: Pick<Character, 'name' | 'avatar' | 'color'>): Promise<Character> {
+  /** What a character's mind can be: the capabilities labelled mind. */
+  async listMinds(): Promise<CapabilityResponse[]> {
+    return (await this.listCapabilities()).filter(c => !!c.labels?.mind);
+  }
+
+  async createCharacter(req: Pick<Character, 'name' | 'avatar' | 'color'> & Pick<Partial<Character>, 'mind' | 'labels'>): Promise<Character> {
     const response = await this.client.post<Character>('/api/v1/characters', req);
     return response.data;
   }
@@ -1751,6 +1759,12 @@ class MyWantApiClient {
 
   /** The character's picture (a data: URL, see shared/avatarImage), or '' to
    *  go back to the emoji. Its own endpoint: identity updates leave it be. */
+  /** Who a character says they are ("": none) — PUT /characters/{id}/about. */
+  async setCharacterAbout(id: string, about: string): Promise<Character> {
+    const response = await this.client.put<Character>(`/api/v1/characters/${id}/about`, { about });
+    return response.data;
+  }
+
   async setCharacterAvatarImage(id: string, image: string): Promise<Character> {
     const response = await this.client.put<Character>(`/api/v1/characters/${id}/avatar-image`, { image });
     return response.data;
