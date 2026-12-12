@@ -1,12 +1,10 @@
 import React from 'react';
-import { MessageCircleOff, LayoutGrid, Globe, CornerDownLeft } from 'lucide-react';
+import { LayoutGrid, Globe, MessageCircleOff } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
 import type { CapabilityDef } from '@/types/wantType';
 import type { AnswerSpec, Want } from '@/types/want';
-import { TimingCube } from '@/components/common/TimingCube';
-import { WantCube } from '@/components/common/WantCube';
 import { solidTypeColor } from '@/components/dashboard/WantCardFace';
-import { SwipePill } from './TimingsSection';
+import { SectionGrid, SectionLead, SettingCard, PillTile, WayBadge, OffBadge, useSettingsPad, type CardTone } from './SectionLead';
 
 /** Whom a capability answers: nobody, the wants on the board (the robot is
  *  one), or those and the outside too — a person or another agent alike. */
@@ -25,30 +23,6 @@ const askedAs = (c: CapabilityDef) => {
   return `${what || c.name}は？`;
 };
 
-/** How asked: by nobody (dashed), by the wants (white), from outside too (sky). */
-const ASK_SURFACE: Record<Answering, string> = {
-  none: 'bg-white/35 dark:bg-white/5 outline-2 outline-dashed -outline-offset-2 outline-slate-400/60',
-  want: 'bg-white dark:bg-gray-800 shadow-xs',
-  outside: 'bg-sky-600 text-white shadow-xs',
-};
-const ASK_TAIL: Record<Answering, string> = {
-  none: 'border-l-white/35 dark:border-l-white/5',
-  want: 'border-l-white dark:border-l-gray-800',
-  outside: 'border-l-sky-600',
-};
-
-/**
- * A question put to the want — the other way from what it says (SayBubble):
- * asked by whoever is on its right (the pill: nobody, the wants, the outside
- * too), its tail toward them; the want's answer comes back from its own
- * side, the reply mark and what it answers with (data or words) at the left.
- */
-const AskedBubble: React.FC<{ at: Answering; children: React.ReactNode; title?: string }> = ({ at, children, title }) => (
-  <div title={title} className={classNames('relative flex-1 min-w-0 flex items-center gap-2 rounded-2xl pl-1.5 pr-2 py-1.5', ASK_SURFACE[at])}>
-    <span aria-hidden className={classNames('absolute right-[-7px] top-1/2 mt-[-6px] w-0 h-0 border-y-[6px] border-y-transparent border-l-8', ASK_TAIL[at])} />
-    {children}
-  </div>
-);
 
 /**
  * Whom the want answers by each of its type's capabilities: the want's cube
@@ -68,7 +42,12 @@ export const AnswersSection: React.FC<{
   typeName?: string;
   category?: string;
   want?: Want;
-}> = ({ capabilities, answer, onChange, typeName, category, want }) => {
+  /** On the pad, as the panel's other grids (useSettingsPad). */
+  isActive?: boolean;
+  focusRequest?: number;
+  onExitTop?: () => void;
+  onExitBottom?: () => void;
+}> = ({ capabilities, answer, onChange, typeName, category, want, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
   const caps = capabilities.filter(answersAsked);
   const cubeColor = solidTypeColor(typeName ?? '', category ?? '');
   const toWants = new Set(answer?.want ?? caps.map(c => c.name));
@@ -90,50 +69,53 @@ export const AnswersSection: React.FC<{
     onChange({ want: ordered(w), outside: ordered(o) });
   };
 
+  // Pressed, a card's icon opens the pill of whom it answers (PillTile).
   const choices: Array<{ telling: Answering; label: string; Icon: React.ElementType }> = [
     { telling: 'none', label: '答えない', Icon: MessageCircleOff },
     { telling: 'want', label: 'want からだけ', Icon: LayoutGrid },
     { telling: 'outside', label: 'want＋外部', Icon: Globe },
   ];
+  const WAY: Record<Answering, { label: string; badge: React.ReactNode; tone: CardTone }> = {
+    none: { label: '答えない', badge: <OffBadge />, tone: 'none' },
+    want: { label: 'want からだけ', badge: <WayBadge Icon={LayoutGrid} tone="dark" />, tone: 'dark' },
+    outside: { label: 'want＋外部', badge: <WayBadge Icon={Globe} tone="sky" />, tone: 'sky' },
+  };
+
+  const pad = useSettingsPad<Answering>({
+    count: caps.length, isActive, focusRequest, onExitTop, onExitBottom,
+    choicesOf: () => choices.map(c => c.telling),
+    atOf: (i) => (caps[i] ? answeringBy(caps[i].name) : undefined),
+    onChoose: (i, to) => { if (caps[i]) choose(caps[i].name, to); },
+  });
 
   return (
     <div className="space-y-2">
-      <div className="flex items-start gap-3">
-        {want && (
-          <WantCube type={typeName ?? ''} category={category ?? ''} label={want.metadata?.name} title={want.metadata?.name} size={52} />
-        )}
-        <div className="flex-1 min-w-0 space-y-2">
-          {caps.map(c => {
-            const at = answeringBy(c.name);
-            const onBlue = at === 'outside';
-            const data = !!c.returns;
-            return (
-              <div key={c.name} className="flex items-center gap-2">
-                <AskedBubble at={at} title={c.name}>
-                  {/* The want's answer, back toward it: the reply mark on what it answers with. */}
-                  <span className={classNames('relative flex-none', at === 'none' && 'opacity-50')}>
-                    <TimingCube icon={data ? 'database' : 'message-square-text'} color={cubeColor} size={30}
-                      title={data ? 'データで答える' : 'ことばで答える'} />
-                    <CornerDownLeft aria-hidden className={classNames('absolute -left-1 -bottom-1 w-3.5 h-3.5 rounded-full p-0.5',
-                      onBlue ? 'bg-white text-sky-600' : 'bg-sky-600 text-white')} />
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className={classNames('text-sm font-bold truncate', onBlue ? 'text-white' : at === 'none' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100')}>
-                      {askedAs(c)}
-                    </div>
-                    <div className={classNames('text-[11px] truncate', onBlue ? 'text-sky-100' : 'text-gray-500 dark:text-gray-400')}>
-                      {at === 'none' ? '聞かれても答えない'
-                        : <><span className="font-mono">{c.name}</span>{' · '}{data ? 'データで答える' : 'ことばで答える'}{at === 'outside' ? ' · 外部にも' : ''}</>}
-                    </div>
-                  </div>
-                </AskedBubble>
-                {/* Who may ask: standing where the question comes from. */}
-                <SwipePill choices={choices} at={at} onChoose={to => choose(c.name, to)} label="どこからの問い合わせに答えるか" />
+      <SectionGrid rows={Math.ceil(caps.length / 2)} gridProps={pad.gridProps}
+        lead={<SectionLead role="answer" want={want} typeName={typeName} category={category} />}>
+        {caps.map((c, i) => {
+          const at = answeringBy(c.name);
+          const way = WAY[at];
+          const onSky = at === 'outside';
+          // What it is asked about: the capability's own icon, else what it answers with.
+          const icon = c.icon || (c.returns ? 'database' : 'message-square-text');
+          return (
+            <SettingCard key={c.name} tone={way.tone} tail="right" title={`${c.name} · ${c.returns ? 'データで答える' : 'ことばで答える'}`} focused={pad.focused === i}>
+              <PillTile icon={icon} color={cubeColor} dim={at === 'none'} badge={way.badge}
+                label={`${askedAs(c)}：${way.label}（押して変える）`} groupLabel="どこからの問い合わせに答えるか"
+                choices={choices} at={at} onChoose={to => choose(c.name, to)} onDark={false} {...pad.pillOf(i)} />
+              <div className="flex-1 min-w-0">
+                <div className={classNames('text-xs font-bold leading-tight line-clamp-2',
+                  onSky ? 'text-white' : at === 'none' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100')}>
+                  {askedAs(c)}
+                </div>
+                <div className={classNames('text-[10px] truncate', onSky ? 'text-sky-100' : 'text-gray-500 dark:text-gray-400')}>
+                  {way.label}
+                </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
+            </SettingCard>
+          );
+        })}
+      </SectionGrid>
       <div className="flex justify-end text-[11px] text-gray-400">
         {answer ? (
           <button type="button" onClick={() => onChange(undefined)} className="underline hover:text-gray-600 dark:hover:text-gray-300">

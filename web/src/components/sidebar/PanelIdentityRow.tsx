@@ -11,6 +11,32 @@ import { extensionSlot, type PanelSubject } from '@/extensions/registry';
  *  less a little so the mark's shadow stays inside it. */
 const MARK_SIZE = 40;
 
+/** The mark as the head of a want's panel (hero): big, half over its card. */
+const HERO_SIZE = 104;
+
+/** Whether an extension draws the subject's mark — the hero head needs one. */
+export const hasIdentityMark = () => extensionSlot('panelIdentityMark').length > 0;
+
+/**
+ * A want's panel head under its card (hero): its mark big and half over the
+ * card's lower edge, its name beside it, what it is saying under the name.
+ * The way out is the card's (drawn over its corner by the panel).
+ */
+export const PanelIdentityHero: React.FC<{ title: string; subject: PanelSubject }> = ({ title, subject }) => {
+  const says = extensionSlot('panelIdentitySpeech').length > 0;
+  return (
+    <div className="relative z-10 flex items-end gap-3 px-2 pb-1 min-w-0" style={{ marginTop: -HERO_SIZE / 2 }}>
+      <div className="shrink-0 rounded-[24px] shadow-lg" style={{ width: HERO_SIZE, height: HERO_SIZE }}>
+        <Slot name="panelIdentityMark" subject={subject} size={HERO_SIZE} />
+      </div>
+      <div className="flex-1 min-w-0 pb-1 space-y-1">
+        <h2 className="text-lg font-bold leading-tight text-gray-900 dark:text-white truncate" title={title}>{title}</h2>
+        {says && <Slot name="panelIdentitySpeech" subject={subject} />}
+      </div>
+    </div>
+  );
+};
+
 /**
  * What this panel is about, and the way out of it.
  *

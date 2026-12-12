@@ -1,8 +1,11 @@
 /** The Wiring tab — how this want is joined to the others. */
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { LucideIcon, ArrowUpFromLine, ArrowDownToLine, Radio, Folder, Ear } from 'lucide-react';
+import { LucideIcon, ArrowUpFromLine, ArrowDownToLine, Radio, Folder, Ear, BellRing, MessageCircleReply } from 'lucide-react';
 import { HearSection } from './HearSection';
-import type { HearSpec } from '@/types/want';
+import { TimingsSection } from './TimingsSection';
+import { AnswersSection, answersAsked } from './AnswersSection';
+import type { AnswerSpec, HearSpec, VoiceSpec } from '@/types/want';
+import { updateWantLabels } from '@/utils/wantUtils';
 import { ThemeOrderSection } from '@/components/sidebar/ThemeOrderSection';
 import { useConstellationStore } from '@/stores/constellationStore';
 import { Want } from '@/types/want';
@@ -112,6 +115,35 @@ export const WiringTab: React.FC<{
     } catch { setHear(want.spec?.hear ?? []); }
   }, [want, updateWant, onWantUpdate]);
 
+  // When it murmurs and notifies (spec.voice); the labels a want chose them in
+  // before (murmur / notify) are let go, so there is one place it is said.
+  const labels = want.metadata?.labels ?? {};
+  const handleVoiceChange = useCallback(async (voice: VoiceSpec | undefined) => {
+    const id = want.metadata?.id ?? want.id;
+    if (!id) return;
+    const { voice: _old, ...rest } = want.spec ?? {};
+    try {
+      await updateWant(id, { metadata: want.metadata, spec: voice ? { ...rest, voice } : rest });
+      const had = want.metadata?.labels ?? {};
+      if ('murmur' in had || 'notify' in had) {
+        const { murmur: _m, notify: _n, ...kept } = had;
+        await updateWantLabels(id, had, kept);
+      }
+      onWantUpdate?.();
+    } catch { /* the want as it was stays shown */ }
+  }, [want, updateWant, onWantUpdate]);
+
+  // Whom it answers by its capabilities (spec.answer; undefined: the type's own).
+  const handleAnswerChange = useCallback(async (answer: AnswerSpec | undefined) => {
+    const id = want.metadata?.id ?? want.id;
+    if (!id) return;
+    const { answer: _old, ...rest } = want.spec ?? {};
+    try {
+      await updateWant(id, { metadata: want.metadata, spec: answer ? { ...rest, answer } : rest });
+      onWantUpdate?.();
+    } catch { /* the want as it was stays shown */ }
+  }, [want, updateWant, onWantUpdate]);
+
   const handleImportsChange = useCallback(async (newImports: Record<string, string>) => {
     const id = want.metadata?.id;
     if (!id) return;
@@ -166,7 +198,10 @@ export const WiringTab: React.FC<{
    * the sidebar makes when a tab is switched into, so arriving by arrow and
    * arriving by tab land the same way.
    */
-  const [half, setHalf] = useState<'import' | 'subscribe' | 'expose'>('import');
+  const [half, setHalf] = useState<'import' | 'subscribe' | 'expose' | 'timing' | 'answer' | 'hear'>('import');
+  const [voiceArrival, setVoiceArrival] = useState(0);
+  const [answerArrival, setAnswerArrival] = useState(0);
+  const [hearArrival, setHearArrival] = useState(0);
   const [importArrival, setImportArrival] = useState(0);
   const [subscribeArrival, setSubscribeArrival] = useState(0);
   const [exposeArrival, setExposeArrival] = useState(0);
@@ -175,6 +210,18 @@ export const WiringTab: React.FC<{
   // half the question was about.
   useEffect(() => { if (initialExposeKey) setHalf('expose'); }, [initialExposeKey]);
   useEffect(() => { if (initialImportKey) setHalf('import'); }, [initialImportKey]);
+
+  // What it says, answers and hears: below Expose, in that order, each there
+  // only when the type has any.
+  const hasTimings = !!wantTypeDef?.timings?.length;
+  const hasAnswers = !!wantTypeDef?.capabilities?.some(answersAsked);
+  const go = (to: typeof half) => {
+    setHalf(to);
+    if (to === 'expose') setExposeArrival(t => t + 1);
+    else if (to === 'timing') setVoiceArrival(t => t + 1);
+    else if (to === 'answer') setAnswerArrival(t => t + 1);
+    else if (to === 'hear') setHearArrival(t => t + 1);
+  };
 
   const wantId = want?.metadata?.id ?? want?.id;
   const constellationCount = useConstellationStore(s =>
@@ -223,14 +270,37 @@ export const WiringTab: React.FC<{
           isActive={sidebarDetailFocused && half === 'expose'}
           focusRequest={base + exposeArrival}
           onExitTop={() => { setHalf('subscribe'); setSubscribeArrival(t => t + 1); }}
+          onExitBottom={() => go(hasTimings ? 'timing' : hasAnswers ? 'answer' : 'hear')}
         />
       </div>
-      {/* Whose murmurs it hears — the board's Hear, here as well. Mouse and
-          touch only for now, as Constellations below. */}
+      {/* What it says, what it answers and whose words it hears — together:
+          the want talking with the others; on the pad below Expose. */}
+      {!!wantTypeDef?.timings?.length && (
+        <div>
+          <WiringHeading icon={BellRing} label="Timing" count={wantTypeDef.timings.length}
+            className="text-amber-500 dark:text-amber-400" />
+          <TimingsSection timings={wantTypeDef.timings} voice={want.spec?.voice} labels={labels} onChange={handleVoiceChange} want={want}
+            typeName={want.metadata?.type} category={wantTypeDef.metadata?.category}
+            isActive={sidebarDetailFocused && half === 'timing'} focusRequest={base + voiceArrival}
+            onExitTop={() => go('expose')} onExitBottom={() => go(hasAnswers ? 'answer' : 'hear')} />
+        </div>
+      )}
+      {!!wantTypeDef?.capabilities?.some(answersAsked) && (
+        <div>
+          <WiringHeading icon={MessageCircleReply} label="Answer" count={wantTypeDef.capabilities.filter(answersAsked).length}
+            className="text-sky-500 dark:text-sky-400" />
+          <AnswersSection capabilities={wantTypeDef.capabilities} answer={want.spec?.answer} onChange={handleAnswerChange} want={want}
+            typeName={want.metadata?.type} category={wantTypeDef.metadata?.category}
+            isActive={sidebarDetailFocused && half === 'answer'} focusRequest={base + answerArrival}
+            onExitTop={() => go(hasTimings ? 'timing' : 'expose')} onExitBottom={() => go('hear')} />
+        </div>
+      )}
       <div>
         <WiringHeading icon={Ear} label="Hear" count={hear.length}
           className="text-violet-500 dark:text-violet-400" />
-        <HearSection want={want} hear={hear} onHearChange={handleHearChange} />
+        <HearSection want={want} hear={hear} onHearChange={handleHearChange}
+          isActive={sidebarDetailFocused && half === 'hear'} focusRequest={base + hearArrival}
+          onExitTop={() => go(hasAnswers ? 'answer' : hasTimings ? 'timing' : 'expose')} />
       </div>
       {/* The constellations it is in — the thing panel's Constellations tab,
           about a want: joined, left, ordered here. A tie to other wants and

@@ -203,6 +203,8 @@ export interface TimingDef {
 export interface CapabilityDef {
   name: string;
   description: string;
+  /** What it is asked about, as an icon (a timing icon's name). */
+  icon?: string;
   reads?: string[];
   prompt?: string;
   skill?: string;

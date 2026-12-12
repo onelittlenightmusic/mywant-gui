@@ -9,7 +9,8 @@ import { useHostTabs, iconName } from '@/lib/nativeHost';
 
 export type FormTab = 'name' | 'params' | 'labels' | 'timing' | 'answer' | 'schedule' | 'deps' | 'expose' | 'import' | 'yaml';
 export const FORM_TABS: FormTab[] = ['params', 'labels', 'schedule', 'deps', 'expose', 'import', 'name'];
-export const SETTINGS_FORM_TABS: FormTab[] = ['params', 'timing', 'answer', 'labels', 'schedule', 'deps', 'name', 'yaml'];
+// TIMING and ANSWER are on the Wiring tab now, beside HEAR: what it says, answers and hears, together.
+export const SETTINGS_FORM_TABS: FormTab[] = ['params', 'labels', 'schedule', 'deps', 'name', 'yaml'];
 
 const TagLinkIcon: React.FC<{ className?: string }> = ({ className }) => (
   <span className="relative inline-flex items-center justify-center" style={{ width: '1em', height: '1em' }}>

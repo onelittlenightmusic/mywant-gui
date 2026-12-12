@@ -1,11 +1,9 @@
 import React from 'react';
 import { BellRing, MessageCircle, MessageCircleOff } from 'lucide-react';
+import { SectionGrid, SectionLead, SettingCard, PillTile, WayBadge, OffBadge, useSettingsPad, type CardTone } from './SectionLead';
 import { classNames } from '@/utils/helpers';
 import type { TimingDef } from '@/types/wantType';
 import type { VoiceSpec, Want } from '@/types/want';
-import { TimingCube } from '@/components/common/TimingCube';
-import { WantCube } from '@/components/common/WantCube';
-import { SayBubble } from '@/components/common/SayBubble';
 import { solidTypeColor } from '@/components/dashboard/WantCardFace';
 import { useWantMurmurs, murmurTime } from '@/hooks/useWantMurmurs';
 
@@ -44,7 +42,12 @@ export const TimingsSection: React.FC<{
   category?: string;
   /** The want itself: its cube speaks the bubbles, its murmurs fill them. */
   want?: Want;
-}> = ({ timings, voice, labels, onChange, typeName, category, want }) => {
+  /** On the pad, as the panel's other grids (useSettingsPad). */
+  isActive?: boolean;
+  focusRequest?: number;
+  onExitTop?: () => void;
+  onExitBottom?: () => void;
+}> = ({ timings, voice, labels, onChange, typeName, category, want, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
   const said = useWantMurmurs(want?.metadata?.id ?? want?.id, 'speaker');
   const lastAt = (name: string) => said.find(m => m.spec?.timings?.includes(name));
   const cubeColor = solidTypeColor(typeName ?? '', category ?? '');
@@ -83,49 +86,54 @@ export const TimingsSection: React.FC<{
   const reset = () => onChange(undefined);
   const own = !!voice || MURMUR in labels || NOTIFY in labels;
 
+
+  // Pressed, a card's icon opens the pill of the ways (PillTile).
   const choices: Array<{ telling: Telling; label: string; Icon: React.ElementType }> = [
     { telling: 'none', label: 'なし', Icon: MessageCircleOff },
     { telling: 'murmur', label: 'つぶやき', Icon: MessageCircle },
     { telling: 'notify', label: '＋通知', Icon: BellRing },
   ];
-  // One pill, three ways: なし / つぶやき / つぶやき＋通知 — pressed, or slid
-  // along with a finger (SwipePill).
-  const pill = (name: string) => (
-    <SwipePill choices={choices} at={tellingAt(name)} onChoose={telling => choose(name, telling)} onDark={tellingAt(name) === 'notify'} />
-  );
+  const WAY: Record<Telling, { label: string; badge: React.ReactNode; tone: CardTone }> = {
+    none: { label: '話さない', badge: <OffBadge />, tone: 'none' },
+    murmur: { label: 'つぶやく', badge: <WayBadge Icon={MessageCircle} tone="dark" />, tone: 'dark' },
+    notify: { label: 'つぶやき＋通知', badge: <WayBadge Icon={BellRing} tone="blue" />, tone: 'blue' },
+  };
+
+  const pad = useSettingsPad<Telling>({
+    count: timings.length, isActive, focusRequest, onExitTop, onExitBottom,
+    choicesOf: () => choices.map(c => c.telling),
+    atOf: (i) => (timings[i] ? tellingAt(timings[i].name) : undefined),
+    onChoose: (i, way2) => { if (timings[i]) choose(timings[i].name, way2); },
+  });
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-start gap-3">
-        {want && (
-          <WantCube type={typeName ?? ''} category={category ?? ''} label={want.metadata?.name} title={want.metadata?.name} size={52} />
-        )}
-        <div className="flex-1 min-w-0 space-y-2">
-          {timings.map(t => {
-            const telling = tellingAt(t.name);
-            const last = lastAt(t.name);
-            const onBlue = telling === 'notify';
-            return (
-              <SayBubble key={t.name} tone={telling} title={t.name}>
-                <span className={classNames('flex-none', telling === 'none' && 'opacity-50')}>
-                  <TimingCube icon={t.icon} color={cubeColor} size={30} title={t.description || t.name} />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className={classNames('text-sm font-bold truncate', onBlue ? 'text-white' : telling === 'none' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100')}>
-                    {t.description || t.name}
-                  </div>
-                  <div className={classNames('text-[11px] truncate', onBlue ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400')}>
-                    {telling === 'none' ? '話さない'
-                      : last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}`
-                      : <span className="font-mono">{t.name}</span>}
-                  </div>
+    <div className="space-y-2 pt-2">
+      <SectionGrid rows={Math.ceil(timings.length / 2)} gridProps={pad.gridProps}
+        lead={<SectionLead role="talk" want={want} typeName={typeName} category={category} hint={<>アイコンを<br />押して<br />変える</>} />}>
+        {timings.map((t, i) => {
+          const telling = tellingAt(t.name);
+          const way = WAY[telling];
+          const last = lastAt(t.name);
+          const onBlue = telling === 'notify';
+          return (
+            <SettingCard key={t.name} tone={way.tone} tail="left" title={t.description || t.name} focused={pad.focused === i}>
+              <PillTile icon={t.icon} color={cubeColor} dim={telling === 'none'} badge={way.badge}
+                label={`${t.description || t.name}：${way.label}（押して変える）`}
+                choices={choices} at={telling} onChoose={way2 => choose(t.name, way2)} onDark={onBlue} {...pad.pillOf(i)} />
+              <div className="flex-1 min-w-0">
+                <div className={classNames('text-xs font-bold leading-tight line-clamp-2',
+                  onBlue ? 'text-white' : telling === 'none' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100')}>
+                  {t.description || t.name}
                 </div>
-                {pill(t.name)}
-              </SayBubble>
-            );
-          })}
-        </div>
-      </div>
+                <div className={classNames('text-[10px] truncate', onBlue ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400')}
+                  title={last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}` : undefined}>
+                  {way.label}
+                </div>
+              </div>
+            </SettingCard>
+          );
+        })}
+      </SectionGrid>
       <div className="flex justify-end text-[11px] text-gray-400">
         {own ? (
           <button type="button" onClick={reset} className="underline hover:text-gray-600 dark:hover:text-gray-300">

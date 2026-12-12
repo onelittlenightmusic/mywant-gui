@@ -11,6 +11,8 @@ import { WantCube, speakerColor } from '@/components/common/WantCube';
 import { SayBubble } from '@/components/common/SayBubble';
 import { useWantMurmurs, murmurTime } from '@/hooks/useWantMurmurs';
 import { classNames } from '@/utils/helpers';
+import { SectionGrid, SectionLead, CloudCard, useSettingsPad } from './SectionLead';
+import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 
 /**
  * Whose murmurs this want hears (spec.hear) — the board's Hear, read and
@@ -69,8 +71,8 @@ const KIND_LABEL: Record<string, string> = { say: 'ひとこと', propose: '提�
  * with it. Who "the one it hears" is, is worked out as the engine does: the
  * nearest of the type within the radius, now.
  */
-const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void; heardMurmurs: WantMurmur[] }> = ({
-  hearer, entry, timing, onRemove, heardMurmurs,
+const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void; heardMurmurs: WantMurmur[]; focused?: boolean }> = ({
+  hearer, entry, timing, onRemove, heardMurmurs, focused,
 }) => {
   const types = useWantTypeStore(s => s.wantTypes);
   const wants = useWantStore(s => s.wants);
@@ -80,7 +82,6 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
   const categoryOf = (type: string, def?: WantTypeDetailResponse | null) =>
     types.find(t => t.name === type)?.category ?? def?.metadata?.category ?? '';
   const speakerCategory = categoryOf(entry.type, speakerDef);
-  const hearerType = hearer.metadata?.type ?? '';
 
   const heard = useMemo(() => {
     const here = cellOf(hearer);
@@ -113,40 +114,37 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
   const color = speakerColor(entry.type, speakerCategory);
 
   return (
-    <div className="group flex items-center gap-2.5">
-      <WantCube type={entry.type} category={speakerCategory} size={44}
-        label={heard?.metadata?.name ?? typeTitle}
-        title={outside ? OUTSIDE_SPEAKER.description : heard ? `${heard.metadata?.name} を聞いています` : `${HEAR_RADIUS_CELLS} マス以内に ${typeTitle} がいません`}
-        dim={!outside && !heard} />
-      <SayBubble tone="heard">
-        {!(outside && !timing) && (
-          <TimingCube icon={timing?.icon} color={color} size={30} label={timing ? undefined : 'all'} title={timing?.description ?? ALL_TIMINGS} />
-        )}
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-bold text-gray-900 dark:text-gray-100 truncate">{what}</div>
-          <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate flex items-center gap-1">
-            {last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}`
-              : outside ? '届いたらいつでも'
-              : heard ? heard.metadata?.name : <><EarOff className="w-2.5 h-2.5" />{HEAR_RADIUS_CELLS} マス以内にいない</>}
-          </div>
-          <div className="text-[10px] text-gray-400 truncate">→ {action} · {kind}</div>
+    // Someone else's words, thought: a cloud (as a murmur is drawn in the
+    // chat), its trail out toward them — the speaker, on the corner of what is
+    // heard — the want with its ear leading.
+    <CloudCard className="group" focused={focused}
+      title={outside ? OUTSIDE_SPEAKER.description : heard ? `${heard.metadata?.name} を聞いています` : `${HEAR_RADIUS_CELLS} マス以内に ${typeTitle} がいません`}>
+      <span className="relative flex-none">
+        <TimingCube icon={timing?.icon} color={color} size={48} label={timing || outside ? undefined : 'all'} title={timing?.description ?? ALL_TIMINGS} />
+        <span className="absolute -right-2 -top-2">
+          <WantCube type={entry.type} category={speakerCategory} size={22} dim={!outside && !heard}
+            title={outside ? OUTSIDE_SPEAKER.label : heard?.metadata?.name ?? typeTitle} />
+        </span>
+      </span>
+      <div className="flex-1 min-w-0">
+        <div className="text-xs font-bold leading-tight line-clamp-2 text-gray-900">{what}</div>
+        <div className="text-[10px] text-gray-500 truncate flex items-center gap-1"
+          title={last?.spec?.text ? `「${last.spec.text}」${murmurTime(last.metadata?.at)}` : undefined}>
+          {!outside && !heard ? <><EarOff className="w-2.5 h-2.5" />{HEAR_RADIUS_CELLS} マス以内にいない</> : `→ ${action}`}
         </div>
-        <button type="button" onClick={onRemove} aria-label="聞くのをやめる" title="聞くのをやめる"
-          className="flex-none self-start p-1 rounded-sm text-gray-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30">
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </SayBubble>
-      <ArrowRight className="flex-none w-4 h-4 text-violet-500" aria-hidden />
-      <WantCube type={hearerType} category={categoryOf(hearerType, hearerDef)} size={44}
-        label={hearer.metadata?.name} title={`${hearer.metadata?.name} が聞く`}
-        badge={<span className="w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center text-violet-600"><Ear className="w-3.5 h-3.5" /></span>} />
-    </div>
+        <div className="sr-only">{kind}</div>
+      </div>
+      <button type="button" onClick={onRemove} aria-label="聞くのをやめる" title="聞くのをやめる"
+        className="absolute -left-1.5 -top-1.5 w-5 h-5 rounded-full bg-white dark:bg-gray-700 shadow ring-1 ring-gray-200 dark:ring-gray-600 text-gray-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
+        <X className="w-3 h-3" />
+      </button>
+    </CloudCard>
   );
 };
 
 /** One entry of spec.hear, a row per moment it hears (or one for "every murmur"). */
-const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void; heardMurmurs: WantMurmur[] }> = ({
-  hearer, entry, onChange, heardMurmurs,
+const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void; heardMurmurs: WantMurmur[]; base: number; focused: number }> = ({
+  hearer, entry, onChange, heardMurmurs, base, focused,
 }) => {
   const def = useTypeDef(entry.type === HEAR_OUTSIDE ? undefined : entry.type);
   const named = entry.timings ?? [];
@@ -156,8 +154,8 @@ const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry:
     : [null];
   return (
     <>
-      {rows.map(t => (
-        <HearRow key={t?.name ?? '*'} hearer={hearer} entry={entry} timing={t} heardMurmurs={heardMurmurs}
+      {rows.map((t, k) => (
+        <HearRow key={t?.name ?? '*'} hearer={hearer} entry={entry} timing={t} heardMurmurs={heardMurmurs} focused={focused === base + k}
           onRemove={() => {
             const left = named.filter(n => n !== t?.name);
             onChange(t && left.length ? { ...entry, timings: left } : null);
@@ -186,9 +184,28 @@ const EmptyCube: React.FC<{ active?: boolean; label: string; onClick?: () => voi
  * nearest first (one has to be in earshot to be heard). When: that type's
  * moments, as many as wanted.
  */
-const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCancel: () => void }> = ({
-  hearer, onAdd, onCancel,
+const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCancel: () => void; padActive?: boolean }> = ({
+  hearer, onAdd, onCancel, padActive = false,
 }) => {
+  // On the pad: its buttons in the order they are drawn, a row of five; A
+  // presses the one lit, B (or up past the top) puts it away.
+  const box = React.useRef<HTMLDivElement>(null);
+  const [padAt, setPadAt] = useState(-1);
+  const [buttons, setButtons] = useState(0);
+  const PAD_COLS = 5;
+  const buttonsNow = () => Array.from(box.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])') ?? []);
+  useEffect(() => { setButtons(buttonsNow().length); });
+  const { gridProps: padGrid } = useCardGridNavigation({
+    count: buttons, cols: PAD_COLS, isActive: padActive, focusedIndex: padAt, setFocusedIndex: setPadAt,
+    entry: 'top', onExitTop: onCancel,
+    onConfirm: (i) => { buttonsNow()[i]?.click(); setPadAt(0); },
+  });
+  useEffect(() => {
+    buttonsNow().forEach((b, i) => {
+      b.classList.toggle('ring-2', i === padAt);
+      b.classList.toggle('ring-sky-400', i === padAt);
+    });
+  });
   const types = useWantTypeStore(s => s.wantTypes);
   const fetchWantTypes = useWantTypeStore(s => s.fetchWantTypes);
   useEffect(() => { if (!types.length) void fetchWantTypes(); }, [types.length, fetchWantTypes]);
@@ -229,7 +246,8 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
   const hearing = (hearerDef as { hearing?: { description?: string } } | null)?.hearing;
 
   return (
-    <div className="rounded-2xl p-2 space-y-3 ring-2 ring-violet-300/60 dark:ring-violet-700/60 bg-white/30 dark:bg-white/5">
+    <div {...padGrid} ref={(el) => { (padGrid.ref as React.MutableRefObject<HTMLDivElement | null>).current = el; box.current = el; }}
+      className="rounded-2xl p-2 space-y-3 ring-2 ring-violet-300/60 dark:ring-violet-700/60 bg-white/30 dark:bg-white/5 outline-hidden">
       {/* The row, as it will read once filled: the one heard, its bubble
           (the moment heard in it), and this want with its ear — a row of
           the list above, with what is still to choose left open. */}
@@ -348,17 +366,56 @@ export const HearSection: React.FC<{
   want: Want;
   hear: HearSpec[];
   onHearChange: (hear: HearSpec[]) => void;
-}> = ({ want, hear, onHearChange }) => {
+  /** On the pad, as the panel's other grids (useSettingsPad). */
+  isActive?: boolean;
+  focusRequest?: number;
+  onExitTop?: () => void;
+  onExitBottom?: () => void;
+}> = ({ want, hear, onHearChange, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
   const [adding, setAdding] = useState(false);
+  // Each row the pad walks: an entry per moment it hears (one for every murmur), then the add card.
+  const flat = hear.flatMap(h => (h.timings?.length ? h.timings.map(n => ({ entry: h, timing: n as string | null })) : [{ entry: h, timing: null as string | null }]));
+  const remove = (i: number) => {
+    const r = flat[i];
+    if (!r) return;
+    const left = (r.entry.timings ?? []).filter(n => n !== r.timing);
+    onHearChange(r.timing && left.length
+      ? hear.map(x => (x.type === r.entry.type ? { ...r.entry, timings: left } : x))
+      : hear.filter(x => x.type !== r.entry.type));
+  };
+  // Back from adding: the pad on the list again.
+  const [back, setBack] = useState(0);
+  const endAdding = () => { setAdding(false); setBack(b => b + 1); };
+  const pad = useSettingsPad<string>({
+    count: flat.length + (adding ? 0 : 1), isActive: isActive && !adding, focusRequest: (focusRequest ?? 0) + back, onExitTop, onExitBottom,
+    choicesOf: () => null, atOf: () => undefined, onChoose: () => {},
+    onConfirm: (i) => { if (i === flat.length) setAdding(true); },
+    onX: (i) => { if (i < flat.length) remove(i); },
+    xHint: '外す',
+  });
+  const types = useWantTypeStore(s => s.wantTypes);
+  const hearerCategory = types.find(t => t.name === want.metadata?.type)?.category ?? '';
   const heardMurmurs = useWantMurmurs(want.metadata?.id ?? want.id, 'hearer');
+  const rows = hear.reduce((n, h) => n + Math.max(1, h.timings?.length ?? 0), 0) + (adding ? 0 : 1);
   return (
     <div className="space-y-2">
-      {hear.map(h => (
-        <HearEntryRows key={h.type} hearer={want} entry={h} heardMurmurs={heardMurmurs}
-          onChange={(next) => onHearChange(next ? hear.map(x => (x.type === h.type ? next : x)) : hear.filter(x => x.type !== h.type))} />
-      ))}
+      <SectionGrid rows={Math.ceil(rows / 2)} gridProps={pad.gridProps}
+        lead={<SectionLead role="hear" want={want} typeName={want.metadata?.type} category={hearerCategory} />}>
+        {hear.map((h, j) => (
+          <HearEntryRows key={h.type} hearer={want} entry={h} heardMurmurs={heardMurmurs} focused={pad.focused}
+            base={hear.slice(0, j).reduce((n, x) => n + Math.max(1, x.timings?.length ?? 0), 0)}
+            onChange={(next) => onHearChange(next ? hear.map(x => (x.type === h.type ? next : x)) : hear.filter(x => x.type !== h.type))} />
+        ))}
+        {!adding && (
+          <button type="button" onClick={() => setAdding(true)}
+            className={classNames('mr-2.5 min-h-[56px] flex items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-xs text-gray-500 dark:text-gray-400 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
+              pad.focused === flat.length && 'ring-2 ring-sky-400')}>
+            <Plus className="w-3.5 h-3.5" /> 聞く相手を足す
+          </button>
+        )}
+      </SectionGrid>
       {adding ? (
-        <AddHear hearer={want}
+        <AddHear hearer={want} padActive={isActive}
           onAdd={(entry) => {
             // A type it hears already gains the moments; a new one is added.
             // Every moment (no timings), on either side, is every moment.
@@ -373,15 +430,10 @@ export const HearSection: React.FC<{
             onHearChange(had
               ? hear.map(h => (h.type === entry.type ? merged(h) : h))
               : [...hear, entry]);
-            setAdding(false);
+            endAdding();
           }}
-          onCancel={() => setAdding(false)} />
-      ) : (
-        <button type="button" onClick={() => setAdding(true)}
-          className="w-full flex items-center justify-center gap-1 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 py-2 text-xs text-gray-500 dark:text-gray-400 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
-          <Plus className="w-3.5 h-3.5" /> 聞く want type を足す
-        </button>
-      )}
+          onCancel={endAdding} />
+      ) : null}
     </div>
   );
 };

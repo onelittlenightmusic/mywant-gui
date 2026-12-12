@@ -1311,3 +1311,23 @@ body::-webkit-scrollbar,
 @media (prefers-reduced-motion: reduce) {
   .timing-spark { animation: none; }
 }
+
+/* A want talking, as the board draws it (SectionLead's Talking, the canvas's
+   CanvasConverseOverlay): a turn of 850ms and three flashes in it — close,
+   further, close — each bright at once and gone by three quarters of its slot. */
+@keyframes mw-talk-close { 0% { opacity: 1 } 25% { opacity: 0 } 66.6% { opacity: 0 } 66.7% { opacity: 1 } 91.7% { opacity: 0 } 100% { opacity: 0 } }
+@keyframes mw-talk-far { 0% { opacity: 0 } 33.3% { opacity: 0 } 33.4% { opacity: 1 } 58.3% { opacity: 0 } 100% { opacity: 0 } }
+.mw-talk-close { animation: mw-talk-close .85s linear infinite; }
+.mw-talk-far { animation: mw-talk-far .85s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mw-talk-close { animation: none; }
+  .mw-talk-far { animation: none; opacity: 0; }
+}
+
+/* A card's badge opening its pill (PillTile): grown out of the badge; shrunk
+   back into it once a way is chosen. */
+@keyframes mw-pill-grow { from { transform: scale(.25); opacity: .2 } to { transform: scale(1); opacity: 1 } }
+@keyframes mw-pill-shrink { from { transform: scale(1); opacity: 1 } to { transform: scale(.25); opacity: 0 } }
+.mw-pill-grow { transform-origin: 8px 50%; animation: mw-pill-grow .22s cubic-bezier(.2,.8,.2,1.15) both; }
+.mw-pill-shrink { transform-origin: 8px 50%; animation: mw-pill-shrink .18s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .mw-pill-grow, .mw-pill-shrink { animation-duration: .01s; } }
