@@ -21,18 +21,14 @@ export const MENU_FONT_SIZE: Record<SystemFontSize, string> = {
 };
 
 /**
- * Bounds for the hamburger menu's fitted labels (see .nav-card-label).
- *
- * Those labels are sized to the card rather than picked from a scale, so the
- * preference cannot be a class here — it becomes the floor and ceiling that the
- * fitting is allowed to move between. The floor matters: below about 8px a
- * label stops being readable at arm's length, and it is better for a long word
- * to clip than for every word to be too small.
+ * The hamburger menu's labels (see .nav-card-label): one size for every entry,
+ * under its icon — the icon is what an entry is found by, the name says it.
+ * Set as a CSS length, since the menu's main row adds to it.
  */
-export const NAV_CARD_FIT: Record<SystemFontSize, { min: string; max: string }> = {
-  small:  { min: '8px',  max: '12px' },
-  medium: { min: '9px',  max: '15px' },
-  large:  { min: '11px', max: '20px' },
+export const NAV_LABEL_SIZE: Record<SystemFontSize, string> = {
+  small:  '9.5px',
+  medium: '10.5px',
+  large:  '12.5px',
 };
 
 /** Body text inside want-type card content (plugins + built-in type renderers).

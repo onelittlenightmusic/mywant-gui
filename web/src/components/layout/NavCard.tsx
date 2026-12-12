@@ -1,34 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { classNames } from '@/utils/helpers';
-import { FIELD_CARD_SURFACE, FIELD_CARD_HOVER } from '@/design/cards';
 
 /**
- * One hamburger-menu destination, as a card.
+ * One hamburger-menu destination: its icon on a tile of its own colour, its
+ * name under it, no card frame — the colour says where one entry ends, so the
+ * entries sit close and the icons can be large (the main row's larger still).
+ * Every name is the same size (--nav-label, from the system font size); the
+ * tile is sized to the entry's width (.nav-card-tile), so a narrow menu
+ * shrinks the tiles rather than the words.
  *
- * The same principle the want cards were just put on (see WantCard/CardFrame):
- * an eyecatch on the left at a size you can actually aim at, and the words
- * beside it. Here it buys something extra — as a row, each entry needed the
- * full menu width for a single short word, so the menu was a tall column that
- * ran off small screens. As cards they tile three across and the whole map of
- * the app is visible without scrolling.
- *
- * The label is fitted to the space rather than set: `--fit` is the size at
- * which this particular label stops fitting, in cqw against the card's own
- * width, so a narrow menu shrinks "Achievements" without touching "Thing".
+ * The menu's glass lens (GlassLens) rests behind the whole entry, tile and
+ * name, on the one pointed at; where you are is a blue ring round the tile.
  * See .nav-card in styles/index.css.
  */
-
-/**
- * How many characters have to fit on one line.
- *
- * The longest WORD, not the whole label — a label with a space in it ("Want
- * Types") wraps to the second line for free, so sizing it by its total length
- * would shrink it for a constraint it doesn't have.
- */
-function longestWord(label: string): number {
-  return label.split(/\s+/).reduce((n, w) => Math.max(n, w.length), 1);
-}
 
 export interface NavCardProps {
   /** Matches NAV_ENTRIES: a plain component, not necessarily a Lucide icon. */
@@ -49,54 +34,60 @@ export interface NavCardProps {
   menuIdx?: number;
   /** The menu's glass lens is on it (Header's GlassLens): the one pointed at. */
   lensed?: boolean;
+  /** One of the main row's (Wants, Canvas, Thing): drawn larger. */
+  main?: boolean;
 }
 
 export const NavCard: React.FC<NavCardProps> = ({
-  icon: Icon, label, color, to, onClick, active, focused, badge, onMouseEnter, menuIdx, lensed,
+  icon: Icon, label, color, to, onClick, active, focused, badge, onMouseEnter, menuIdx, lensed, main,
 }) => {
   const className = classNames(
-    'nav-card relative flex items-center gap-1.5 px-2 py-2 rounded-xl font-medium transition-[color,box-shadow] text-left',
-    // A field card, as the panels' are; where you are is said by the words
-    // and a blue edge, not by a tinted ground.
-    FIELD_CARD_SURFACE, FIELD_CARD_HOVER,
+    'nav-card relative flex flex-col items-center gap-[3px] pt-[3px] pb-1 rounded-[20px] font-medium',
     active
-      ? 'text-primary-700 dark:text-primary-300 border-primary-400! dark:border-primary-500!'
+      ? 'text-primary-700 dark:text-primary-300 font-semibold'
       : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100',
     // The one pointed at is under the menu's glass lens (lensed); without it,
     // a ring says so.
-    focused && !active && !lensed && 'ring-2 ring-inset ring-sky-400 dark:ring-sky-400',
+    focused && !lensed && 'ring-2 ring-inset ring-sky-400 dark:ring-sky-400',
   );
-
-  // The one number the CSS needs: how many characters must survive on a line.
-  const style = { '--fit-chars': longestWord(label) } as React.CSSProperties;
 
   const inner = (
     <>
-      {/* Where the menu's glass lens rests — hidden while it moves. */}
+      {/* Where the menu's glass lens rests — hidden while it moves. Its corners
+          are the lens's corners. */}
       {lensed && (
         <span
           data-glass-highlight
           aria-hidden
-          className="absolute inset-0 rounded-xl bg-sky-100 dark:bg-sky-900 [[data-glass-moving]_&]:opacity-0"
+          className="absolute inset-0 rounded-[20px] bg-sky-100 dark:bg-sky-900 [[data-glass-moving]_&]:opacity-0"
         />
       )}
-      <Icon className="nav-card-icon shrink-0 relative z-20" style={{ color }} />
-      <span className="nav-card-label relative z-20 min-w-0 flex-1 leading-tight wrap-break-word line-clamp-2">
+      <span
+        className={classNames(
+          'nav-card-tile relative z-20 flex items-center justify-center',
+          active && 'ring-2 ring-primary-500 ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-900',
+        )}
+        // The entry's own colour, faint, under its icon.
+        style={{ background: `color-mix(in srgb, ${color ?? '#64748b'} 14%, transparent)` }}
+      >
+        <Icon className="nav-card-icon" style={{ color }} />
+        {badge && (
+          <span
+            aria-hidden
+            className="absolute -top-0.5 -right-0.5 block w-2.5 h-2.5 rounded-full ring-2 ring-slate-50 dark:ring-slate-900"
+            style={{ background: color ?? '#ef4444' }}
+          />
+        )}
+      </span>
+      <span className="nav-card-label relative z-20 max-w-full leading-tight whitespace-nowrap">
         {label}
       </span>
-      {badge && (
-        <span
-          aria-hidden
-          className="absolute z-20 top-1 right-1 block w-2 h-2 rounded-full ring-2 ring-white dark:ring-slate-800"
-          style={{ background: color ?? '#ef4444' }}
-        />
-      )}
     </>
   );
 
   const shared = {
     className,
-    style,
+    'data-main': main ? '' : undefined,
     onMouseEnter,
     // A radio for the glass lens to find (GlassLens reads radios and tabs):
     // checked is the one pointed at.

@@ -1042,26 +1042,30 @@ body::-webkit-scrollbar,
   container-type: inline-size;
 }
 
+/* The tile under an entry's icon: most of the entry's width, so the gaps
+   between entries stay small at any menu width, up to a size past which a
+   wide menu would only make them heavy. The icon is about half the tile —
+   the icon is what the entry is recognised by. */
+.nav-card-tile {
+  width: min(86cqw, 72px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+}
+.nav-card[data-main] .nav-card-tile {
+  width: min(80cqw, 84px);
+}
 .nav-card-icon {
-  /* Deliberately large — the icon is what the entry is recognised by, and at a
-     glance it is doing more work than the word beside it. */
-  width: clamp(20px, 26cqw, 32px);
-  height: clamp(20px, 26cqw, 32px);
+  width: 54%;
+  height: 54%;
 }
 
-/* The fitted label.
-   --fit-chars is how many characters must survive on one line (set by NavCard
-   from the label's longest word). A character is about 0.55em wide, and the
-   text has roughly 55% of the card to live in once the icon and padding are
-   paid for, so the size at which it stops fitting is ~(100 / chars) cqw.
-   The clamp keeps it readable when that lands too small and stops short labels
-   from ballooning; --fit-min/--fit-max carry the user's font-size preference. */
+/* One size for every name (--nav-label, from the system font size), the main
+   row's a little larger. */
 .nav-card-label {
-  font-size: clamp(
-    var(--fit-min, 9px),
-    calc(100cqw / var(--fit-chars, 8)),
-    var(--fit-max, 15px)
-  );
+  font-size: var(--nav-label, 10.5px);
+}
+.nav-card[data-main] .nav-card-label {
+  font-size: calc(var(--nav-label, 10.5px) + 1.5px);
 }
 
 /* FinalResultDisplay — URL/QR responsive layout */

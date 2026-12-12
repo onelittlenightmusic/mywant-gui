@@ -9,7 +9,7 @@ import { HEADER_TRAY, HEADER_CELL, HEADER_CELL_UNLIT, HEADER_LABEL } from '@/des
 import { classNames } from '@/utils/helpers';
 import { RobotChatIcon } from '@/components/common/RobotChatIcon';
 import { useConfigStore } from '@/stores/configStore';
-import { NAV_CARD_FIT, SYSTEM_FONT_SIZE_DEFAULT } from '@/hooks/useSystemFontSize';
+import { NAV_LABEL_SIZE, SYSTEM_FONT_SIZE_DEFAULT } from '@/hooks/useSystemFontSize';
 import { NavCard } from './NavCard';
 import { GlobalControlPill, goToAttention } from './GlobalControlPill';
 import { useSystemPauseStore } from '@/stores/systemPauseStore';
@@ -199,15 +199,69 @@ function navEntries(): NavEntry[] {
 const MAIN_IDS  = new Set(['wants', 'canvas', 'thing']);
 
 /**
- * How many menu cards sit in a row.
+ * How many menu entries sit in a row: the main ones three across, the rest
+ * four (each an icon on its own colour, its name under it).
  *
- * Both grids are laid out from this and the keyboard steps down by it, so the
- * cursor moves the way the menu looks. The two sections are separate grids but
- * one continuous index space — with MAIN taking exactly one row, "down" from
- * the top row lands in Advanced, which is what it appears to do.
+ * Both grids are laid out from these and the keys step by them, so the cursor
+ * moves the way the menu looks (navStep).
  */
-const NAV_COLS = 3;
-const navGridStyle = { gridTemplateColumns: `repeat(${NAV_COLS}, minmax(0, 1fr))` } as const;
+const NAV_MAIN_COLS = 3;
+const NAV_MORE_COLS = 4;
+const mainGridStyle = { gridTemplateColumns: `repeat(${NAV_MAIN_COLS}, minmax(0, 1fr))` } as const;
+const moreGridStyle = { gridTemplateColumns: `repeat(${NAV_MORE_COLS}, minmax(0, 1fr))` } as const;
+
+/**
+ * Where an arrow takes the menu's cursor, as the menu looks: two grids of
+ * different widths, the main row over the rest. Indices are navEntries()';
+ * `main` and `more` are the indices of each grid in order. Up and down move a
+ * row, crossing between the grids at the column nearest by position, and wrap
+ * top to bottom; left and right walk the whole list and wrap.
+ */
+function navStep(i: number, dir: 'up' | 'down' | 'left' | 'right', main: number[], more: number[]): number {
+  const n = main.length + more.length;
+  if (i < 0) return dir === 'up' ? (more[more.length - 1] ?? 0) : (main[0] ?? 0);
+  if (dir === 'left') return (i - 1 + n) % n;
+  if (dir === 'right') return (i + 1) % n;
+  // A column's place across the menu, 0..1, so a column of one grid finds the
+  // nearest of the other.
+  const across = (col: number, cols: number) => (cols <= 1 ? 0 : col / (cols - 1));
+  const colAt = (x: number, cols: number) => Math.round(x * (cols - 1));
+  const inMain = main.indexOf(i);
+  if (inMain >= 0) {
+    const x = across(inMain % NAV_MAIN_COLS, NAV_MAIN_COLS);
+    const row = Math.floor(inMain / NAV_MAIN_COLS);
+    const rows = Math.ceil(main.length / NAV_MAIN_COLS);
+    if (dir === 'up' && row > 0) return main[inMain - NAV_MAIN_COLS];
+    if (dir === 'down' && row < rows - 1) return main[Math.min(inMain + NAV_MAIN_COLS, main.length - 1)];
+    if (more.length === 0) return i;
+    const col = colAt(x, NAV_MORE_COLS);
+    if (dir === 'down') return more[Math.min(col, more.length - 1)];
+    // Up from the top: the bottom row of the rest, at that column.
+    const lastRow = Math.floor((more.length - 1) / NAV_MORE_COLS);
+    return more[Math.min(lastRow * NAV_MORE_COLS + col, more.length - 1)];
+  }
+  const inMore = more.indexOf(i);
+  const x = across(inMore % NAV_MORE_COLS, NAV_MORE_COLS);
+  const row = Math.floor(inMore / NAV_MORE_COLS);
+  const rows = Math.ceil(more.length / NAV_MORE_COLS);
+  if (dir === 'up' && row > 0) return more[inMore - NAV_MORE_COLS];
+  if (dir === 'down' && row < rows - 1) return more[Math.min(inMore + NAV_MORE_COLS, more.length - 1)];
+  if (main.length === 0) return i;
+  // Off the top or the bottom of the rest: the main row's nearest column (its
+  // last row going up, its first going down, wrapping).
+  const col = colAt(x, NAV_MAIN_COLS);
+  const mainRows = Math.ceil(main.length / NAV_MAIN_COLS);
+  const mainRow = dir === 'up' ? mainRows - 1 : 0;
+  return main[Math.min(mainRow * NAV_MAIN_COLS + col, main.length - 1)];
+}
+
+/** The indices of the main entries and of the rest, in menu order. */
+function navGrids(): { main: number[]; more: number[] } {
+  const main: number[] = [];
+  const more: number[] = [];
+  navEntries().forEach((e, i) => (MAIN_IDS.has(e.id) ? main : more).push(i));
+  return { main, more };
+}
 
 /**
  * Unread marker for a menu entry. Sized to sit next to the entry's icon without
@@ -256,7 +310,7 @@ export const Header: React.FC<HeaderProps> = ({
   const config = useConfigStore(state => state.config);
   // The floor and ceiling the menu cards fit their labels between — handed to
   // CSS as variables because the size itself is computed per card, not picked.
-  const navFit = NAV_CARD_FIT[config?.system_font_size ?? SYSTEM_FONT_SIZE_DEFAULT];
+  const navLabel = NAV_LABEL_SIZE[config?.system_font_size ?? SYSTEM_FONT_SIZE_DEFAULT];
   const location = useLocation();
   const navigate = useNavigate();
   const myCharacter = useCharacterStore(s => s.getMyCharacter());
@@ -769,18 +823,12 @@ export const Header: React.FC<HeaderProps> = ({
       // any other. Every branch below wraps rather than stopping at an edge, so
       // a direction always moves and the tick is always earned.
       playSound('gridMove');
-      const n = navEntries().length;
-      // The menu is a grid now, so up/down cross a row and left/right a card.
-      // Both wrap through the whole list rather than stopping at an edge — the
-      // list is short enough that wrapping is quicker than reversing.
-      if (dir === 'up') {
-        setFocusedIdx(i => (i < 0 ? n - 1 : (i - NAV_COLS + n) % n));
-      } else if (dir === 'down') {
-        setFocusedIdx(i => (i < 0 ? 0 : (i + NAV_COLS) % n));
-      } else if (dir === 'left') {
-        setFocusedIdx(i => (i <= 0 ? n - 1 : i - 1));
-      } else if (dir === 'right') {
-        setFocusedIdx(i => (i < 0 ? 0 : (i + 1) % n));
+      // The menu is two grids (navStep): up/down cross a row, left/right an
+      // entry. All wrap rather than stopping at an edge — the list is short
+      // enough that wrapping is quicker than reversing.
+      if (dir === 'up' || dir === 'down' || dir === 'left' || dir === 'right') {
+        const { main, more } = navGrids();
+        setFocusedIdx(i => navStep(i, dir, main, more));
       } else if (dir === 'home') {
         setFocusedIdx(0);
       } else if (dir === 'end') {
@@ -938,10 +986,10 @@ export const Header: React.FC<HeaderProps> = ({
                   ...(isBottom ? { bottom: menuAt.bottom } : { top: menuAt.top }),
                 }}
                 className={classNames(
-                  // Three cards across needs more room than the old single
-                  // column did, but never more than the screen has — on a phone
-                  // the menu is pinned to the viewport and the cards absorb the
-                  // difference by shrinking their labels.
+                  // Three and four entries across need more room than the old
+                  // single column did, but never more than the screen has — on a
+                  // phone the menu is pinned to the viewport and the entries'
+                  // tiles shrink with it (.nav-card-tile).
                   // Above the robot cursor (99999), the highest thing drawn.
                   "fixed w-[min(24rem,calc(100vw-1rem))] z-100000",
                   isBottom ? "pb-2" : "pt-2"
@@ -970,9 +1018,9 @@ export const Header: React.FC<HeaderProps> = ({
                   <GlassLens value={menuLensId} />
                   {/* Main items */}
                   <nav
-                    className="p-2 grid gap-1.5"
+                    className="px-2 pt-3 pb-3 grid gap-0.5"
                     aria-label="Main navigation"
-                    style={{ ...navGridStyle, '--fit-min': navFit.min, '--fit-max': navFit.max } as React.CSSProperties}
+                    style={{ ...mainGridStyle, '--nav-label': navLabel } as React.CSSProperties}
                   >
                     {navEntries().filter(e => MAIN_IDS.has(e.id)).map((entry) => {
                       const globalIdx = navEntries().findIndex(e => e.id === entry.id);
@@ -990,6 +1038,7 @@ export const Header: React.FC<HeaderProps> = ({
                           badge={(navBadges[entry.id] ?? 0) > 0}
                           onMouseEnter={() => setFocusedIdx(globalIdx)}
                           menuIdx={globalIdx}
+                          main
                         />
                       );
                     })}
@@ -997,11 +1046,11 @@ export const Header: React.FC<HeaderProps> = ({
 
                   {/* Advanced items */}
                   <div
-                    className="border-t border-slate-200 dark:border-slate-700 p-2"
-                    style={{ '--fit-min': navFit.min, '--fit-max': navFit.max } as React.CSSProperties}
+                    className="border-t border-slate-200 dark:border-slate-700 px-2 pt-3 pb-3"
+                    style={{ '--nav-label': navLabel } as React.CSSProperties}
                   >
-                    <p className="px-1 pb-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Advanced</p>
-                    <div className="grid gap-1.5" style={navGridStyle}>
+                    <p className="px-1 pb-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Advanced</p>
+                    <div className="grid gap-x-0.5 gap-y-1.5" style={moreGridStyle}>
                       {navEntries().filter(e => !MAIN_IDS.has(e.id)).map((entry) => {
                         const globalIdx = navEntries().findIndex(e => e.id === entry.id);
                         // href === null means the entry opens a modal rather
