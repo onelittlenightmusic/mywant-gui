@@ -751,6 +751,8 @@ export const Header: React.FC<HeaderProps> = ({
       return {
         id, label: entry.label, icon: iconName(entry.icon, 'Circle'),
         active: onPage(location.pathname, entry.href), href: entry.href ?? undefined,
+        color: entry.color, main: MAIN_IDS.has(entry.id) || undefined,
+        badge: (navBadges[entry.id] ?? 0) > 0 || undefined,
       };
     });
     const card: HostButton[] = hostCardActions.map(a => {

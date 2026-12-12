@@ -43,6 +43,14 @@ export interface HostButton {
   /** A picture to draw in place of the label's emoji — the character's own
    *  (Character.avatarImage) on the way back to them (camera-return). */
   image?: string;
+  /** A menu entry's own colour (#rrggbb), which the app draws its icon in on
+   *  a faint ground of it, as the page's menu does. */
+  color?: string;
+  /** One of the menu's main entries (Wants, Canvas, Thing), drawn larger in a
+   *  row of their own. */
+  main?: boolean;
+  /** Something behind the entry wants attention (the menu's dot). */
+  badge?: boolean;
 }
 
 export interface HostMessage {
