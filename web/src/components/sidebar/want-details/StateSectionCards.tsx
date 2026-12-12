@@ -16,8 +16,15 @@ import {
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 
 import { StateFieldCard } from './StateFieldCard';
+import { SectionHeading, type SectionTone } from './SectionHeading';
+
+/** Each kind of state its heading's colour. */
+const STATE_TONES: Record<string, SectionTone> = { Current: 'emerald', Goal: 'pink', Plan: 'indigo' };
+
 
 export const StateSectionCards: React.FC<{
+  /** The heading's colour; by its label when not given. */
+  tone?: SectionTone;
   entries: [string, unknown][];
   icon: LucideIcon;
   label: string;
@@ -56,7 +63,7 @@ export const StateSectionCards: React.FC<{
    * that section's title row and costs nothing.
    */
   action?: React.ReactNode;
-}> = ({ entries, icon: Icon, label, stateDefs, exposes, imports, onGoToExpose, onGoToImport, isActive = true, onExitTop, onFieldFocused, wantId, wantType, section, action }) => {
+}> = ({ entries, icon: Icon, label, tone, stateDefs, exposes, imports, onGoToExpose, onGoToImport, isActive = true, onExitTop, onFieldFocused, wantId, wantType, section, action }) => {
   const [navFocused, setNavFocused] = useState(-1);
   const [activatedIndex, setActivatedIndex] = useState<number | null>(null);
   // X and Y, held for whichever card is focused. Same shape as activatedIndex:
@@ -89,12 +96,7 @@ export const StateSectionCards: React.FC<{
 
   return (
     <div>
-      <div className="flex items-center gap-1.5 mb-2">
-        <Icon className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-        <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</span>
-        <span className="text-[10px] text-gray-400 dark:text-gray-500">({entries.length})</span>
-        {action && <div className="ml-auto flex items-center">{action}</div>}
-      </div>
+      <SectionHeading icon={Icon} label={label} tone={tone ?? STATE_TONES[label] ?? 'slate'} count={entries.length} action={action} />
       <div data-card-grid className="grid grid-cols-3 gap-2 sm:gap-3 outline-hidden" {...navGridProps}>
         {entries.map(([k, v], i) => (
           <StateFieldCard key={k} name={k} value={v} stateDefs={stateDefs}

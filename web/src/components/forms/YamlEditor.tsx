@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { EditorView, basicSetup } from 'codemirror';
-import { EditorState } from '@codemirror/state';
+import { EditorState, Prec } from '@codemirror/state';
 import { yaml } from '@codemirror/lang-yaml';
 import { oneDark } from '@codemirror/theme-one-dark';
 
@@ -12,6 +12,9 @@ interface YamlEditorProps {
   height?: string;
   theme?: 'light' | 'dark';
   readOnly?: boolean;
+  /** Small type on black, for YAML shown beside other things (a want's
+   *  settings), not a form's main field. */
+  compact?: boolean;
 }
 
 export const YamlEditor: React.FC<YamlEditorProps> = ({
@@ -21,7 +24,8 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
   className = '',
   height = '400px',
   theme = 'light',
-  readOnly = false
+  readOnly = false,
+  compact = false,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | undefined>(undefined);
@@ -60,8 +64,18 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
       }),
     ];
 
-    if (theme === 'dark') {
+    if (theme === 'dark' || compact) {
       extensions.push(oneDark);
+    }
+    if (compact) {
+      extensions.push(Prec.highest(EditorView.theme({
+        '&': { backgroundColor: '#000', borderRadius: '8px' },
+        '.cm-scroller': { borderRadius: '8px' },
+        '.cm-content': { padding: '8px', fontSize: '11.5px', lineHeight: '1.5' },
+        '.cm-gutters': { backgroundColor: '#000', borderRight: '1px solid #1f2937', fontSize: '11.5px', borderRadius: '8px 0 0 8px' },
+        '.cm-activeLine': { backgroundColor: '#ffffff0f' },
+        '.cm-activeLineGutter': { backgroundColor: '#ffffff14' },
+      }, { dark: true })));
     }
 
     if (readOnly) {
@@ -83,7 +97,7 @@ export const YamlEditor: React.FC<YamlEditorProps> = ({
     return () => {
       view.destroy();
     };
-  }, [height, theme, readOnly]);
+  }, [height, theme, readOnly, compact]);
 
   // Update editor content when value prop changes
   useEffect(() => {

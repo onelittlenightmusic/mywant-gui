@@ -5,7 +5,7 @@ import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useR
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { classNames } from '@/utils/helpers';
 import { FIELD_CARD_SURFACE, FIELD_CARD_LABEL } from '@/design/cards';
-import { Settings, AlertTriangle, Save, Edit, Check } from 'lucide-react';
+import { Settings, AlertTriangle, Save, Edit, Check, ChevronRight } from 'lucide-react';
 import { Want, WhenSpec } from '@/types/want';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ErrorDisplay } from '@/components/common/ErrorDisplay';
@@ -36,7 +36,7 @@ import {
 } from '../DetailsSidebar';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { FORM_TAB_META, FormTab, SETTINGS_FORM_TABS } from '@/components/forms/FormTabBar';
-import { CountBadge } from '@/components/common/CountBadge';
+import { SectionTitle } from './SectionHeading';
 import type { VoiceSpec, AnswerSpec } from '@/types/want';
 import { ArtMaker } from '@/components/sidebar/ArtMaker';
 import { artOf, artContextOf } from '@/lib/art';
@@ -93,6 +93,8 @@ export const SettingsTab: React.FC<{
 
   // F: Inline name editing
   const [isEditingName, setIsEditingName] = useState(false);
+  /** The YAML at the bottom, folded away until its chevron opens it. */
+  const [yamlOpen, setYamlOpen] = useState(false);
   const [editedName, setEditedName] = useState(want.metadata?.name || '');
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -393,8 +395,8 @@ export const SettingsTab: React.FC<{
     .filter(p => p.required && (params[p.name] === undefined || params[p.name] === null || params[p.name] === ''))
     .map(p => p.name);
 
-  const section = (tab: FormTab, body: React.ReactNode) => {
-    const { label, icon: Icon } = FORM_TAB_META[tab];
+  const section = (tab: FormTab, body: React.ReactNode, fold?: { open: boolean; toggle: () => void }) => {
+    const { label, icon, tone } = FORM_TAB_META[tab];
     const active = activeSettingsTab === tab && sidebarDetailFocused;
     const count = counts[tab];
     return (
@@ -416,13 +418,24 @@ export const SettingsTab: React.FC<{
           data-robot-target="settings_subtab"
           data-robot-id={tab}
           onClick={() => setActiveSettingsTab(tab)}
-          className="sticky top-0 z-10 -mx-1 px-1 py-1.5 mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 backdrop-blur-md cursor-default"
+          className="sticky top-0 z-10 -mx-1 px-1 py-1.5 mb-2 flex items-center gap-2.5 backdrop-blur-md cursor-default"
         >
-          <Icon className="w-3.5 h-3.5 shrink-0" />
-          <span>{label}</span>
-          {!!count && <CountBadge tone="info" size={14}>{count}</CountBadge>}
+          {/* A section folded away (the YAML): its chevron opens it. */}
+          {fold ? (
+            <button
+              type="button"
+              aria-expanded={fold.open}
+              onClick={fold.toggle}
+              className="flex items-center gap-2.5 cursor-pointer text-gray-500 hover:opacity-80 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+            >
+              <ChevronRight className={classNames('w-5 h-5 -mr-1 shrink-0 transition-transform', fold.open && 'rotate-90')} />
+              <SectionTitle icon={icon} label={label} tone={tone} count={count} />
+            </button>
+          ) : (
+            <SectionTitle icon={icon} label={label} tone={tone} count={count} />
+          )}
         </h3>
-        {body}
+        {(!fold || fold.open) && body}
       </section>
     );
   };
@@ -716,11 +729,14 @@ export const SettingsTab: React.FC<{
                     onChange={onConfigChange}
                     readOnly={updateLoading}
                     height="100%"
+                    compact
                   />
                 </div>
               </div>
             )}
-          </div>
+          </div>,
+              // Editing it keeps it open.
+              { open: yamlOpen || isEditing, toggle: () => setYamlOpen(o => !o) },
             )}
           </>
       </div>
@@ -736,5 +752,6 @@ const WantYamlView: React.FC<{ want: Want }> = ({ want }) => (
     onChange={() => {}}
     readOnly={true}
     height="100%"
+    compact
   />
 );

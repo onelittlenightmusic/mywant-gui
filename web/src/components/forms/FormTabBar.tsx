@@ -6,30 +6,33 @@ import { CountBadge } from '@/components/common/CountBadge';
 import { CONTROL_TAB, CONTROL_ICON_CLASS } from '@/design/controls';
 import { tabTrayClass, tabClass, tabIconClass, TAB_LABEL, TAB_HOST_ROOM } from '@/design/tabs';
 import { useHostTabs, iconName } from '@/lib/nativeHost';
+import type { SectionTone } from '@/components/sidebar/want-details/SectionHeading';
 
 export type FormTab = 'name' | 'params' | 'labels' | 'timing' | 'answer' | 'schedule' | 'deps' | 'expose' | 'import' | 'yaml';
 export const FORM_TABS: FormTab[] = ['params', 'labels', 'schedule', 'deps', 'expose', 'import', 'name'];
 // TIMING and ANSWER are on the Wiring tab now, beside HEAR: what it says, answers and hears, together.
 export const SETTINGS_FORM_TABS: FormTab[] = ['params', 'labels', 'schedule', 'deps', 'name', 'yaml'];
 
-const TagLinkIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <span className="relative inline-flex items-center justify-center" style={{ width: '1em', height: '1em' }}>
-    <Tag className={className} />
-    <Link2 className="absolute -bottom-1 -right-1 w-2 h-2" />
+/** A tag with a link at its foot, as big as its className makes it. */
+const TagLinkIcon: React.FC<{ className?: string; strokeWidth?: number }> = ({ className, strokeWidth }) => (
+  <span className={classNames('relative inline-flex items-center justify-center', className)}>
+    <Tag className="w-full h-full" strokeWidth={strokeWidth} />
+    <Link2 className="absolute -bottom-[15%] -right-[15%] w-[50%] h-[50%]" strokeWidth={strokeWidth} />
   </span>
 );
 
-export const FORM_TAB_META: Record<FormTab, { label: string; icon: React.ElementType }> = {
-  name:     { label: 'Metadata', icon: BadgeInfo },
-  params:   { label: 'Params',   icon: SlidersHorizontal },
-  labels:   { label: 'Labels',   icon: TagSideways },
-  timing:   { label: 'Timing',   icon: BellRing },
-  answer:   { label: 'Answer',   icon: MessageCircleReply },
-  schedule: { label: 'Schedule', icon: Clock    },
-  deps:     { label: 'Deps',     icon: TagLinkIcon },
-  expose:   { label: 'Expose',   icon: ArrowUpFromLine },
-  import:   { label: 'Import',   icon: ArrowDownToLine },
-  yaml:     { label: 'YAML',     icon: Code     },
+/** Each section's name, icon, and colour (its heading's, SectionHeading). */
+export const FORM_TAB_META: Record<FormTab, { label: string; icon: React.ElementType; tone: SectionTone }> = {
+  name:     { label: 'Metadata', icon: BadgeInfo, tone: 'indigo' },
+  params:   { label: 'Params',   icon: SlidersHorizontal, tone: 'blue' },
+  labels:   { label: 'Labels',   icon: TagSideways, tone: 'green' },
+  timing:   { label: 'Timing',   icon: BellRing, tone: 'amber' },
+  answer:   { label: 'Answer',   icon: MessageCircleReply, tone: 'sky' },
+  schedule: { label: 'Schedule', icon: Clock, tone: 'amber' },
+  deps:     { label: 'Deps',     icon: TagLinkIcon, tone: 'teal' },
+  expose:   { label: 'Expose',   icon: ArrowUpFromLine, tone: 'purple' },
+  import:   { label: 'Import',   icon: ArrowDownToLine, tone: 'cyan' },
+  yaml:     { label: 'YAML',     icon: Code, tone: 'slate' },
 };
 
 export function FormTabBar({

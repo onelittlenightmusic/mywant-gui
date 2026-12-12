@@ -74,8 +74,8 @@ const kindLabel = (kind: string): string | undefined =>
  * with it. Who "the one it hears" is, is worked out as the engine does: the
  * nearest of the type within the radius, now.
  */
-const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void; heardMurmurs: WantMurmur[]; focused?: boolean }> = ({
-  hearer, entry, timing, onRemove, heardMurmurs, focused,
+const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | null; onRemove: () => void; onEdit: () => void; heardMurmurs: WantMurmur[]; focused?: boolean }> = ({
+  hearer, entry, timing, onRemove, onEdit, heardMurmurs, focused,
 }) => {
   const tr = useWords(detailWords);
   const types = useWantTypeStore(s => s.wantTypes);
@@ -138,8 +138,11 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
         </div>
         <div className="sr-only">{kind}</div>
       </div>
+      {/* The whole cloud opens it to be changed: whom, and when. */}
+      <button type="button" onClick={onEdit} aria-label={tr.editHear} title={tr.editHear}
+        className="absolute inset-0 z-10 rounded-[1.25rem] cursor-pointer hover:bg-violet-500/5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-400" />
       <button type="button" onClick={onRemove} aria-label={tr.stopHearing} title={tr.stopHearing}
-        className="absolute -left-1.5 -top-1.5 w-5 h-5 rounded-full bg-white dark:bg-gray-700 shadow ring-1 ring-gray-200 dark:ring-gray-600 text-gray-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
+        className="absolute z-20 -left-1.5 -top-1.5 w-5 h-5 rounded-full bg-white dark:bg-gray-700 shadow ring-1 ring-gray-200 dark:ring-gray-600 text-gray-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
         <X className="w-3 h-3" />
       </button>
     </CloudCard>
@@ -147,8 +150,8 @@ const HearRow: React.FC<{ hearer: Want; entry: HearSpec; timing: TimingDef | nul
 };
 
 /** One entry of spec.hear, a row per moment it hears (or one for "every murmur"). */
-const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void; heardMurmurs: WantMurmur[]; base: number; focused: number }> = ({
-  hearer, entry, onChange, heardMurmurs, base, focused,
+const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry: HearSpec | null) => void; onEdit: () => void; heardMurmurs: WantMurmur[]; base: number; focused: number }> = ({
+  hearer, entry, onChange, onEdit, heardMurmurs, base, focused,
 }) => {
   const def = useTypeDef(entry.type === HEAR_OUTSIDE ? undefined : entry.type);
   const named = entry.timings ?? [];
@@ -160,6 +163,7 @@ const HearEntryRows: React.FC<{ hearer: Want; entry: HearSpec; onChange: (entry:
     <>
       {rows.map((t, k) => (
         <HearRow key={t?.name ?? '*'} hearer={hearer} entry={entry} timing={t} heardMurmurs={heardMurmurs} focused={focused === base + k}
+          onEdit={onEdit}
           onRemove={() => {
             const left = named.filter(n => n !== t?.name);
             onChange(t && left.length ? { ...entry, timings: left } : null);
@@ -188,8 +192,11 @@ const EmptyCube: React.FC<{ active?: boolean; label: string; onClick?: () => voi
  * nearest first (one has to be in earshot to be heard). When: that type's
  * moments, as many as wanted.
  */
-const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCancel: () => void; padActive?: boolean }> = ({
-  hearer, onAdd, onCancel, padActive = false,
+const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCancel: () => void; padActive?: boolean;
+  /** One it hears already, opened to be changed: its whom and when chosen. */
+  initial?: HearSpec;
+}> = ({
+  hearer, onAdd, onCancel, padActive = false, initial,
 }) => {
   const tr = useWords(detailWords);
   // On the pad: its buttons in the order they are drawn, a row of five; A
@@ -235,15 +242,20 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
     return [...best.entries()].sort((a, b) => a[1].d - b[1].d).map(([type, v]) => ({ type, ...v }));
   }, [wants, hearer, types]);
 
-  const [type, setType] = useState('');
+  const [type, setType] = useState(initial?.type ?? '');
   const outside = type === HEAR_OUTSIDE;
   const def = useTypeDef(type && !outside ? type : undefined);
   const offered = outside ? OUTSIDE_TIMINGS : heardTimings(def);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(initial?.timings ?? []);
   // Every moment it murmurs at, now and any it is given later: spec.hear
   // with no timings (engine server/hear.go hearsAt).
-  const [all, setAll] = useState(false);
-  useEffect(() => { setChosen([]); setAll(false); }, [type]);
+  const [all, setAll] = useState(!!initial && initial.type !== HEAR_OUTSIDE && !initial.timings?.length);
+  // Another whom: its when chosen afresh (not on first showing one being changed).
+  const firstType = React.useRef(true);
+  useEffect(() => {
+    if (firstType.current) { firstType.current = false; return; }
+    setChosen([]); setAll(false);
+  }, [type]);
   const step: 'whom' | 'when' = type ? 'when' : 'whom';
   const speaker = speakers.find(sp => sp.type === type);
   const color = speakerColor(type, categoryOf(type));
@@ -359,7 +371,7 @@ const AddHear: React.FC<{ hearer: Want; onAdd: (entry: HearSpec) => void; onCanc
               : all ? { type, nearest: 1 }
               : { type, timings: offered.map(t => t.name).filter(n => chosen.includes(n)), nearest: 1 })}
             className="inline-flex items-center gap-1 px-3 py-1 text-xs rounded-full bg-violet-600 text-white disabled:opacity-40">
-            <Ear className="w-3.5 h-3.5" /> {tr.hear}
+            {initial ? <Check className="w-3.5 h-3.5" /> : <Ear className="w-3.5 h-3.5" />} {initial ? tr.save : tr.hear}
           </button>
         )}
       </div>
@@ -379,6 +391,9 @@ export const HearSection: React.FC<{
 }> = ({ want, hear, onHearChange, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
   const tr = useWords(detailWords);
   const [adding, setAdding] = useState(false);
+  /** The one it hears that is open to be changed (its type), if any. */
+  const [editing, setEditing] = useState<string | null>(null);
+  const editingEntry = editing ? hear.find(h => h.type === editing) : undefined;
   // Each row the pad walks: an entry per moment it hears (one for every murmur), then the add card.
   const flat = hear.flatMap(h => (h.timings?.length ? h.timings.map(n => ({ entry: h, timing: n as string | null })) : [{ entry: h, timing: null as string | null }]));
   const remove = (i: number) => {
@@ -391,18 +406,19 @@ export const HearSection: React.FC<{
   };
   // Back from adding: the pad on the list again.
   const [back, setBack] = useState(0);
-  const endAdding = () => { setAdding(false); setBack(b => b + 1); };
+  const endAdding = () => { setAdding(false); setEditing(null); setBack(b => b + 1); };
+  const open = adding || !!editingEntry;
   const pad = useSettingsPad<string>({
-    count: flat.length + (adding ? 0 : 1), isActive: isActive && !adding, focusRequest: (focusRequest ?? 0) + back, onExitTop, onExitBottom,
+    count: flat.length + (open ? 0 : 1), isActive: isActive && !open, focusRequest: (focusRequest ?? 0) + back, onExitTop, onExitBottom,
     choicesOf: () => null, atOf: () => undefined, onChoose: () => {},
-    onConfirm: (i) => { if (i === flat.length) setAdding(true); },
+    onConfirm: (i) => { if (i === flat.length) setAdding(true); else if (flat[i]) setEditing(flat[i].entry.type); },
     onX: (i) => { if (i < flat.length) remove(i); },
     xHint: tr.remove,
   });
   const types = useWantTypeStore(s => s.wantTypes);
   const hearerCategory = types.find(t => t.name === want.metadata?.type)?.category ?? '';
   const heardMurmurs = useWantMurmurs(want.metadata?.id ?? want.id, 'hearer');
-  const rows = hear.reduce((n, h) => n + Math.max(1, h.timings?.length ?? 0), 0) + (adding ? 0 : 1);
+  const rows = hear.reduce((n, h) => n + Math.max(1, h.timings?.length ?? 0), 0) + (open ? 0 : 1);
   return (
     <div className="space-y-2">
       <SectionGrid rows={Math.ceil(rows / 2)} gridProps={pad.gridProps}
@@ -410,9 +426,10 @@ export const HearSection: React.FC<{
         {hear.map((h, j) => (
           <HearEntryRows key={h.type} hearer={want} entry={h} heardMurmurs={heardMurmurs} focused={pad.focused}
             base={hear.slice(0, j).reduce((n, x) => n + Math.max(1, x.timings?.length ?? 0), 0)}
+            onEdit={() => { setAdding(false); setEditing(h.type); }}
             onChange={(next) => onHearChange(next ? hear.map(x => (x.type === h.type ? next : x)) : hear.filter(x => x.type !== h.type))} />
         ))}
-        {!adding && (
+        {!open && (
           <button type="button" onClick={() => setAdding(true)}
             className={classNames('mr-2.5 min-h-[56px] flex items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-xs text-gray-500 dark:text-gray-400 hover:border-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
               pad.focused === flat.length && 'ring-2 ring-sky-400')}>
@@ -420,12 +437,20 @@ export const HearSection: React.FC<{
           </button>
         )}
       </SectionGrid>
-      {adding ? (
-        <AddHear hearer={want} padActive={isActive}
+      {open ? (
+        <AddHear key={editing ?? '+'} hearer={want} padActive={isActive} initial={editingEntry}
           onAdd={(entry) => {
+            // Changing one: it is taken out first, then put back as chosen —
+            // merged into another it already hears, if whom was changed to that.
+            const base = editingEntry ? hear.filter(h => h.type !== editingEntry.type) : hear;
+            if (editingEntry && !base.some(h => h.type === entry.type)) {
+              onHearChange(hear.map(h => (h.type === editingEntry.type ? entry : h)));
+              endAdding();
+              return;
+            }
             // A type it hears already gains the moments; a new one is added.
             // Every moment (no timings), on either side, is every moment.
-            const had = hear.find(h => h.type === entry.type);
+            const had = base.find(h => h.type === entry.type);
             const merged = (h: HearSpec): HearSpec => {
               if (!h.timings?.length || !entry.timings?.length) {
                 const { timings: _drop, ...rest } = h;
@@ -434,8 +459,8 @@ export const HearSection: React.FC<{
               return { ...h, timings: [...new Set([...h.timings, ...entry.timings])] };
             };
             onHearChange(had
-              ? hear.map(h => (h.type === entry.type ? merged(h) : h))
-              : [...hear, entry]);
+              ? base.map(h => (h.type === entry.type ? merged(h) : h))
+              : [...base, entry]);
             endAdding();
           }}
           onCancel={endAdding} />

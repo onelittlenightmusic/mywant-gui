@@ -11,28 +11,33 @@ import { extensionSlot, type PanelSubject } from '@/extensions/registry';
  *  less a little so the mark's shadow stays inside it. */
 const MARK_SIZE = 40;
 
-/** The mark as the head of a want's panel (hero): big, half over its card. */
+/** The mark as the head of a want's panel (hero): big, its lower half over its card. */
 const HERO_SIZE = 104;
 
 /** Whether an extension draws the subject's mark — the hero head needs one. */
 export const hasIdentityMark = () => extensionSlot('panelIdentityMark').length > 0;
 
 /**
- * A want's panel head under its card (hero): its mark big and half over the
- * card's lower edge, its name beside it, what it is saying under the name.
- * The way out is the card's (drawn over its corner by the panel).
+ * A want's panel head over its card (hero): its mark big, its lower half
+ * over the card's top edge; its name beside it and what it is saying under
+ * the name, both clear of the card; the way out at the row's end. The mark
+ * takes only its upper half of the row's height, so the card starts there
+ * (or under the words, when they are taller).
  */
-export const PanelIdentityHero: React.FC<{ title: string; subject: PanelSubject }> = ({ title, subject }) => {
+export const PanelIdentityHero: React.FC<{ title: string; subject: PanelSubject; onClose?: () => void }> = ({ title, subject, onClose }) => {
   const says = extensionSlot('panelIdentitySpeech').length > 0;
   return (
-    <div className="relative z-10 flex items-end gap-3 px-2 pb-1 min-w-0" style={{ marginTop: -HERO_SIZE / 2 }}>
-      <div className="shrink-0 rounded-[24px] shadow-lg" style={{ width: HERO_SIZE, height: HERO_SIZE }}>
-        <Slot name="panelIdentityMark" subject={subject} size={HERO_SIZE} />
+    <div className="relative z-20 flex items-start gap-3 px-1 pb-2 min-w-0">
+      <div className="shrink-0" style={{ width: HERO_SIZE, height: HERO_SIZE / 2 }}>
+        <div className="rounded-[24px] shadow-lg" style={{ width: HERO_SIZE, height: HERO_SIZE }}>
+          <Slot name="panelIdentityMark" subject={subject} size={HERO_SIZE} />
+        </div>
       </div>
-      <div className="flex-1 min-w-0 pb-1 space-y-1">
+      <div className="flex-1 min-w-0 space-y-1">
         <h2 className="text-lg font-bold leading-tight text-gray-900 dark:text-white truncate" title={title}>{title}</h2>
         {says && <Slot name="panelIdentitySpeech" subject={subject} />}
       </div>
+      {onClose && <div className="self-start shrink-0"><PanelCloseButton onClick={onClose} /></div>}
     </div>
   );
 };

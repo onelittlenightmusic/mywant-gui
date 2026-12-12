@@ -2,6 +2,7 @@
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Eye, Bot, Edit, FileText, ChevronDown, ChevronRight, Database, Plus, Eraser, Sparkles, UserCog } from 'lucide-react';
 import { Want } from '@/types/want';
+import { SectionHeading } from './SectionHeading';
 import { classNames } from '@/utils/helpers';
 import { CONTROL_MIN_H, CONTROL_ICON_CLASS } from '@/design/controls';
 import { WantCard } from '@/components/dashboard/WantCard/WantCard';
@@ -80,11 +81,7 @@ const UserCustomSection: React.FC<{
 
   return (
   <div>
-    <div className="flex items-center gap-1.5 mb-2">
-      <UserCog className="w-3 h-3 text-gray-400 dark:text-gray-500" />
-      <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">User Custom</span>
-      <span className="text-[10px] text-gray-400 dark:text-gray-500">({entries.length})</span>
-    </div>
+    <SectionHeading icon={UserCog} label="User Custom" tone="slate" count={entries.length} />
     <div data-card-grid className="grid grid-cols-3 gap-2 sm:gap-3 outline-hidden" {...navGridProps}>
       {entries.map(([k, v], i) => (
         isPlainObject(v)

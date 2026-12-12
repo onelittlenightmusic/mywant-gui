@@ -13,7 +13,6 @@ import { useConfigStore } from '@/stores/configStore';
 import { useSidebarFocusStore, focusSidebarCard } from '@/stores/sidebarFocusStore';
 import { classNames } from '@/utils/helpers';
 import { PanelIdentityRow, PanelIdentityHero, hasIdentityMark } from './PanelIdentityRow';
-import { PanelCloseButton } from './PanelCloseButton';
 import { stringifyYaml, validateYaml, validateYamlWithSpec, WantTypeDefinition } from '@/utils/yaml';
 import { WantCardContent } from '@/components/dashboard/WantCardContent';
 import { WantCard } from '@/components/dashboard/WantCard/WantCard';
@@ -620,7 +619,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
   // Keep refs up-to-date with current render values.
   gamepadTabRef.current = { tabs, currentTabIndex, handleTabChange };
 
-  // The head under the card, big (PanelIdentityHero): where the card is this
+  // The head over the card, big (PanelIdentityHero): where the card is this
   // page's own and an extension draws the want's mark.
   const heroHead = !appCardHead && hasIdentityMark();
 
@@ -653,6 +652,15 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
             PanelIdentityRow, which the thing panel wears too. In an app's
             sheet the card below wears it (the corner card itself: its tile
             and what it is saying over it), so it is not said twice. */}
+        {/* The want, big, over its card: its name beside it, what it is
+            saying under the name, the way out at the end. */}
+        {wantDetails && heroHead && (
+          <PanelIdentityHero
+            title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
+            subject={{ kind: 'want', want: wantDetails }}
+            onClose={onClose}
+          />
+        )}
         {wantDetails && !appCardHead && !heroHead && (
           <PanelIdentityRow
             title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
@@ -771,21 +779,8 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
           {cardFocused && (
             <div className="absolute inset-0 pointer-events-none rounded-xl mw-card-focus-strong" />
           )}
-          {/* With the head under the card, the way out is on the card's corner. */}
-          {heroHead && onClose && (
-            <div className="absolute top-1 right-1 z-10 rounded-full bg-black/30 backdrop-blur-sm text-white">
-              <PanelCloseButton onClick={onClose} />
-            </div>
-          )}
         </div>
         </div>
-        {/* The want, big, half over its card's lower edge, its name beside it. */}
-        {wantDetails && heroHead && (
-          <PanelIdentityHero
-            title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
-            subject={{ kind: 'want', want: wantDetails }}
-          />
-        )}
       </div>
 
       {/* Tab navigation */}

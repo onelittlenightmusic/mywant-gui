@@ -2,6 +2,8 @@
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { LucideIcon, ArrowUpFromLine, ArrowDownToLine, Radio, Folder, Ear, BellRing, MessageCircleReply } from 'lucide-react';
 import { HearSection } from './HearSection';
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 import { TimingsSection } from './TimingsSection';
 import { AnswersSection, answersAsked } from './AnswersSection';
 import type { AnswerSpec, HearSpec, VoiceSpec } from '@/types/want';
@@ -28,6 +30,7 @@ import {
   InfoRow,
   TabConfig
 } from '../DetailsSidebar';
+import { SectionHeading, type SectionTone } from './SectionHeading';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 
 
@@ -36,15 +39,9 @@ import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 // ---------------------------------------------------------------------------
 
 /** One half's heading: what it is, and how many of them there are. */
-const WiringHeading: React.FC<{ icon: LucideIcon; label: string; count: number; className: string }> = ({
-  icon: Icon, label, count, className,
-}) => (
-  <div className="flex items-center gap-1.5 mb-2">
-    <Icon className={classNames('w-3 h-3', className)} />
-    <span className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</span>
-    <span className="text-[10px] text-gray-400 dark:text-gray-500">({count})</span>
-  </div>
-);
+const WiringHeading: React.FC<{ icon: LucideIcon; label: string; count: number; tone: SectionTone }> = ({
+  icon, label, count, tone,
+}) => <SectionHeading icon={icon} label={label} tone={tone} count={count} />;
 
 /**
  * What comes in, and what goes out — in that order, on one page.
@@ -103,6 +100,7 @@ export const WiringTab: React.FC<{
   }, [want.metadata?.type]);
 
   // Whose murmurs it hears (spec.hear), written as the others here are.
+  const words = useWords(detailWords);
   const [hear, setHear] = useState<HearSpec[]>(want.spec?.hear ?? []);
   useEffect(() => { setHear(want.spec?.hear ?? []); }, [want.spec?.hear]);
   const handleHearChange = useCallback(async (next: HearSpec[]) => {
@@ -231,7 +229,7 @@ export const WiringTab: React.FC<{
     <div className="h-full overflow-y-auto pt-1 px-3 sm:px-4 pb-3 space-y-4">
       <div>
         <WiringHeading icon={ArrowDownToLine} label="Import" count={Object.keys(imports).length}
-          className="text-teal-500 dark:text-teal-400" />
+          tone="teal" />
         <ImportSection
           imports={imports}
           onImportsChange={handleImportsChange}
@@ -246,7 +244,7 @@ export const WiringTab: React.FC<{
       </div>
       <div>
         <WiringHeading icon={Radio} label="Subscribe" count={subscriptions.length}
-          className="text-cyan-500 dark:text-cyan-400" />
+          tone="cyan" />
         <SubscriptionSection
           subscriptions={subscriptions}
           onSubscriptionsChange={handleSubscriptionsChange}
@@ -259,7 +257,7 @@ export const WiringTab: React.FC<{
       </div>
       <div>
         <WiringHeading icon={ArrowUpFromLine} label="Expose" count={exposes.length}
-          className="text-purple-500 dark:text-purple-400" />
+          tone="purple" />
         <ExposeSection
           exposes={exposes}
           onExposesChange={handleExposesChange}
@@ -278,26 +276,30 @@ export const WiringTab: React.FC<{
       {!!wantTypeDef?.timings?.length && (
         <div>
           <WiringHeading icon={BellRing} label="Timing" count={wantTypeDef.timings.length}
-            className="text-amber-500 dark:text-amber-400" />
+            tone="amber" />
           <TimingsSection timings={wantTypeDef.timings} voice={want.spec?.voice} labels={labels} onChange={handleVoiceChange} want={want}
             typeName={want.metadata?.type} category={wantTypeDef.metadata?.category}
             isActive={sidebarDetailFocused && half === 'timing'} focusRequest={base + voiceArrival}
             onExitTop={() => go('expose')} onExitBottom={() => go(hasAnswers ? 'answer' : 'hear')} />
         </div>
       )}
-      {!!wantTypeDef?.capabilities?.some(answersAsked) && (
-        <div>
-          <WiringHeading icon={MessageCircleReply} label="Answer" count={wantTypeDef.capabilities.filter(answersAsked).length}
-            className="text-sky-500 dark:text-sky-400" />
+      {/* Answer and Hear: their headings stay with nothing under them, so
+          the place for each is where it always is. */}
+      <div>
+        <WiringHeading icon={MessageCircleReply} label="Answer" count={wantTypeDef?.capabilities?.filter(answersAsked).length ?? 0}
+          tone="sky" />
+        {!wantTypeDef?.capabilities?.some(answersAsked) ? (
+          <p className="text-xs text-gray-500 dark:text-gray-400 pl-1">{words.noAnswers}</p>
+        ) : (
           <AnswersSection capabilities={wantTypeDef.capabilities} answer={want.spec?.answer} onChange={handleAnswerChange} want={want}
             typeName={want.metadata?.type} category={wantTypeDef.metadata?.category}
             isActive={sidebarDetailFocused && half === 'answer'} focusRequest={base + answerArrival}
             onExitTop={() => go(hasTimings ? 'timing' : 'expose')} onExitBottom={() => go('hear')} />
-        </div>
-      )}
+        )}
+      </div>
       <div>
         <WiringHeading icon={Ear} label="Hear" count={hear.length}
-          className="text-violet-500 dark:text-violet-400" />
+          tone="violet" />
         <HearSection want={want} hear={hear} onHearChange={handleHearChange}
           isActive={sidebarDetailFocused && half === 'hear'} focusRequest={base + hearArrival}
           onExitTop={() => go(hasAnswers ? 'answer' : hasTimings ? 'timing' : 'expose')} />
@@ -309,7 +311,7 @@ export const WiringTab: React.FC<{
       {wantId && (
         <div>
           <WiringHeading icon={Folder} label="Constellations" count={constellationCount}
-            className="text-sky-500 dark:text-sky-400" />
+            tone="sky" />
           <ThemeOrderSection wantId={wantId} isActive={false} />
         </div>
       )}

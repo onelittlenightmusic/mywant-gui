@@ -116,6 +116,7 @@ const Line: React.FC<{ line: ConversationLine }> = ({ line }) => {
       // Murmurs: thought, not said to anyone — a thought cloud, its trail of
       // little rounds down to whoever thought it (theirs left, its own right).
       const heard = !line.mine;
+      const moments = (m.spec?.timings ?? []).filter(t => t !== 'answer');
       return (
         <div className={classNames('flex flex-col max-w-[85%] px-1', heard ? 'self-start items-start' : 'self-end items-end')}>
           {heard && who && (
@@ -125,7 +126,10 @@ const Line: React.FC<{ line: ConversationLine }> = ({ line }) => {
           )}
           <ThoughtCloud right={!heard}>
             <span className="whitespace-pre-wrap wrap-break-word">{text}</span>
-            {m.spec?.timings?.length ? <span className="ml-1 text-[10px] text-gray-400">{tr.timingList(m.spec.timings.join(tr.timingSep))}</span> : null}
+            {/* The moment it was said at — the standard "answer" (every new
+                answer) left out, as the engine leaves it out of what it says
+                (TimingMoments): it says nothing of which moment this was. */}
+            {moments.length ? <span className="ml-1 text-[10px] text-gray-400">{tr.timingList(moments.join(tr.timingSep))}</span> : null}
           </ThoughtCloud>
           <When at={at} right={!heard} />
         </div>
