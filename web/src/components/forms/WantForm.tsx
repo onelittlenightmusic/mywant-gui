@@ -3,7 +3,7 @@ import { formWords } from './forms.i18n';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { Save, Plus, Heart, Bot, FolderOpen, Crown } from 'lucide-react';
-import { useHostActions, useHostDockAction } from '@/lib/nativeHost';
+import { useHostActions, useHostDockAction, useHostSideSheets, nativePanelPage } from '@/lib/nativeHost';
 import { Want, CreateWantRequest, UpdateWantRequest, WhenSpec } from '@/types/want';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { MarkButton } from '@/components/common/MarkButton';
@@ -858,6 +858,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
         .filter(p => p.required && (params[p.name] === undefined || params[p.name] === null || params[p.name] === ''))
         .map(p => p.name)
   ), [isEditing, selectedItemType, selectedWantType, params]);
+  const hostSideSheets = useHostSideSheets();
   const submitDisabled = isSubmitting || (!isEditing && !isTypeSelected) || missingRequired.length > 0;
   const hostActionsRoom = useHostActions([{
     id: 'submit',
@@ -996,8 +997,11 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
 
   // The row's one button, or nothing (it is in the app's dock): then no row.
   const headerSubmit = submitButton(floatingAdd);
+  // In an app's side drawer (a Mac's) the app draws the drawer's ✕ over its
+  // top right corner, where this row ends: the button stands clear of it.
+  const underHostClose = nativePanelPage && hostSideSheets;
   const headerAction = headerSubmit ? (
-    <div className="flex items-stretch gap-0">{headerSubmit}</div>
+    <div className={classNames('flex items-stretch gap-0', underHostClose && 'mr-10')}>{headerSubmit}</div>
   ) : undefined;
 
   // Get background style based on selected want type
