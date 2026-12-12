@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { CalendarCheck, CalendarX, ExternalLink } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -72,6 +74,7 @@ function shortWhen(raw: string): string {
 }
 
 const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const cur = want.state?.current ?? {};
   // The answer itself — the reservation. A past page read from the
   // reservations list (the engine's history-from) has only this: none of a
@@ -107,7 +110,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
       type="button"
       onClick={openReservation}
       onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); }}
-      title="予約ページを開く"
+      title={tr.openReservations}
       className="group inline-flex items-baseline gap-1 min-w-0 text-left
                  underline decoration-dotted decoration-current/40 underline-offset-[3px]
                  hover:decoration-solid hover:decoration-current"
@@ -128,7 +131,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
           icon={reserved
             ? <CalendarCheck className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />
             : <CalendarX className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />}
-          caption={reserved ? '予約あり' : '予約なし'}
+          caption={reserved ? tr.reserved : tr.notReserved}
         />
       }
     >
@@ -147,7 +150,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
           <CardFrameLine>{when ? shortWhen(when) : '—'}</CardFrameLine>
         </>
       ) : (
-        <CardFrameNote>これから予約はありません</CardFrameNote>
+        <CardFrameNote>{tr.noUpcoming}</CardFrameNote>
       )}
     </CardFrame>
   );

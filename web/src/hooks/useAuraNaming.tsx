@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import React, { useState } from 'react';
 import { Tag, Trash2 } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
@@ -99,7 +100,7 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
     // swallowing the keypress.
     if (!myCharacterId) {
       notify(
-        '名前を付けるにはキャラクターが要ります。Characters ページで自分のカーソルを選んでください。',
+        appWords.now().needCharacter,
         notifyTarget,
       );
       return;

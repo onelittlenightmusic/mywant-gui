@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React from 'react';
 import { Archive, Circle, Crosshair, Layers } from 'lucide-react';
 import { useWantStore } from '@/stores/wantStore';
@@ -32,6 +34,7 @@ export interface ChatCardRef {
  * camera goes to the want, as the phone's card does.
  */
 export const ChatWantCard: React.FC<{ card: ChatCardRef; compact?: boolean }> = ({ card, compact }) => {
+  const tr = useWords(commonWords);
   const isThing = card.kind === 'thing';
   const wantKnown = useWantStore(s => s.wants.some(w => (w.metadata?.id || w.id) === card.id));
   // Archived: in the store, but put away, off the board — the robot found it
@@ -58,7 +61,7 @@ export const ChatWantCard: React.FC<{ card: ChatCardRef; compact?: boolean }> = 
         if (!isThing && archived) return;
         jump(isThing ? { kind: 'thing', id: card.id, name, color: '' } : { kind: 'want', id: card.id, name });
       }}
-      title={!isThing && archived ? `"${name}" はアーカイブ済みです` : `盤面の "${name}" へ行く`}
+      title={!isThing && archived ? tr.archivedName(name) : tr.goTo(name)}
       className={classNames(
         'mt-1.5 w-full text-left rounded-md border border-black/10 dark:border-white/10',
         'bg-white/70 dark:bg-gray-900/60 hover:bg-white dark:hover:bg-gray-900 transition-colors',
@@ -90,9 +93,9 @@ export const ChatWantCard: React.FC<{ card: ChatCardRef; compact?: boolean }> = 
         <span className="block text-[11px] text-gray-600 dark:text-gray-300 truncate">{result}</span>
       )}
       {!isThing && archived ? (
-        <span className="block text-[11px] text-gray-400">アーカイブ済み — 復元すると盤面に戻ります</span>
+        <span className="block text-[11px] text-gray-400">{tr.archivedRestore}</span>
       ) : !onBoard && (
-        <span className="block text-[11px] text-gray-400">盤面にありません</span>
+        <span className="block text-[11px] text-gray-400">{tr.notOnBoard}</span>
       )}
     </button>
   );

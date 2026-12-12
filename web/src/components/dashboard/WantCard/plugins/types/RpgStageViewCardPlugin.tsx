@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -24,6 +26,7 @@ const TitleBar: React.FC<{ stageId: string; position: 'top' | 'bottom' }> = ({ s
 const RpgStageViewContentSection: React.FC<WantCardPluginProps> = ({
   want, isExpanded,
 }) => {
+  const tr = useWords(cardWords);
   const scene = (want.state?.current?.scene as string) || '';
   const stageId = (want.state?.current?.stage as string) || '';
 
@@ -32,7 +35,7 @@ const RpgStageViewContentSection: React.FC<WantCardPluginProps> = ({
       <WantCardLayout
         className="rounded-lg bg-gray-900"
         centerContent
-        content={<span className="text-gray-500 font-mono px-3 py-2">観測中…</span>}
+        content={<span className="text-gray-500 font-mono px-3 py-2">{tr.observing}</span>}
       />
     );
   }

@@ -111,6 +111,10 @@ export function applyDisplaySettings(d: typeof DISPLAY_DEFAULTS): void {
     || (d.color_mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   root.classList.toggle('dark', dark);
 
+  // The language the interface is read in (lib/i18n.ts), for the browser's
+  // own reading of it: fonts, hyphenation, a screen reader's voice.
+  root.lang = d.language === 'en' ? 'en' : 'ja';
+
   // Empty means "whatever the theme says", which is the variable being absent
   // rather than set to something — see index.css's :root / .dark blocks.
   if (d.canvas_bg_color) root.style.setProperty('--canvas-bg', d.canvas_bg_color);

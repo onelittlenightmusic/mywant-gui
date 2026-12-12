@@ -5,6 +5,8 @@ import { subscribeSSE } from '@/api/sseClient';
 import { TabContent } from '@/components/sidebar/DetailsSidebar';
 import { useCharacterStore } from '@/stores/characterStore';
 import { classNames } from '@/utils/helpers';
+import { useWords } from '@/lib/i18n';
+import { words } from './CharacterNotices.i18n';
 
 /**
  * The notices told — a want's answer shown as a device's own notification —
@@ -17,17 +19,18 @@ import { classNames } from '@/utils/helpers';
  * Pressed here, it is read — looking at the list is not reading it.
  */
 
-const readLabel = (by?: NoticeReadBy): string => {
+const readLabel = (w: ReturnType<typeof words.in>, by?: NoticeReadBy): string => {
   switch (by) {
-    case 'opened': return '開いた';
-    case 'dismissed': return 'スワイプで消した';
-    case 'rated': return '評価した';
-    case 'near': return '盤面で聞いた';
-    case 'list': return 'ここで読んだ';
-    default: return '既読';
+    case 'opened': return w.readOpened;
+    case 'dismissed': return w.readDismissed;
+    case 'rated': return w.readRated;
+    case 'near': return w.readNear;
+    case 'list': return w.readList;
+    default: return w.readDefault;
   }
 };
 export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterId }) => {
+  const w = useWords(words);
   const [notices, setNotices] = useState<ToldNotice[] | null>(null);
   const [error, setError] = useState('');
   const [onlyTheirs, setOnlyTheirs] = useState(true);
@@ -72,13 +75,13 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
   };
 
   if (error && !notices) {
-    return <TabContent><p className="text-sm text-red-600 dark:text-red-400">通知を読めませんでした: {error}</p></TabContent>;
+    return <TabContent><p className="text-sm text-red-600 dark:text-red-400">{w.cannotRead(error)}</p></TabContent>;
   }
   if (!notices) {
-    return <TabContent><p className="text-sm text-gray-500 dark:text-gray-400">読み込み中…</p></TabContent>;
+    return <TabContent><p className="text-sm text-gray-500 dark:text-gray-400">{w.loading}</p></TabContent>;
   }
   if (notices.length === 0) {
-    return <TabContent><p className="text-sm text-gray-500 dark:text-gray-400">まだ通知はありません。want が通知するとここに並びます。</p></TabContent>;
+    return <TabContent><p className="text-sm text-gray-500 dark:text-gray-400">{w.none}</p></TabContent>;
   }
   // Theirs (from this character's timings) or every notice.
   const theirs = notices.filter(n => n.character === characterId);
@@ -98,13 +101,13 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                 onlyTheirs === mine
                   ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
                   : 'border-gray-300 text-gray-600 dark:border-gray-600 dark:text-gray-300')}>
-              {mine ? `${nameOf(characterId)}から（${theirs.length}）` : 'すべて'}
+              {mine ? w.from(nameOf(characterId), theirs.length) : w.all}
             </button>
           ))}
         </div>
       )}
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        最近の通知 <span className="tabular-nums">{shownList.length}</span> 件 · 未読 <span className="tabular-nums">{unread}</span> 件 · 評価済み <span className="tabular-nums">{rated}</span> 件
+        {w.summary(shownList.length, unread, rated)}
       </p>
       {error && <p className="text-xs text-red-600 dark:text-red-400 mb-2">{error}</p>}
       <ul className="space-y-2">
@@ -122,7 +125,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
               <div className="flex items-baseline justify-between gap-2">
                 <span className={classNames('flex items-baseline gap-1.5 text-sm truncate',
                   n.read ? 'font-normal text-gray-600 dark:text-gray-300' : 'font-semibold text-gray-900 dark:text-white')}>
-                  {!n.read && <span aria-label="未読" className="shrink-0 self-center w-2 h-2 rounded-full bg-indigo-500" />}
+                  {!n.read && <span aria-label={w.unread} className="shrink-0 self-center w-2 h-2 rounded-full bg-indigo-500" />}
                   {n.character
                     ? <>{lookOf(n.character)?.avatar} {nameOf(n.character)}{n.want ? <span className="font-normal text-gray-500 dark:text-gray-400"> · {n.want}</span> : null}</>
                     : n.want}
@@ -140,7 +143,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                     <button key={String(up)} type="button" disabled={busy === n.id}
                       onClick={e => { e.stopPropagation(); rate(n, up); }}
                       aria-pressed={on}
-                      title={on ? '評価を取り消す' : up ? '知らせてよかった' : '知らせなくてよかった'}
+                      title={on ? w.unrate : up ? w.good : w.bad}
                       className={classNames(
                         'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors',
                         on
@@ -153,8 +156,8 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
                     </button>
                   );
                 })}
-                {someoneElse && <span className="text-xs text-gray-500 dark:text-gray-400">{nameOf(n.ratedBy)} が評価</span>}
-                {n.read && <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">{readLabel(n.readBy)}</span>}
+                {someoneElse && <span className="text-xs text-gray-500 dark:text-gray-400">{w.ratedBy(nameOf(n.ratedBy))}</span>}
+                {n.read && <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">{readLabel(w, n.readBy)}</span>}
               </div>
             </li>
           );

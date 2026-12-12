@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, Globe, Map as MapIcon } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin, CardEmbeddedContext, TileFaceContext } from '../registry';
@@ -218,6 +220,7 @@ export const WebFrameStandInContext = createContext<WebFrameStandIn | null>(null
 const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
   want, isFocused, isExpanded, isInnerFocused, onEnterInnerFocus, onExitInnerFocus,
 }) => {
+  const tr = useWords(cardWords);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const standIn = useContext(WebFrameStandInContext);
   const current = (want.state?.current ?? {}) as Record<string, unknown>;
@@ -501,7 +504,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
   // (see cardActions). The one way out to the site, wherever the card is and
   // whether its page is framed live or shown as a picture.
   const siteAction: CardAction[] | null = url && (isFocused || opensSite)
-    ? [{ id: 'card:open', label: '実サイトを新しいタブで開く', icon: 'ExternalLink', run: () => openWebWant(want) }]
+    ? [{ id: 'card:open', label: tr.openSiteNewTab, icon: 'ExternalLink', run: () => openWebWant(want) }]
     : null;
   const cardDrawsActions = useCardActions(want.metadata?.id ?? want.metadata?.name ?? 'web', siteAction);
 
@@ -559,7 +562,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
         <Face
           onClick={faceOpensSite ? openRealSite : undefined}
           className="relative w-full h-full min-h-0 overflow-hidden bg-gray-100 dark:bg-gray-800 text-left"
-          title={faceOpensSite ? '実サイトを新しいタブで開く' : undefined}
+          title={faceOpensSite ? tr.openSiteNewTab : undefined}
         >
           {shot && <img src={shot} alt="" className="absolute inset-0 w-full h-full object-cover object-top" />}
         </Face>
@@ -599,7 +602,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
         {!live && (isFocused || isExpanded) && (
           <div
             className="absolute inset-0 cursor-pointer"
-            title="クリックでページを操作"
+            title={tr.clickToOperate}
             onClick={() => onEnterInnerFocus?.()}
           />
         )}
@@ -637,7 +640,7 @@ const WebFrameContentSection: React.FC<WantCardPluginProps> = ({
                   type="button"
                   onClick={(e) => { e.stopPropagation(); setCanvas(c => !c); }}
                   className="mwp-cell mwp-start mwp-end"
-                  title={canvas ? 'キャンバスモード（タップでブラウズへ・b）' : 'ブラウズモード（タップでキャンバスへ・c）'}
+                  title={canvas ? tr.canvasMode : tr.browseMode}
                   aria-pressed={canvas}
                 >
                   <span className="mwp-icon">{canvas ? <MapIcon /> : <Globe />}</span>

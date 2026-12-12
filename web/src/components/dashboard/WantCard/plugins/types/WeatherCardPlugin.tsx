@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { Want } from '@/types/want';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -19,49 +21,49 @@ const WEATHER_CONFIGS: Record<WeatherCondition, WeatherConfig> = {
     emoji: '☀️',
     particles: ['✦', '✦', '✦', '✦', '✦'],
     textColor: 'text-yellow-900',
-    label: '晴れ',
+    get label() { return cardWords.now().sunny; },
   },
   cloudy: {
     gradient: 'linear-gradient(160deg, #4b6cb7 0%, #6d8cc7 40%, #8fa8d8 70%, #b8cce4 100%)',
     emoji: '☁️',
     particles: ['☁', '☁', '☁', '☁'],
     textColor: 'text-blue-100',
-    label: '曇り',
+    get label() { return cardWords.now().cloudy; },
   },
   rain: {
     gradient: 'linear-gradient(160deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #1a3a5c 100%)',
     emoji: '🌧️',
     particles: ['|', '|', '|', '|', '|', '|', '|', '|'],
     textColor: 'text-blue-200',
-    label: '雨',
+    get label() { return cardWords.now().rain; },
   },
   snow: {
     gradient: 'linear-gradient(160deg, #74b9ff 0%, #a29bfe 40%, #dfe6e9 70%, #ffffff 100%)',
     emoji: '❄️',
     particles: ['❄', '❆', '❅', '❄', '❆', '❅'],
     textColor: 'text-blue-900',
-    label: '雪',
+    get label() { return cardWords.now().snow; },
   },
   storm: {
     gradient: 'linear-gradient(160deg, #0f0c29 0%, #302b63 40%, #24243e 70%, #1a1a2e 100%)',
     emoji: '⛈️',
     particles: ['⚡', '⚡', '⚡'],
     textColor: 'text-purple-200',
-    label: '嵐',
+    get label() { return cardWords.now().storm; },
   },
   fog: {
     gradient: 'linear-gradient(160deg, #636e72 0%, #b2bec3 40%, #dfe6e9 70%, #f5f6fa 100%)',
     emoji: '🌫️',
     particles: ['~', '~', '~', '~', '~'],
     textColor: 'text-gray-700',
-    label: '霧',
+    get label() { return cardWords.now().fog; },
   },
   default: {
     gradient: 'linear-gradient(160deg, #667eea 0%, #764ba2 40%, #a29bfe 70%, #c4b5fd 100%)',
     emoji: '🌤️',
     particles: ['·', '·', '·', '·'],
     textColor: 'text-purple-100',
-    label: '天気',
+    get label() { return cardWords.now().weather; },
   },
 };
 
@@ -134,6 +136,7 @@ const Particle: React.FC<ParticleProps> = ({ char, index, total, condition }) =>
 };
 
 export const WeatherContentSection: React.FC<WantCardPluginProps> = ({ want, isChild, isControl, isFocused }) => {
+  const tr = useWords(cardWords);
   const condition = (GetWeatherCondition(want)) as WeatherCondition;
   const config = WEATHER_CONFIGS[condition] ?? WEATHER_CONFIGS.default;
   const weatherText = (want.state?.current?.weather_text as string)
@@ -204,7 +207,7 @@ export const WeatherContentSection: React.FC<WantCardPluginProps> = ({ want, isC
                   {weatherText}
                 </div>
               ) : (
-                <div className={`opacity-60 ${config.textColor}`}>取得中...</div>
+                <div className={`opacity-60 ${config.textColor}`}>{tr.fetching}</div>
               )}
             </div>
           </div>
@@ -220,12 +223,12 @@ function GetWeatherCondition(want: Want): WeatherCondition {
   // Fallback: infer from weather_text if condition not yet set
   const text = ((want.state?.current?.weather_text as string) || '').toLowerCase();
   if (!text) return 'default';
-  if (/thunder|storm|lightning|雷|嵐/.test(text)) return 'storm';
-  if (/snow|blizzard|sleet|雪/.test(text)) return 'snow';
-  if (/rain|shower|drizzle|雨/.test(text)) return 'rain';
-  if (/fog|mist|haze|霧/.test(text)) return 'fog';
-  if (/cloud|overcast|曇/.test(text)) return 'cloudy';
-  if (/sun|clear|晴|fine/.test(text)) return 'sunny';
+  if (/thunder|storm|lightning|雷|嵐/.test(text)) return 'storm'; // i18n-ok: words matched in what the weather says
+  if (/snow|blizzard|sleet|雪/.test(text)) return 'snow'; // i18n-ok: words matched in what the weather says
+  if (/rain|shower|drizzle|雨/.test(text)) return 'rain'; // i18n-ok: words matched in what the weather says
+  if (/fog|mist|haze|霧/.test(text)) return 'fog'; // i18n-ok: words matched in what the weather says
+  if (/cloud|overcast|曇/.test(text)) return 'cloudy'; // i18n-ok: words matched in what the weather says
+  if (/sun|clear|晴|fine/.test(text)) return 'sunny'; // i18n-ok: words matched in what the weather says
   return 'default';
 }
 

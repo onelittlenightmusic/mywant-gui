@@ -101,9 +101,11 @@ export const CharacterDisplaySettings: React.FC<Props> = ({ character, onSave })
               <Pill label="Off" icon={<VolumeX className="w-3 h-3" />} active={d.sound_enabled === false} onClick={() => put({ sound_enabled: false })} />
             </Group>
 
-            {/* What wants say, read in: their own Japanese, or its translation. */}
+            {/* The language this person reads the board in: the interface's own
+                words (lib/i18n.ts), and what wants say — their own Japanese, or
+                its translation. */}
             <Group title="Language" icon={<Languages className="w-3 h-3" />}>
-              <Pill label="日本語"  active={d.language !== 'en'} onClick={() => put({ language: 'ja' })} />
+              <Pill label="日本語"  active={d.language !== 'en'} onClick={() => put({ language: 'ja' })} />  {/* i18n-ok: a language is named in itself */}
               <Pill label="English" active={d.language === 'en'} onClick={() => put({ language: 'en' })} />
             </Group>
 

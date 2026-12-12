@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from '../dashboard.i18n';
 import React, { useState, useEffect } from 'react';
 import { Bot, Clock, X, Tag, Folder, RectangleHorizontal, Square, Maximize } from 'lucide-react';
 import { apiClient } from '@/api/client';
@@ -62,6 +64,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
   showMax = false,
   hostFramed = false,
 }) => {
+  const tr = useWords(boardWords);
   const hasScheduling = !!(want.spec?.when && want.spec.when.length > 0);
 
   // Resolve the want type icon (same source as the want type picker).
@@ -179,7 +182,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
             <button
               onClick={onToggleWide}
               className={HEAD_BUTTON}
-              title={isWide ? '元の幅に戻す' : '横に広げる'}
+              title={isWide ? tr.unwiden : tr.widen}
               aria-label={isWide ? 'Narrow' : 'Wide'}
               aria-pressed={isWide}
             >
@@ -187,7 +190,7 @@ export const WantCardHeader: React.FC<WantCardHeaderProps> = ({
             </button>
           )}
           {showMax && (
-            <button onClick={() => openWantApp(want)} className={HEAD_BUTTON} title="単独のページで開く（Open w）" aria-label="Max">
+            <button onClick={() => openWantApp(want)} className={HEAD_BUTTON} title={tr.openAlone} aria-label="Max">
               <Maximize className="w-4 h-4" />
             </button>
           )}

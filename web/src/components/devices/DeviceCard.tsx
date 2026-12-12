@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { uiWords } from '../ui.i18n';
 import React, { useEffect, useState } from 'react';
 import { Smartphone, Radio, RadioTower, UserRound, MapPin, MapPinOff, Puzzle, Download, Home, Bell, BellOff, ArrowLeftRight } from 'lucide-react';
 import { getBrowserSwapAB, setBrowserSwapAB, onBrowserSwapAB } from '@/lib/controllerHub';
@@ -46,6 +48,7 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
   device, isFocused, keepFocus, isActive, isMe, isOnline, onClick, onToggleLocation, assignedCharacter,
   isHome = false, onToggleHome, notices = true, onToggleNotices,
 }) => {
+  const tr = useWords(uiWords);
   const navId = entityCardId('device', device.id);
 
   // Whether the browser extension answers, and which server it is on. Only
@@ -146,8 +149,8 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
       onClick: () => setBrowserSwapAB(!swapAB),
       tone: swapAB ? 'confirm' : 'muted',
       title: swapAB
-        ? 'A と B を入れ替え中（A で戻る、B で決定）— 押すと元に戻す'
-        : 'ゲームパッドの A と B を入れ替える（Nintendo 配置のパッド向け、このブラウザだけ）',
+        ? tr.swappingAB
+        : tr.swapAB,
     });
   }
   if (isMe) {

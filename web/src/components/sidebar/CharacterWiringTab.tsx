@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useWords } from '@/lib/i18n';
+import { words } from './CharacterWiringTab.i18n';
 import type { Character } from '@/types/character';
 import type { AnswerSpec, HearSpec, Want } from '@/types/want';
 import type { WantTypeDetailResponse } from '@/types/wantType';
@@ -18,6 +20,7 @@ import { chatWantOf } from './CharacterChatTab';
  * 「…」に話しかける), and their mind's answer is the answer.
  */
 export const CharacterWiringTab: React.FC<{ character: Character }> = ({ character }) => {
+  const w = useWords(words);
   const wants = useWantStore(s => s.wants);
   const updateWant = useWantStore(s => s.updateWant);
   const mouth: Want | null = chatWantOf(character, wants);
@@ -50,21 +53,21 @@ export const CharacterWiringTab: React.FC<{ character: Character }> = ({ charact
   if (!mouth) {
     return (
       <TabContent>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{character.name} にはまだ口（チャット）がありません。</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{w.noMouth(character.name)}</p>
       </TabContent>
     );
   }
   const caps = (typeDef?.capabilities ?? []).filter(answersAsked);
   return (
     <TabContent>
-      <TabSection title="聞く">
+      <TabSection title={w.hear}>
         <p className="mb-2 text-[11px] text-gray-500 dark:text-gray-400">
-          聞いた want の言葉は {character.name} に話しかけられ、mind が答えます。「外から」を足すと、盤面の外（人でもエージェントでも）から話しかけられます。
+          {w.hearHint(character.name)}
         </p>
         <HearSection want={mouth} hear={hear} onHearChange={onHearChange} />
       </TabSection>
       {caps.length > 0 && (
-        <TabSection title="答える">
+        <TabSection title={w.answer}>
           <AnswersSection capabilities={caps} answer={mouth.spec?.answer} onChange={onAnswerChange} want={mouth}
             typeName={mouth.metadata?.type} category={typeDef?.metadata?.category} />
         </TabSection>

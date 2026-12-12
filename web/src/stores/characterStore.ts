@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import { create } from 'zustand';
 import { Character, auraTargetKey, auraTargetKeyFor } from '@/types/character';
 import { apiClient } from '@/api/client';
@@ -53,7 +54,7 @@ function getStoredColor(): string {
 function reportAuraWriteFailure(op: string, label: string, err: unknown) {
   console.error(`[characterStore] ${op} failed:`, err);
   notify(
-    `${label}を保存できませんでした: ${err instanceof Error ? err.message : String(err)}`,
+    appWords.now().cannotSave(label, err instanceof Error ? err.message : String(err)),
   );
 }
 
@@ -117,7 +118,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       const updated = await apiClient.setCharacterAuraDefault(myCharacterId, wantId, section, key, value, mode);
       set({ characters: get().characters.map(c => c.id === myCharacterId ? updated : c) });
     } catch (err) {
-      reportAuraWriteFailure('setAuraDefault', 'aura のデフォルト値', err);
+      reportAuraWriteFailure('setAuraDefault', appWords.now().auraDefault, err);
     }
   },
 
@@ -144,7 +145,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       const updated = await apiClient.setCharacterAuraDefinition(myCharacterId, kind, name, value, wantId);
       set({ characters: get().characters.map(c => c.id === myCharacterId ? updated : c) });
     } catch (err) {
-      reportAuraWriteFailure('setAuraDefinition', `名前「${name}」`, err);
+      reportAuraWriteFailure('setAuraDefinition', appWords.now().auraName(name), err);
     }
   },
 
@@ -168,7 +169,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       const updated = await apiClient.setCharacterAuraDefinition(myCharacterId, kind, name, '');
       set({ characters: get().characters.map(c => c.id === myCharacterId ? updated : c) });
     } catch (err) {
-      reportAuraWriteFailure('clearAuraDefinition', `名前「${name}」の削除`, err);
+      reportAuraWriteFailure('clearAuraDefinition', appWords.now().auraNameDelete(name), err);
     }
   },
 
@@ -189,7 +190,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       const updated = await apiClient.setCharacterAuraCard(myCharacterId, next);
       set({ characters: get().characters.map(c => c.id === myCharacterId ? updated : c) });
     } catch (err) {
-      reportAuraWriteFailure('toggleAuraCardWant', 'aura カードの選択', err);
+      reportAuraWriteFailure('toggleAuraCardWant', appWords.now().auraCardChoice, err);
     }
   },
 }));

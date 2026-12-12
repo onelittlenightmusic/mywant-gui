@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from './forms.i18n';
 import { BadgeNameLayout } from '@/components/common/BadgeNameLayout';
 import { recentWantTypes, noteWantTypePicked, pickerSortMode, notePickerSortMode } from '@/lib/recentWantTypes';
 import React, { useState, useMemo, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
@@ -189,6 +191,7 @@ function WantInventoryPicker({
   recipes,
   onSelect,
 }, ref) {
+  const tr = useWords(formWords);
   // Subscribe so the grid re-renders when dynamic category colors load from the API.
   useWantTypeStore(s => s.categoryBgMap);
   const iconFont = useIconFont() as IconFamily;
@@ -523,7 +526,7 @@ function WantInventoryPicker({
           <button
             type="button"
             onClick={() => setSortMode('recent')}
-            title="最近使った順"
+            title={tr.recentFirst}
             className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 transition-colors border-r border-gray-300 dark:border-gray-600 ${
               sortMode === 'recent'
                 ? 'bg-sky-500 text-white'

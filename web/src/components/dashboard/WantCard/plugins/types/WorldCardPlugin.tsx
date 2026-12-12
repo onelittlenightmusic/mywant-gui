@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useState } from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -10,6 +12,7 @@ import { useCharacterStore } from '@/stores/characterStore';
 import { useGuiStateFlushStore } from '@/stores/guiStateFlushStore';
 
 const WorldContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const params = (want.spec?.params ?? {}) as Record<string, unknown>;
   const worldName = typeof params.world_name === 'string' ? params.world_name : '';
   const spawnX = Number(params.spawn_x ?? 0);
@@ -75,7 +78,7 @@ const WorldContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
         <CardFrameBadge
           color="#0ea5e9"
           icon={<Globe className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />}
-          caption="ワールド"
+          caption={tr.world}
         />
       }
     >
@@ -92,7 +95,7 @@ const WorldContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
       >
         <CardActionButton
           icon={<DoorOpen />}
-          label="開く"
+          label={tr.open}
           pendingLabel="Opening…"
           pending={pending}
           disabled={!worldName}

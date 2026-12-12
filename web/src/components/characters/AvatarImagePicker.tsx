@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { uiWords } from '../ui.i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { imageToAvatar } from '@/shared/avatarImage';
@@ -12,6 +14,7 @@ export const AvatarImagePicker: React.FC<{
   image?: string;
   onPick: (image: string) => void;
 }> = ({ image, onPick }) => {
+  const tr = useWords(uiWords);
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
@@ -55,7 +58,7 @@ export const AvatarImagePicker: React.FC<{
             onClick={() => onPick('')}
             className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-gray-700 text-white flex items-center justify-center"
             aria-label="Remove the picture"
-            title="画像を外す（絵文字に戻す）"
+            title={tr.removeImage}
           ><X className="w-3 h-3" /></button>
         </span>
       )}

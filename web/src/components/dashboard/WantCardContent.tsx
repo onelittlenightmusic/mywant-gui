@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from './dashboard.i18n';
 import React, { useState, useEffect, useReducer, useCallback, useRef, useContext } from 'react';
 import { OverlayActionGrid } from '@/components/overlay';
 import { useInputActions } from '@/hooks/useInputActions';
@@ -165,6 +167,7 @@ const FinalResultDisplay: React.FC<{
   onCopy: (e: React.MouseEvent) => void;
   onView: () => void;
 }> = ({ value, isChild, isExpanded, copied, onCopy, onView }) => {
+  const tr = useWords(boardWords);
   // isExpanded is still used for non-URL result types (array, object, text)
   let parsedValue = value;
   if (typeof value === 'string') {
@@ -220,7 +223,7 @@ const FinalResultDisplay: React.FC<{
             {fmt(spent)} / {fmt(budget)}
           </span>
           <span className={exceeded ? 'text-red-500 font-bold' : 'text-slate-400 dark:text-slate-500'}>
-            {exceeded ? '超過' : `残 ${fmt(remaining)}`}
+            {exceeded ? tr.over : tr.left(fmt(remaining))}
           </span>
         </div>
         <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">

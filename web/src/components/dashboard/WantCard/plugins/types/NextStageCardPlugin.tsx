@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -10,6 +12,7 @@ import { StageJumpButton, readStageTarget } from '../stageJump';
  * stageJump for the gesture both share.
  */
 const NextStageContentSection: React.FC<WantCardPluginProps> = ({ want, isInnerFocused }) => {
+  const tr = useWords(cardWords);
   const { stageId, targetX, targetY } = readStageTarget(want, 'rpg_next_stage_id');
 
   const content = (
@@ -18,7 +21,7 @@ const NextStageContentSection: React.FC<WantCardPluginProps> = ({ want, isInnerF
         <CardFrameBadge
           color="#8b5cf6"
           icon={<DoorOpen className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />}
-          caption="ステージ"
+          caption={tr.stage}
         />
       }
     >
@@ -32,7 +35,7 @@ const NextStageContentSection: React.FC<WantCardPluginProps> = ({ want, isInnerF
         stageId={stageId}
         targetX={targetX}
         targetY={targetY}
-        label="進む"
+        label={tr.forward}
         pendingLabel="Advancing…"
         icon={<LogIn />}
         isInnerFocused={isInnerFocused}

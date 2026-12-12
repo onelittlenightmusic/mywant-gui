@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useEffect, useState } from 'react';
 import { getBrowserSwapAB, setBrowserSwapAB, onBrowserSwapAB } from '@/lib/controllerHub';
 import { DeviceCard } from '@/components/devices/DeviceCard';
@@ -17,6 +19,7 @@ import { CharacterFace } from '@/components/characters/CharacterFace';
  * there the app's setting (ゲームパッド →「A と B を入れ替える」) is the one.
  */
 const ControllerSection: React.FC = () => {
+  const tr = useWords(sideWords);
   const [swapAB, setSwapAB] = useState(getBrowserSwapAB);
   useEffect(() => onBrowserSwapAB(setSwapAB), []);
   return (
@@ -28,10 +31,10 @@ const ControllerSection: React.FC = () => {
           onChange={e => setBrowserSwapAB(e.target.checked)}
           className="rounded-sm border-gray-300 dark:border-gray-600"
         />
-        A と B を入れ替える
+        {tr.swapAB}
       </label>
       <p className="mt-1.5 text-xs text-gray-400 dark:text-gray-500">
-        オンなら A で戻る・閉じる、B で決定。Nintendo 配置（A が右）のパッド向け。このブラウザに保存され、すぐに効きます。
+        {tr.swapABHint}
       </p>
     </TabSection>
   );

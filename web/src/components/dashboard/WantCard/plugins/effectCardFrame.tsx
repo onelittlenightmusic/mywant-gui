@@ -1,3 +1,4 @@
+import { cardWords } from './cards.i18n';
 import React from 'react';
 import { WantCardPluginProps } from './registry';
 import { WantCardLayout } from '../WantCardLayout';
@@ -23,7 +24,7 @@ export function makeEffectContentSection(opts: {
   /** What the count is of, in the detail line. */
   label: string;
 }): React.FC<WantCardPluginProps> {
-  const { stateKey, icon: Icon, color, label } = opts;
+  const { stateKey, icon: Icon, color } = opts;
 
   const Section: React.FC<WantCardPluginProps> = ({ want }) => {
     const raw = want.state?.current?.[stateKey];
@@ -41,9 +42,9 @@ export function makeEffectContentSection(opts: {
       >
         <CardFrameTitle>
           <span className="tabular-nums" style={{ color }}>{triggers}</span>
-          <span className="text-gray-500 dark:text-gray-400"> 回</span>
+          <span className="text-gray-500 dark:text-gray-400">{cardWords.now().times}</span>
         </CardFrameTitle>
-        <CardFrameNote>{label}</CardFrameNote>
+        <CardFrameNote>{opts.label}</CardFrameNote>
       </CardFrame>
     );
 

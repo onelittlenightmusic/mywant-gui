@@ -1,3 +1,4 @@
+import { uiWords } from '../ui.i18n';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAttentionStore, attentionCount } from '@/stores/attentionStore';
@@ -306,11 +307,12 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
 
 /** What the attention button says about the first item, for its tooltip. */
 function attentionLabel(item: AttentionItem, count: number): string {
-  const what = item.kind === 'approval' ? '承認待ち'
-    : item.kind === 'needs_human' ? (item.detail === 'captcha' ? 'CAPTCHA' : 'ログインが必要')
-    : item.kind === 'web_failed' ? 'タブでの自動操作が失敗'
-    : 'エラー';
-  return `${what}: ${item.title}${count > 1 ? `（ほか${count - 1}件）` : ''}`;
+  const w = uiWords.now();
+  const what = item.kind === 'approval' ? w.approvalWaiting
+    : item.kind === 'needs_human' ? (item.detail === 'captcha' ? 'CAPTCHA' : w.loginNeeded)
+    : item.kind === 'web_failed' ? w.webFailed
+    : w.error;
+  return w.attention(what, item.title, count - 1);
 }
 
 /**

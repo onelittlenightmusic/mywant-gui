@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from './dashboard.i18n';
 import React, { useEffect, useState } from 'react';
 import { Bell, BellOff, BellRing } from 'lucide-react';
 import {
@@ -13,6 +15,7 @@ import {
  * firing on load. Hidden where push is unsupported.
  */
 export const WantPushToggle: React.FC<{ wantId: string }> = ({ wantId }) => {
+  const tr = useWords(boardWords);
   const [state, setState] = useState<PushState>('default');
   const [busy, setBusy] = useState(false);
 
@@ -41,10 +44,10 @@ export const WantPushToggle: React.FC<{ wantId: string }> = ({ wantId }) => {
 
   const { Icon, label, tone } =
     state === 'subscribed'
-      ? { Icon: BellRing, label: '通知オン', tone: 'text-sky-600 dark:text-sky-400' }
+      ? { Icon: BellRing, label: tr.notifyOn, tone: 'text-sky-600 dark:text-sky-400' }
       : state === 'denied'
-        ? { Icon: BellOff, label: 'ブラウザで通知が拒否されています', tone: 'text-gray-400' }
-        : { Icon: Bell, label: '通知をオン', tone: 'text-gray-500 dark:text-gray-400' };
+        ? { Icon: BellOff, label: tr.notifyDenied, tone: 'text-gray-400' }
+        : { Icon: Bell, label: tr.turnNotifyOn, tone: 'text-gray-500 dark:text-gray-400' };
 
   return (
     <button

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { Brush, Check, Image as ImageIcon, ImagePlus, Images, Loader2, RefreshCw, RotateCcw, Trash2, Upload, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { OverlayCell, OVERLAY_STAGGER_MS } from '@/components/overlay';
@@ -81,6 +83,7 @@ export const ArtMaker: React.FC<{
   onChanged: () => Promise<unknown> | void;
   className?: string;
 }> = ({ kind, id, value, about, context, current, choices = [], onChanged, className }) => {
+  const tr = useWords(sideWords);
   const [step, setStep] = useState<Step>({ at: 'idle' });
   const [problem, setProblem] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -198,46 +201,46 @@ export const ArtMaker: React.FC<{
   );
   if (shown) {
     cell('save', { icon: step.at === 'saving' ? <Loader2 className={classNames(icon, 'animate-spin')} /> : <Check className={icon} />,
-      label: '保存', tone: 'confirm', disabled: step.at === 'saving', onClick: () => void save(shown) });
+      label: tr.save, tone: 'confirm', disabled: step.at === 'saving', onClick: () => void save(shown) });
     if (shown.prompt !== undefined) {
-      cell('again', { icon: <RotateCcw className={icon} />, label: 'やり直す', tone: 'caution', disabled: step.at === 'saving',
+      cell('again', { icon: <RotateCcw className={icon} />, label: tr.redo, tone: 'caution', disabled: step.at === 'saving',
         onClick: () => setStep({ at: 'prompt', text: shown.prompt ?? '' }) });
     }
-    cell('cancel', { icon: <X className={icon} />, label: 'やめる', tone: 'cancel', disabled: step.at === 'saving', onClick: () => setStep({ at: 'idle' }) });
+    cell('cancel', { icon: <X className={icon} />, label: tr.quit, tone: 'cancel', disabled: step.at === 'saving', onClick: () => setStep({ at: 'idle' }) });
   } else if (step.at === 'prompt' || step.at === 'drawing' || (step.at === 'describing' && step.instead !== undefined)) {
     const text = step.at === 'describing' ? step.instead! : step.text;
     const busy = step.at !== 'prompt';
     cell('draw', { icon: step.at === 'drawing' ? <Loader2 className={classNames(icon, 'animate-spin')} /> : <Brush className={icon} />,
-      label: step.at === 'drawing' ? '描いています' : '描く', tone: 'special', disabled: busy || !text.trim(),
+      label: step.at === 'drawing' ? tr.drawingNow : tr.draw, tone: 'special', disabled: busy || !text.trim(),
       onClick: () => void draw(text.trim()) });
     cell('reprompt', { icon: <RefreshCw className={classNames(icon, step.at === 'describing' && 'animate-spin')} />,
-      label: '作り直す', title: 'プロンプトを作り直す', tone: 'caution', disabled: busy, onClick: () => void describe(text) });
-    cell('cancel', { icon: <X className={icon} />, label: 'やめる', tone: 'cancel', disabled: step.at === 'drawing', onClick: () => setStep({ at: 'idle' }) });
+      label: tr.remake, title: tr.remakePrompt, tone: 'caution', disabled: busy, onClick: () => void describe(text) });
+    cell('cancel', { icon: <X className={icon} />, label: tr.quit, tone: 'cancel', disabled: step.at === 'drawing', onClick: () => setStep({ at: 'idle' }) });
   } else if (step.at === 'choosing') {
     for (const url of shownChoices) {
       cell(url, { icon: <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover rounded-[inherit]" />,
-        title: 'これにする', tone: 'muted', showLabel: false,
+        title: tr.pickThis, tone: 'muted', showLabel: false,
         onClick: () => setStep({ at: 'review', c: { image: url, art: { url } } }) });
     }
-    cell('file', { icon: <Upload className={icon} />, label: 'ファイル', tone: 'info', onClick: () => fileRef.current?.click() });
-    cell('cancel', { icon: <X className={icon} />, label: 'やめる', tone: 'cancel', onClick: () => setStep({ at: 'idle' }) });
+    cell('file', { icon: <Upload className={icon} />, label: tr.file, tone: 'info', onClick: () => fileRef.current?.click() });
+    cell('cancel', { icon: <X className={icon} />, label: tr.quit, tone: 'cancel', onClick: () => setStep({ at: 'idle' }) });
   } else {
     const describing = step.at === 'describing';
     // Shown where nothing can draw too, not pressable: left out, the card did
     // not say there was such a thing as having one made.
     cell('make', { icon: describing ? <Loader2 className={classNames(icon, 'animate-spin')} /> : <ImagePlus className={icon} />,
-      label: describing ? '考えています' : current ? '作り直す' : '作る',
-      title: canDraw ? undefined : '描けるのは iPhone のアプリか、fmtool を入れた Mac の Chrome（MyWant 拡張）です（Image Playground）',
+      label: describing ? tr.thinking : current ? tr.remake : tr.make,
+      title: canDraw ? undefined : tr.cannotDrawHere,
       tone: 'special', disabled: describing || !canDraw, onClick: () => void describe() });
-    cell('choose', { icon: <Images className={icon} />, label: '選ぶ', tone: 'primary', disabled: describing,
+    cell('choose', { icon: <Images className={icon} />, label: tr.choose, tone: 'primary', disabled: describing,
       onClick: () => { setProblem(null); setStep({ at: 'choosing' }); } });
     if (current) {
       const scale = artScale(current);
-      cell('smaller', { icon: <ZoomOut className={icon} />, label: '小さく', title: `いま ×${scale}`, tone: 'info',
+      cell('smaller', { icon: <ZoomOut className={icon} />, label: tr.smaller, title: tr.nowScale(scale), tone: 'info',
         disabled: describing || scale <= ART_SCALES[0], onClick: () => void rescale(-1) });
-      cell('larger', { icon: <ZoomIn className={icon} />, label: '大きく', title: `いま ×${scale}`, tone: 'info',
+      cell('larger', { icon: <ZoomIn className={icon} />, label: tr.larger, title: tr.nowScale(scale), tone: 'info',
         disabled: describing || scale >= ART_SCALES[ART_SCALES.length - 1], onClick: () => void rescale(1) });
-      cell('remove', { icon: <Trash2 className={icon} />, label: '消す', tone: 'danger', disabled: describing, onClick: () => void remove() });
+      cell('remove', { icon: <Trash2 className={icon} />, label: tr.erase, tone: 'danger', disabled: describing, onClick: () => void remove() });
     }
   }
 
@@ -247,7 +250,7 @@ export const ArtMaker: React.FC<{
       BgIcon={BgIcon}
       bgIconColor={scheme.bgIconColor}
       inkColor={scheme.color}
-      headerLeft={<span className="text-[11px] font-semibold card-ink truncate leading-none">背景アイコン</span>}
+      headerLeft={<span className="text-[11px] font-semibold card-ink truncate leading-none">{tr.bgIcon}</span>}
     >
       <div className="relative space-y-1.5">
         {(shown || (current && step.at !== 'choosing')) && (
@@ -269,8 +272,8 @@ export const ArtMaker: React.FC<{
             value={(step.at === 'describing' ? step.instead : step.text) ?? ''}
             onChange={v => { if (step.at === 'prompt') setStep({ at: 'prompt', text: v }); }}
             disabled={step.at !== 'prompt'}
-            aria-label="プロンプト"
-            hint="Enter で決める / Shift+Enter で改行"
+            aria-label={tr.prompt}
+            hint={tr.promptHint}
             className={classNames('text-xs', step.at !== 'prompt' && 'opacity-60')}
           />
         )}
@@ -319,8 +322,8 @@ async function squarePng(file: File, side: number): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = Math.min(side, s);
   const g = canvas.getContext('2d');
-  if (!g) throw new Error('画像を読めませんでした');
+  if (!g) throw new Error(sideWords.now().cannotReadImage);
   g.drawImage(bitmap, (bitmap.width - s) / 2, (bitmap.height - s) / 2, s, s, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('画像を作れませんでした'))), 'image/png'));
+  return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error(sideWords.now().cannotMakeImage))), 'image/png'));
 }

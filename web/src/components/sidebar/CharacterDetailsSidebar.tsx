@@ -1,5 +1,7 @@
 import { usePanelTab } from '@/stores/panelTabStore';
 import React, { useState, useEffect, useRef } from 'react';
+import { useWords } from '@/lib/i18n';
+import { words } from './CharacterDetailsSidebar.i18n';
 import { Check, X, MousePointer2, Users, UserRound, Palette, Smile, Droplet, Shapes, Sparkles, Image as ImageIcon, BarChart3, Bell, MessageSquare, Eye, Bot, Cable } from 'lucide-react';
 import { Character } from '@/types/character';
 import { classNames } from '@/utils/helpers';
@@ -60,6 +62,7 @@ interface CharacterDetailsSidebarProps {
 const AboutEditor: React.FC<{ character: Character }> = ({ character }) => {
   const [text, setText] = useState(character.about ?? '');
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const w = useWords(words);
   useEffect(() => { setText(character.about ?? ''); }, [character.id, character.about]);
   const save = async () => {
     if (text.trim() === (character.about ?? '').trim()) return;
@@ -80,13 +83,13 @@ const AboutEditor: React.FC<{ character: Character }> = ({ character }) => {
         onBlur={() => { void save(); }}
         rows={3}
         maxLength={2000}
-        placeholder={`${character.name} は誰？（聞かれたら最初に話すこと）`}
+        placeholder={w.aboutPlaceholder(character.name)}
         className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm text-gray-900 dark:text-gray-100"
-        aria-label="自己紹介"
+        aria-label={w.about}
       />
       <p className="text-[11px] text-gray-500 dark:text-gray-400">
-        {state === 'saving' ? '保存中…' : state === 'saved' ? '保存しました' : state === 'error' ? '保存できませんでした'
-          : '「自分は誰？」と聞かれたら、名前・mind・ふだんいる場所と一緒に答えます。'}
+        {state === 'saving' ? w.saving : state === 'saved' ? w.saved : state === 'error' ? w.cannotSave
+          : w.aboutHint}
       </p>
     </div>
   );
@@ -100,6 +103,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
   character, isMyCursor, editing, onEditingChange, onSave, onSetAsMyCursor, onDelete, onSaveDisplay, initialTab,
 }) => {
   const [name, setName] = useState('');
+  const w = useWords(words);
   const [avatar, setAvatar] = useState('');
   const [color, setColor] = useState('');
   const [shape, setShape] = useState<CharacterShapeId>('circle');
@@ -217,14 +221,14 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
       <div ref={sheetRef} className="h-full flex flex-col overflow-hidden">
         <SubTabBar<SheetTab>
           tabs={[
-            { id: 'about',   label: 'Character', icon: UserRound, hasData: true },
-            { id: 'chat',    label: 'チャット',   icon: MessageSquare, hasData: true },
-            { id: 'seen',    label: '見たこと',   icon: Eye,       hasData: true },
-            { id: 'wiring',  label: '配線',       icon: Cable,     hasData: true },
-            { id: 'display', label: 'Display',   icon: Palette,   hasData: true },
-            { id: 'story',   label: 'ストーリー', icon: BarChart3, hasData: true },
-            { id: 'notices', label: '通知',      icon: Bell,      hasData: true },
-            ...(hasSkills ? [{ id: 'skills' as const, label: '技能', icon: Sparkles, hasData: true }] : []),
+            { id: 'about',   label: w.tabCharacter, icon: UserRound, hasData: true },
+            { id: 'chat',    label: w.tabChat, icon: MessageSquare, hasData: true },
+            { id: 'seen',    label: w.tabSeen, icon: Eye,       hasData: true },
+            { id: 'wiring',  label: w.tabWiring, icon: Cable,     hasData: true },
+            { id: 'display', label: w.tabDisplay, icon: Palette,   hasData: true },
+            { id: 'story',   label: w.tabStory, icon: BarChart3, hasData: true },
+            { id: 'notices', label: w.tabNotices, icon: Bell,      hasData: true },
+            ...(hasSkills ? [{ id: 'skills' as const, label: w.tabSkills, icon: Sparkles, hasData: true }] : []),
           ]}
           active={tab}
           onChange={setTab}
@@ -350,7 +354,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
             </div>
           </TabSection>
 
-          <TabSection title="自己紹介">
+          <TabSection title={w.about}>
             <AboutEditor character={character} />
           </TabSection>
 
@@ -511,6 +515,7 @@ const ShapeRow: React.FC<{
  */
 const RobotToggle: React.FC<{ character: Character }> = ({ character }) => {
   const [on, setOn] = useState(character.labels?.robot === 'true');
+  const w = useWords(words);
   const [busy, setBusy] = useState(false);
   useEffect(() => { setOn(character.labels?.robot === 'true'); }, [character.id, character.labels?.robot]);
   const flip = () => {
@@ -537,7 +542,7 @@ const RobotToggle: React.FC<{ character: Character }> = ({ character }) => {
         )}
       >
         <span className={classNames('h-2 w-2 rounded-full', on ? 'bg-white' : 'bg-gray-400')} aria-hidden />
-        {on ? 'ロボットとして動く' : '人として動く'}
+        {on ? w.asRobot : w.asPerson}
       </button>
     </div>
   );

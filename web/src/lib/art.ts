@@ -1,3 +1,4 @@
+import { appWords } from './app.i18n';
 /**
  * Art: a picture laid on the board's floor under something on it — a thing,
  * a want, a constellation (the engine's art.go). This is what every one of
@@ -176,10 +177,10 @@ export async function describeArt(value: string, kind: string, instead?: string,
  */
 export async function drawArt(prompt: string): Promise<DrawnArt | null> {
   const host = artHost();
-  if (!host) throw new Error('この画面では描けません');
+  if (!host) throw new Error(appWords.now().cannotDrawHere);
   const reply = await host.draw(prompt);
   if (reply?.cancelled) return null;
-  if (!reply || reply.error || !reply.image) throw new Error(reply?.error || '描けませんでした');
+  if (!reply || reply.error || !reply.image) throw new Error(reply?.error || appWords.now().cannotDraw);
   return { image: reply.image, prompt: reply.prompt ?? prompt };
 }
 

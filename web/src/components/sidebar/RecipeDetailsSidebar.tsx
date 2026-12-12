@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useState } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { RecipeCard } from '@/components/dashboard/RecipeCard';
@@ -395,6 +397,7 @@ const ExamplesTab: React.FC<ExamplesTabProps> = ({
   onDeploySuccess,
   onDeployError,
 }) => {
+  const tr = useWords(sideWords);
   const examples = recipe.recipe.examples ?? [];
 
   const handleDeploy = async (example: RecipeExampleDef) => {
@@ -453,7 +456,7 @@ const ExamplesTab: React.FC<ExamplesTabProps> = ({
                 )}
               >
                 <Play className="h-3 w-3" />
-                この例で試す
+                {tr.tryExample}
               </button>
             </div>
           </TabSection>

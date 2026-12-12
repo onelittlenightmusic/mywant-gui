@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -6,6 +8,7 @@ import { useCharacterStore } from '@/stores/characterStore';
 import { Eraser } from 'lucide-react';
 
 const AuraEraseContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const characters = useCharacterStore(s => s.characters);
   const charId = (want.spec?.params?.characters as string[] | undefined)?.[0]
     ?? (want.state?.current?.characters as string[] | undefined)?.[0];
@@ -27,9 +30,9 @@ const AuraEraseContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
     >
       <CardFrameTitle>
         <span className="tabular-nums" style={{ color }}>{radius}</span>
-        <span className="text-gray-500 dark:text-gray-400"> マス</span>
+        <span className="text-gray-500 dark:text-gray-400">{tr.cells}</span>
       </CardFrameTitle>
-      <CardFrameNote>消去半径</CardFrameNote>
+      <CardFrameNote>{tr.eraseRadius}</CardFrameNote>
     </CardFrame>
   );
 

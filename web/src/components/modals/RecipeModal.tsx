@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { uiWords } from '../ui.i18n';
 import { useState, useEffect } from 'react';
 import { Plus, Minus, FileText, Code, Save } from 'lucide-react';
 import { GenericRecipe } from '@/types/recipe';
@@ -21,6 +23,7 @@ export default function RecipeModal({
   recipe,
   mode,
 }: RecipeModalProps) {
+  const tr = useWords(uiWords);
   const { createRecipe, updateRecipe, loading } = useRecipeStore();
 
   const [formData, setFormData] = useState({
@@ -365,7 +368,7 @@ export default function RecipeModal({
     } catch (error) {
       console.error('Failed to save recipe:', error);
       notify(
-        `レシピを保存できませんでした: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        tr.cannotSaveRecipe(error instanceof Error ? error.message : 'Unknown error'),
       );
     }
   };

@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import React from 'react';
 import { Play, Pause, Square, CheckCircle, AlertCircle, Clock, RotateCw, Trash2, AlertTriangle, Bell, Archive } from 'lucide-react';
 import { WantExecutionStatus, WantPhase } from '@/types/want';
@@ -45,15 +46,15 @@ export const formatRelativeTime = (dateString?: string): string => {
     const diffDays = Math.floor(diffHours / 24);
 
     if (diffDays > 0) {
-      return `${diffDays}日前`;
+      return appWords.now().daysAgo(diffDays);
     } else if (diffHours > 0) {
-      return `${diffHours}時間前`;
+      return appWords.now().hoursAgo(diffHours);
     } else if (diffMins > 0) {
-      return `${diffMins}分前`;
+      return appWords.now().minutesAgo(diffMins);
     } else if (diffSecs > 0) {
-      return `${diffSecs}秒前`;
+      return appWords.now().secondsAgo(diffSecs);
     } else {
-      return 'たった今';
+      return appWords.now().justNow;
     }
   } catch {
     return dateString;

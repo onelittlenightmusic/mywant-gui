@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 /** The History tab — past parameter, state and log snapshots. */
 import React, { useEffect, useRef } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
@@ -32,6 +34,7 @@ export const HistoryTab: React.FC<{
   /** An answer to light up and bring into view — see outputFocusStore. */
   highlightOutput?: string | null;
 }> = ({ want, results, historySubTab, setHistorySubTab, highlightOutput }) => {
+  const tr = useWords(detailWords);
   const isBottom = usePanelAtBottom();
 
   /**
@@ -137,7 +140,7 @@ export const HistoryTab: React.FC<{
                   last={i === logs.length - 1}
                   title={l.title}
                   when={l.when}
-                  meta={`${lineCount(l.text)}行`}
+                  meta={tr.lines(lineCount(l.text))}
                 >
                   <LogBody text={l.text} />
                 </HistoryCard>

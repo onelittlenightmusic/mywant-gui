@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, X, GripVertical, ChevronDown } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -42,6 +44,7 @@ const ItemText: React.FC<{
   onCommit: () => void;
   onCancel: () => void;
 }> = ({ value, done, open, onToggle, onChange, onFocus, onCommit, onCancel }) => {
+  const tr = useWords(cardWords);
   const inputRef = useRef<HTMLInputElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [cut, setCut] = useState(false);
@@ -84,7 +87,7 @@ const ItemText: React.FC<{
           onBlur={onCommit}
           onMouseDown={(e) => e.stopPropagation()}
           onKeyDown={keys}
-          placeholder="項目…"
+          placeholder={tr.itemPlaceholder}
           className={classNames(textClass, 'resize-none overflow-hidden leading-snug wrap-break-word')}
         />
       ) : (
@@ -97,7 +100,7 @@ const ItemText: React.FC<{
           onBlur={onCommit}
           onMouseDown={(e) => e.stopPropagation()}
           onKeyDown={keys}
-          placeholder="項目…"
+          placeholder={tr.itemPlaceholder}
           className={textClass}
         />
       )}
@@ -109,7 +112,7 @@ const ItemText: React.FC<{
           onClick={(e) => { e.stopPropagation(); onToggle(); }}
           onMouseDown={(e) => e.stopPropagation()}
           className="w-4 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0"
-          title={open ? 'たたむ' : '全文を表示'}
+          title={open ? tr.collapse : tr.showAll}
         >
           <ChevronDown className={classNames('w-3.5 h-3.5 transition-transform', open && 'rotate-180')} />
         </button>
@@ -128,6 +131,7 @@ const ItemText: React.FC<{
 const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
   want, isFocused, isExpanded, isInnerFocused,
 }) => {
+  const tr = useWords(cardWords);
   const id = want.metadata?.id;
   const items = useMemo(
     () => normalize((want.state?.current?.items as unknown) ?? (want.spec?.params?.items as unknown)),
@@ -202,7 +206,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           ? 'bg-emerald-500 border-emerald-500 text-white'
           : 'border-gray-300 dark:border-gray-600 hover:border-emerald-400',
       )}
-      title={it.done ? '未完了に戻す' : '完了にする'}
+      title={it.done ? tr.markUndone : tr.markDone}
     >
       {it.done && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
     </button>
@@ -222,7 +226,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           </div>
           <div className="flex-1 min-h-0 overflow-hidden space-y-1">
             {items.length === 0 ? (
-              <span className="text-xs italic text-gray-400">空のチェックリスト</span>
+              <span className="text-xs italic text-gray-400">{tr.emptyChecklist}</span>
             ) : items.slice(0, 5).map((it) => (
               <div key={it.id} className="flex items-center gap-1.5 text-xs">
                 <span className={classNames(
@@ -232,12 +236,12 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
                   {it.done && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
                 </span>
                 <span className={classNames('truncate', it.done && 'line-through text-gray-400')}>
-                  {it.text || '(空の項目)'}
+                  {it.text || tr.emptyItem}
                 </span>
               </div>
             ))}
             {items.length > 5 && (
-              <span className="text-[10px] text-gray-400">＋{items.length - 5}件</span>
+              <span className="text-[10px] text-gray-400">{tr.moreItems(items.length - 5)}</span>
             )}
           </div>
         </div>
@@ -263,7 +267,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           // ink) straight on a navy checklist's cover all but vanished.
           className="flex items-center justify-center gap-1 shrink-0 py-1.5 rounded-lg border-2 border-dashed border-gray-400 dark:border-gray-500 bg-white/90 dark:bg-gray-800/80 text-sm font-semibold text-gray-800 dark:text-gray-100 shadow-xs hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
-          <Plus className="w-4 h-4" strokeWidth={2.5} /> 追加
+          <Plus className="w-4 h-4" strokeWidth={2.5} /> {tr.add}
         </button>
 
         <div
@@ -280,7 +284,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
           )}
 
           {items.length === 0 && (
-            <p className="text-xs italic text-gray-400 px-1 py-2">まだ項目がありません。上の「追加」から。</p>
+            <p className="text-xs italic text-gray-400 px-1 py-2">{tr.noItems}</p>
           )}
 
           {items.map((it, i) => {
@@ -310,7 +314,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
                 />
                 <span
                   className="opacity-0 group-hover:opacity-60 hover:opacity-100! cursor-grab active:cursor-grabbing text-gray-400 shrink-0"
-                  title="ドラッグで入れ替え"
+                  title={tr.dragToReorder}
                 >
                   <GripVertical className="w-3.5 h-3.5" />
                 </span>
@@ -319,7 +323,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
                   onClick={(e) => { e.stopPropagation(); remove(it.id); }}
                   onMouseDown={(e) => e.stopPropagation()}
                   className="opacity-0 group-hover:opacity-70 hover:opacity-100! w-4 h-4 flex items-center justify-center text-gray-400 hover:text-rose-500 shrink-0"
-                  title="削除"
+                  title={tr.remove}
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -332,7 +336,7 @@ const ChecklistContentSection: React.FC<WantCardPluginProps> = ({
               state={reorderGroup.ghost}
               color={cursorColor}
               renderContent={() => (
-                <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{ghostItem.text || '(空の項目)'}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{ghostItem.text || tr.emptyItem}</span>
               )}
             />
           )}

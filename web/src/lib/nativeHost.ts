@@ -1024,7 +1024,7 @@ export function spokenText(text: string): string {
   return text.replace(/(^|[^\d:])(\d{1,2}):(\d{2})(?![\d:])/g, (all, before: string, h: string, m: string) => {
     const hh = Number(h), mm = Number(m);
     if (hh > 47 || mm > 59) return all;
-    return `${before}${hh}時${mm ? `${mm}分` : ''}`;
+    return `${before}${hh}時${mm ? `${mm}分` : ''}`; // i18n-ok: how the Japanese voice reads a time
   });
 }
 

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React from 'react';
 import { ArrowLeft, Pipette, X } from 'lucide-react';
 import { usePickStore, cancelPick, type PickRequest } from '@/stores/pickStore';
@@ -114,7 +116,7 @@ function usePickHostControl(req: PickRequest | null, look: PickCardLook | null, 
           colors: look ?? undefined,
           active: !!p.required,
         },
-        { id: 'cancel', label: 'やめる', icon: 'X' },
+        { id: 'cancel', label: commonWords.now().cancel, icon: 'X' },
       ],
     };
   }
@@ -165,6 +167,7 @@ const AskingWant: React.FC<{ asker: NonNullable<PickRequest['asker']> }> = ({ as
 /** The parameter asking, as its card in the panel looks — with no value: the
  *  value is what is being picked. */
 const AskingParam = React.forwardRef<HTMLDivElement, { req: PickRequest }>(({ req }, ref) => {
+  const tr = useWords(commonWords);
   const { getTypeInfo } = useDataTypes();
   const p = req.param ?? { type: 'string', hasEnum: false };
   const sub = p.subType ? getTypeInfo(p.subType) : null;
@@ -200,7 +203,7 @@ const AskingParam = React.forwardRef<HTMLDivElement, { req: PickRequest }>(({ re
         }
       >
         <div className="h-full flex items-end justify-end overflow-hidden relative">
-          <span data-pick-value className="text-right leading-none text-xl font-semibold text-gray-400/60 dark:text-gray-500/60 italic">未入力</span>
+          <span data-pick-value className="text-right leading-none text-xl font-semibold text-gray-400/60 dark:text-gray-500/60 italic">{tr.notEntered}</span>
         </div>
       </DisplayCard>
     </div>
@@ -217,6 +220,7 @@ AskingParam.displayName = 'AskingParam';
  * out on the board and in a list.
  */
 export const PickBanner: React.FC = () => {
+  const tr = useWords(commonWords);
   const request = usePickStore(s => s.request);
   useInputActions({ enabled: !!request, ignoreWhenInSidebar: false, onCancel: cancelPick });
   // In an app that draws the banner, the card is drawn here out of sight all
@@ -260,7 +264,7 @@ export const PickBanner: React.FC = () => {
   return (
     <div
       role="status"
-      aria-label={`「${request.label}」を選ぶ`}
+      aria-label={tr.choose(request.label)}
       className="fixed left-1/2 -translate-x-1/2 z-1000 flex items-center gap-3 rounded-2xl bg-white/95 dark:bg-gray-900/95 border border-sky-500/60 shadow-xl pl-3 pr-2 py-2 max-w-[calc(100vw-24px)]"
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
     >
@@ -268,13 +272,13 @@ export const PickBanner: React.FC = () => {
       <AskingParam req={request} />
       <ArrowLeft className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden />
       <span className="flex flex-col min-w-0 text-sm text-gray-800 dark:text-gray-100">
-        <span className="font-semibold whitespace-nowrap">選んでください</span>
-        <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">B / Esc でやめる</span>
+        <span className="font-semibold whitespace-nowrap">{tr.pleaseChoose}</span>
+        <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">{tr.bToCancel}</span>
       </span>
       <button
         type="button"
         onClick={cancelPick}
-        aria-label="やめる"
+        aria-label={tr.cancel}
         className="ml-1 w-7 h-7 shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-200/70 dark:hover:bg-gray-700/70"
       >
         <X className="w-4 h-4" />

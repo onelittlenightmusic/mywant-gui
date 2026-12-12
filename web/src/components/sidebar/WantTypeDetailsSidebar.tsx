@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useState } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { WantTypeCard } from '@/components/dashboard/WantTypeCard';
@@ -276,7 +278,8 @@ const StateTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) => (
   </TabContent>
 );
 
-const HEARING_KIND: Record<string, string> = { say: 'ひとこと', propose: '提案', act: 'すぐ動く' };
+const hearingKind = (kind: string): string | undefined =>
+  ({ say: sideWords.now().kindSay, propose: sideWords.now().kindPropose, act: sideWords.now().kindAct } as Record<string, string>)[kind];
 
 /**
  * When a want of this type tells of its answer (its timings: each a cube, as
@@ -285,6 +288,7 @@ const HEARING_KIND: Record<string, string> = { say: 'ひとこと', propose: '�
  * it does with a murmur it hears of another (its hearing).
  */
 const TimingsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) => {
+  const tr = useWords(sideWords);
   const timings = wantType.timings ?? [];
   const color = solidTypeColor(wantType.metadata.name, wantType.metadata.category ?? '');
   const condition = (t: NonNullable<WantTypeDefinition['timings']>[number]) =>
@@ -296,7 +300,7 @@ const TimingsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) =>
         <TabSection title="Timings">
           <div className="space-y-2">
             {timings.map(t => {
-              const told = t.notify ? { Icon: BellRing, label: '＋通知' } : t.murmur ? { Icon: MessageCircle, label: 'つぶやき' } : { Icon: BellOff, label: 'なし' };
+              const told = t.notify ? { Icon: BellRing, label: tr.tellNotify } : t.murmur ? { Icon: MessageCircle, label: tr.tellMurmur } : { Icon: BellOff, label: tr.tellNone };
               return (
                 <div key={t.name} className="flex items-center gap-2.5">
                   <TimingCube icon={t.icon} color={color} size={34} title={t.icon || 'clock'} />
@@ -307,7 +311,7 @@ const TimingsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) =>
                     </div>
                   </div>
                   <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-1 text-[11px] text-gray-600 dark:text-gray-300"
-                    title="want が選ばないときの伝え方">
+                    title={tr.defaultTelling}>
                     <told.Icon className="w-3.5 h-3.5" />{told.label}
                   </span>
                 </div>
@@ -322,10 +326,10 @@ const TimingsTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) =>
         <TabSection title="Hearing">
           <div className="flex items-center gap-2 text-sm">
             <Ear className="w-4 h-4 text-gray-500 shrink-0" />
-            <span className="text-gray-900 dark:text-gray-100">{wantType.hearing.description || '聞いたことに答える'}</span>
+            <span className="text-gray-900 dark:text-gray-100">{wantType.hearing.description || tr.answersHeard}</span>
             {wantType.hearing.kind && (
               <span className="ml-auto shrink-0 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-[11px] text-gray-600 dark:text-gray-300">
-                {HEARING_KIND[wantType.hearing.kind] ?? wantType.hearing.kind}
+                {hearingKind(wantType.hearing.kind) ?? wantType.hearing.kind}
               </span>
             )}
           </div>

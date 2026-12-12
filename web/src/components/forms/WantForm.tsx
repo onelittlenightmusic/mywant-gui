@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from './forms.i18n';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { Save, Plus, Heart, Bot, FolderOpen, Crown } from 'lucide-react';
@@ -117,6 +119,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
   seed,
   onBackToThing,
 }, ref) {
+  const tr = useWords(formWords);
   const { wants, createWant, updateWant, fetchWants, loading, error } = useWantStore();
   const { wantTypes, selectedWantType, fetchWantTypes, getWantType } = useWantTypeStore();
   const { recipes, fetchRecipes } = useRecipeStore();
@@ -927,7 +930,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
       type="submit"
       disabled={submitDisabled}
       form="want-form"
-      title={missingRequired.length ? `必須のパラメータが未入力です: ${missingRequired.join(', ')}` : submitLabel}
+      title={missingRequired.length ? tr.missingRequired(missingRequired.join(', ')) : submitLabel}
       aria-label={submitLabel}
       data-robot-target="form_deploy_btn"
       data-free-cursor-item
@@ -1543,7 +1546,7 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
           <div className={classNames('shrink-0 px-3 space-y-2', isBottom ? 'order-first' : '')}>
             {missingRequired.length > 0 && !validationError && !apiError && !error && (
               <div className="text-xs text-amber-700 dark:text-amber-400">
-                必須のパラメータが未入力です: {missingRequired.join(', ')}
+                {tr.missingRequired(missingRequired.join(', '))}
               </div>
             )}
             {validationError && <ErrorDisplay error={validationError} />}

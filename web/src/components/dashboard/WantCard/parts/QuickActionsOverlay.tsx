@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from '../../dashboard.i18n';
 import React from 'react';
 import { Play, PlayCircle, Square, Trash2, Pause, RotateCcw, Settings, X, Archive, ArchiveRestore, Tag, ExternalLink, Scaling, History } from 'lucide-react';
 import { apiClient } from '@/api/client';
@@ -51,6 +53,7 @@ export const QuickActionsOverlay: React.FC<QuickActionsOverlayProps> = ({
   onAddAura,
   onDeleteHistory,
 }) => {
+  const tr = useWords(boardWords);
   const status = want.status;
   const isRunning   = status === 'reaching' || status === 'reaching_with_warning' || status === 'waiting_user_action';
   const isStopped   = status === 'stopped'  || status === 'created' || status === 'failed' || status === 'achieved' || status === 'achieved_with_warning' || status === 'terminated';
@@ -143,8 +146,8 @@ export const QuickActionsOverlay: React.FC<QuickActionsOverlayProps> = ({
            onClick: () => { void resize(); }, tone: 'accent' as const, delay: 170,
            disabled: blockedWhole,
            title: blockedWhole
-             ? 'このマスにはほかの want がいるので、1 には戻せません'
-             : `${tileSizeLabel(nextSize)} にする` }]
+             ? tr.cellTaken
+             : tr.makeSize(tileSizeLabel(nextSize)) }]
       : []),
     // This want on its own, in a new tab — the /w/:id page a home-screen icon
     // points at. Appended, so it never shifts the actions above it.
@@ -160,7 +163,7 @@ export const QuickActionsOverlay: React.FC<QuickActionsOverlayProps> = ({
     ...(onDeleteHistory
       ? [{ icon: <History className="w-5 h-5 text-white" />, label: 'Delete history',
            onClick: () => { onDeleteHistory(); onClose(); }, tone: 'danger' as const, delay: 190,
-           title: 'この履歴を削除する' }]
+           title: tr.deleteHistory }]
       : []),
   ];
 

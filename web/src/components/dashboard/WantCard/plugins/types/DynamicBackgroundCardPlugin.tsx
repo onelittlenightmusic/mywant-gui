@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -29,6 +31,7 @@ function fileLabel(url: string): string {
 }
 
 const DynamicBackgroundContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const cur = want.state?.current ?? {};
   const currentUrl = (cur.current_image_url as string) || '';
   const sourceUrl = (cur.source_image_url as string) || '';
@@ -46,12 +49,12 @@ const DynamicBackgroundContentSection: React.FC<WantCardPluginProps> = ({ want }
       }
     >
       <CardFrameTitle>
-        {displayUrl ? fileLabel(displayUrl) : <span className="italic text-gray-400">画像なし</span>}
+        {displayUrl ? fileLabel(displayUrl) : <span className="italic text-gray-400">{tr.noImage}</span>}
       </CardFrameTitle>
       {/* Which of the two the card is showing. They differ while a fetch is in
           flight, and that difference is the only thing status can't say. */}
       {displayUrl && (
-        <CardFrameNote>{currentUrl ? '表示中' : 'ソースのみ'}</CardFrameNote>
+        <CardFrameNote>{currentUrl ? tr.showing : tr.sourceOnly}</CardFrameNote>
       )}
       {status && <CardFrameNote>{status}</CardFrameNote>}
     </CardFrame>

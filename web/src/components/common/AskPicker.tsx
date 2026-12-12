@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React, { useEffect, useState } from 'react';
 import { Check, Sparkles, X } from 'lucide-react';
 import { GlassLens } from '@liquid-glass';
@@ -29,11 +31,11 @@ export interface AskQuestion {
   summary?: { question: string; choose?: string[] }[];
 }
 
-const DONE = '決定';
+const DONE = '決定'; // i18n-ok: a reply the server offers, matched as it is
 
 /** A no — it turns down what is asked; a yes goes ahead. */
-const isNo = (label: string) => /^(いいえ|いや|no\b|いらない|あとで)/i.test(label.trim());
-const isYes = (label: string) => /^(はい|yes\b|ok\b|お願い)/i.test(label.trim());
+const isNo = (label: string) => /^(いいえ|いや|no\b|いらない|あとで)/i.test(label.trim()); // i18n-ok: words matched in a reply
+const isYes = (label: string) => /^(はい|yes\b|ok\b|お願い)/i.test(label.trim()); // i18n-ok: words matched in a reply
 
 /**
  * Plain replies (はい / いいえ, the robot's offer; any words a reply waits
@@ -42,7 +44,7 @@ const isYes = (label: string) => /^(はい|yes\b|ok\b|お願い)/i.test(label.tr
 export function askFromChoices(id: string, choices: string[]): AskQuestion {
   return { id, want: '', question: '', step: 1, total: 1, choices: choices.map(label => ({ label })) };
 }
-const LEAVE = new Set(['お任せ', 'あとはお任せ']);
+const LEAVE = new Set(['お任せ', 'あとはお任せ']); // i18n-ok: a reply the server offers, matched as it is
 
 /** One answer, drawn as the hamburger menu draws an entry (NavCard): a field
  *  card on the menu's glass, its mark on the left and its words beside it;
@@ -60,7 +62,9 @@ const Option: React.FC<{
   compact?: boolean;
   onPoint: () => void;
   onPress: () => void;
-}> = ({ label, mark, lens, lensed, taken, recommended, disabled, compact, onPoint, onPress }) => (
+}> = ({ label, mark, lens, lensed, taken, recommended, disabled, compact, onPoint, onPress }) => {
+  const tr = useWords(commonWords);
+  return (
   <button
     type="button"
     // A radio for the glass lens to find (GlassLens reads radios): checked is
@@ -68,7 +72,7 @@ const Option: React.FC<{
     role="radio"
     aria-checked={lensed}
     disabled={disabled}
-    title={recommended ? `${label}（おすすめ）` : label}
+    title={recommended ? tr.recommendedOf(label) : label}
     onMouseEnter={onPoint}
     onFocus={onPoint}
     onClick={onPress}
@@ -89,7 +93,8 @@ const Option: React.FC<{
     {mark && <span className="relative z-20 shrink-0 [&_svg]:h-4 [&_svg]:w-4">{mark}</span>}
     <span className="relative z-20 min-w-0 flex-1 leading-tight wrap-break-word line-clamp-2">{label}</span>
   </button>
-);
+  );
+};
 
 /** Room for answers the app draws as its own buttons (Mac, iPhone:
  *  useHostChoices) — as tall as their rows will be, empty on the page. */
@@ -124,6 +129,7 @@ export const AskPicker: React.FC<{
   compact?: boolean;
   className?: string;
 }> = ({ ask, onChoose, hideQuestion, compact, className }) => {
+  const tr = useWords(commonWords);
   const live = !!onChoose;
   const [picked, setPicked] = useState<string[]>(ask.picked ?? []);
   const [pointed, setPointed] = useState<string | null>(null);
@@ -176,7 +182,7 @@ export const AskPicker: React.FC<{
     id: c.label, label: c.label, tone: toneOf(c.label),
     icon: iconOf(c.label, { recommended: c.recommended, taken: picked.includes(c.label) }),
     active: picked.includes(c.label) || (!!c.recommended && !picked.length),
-    detail: c.recommended ? 'おすすめ' : undefined, disabled: !live,
+    detail: c.recommended ? tr.recommended : undefined, disabled: !live,
   }));
   const nativeReplies: HostControlItem[] = replies.map(r => ({
     id: r, label: r, tone: toneOf(r, true), icon: iconOf(r),
@@ -203,7 +209,7 @@ export const AskPicker: React.FC<{
           {(ask.topic || ask.total > 1) && (
             <div className="mb-1 flex items-center justify-between gap-2 text-[0.85em] text-slate-500 dark:text-slate-400">
               <span className="truncate">{ask.topic || ask.want}</span>
-              {ask.total > 1 && <span className="shrink-0 tabular-nums">{ask.step ? `${ask.step} / ${ask.total}` : `${ask.total}つの確認`}</span>}
+              {ask.total > 1 && <span className="shrink-0 tabular-nums">{ask.step ? `${ask.step} / ${ask.total}` : tr.nChecks(ask.total)}</span>}
             </div>
           )}
           {!hideQuestion && <p className="font-semibold wrap-break-word text-slate-800 dark:text-slate-100">{ask.question}</p>}
@@ -218,7 +224,7 @@ export const AskPicker: React.FC<{
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
               <span className="min-w-0">
                 <span className="opacity-80">{s.question}</span>
-                <span className="ml-1 font-semibold">{s.choose?.length ? s.choose.join('・') : '（あとで聞きます）'}</span>
+                <span className="ml-1 font-semibold">{s.choose?.length ? s.choose.join(tr.listSep) : tr.askLater}</span>
               </span>
             </li>
           ))}

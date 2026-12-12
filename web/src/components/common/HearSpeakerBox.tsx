@@ -1,3 +1,4 @@
+import { commonWords } from './common.i18n';
 import React from 'react';
 import { Globe } from 'lucide-react';
 
@@ -30,4 +31,4 @@ export const HearSpeakerBox: React.FC<{
 );
 
 /** What comes from off the board, as a speaker: its colour, glyph, name. */
-export const OUTSIDE_SPEAKER = { color: '#0284c7', Icon: Globe, label: '外から', description: '共有など、盤面の外から届いたもの' } as const;
+export const OUTSIDE_SPEAKER = { color: '#0284c7', Icon: Globe, get label() { return commonWords.now().outside; }, get description() { return commonWords.now().outsideWhat; } } as const;

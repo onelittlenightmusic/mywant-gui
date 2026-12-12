@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from '../../dashboard.i18n';
 /**
  * RecipeSlideDeck — replaces the body of a non-expanded recipe target card
  * with a slide-deck view of its child wants.
@@ -88,6 +90,7 @@ export const RecipeSlideDeck = forwardRef<RecipeSlideDeckHandle, RecipeSlideDeck
   onOpenBalloon,
   onCloseBalloon,
 }, ref) {
+  const tr = useWords(boardWords);
   const slides = useMemo(() => sortedByRole(children), [children]);
   const [idx, setIdx] = useState(() => smartDefault(slides));
   const manualRef = useRef(false);
@@ -315,7 +318,7 @@ export const RecipeSlideDeck = forwardRef<RecipeSlideDeckHandle, RecipeSlideDeck
               color: 'white',
             }}
           >
-            子Want
+            {tr.childWant}
           </span>
         </button>
       </div>

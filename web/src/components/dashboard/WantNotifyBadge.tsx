@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from './dashboard.i18n';
 import React from 'react';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { CountBadge } from '@/components/common/CountBadge';
@@ -28,6 +30,7 @@ export const WantNotifyBadge: React.FC<{
   style?: React.CSSProperties;
   size?: number;
 }> = ({ wantId, style, size = 18 }) => {
+  const tr = useWords(boardWords);
   const count = useNotificationStore((s) => s.counts[wantId] ?? 0);
   const allowed = useWantAllowsNotification(wantId);
   const cursor = useMyCursorColor();
@@ -39,7 +42,7 @@ export const WantNotifyBadge: React.FC<{
       color={characterBadgeColor(cursor, isDark)}
       surface="board"
       size={size}
-      ariaLabel={`${count} 件の未読通知`}
+      ariaLabel={tr.unreadNotices(count)}
       style={style}
     />
   );

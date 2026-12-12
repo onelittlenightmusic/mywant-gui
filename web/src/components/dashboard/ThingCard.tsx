@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from './dashboard.i18n';
 import React from 'react';
 import { thingDisplayName } from '@/utils/thingFace';
 import { hasExtensionRoute } from '@/extensions/registry';
@@ -65,6 +67,7 @@ interface MemoCardProps {
 const DISPLAY_NAME_PX = 30;
 
 export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, keepFocus, corner = false, selectMode = false, checked = false, constellations = [], onEditConstellation, onView, onDelete, onAddWant, className, display = false, nameElsewhere = false }) => {
+  const tr = useWords(boardWords);
   const Icon = resolveLucideIcon(record.icon) ?? Type;
   const wantTypes = useWantTypeStore((s) => s.wantTypes);
   const iconFont = useIconFont() as IconFamily;
@@ -132,7 +135,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
     ...(onCanvas && hasExtensionRoute('/canvas') ? [{
       icon: <Navigation className="w-5 h-5 text-white" />,
       label: 'Go to',
-      title: `盤面の "${record.value}" へ行く`,
+      title: tr.goTo(record.value),
       onClick: () => { requestJump({ kind: 'thing', id: record.id, name: record.value }); navigate('/canvas'); },
       tone: 'info' as const,
     }] : []),
@@ -174,7 +177,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
     ...(onCanvas && !archived ? [{
       icon: <Scaling className="w-5 h-5 text-white" />,
       label: `Size ${tileSizeLabel(size)}`,
-      title: `${tileSizeLabel(nextTileSize(size))} にする`,
+      title: tr.makeSize(tileSizeLabel(nextTileSize(size))),
       onClick: () => { void setSize(record.id, nextTileSize(size)); },
       tone: 'accent' as const,
     }] : []),
@@ -187,7 +190,7 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
       label: 'Copy',
       title: `Copy "${record.value}"`,
       onClick: () => {
-        void copyText(record.value).then(ok => notify(ok ? `コピーしました：${record.value}` : 'コピーできませんでした'));
+        void copyText(record.value).then(ok => notify(ok ? tr.copied(record.value) : tr.cannotCopy));
       },
       tone: 'info' as const,
     },

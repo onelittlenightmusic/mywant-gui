@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -20,6 +22,7 @@ import { StageJumpButton, readStageTarget } from '../stageJump';
  * there precisely because there is no way back to offer.
  */
 const StartPointContentSection: React.FC<WantCardPluginProps> = ({ want, isInnerFocused }) => {
+  const tr = useWords(cardWords);
   const { stageId, targetX, targetY } = readStageTarget(want, 'rpg_prev_stage_id');
   const rawLabel = (want.state?.current?.label ?? want.spec?.params?.label);
   const label = typeof rawLabel === 'string' ? rawLabel : '';
@@ -30,7 +33,7 @@ const StartPointContentSection: React.FC<WantCardPluginProps> = ({ want, isInner
         <CardFrameBadge
           color="#0ea5e9"
           icon={<Flag className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />}
-          caption="スタート地点"
+          caption={tr.startPoint}
         />
       }
     >
@@ -39,7 +42,7 @@ const StartPointContentSection: React.FC<WantCardPluginProps> = ({ want, isInner
       </CardFrameTitle>
       {stageId
         ? <CardFrameNote>← {stageId} ({targetX}, {targetY})</CardFrameNote>
-        : <CardFrameNote>戻り先なし</CardFrameNote>}
+        : <CardFrameNote>{tr.noWayBack}</CardFrameNote>}
 
       {stageId && (
         <StageJumpButton
@@ -47,7 +50,7 @@ const StartPointContentSection: React.FC<WantCardPluginProps> = ({ want, isInner
           stageId={stageId}
           targetX={targetX}
           targetY={targetY}
-          label="前の階に戻る"
+          label={tr.backDownstairs}
           pendingLabel="Going back…"
           icon={<LogOut className="-scale-x-100" />}
           isInnerFocused={isInnerFocused}

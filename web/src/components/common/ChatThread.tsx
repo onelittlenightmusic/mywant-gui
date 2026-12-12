@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 /**
  * The conversation with the agent behind a want, wherever it is shown.
  *
@@ -373,6 +375,7 @@ const SessionResetLine: React.FC<{ timestamp: string; compact?: boolean }> = ({ 
  * and write it back there. Pressing the lit one again takes it back.
  */
 const AnswerFeedback: React.FC<{ about: AnswerRef; compact?: boolean }> = ({ about, compact }) => {
+  const tr = useWords(commonWords);
   const picture = useWantStore(s => s.wants.find(w => (w.metadata?.id || w.id) === about.pictureId));
   const answers = (picture?.state?.current as Record<string, unknown> | undefined)?.answers;
   const kept = Array.isArray(answers)
@@ -406,7 +409,7 @@ const AnswerFeedback: React.FC<{ about: AnswerRef; compact?: boolean }> = ({ abo
       onClick={(e) => { e.stopPropagation(); send(kind); }}
       onMouseDown={(e) => e.stopPropagation()}
       aria-pressed={value === kind}
-      title={value === kind ? `${label}（取り消す）` : label}
+      title={value === kind ? tr.undoOf(label) : label}
       className={classNames(
         'inline-flex items-center gap-0.5 rounded-full border transition-colors',
         compact ? 'px-1.5 py-0 text-[10px]' : 'px-2 py-0.5 text-xs',
@@ -422,8 +425,8 @@ const AnswerFeedback: React.FC<{ about: AnswerRef; compact?: boolean }> = ({ abo
 
   return (
     <div className="flex items-center gap-1 mt-1">
-      {button('good', 'いいね', ThumbsUp, 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}
-      {button('wrong', '違う', X, 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300')}
+      {button('good', tr.good, ThumbsUp, 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}
+      {button('wrong', tr.wrong, X, 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300')}
     </div>
   );
 };

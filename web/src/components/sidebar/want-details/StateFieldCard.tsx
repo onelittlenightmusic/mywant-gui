@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 /** One state field, as its own labeled card — the standard way a scalar or shallow object is shown. Exported: also used by GlobalStateSidebar. */
 import * as LucideIcons from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
@@ -113,6 +115,7 @@ export const StateFieldCard: React.FC<{
   wantType?: string;
   section?: string;
 }> = ({ name, value, stateDefs, exposes, imports, onGoToExpose, onGoToImport, isFocused, activated, onActivationConsumed, onDelete, onEdit, nameRequest, onNameRequestConsumed, followRequest, onFollowRequestConsumed, declaredSubType, onFocusRequest, wantId, wantType, section }) => {
+  const tr = useWords(detailWords);
   const { getTypeInfo, fieldTypeMap } = useDataTypes();
   const [showOverlay, setShowOverlay] = useState(false);
   // The same open/close a want card's actions make. Sounded from the state
@@ -350,7 +353,7 @@ export const StateFieldCard: React.FC<{
                 'text-sm leading-relaxed whitespace-pre-wrap wrap-break-word',
                 typeof value === 'string' && !value ? 'text-gray-400 dark:text-gray-500 italic' : 'text-gray-800 dark:text-gray-100',
               )}>
-                {typeof value === 'string' ? (value || '空') : displayVal}
+                {typeof value === 'string' ? (value || tr.empty) : displayVal}
               </div>
             )}
             {sd?.description && (
@@ -371,7 +374,7 @@ export const StateFieldCard: React.FC<{
           // Words between quotes, so they read as words given; a number as a
           // number, its digits lined up; a list and an object as what they hold.
           const isNum = typeof value === 'number';
-          const shown = typeof value === 'string' ? (value ? `“${value}”` : '空') : displayVal;
+          const shown = typeof value === 'string' ? (value ? `“${value}”` : tr.empty) : displayVal;
           const bigFont = shown.length <= 8;
           // overflow-visible (not hidden) so the bounce can grow upward past the
           // value box without being clipped by the key/header above; the span's

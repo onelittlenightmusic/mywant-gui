@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import type { ResultHistoryEntry } from '@/types/want';
 
 /** "2026-10-10T09:00:00+09:00" → "10/10 09:00", read as written (its own zone). */
@@ -24,7 +25,7 @@ export function outputSummary(entry: ResultHistoryEntry): string {
   if (Array.isArray(r)) {
     const first = r[0] as Record<string, unknown> | undefined, last = r[r.length - 1] as Record<string, unknown> | undefined;
     if (first && typeof first === 'object' && ('from' in first || 'to' in first)) {
-      return `${first.from ?? ''}→${last?.to ?? ''} ${first.depart_time ? `${first.depart_time}発` : ''}`.trim();
+      return `${first.from ?? ''}→${last?.to ?? ''} ${first.depart_time ? appWords.now().departs(String(first.depart_time)) : ''}`.trim();
     }
     return `${r.length} items`;
   }

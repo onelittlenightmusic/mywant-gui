@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useState } from 'react';
 import { UploadCloud, ExternalLink, AlertTriangle, Check, KeyRound, RefreshCw } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -21,6 +23,7 @@ function humanBytes(n: number): string {
  * steps back to a status line with a link to the file and a way to force a run.
  */
 const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const id = want.metadata?.id;
   const name = want.metadata?.name ?? '';
   const cur = (want.state?.current ?? {}) as Record<string, unknown>;
@@ -86,7 +89,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
       )}
     >
       <KeyRound className="w-4 h-4" />
-      Google で認可
+      {tr.googleAuthorize}
     </button>
   );
 
@@ -100,21 +103,21 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
               {clientId ? (
                 <>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    まだ認可されていません。Google Drive への書き出しを許可してください。
+                    {tr.notAuthorized}
                   </p>
                   {bigButton}
                   {status === 'failed' && err && (
                     <p className="text-[10px] text-rose-500 max-w-full wrap-break-word">{err}</p>
                   )}
                   <p className="text-[10px] text-gray-400">
-                    リダイレクト URI:&nbsp;
+                    {tr.redirectUri}&nbsp;
                     <span className="font-mono break-all">{redirectUri}</span>
                   </p>
                 </>
               ) : (
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   <span className="font-semibold">google_client_id</span> /{' '}
-                  <span className="font-semibold">google_client_secret</span> をパラメータに設定してください。
+                  <span className="font-semibold">google_client_secret</span>{tr.setSecretParams}
                 </p>
               )}
             </>
@@ -129,14 +132,14 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                   : <Check className="w-5 h-5 text-emerald-500" strokeWidth={2.5} />}
               </div>
               {status === 'failed' ? (
-                <p className="text-xs text-rose-500 max-w-full wrap-break-word">{err || 'バックアップに失敗しました'}</p>
+                <p className="text-xs text-rose-500 max-w-full wrap-break-word">{err || tr.backupFailed}</p>
               ) : lastAt ? (
                 <p className="text-xs text-gray-600 dark:text-gray-300">
-                  最終バックアップ <span className="font-medium">{formatRelativeTime(lastAt)}</span>
+                  {tr.lastBackup}<span className="font-medium">{formatRelativeTime(lastAt)}</span>
                   <span className="text-gray-400"> · {humanBytes(bytes)}</span>
                 </p>
               ) : (
-                <p className="text-xs text-gray-500 dark:text-gray-400">認可済み。次回の実行を待っています。</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{tr.authorizedWaiting}</p>
               )}
 
               <div className="flex items-center gap-3 text-[11px]">
@@ -148,7 +151,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex items-center gap-1 text-sky-600 hover:underline"
                   >
-                    <ExternalLink className="w-3 h-3" /> Drive で開く
+                    <ExternalLink className="w-3 h-3" /> {tr.openInDrive}
                   </a>
                 )}
                 <button
@@ -159,7 +162,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                   disabled={busy}
                   className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-40"
                 >
-                  <RefreshCw className={classNames('w-3 h-3', busy && 'animate-spin')} /> 今すぐ
+                  <RefreshCw className={classNames('w-3 h-3', busy && 'animate-spin')} /> {tr.now}
                 </button>
                 <button
                   type="button"
@@ -168,7 +171,7 @@ const BackupToGoogleContentSection: React.FC<WantCardPluginProps> = ({ want }) =
                   onMouseDown={(e) => e.stopPropagation()}
                   className="inline-flex items-center gap-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 >
-                  <KeyRound className="w-3 h-3" /> 再認可
+                  <KeyRound className="w-3 h-3" /> {tr.reauthorize}
                 </button>
               </div>
             </>

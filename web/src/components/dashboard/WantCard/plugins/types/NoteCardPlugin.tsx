@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Check, X } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -11,6 +13,7 @@ import { useOwed } from '@/hooks/useOwed';
 const NoteContentSection: React.FC<WantCardPluginProps> = ({
   want, isFocused, isExpanded, isInnerFocused, onEnterInnerFocus, onExitInnerFocus,
 }) => {
+  const tr = useWords(cardWords);
   const id = want.metadata?.id;
   const serverContent = (want.state?.current?.content as string) ?? '';
   const isAchieved = want.status === 'achieved' || want.status === 'achieved_with_warning';
@@ -335,7 +338,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
                 onExitInnerFocus?.();
               }
             }}
-            placeholder="なんでもメモ…"
+            placeholder={tr.notePlaceholder}
             style={{
               minHeight: 0,
               // Sits on the rules rather than near them, and is written in ink
@@ -413,7 +416,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
               />
             </span>
           ) : (
-            <span className="italic" style={{ ...INK, opacity: 0.4 }}>空のメモ</span>
+            <span className="italic" style={{ ...INK, opacity: 0.4 }}>{tr.emptyNote}</span>
           )}
         </div>
       )}

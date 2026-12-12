@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useState, useEffect } from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { useInputActions } from '@/hooks/useInputActions';
@@ -11,6 +13,7 @@ import { CharacterFace } from '@/components/characters/CharacterFace';
 const AuraContentSection: React.FC<WantCardPluginProps> = ({
   want, isInnerFocused, onExitInnerFocus,
 }) => {
+  const tr = useWords(cardWords);
   const characters = useCharacterStore(s => s.characters);
   const charId = (want.spec?.params?.characters as string[] | undefined)?.[0]
     ?? (want.state?.current?.characters as string[] | undefined)?.[0];
@@ -62,9 +65,9 @@ const AuraContentSection: React.FC<WantCardPluginProps> = ({
     >
       <CardFrameTitle>
         <span className="tabular-nums" style={{ color }}>{cellCount}</span>
-        <span className="text-gray-500 dark:text-gray-400"> マス</span>
+        <span className="text-gray-500 dark:text-gray-400">{tr.cells}</span>
       </CardFrameTitle>
-      <CardFrameNote>{active ? '描画中' : '停止中'}</CardFrameNote>
+      <CardFrameNote>{active ? tr.drawing : tr.stopped}</CardFrameNote>
 
       {/* The one control, kept in the detail half so the eyecatch stays a
           picture of the aura rather than a picture with a switch on it. */}

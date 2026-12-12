@@ -1,3 +1,4 @@
+import { cardWords } from '../cards.i18n';
 import { Heart } from 'lucide-react';
 import { registerWantCardPlugin } from '../registry';
 import { makeEffectContentSection } from '../effectCardFrame';
@@ -8,6 +9,6 @@ registerWantCardPlugin({
     stateKey: 'heart_triggers',
     icon: Heart,
     color: '#ff4b72',
-    label: '飛ばしました',
+    get label() { return cardWords.now().flown; },
   }),
 });

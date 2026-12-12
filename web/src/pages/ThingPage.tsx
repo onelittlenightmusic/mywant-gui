@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { appWords } from '@/lib/app.i18n';
 import { useHostPanel } from '@/lib/nativeHost';
 import { thingDisplayName } from '@/utils/thingFace';
 import { Waypoints } from 'lucide-react';
@@ -32,6 +34,7 @@ import { useListOrderStore } from '@/stores/listOrderStore';
 import { useGridCols } from '@/hooks/useGridCols';
 
 export const ThingPage: React.FC = () => {
+  const tr = useWords(appWords);
   const { records, loading, error, fetchThings, clearError, deleteRecord } = useThingStore();
   const navigate = useNavigate();
   const requestSeed = useWantSeedStore((s) => s.requestSeed);
@@ -210,7 +213,7 @@ export const ThingPage: React.FC = () => {
       active: filterOpen,
       toneClass: filtering ? 'text-sky-500 dark:text-sky-400' : undefined,
       hostIcon: filtering ? 'WaypointsFilled' : undefined,
-      tooltip: filtering ? '絞り込み中' : '星座・アーカイブで絞り込む',
+      tooltip: filtering ? tr.filtering : tr.filterByConstellationArchive,
     },
   });
 

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React, { useState } from 'react';
 import { ShieldQuestion } from 'lucide-react';
 import type { Want } from '@/types/want';
@@ -21,10 +23,10 @@ export function mindWaitingOf(want: Want): MindWaiting | null {
 /** The words a button says for an ACP permission option's kind. */
 function labelOf(o: { name: string; kind: string }): string {
   switch (o.kind) {
-    case 'allow_once': return '許可';
-    case 'allow_always': return '今後も許可';
-    case 'reject_once': return '拒否';
-    case 'reject_always': return '今後も拒否';
+    case 'allow_once': return commonWords.now().allowOnce;
+    case 'allow_always': return commonWords.now().allowAlways;
+    case 'reject_once': return commonWords.now().rejectOnce;
+    case 'reject_always': return commonWords.now().rejectAlways;
     default: return o.name;
   }
 }
@@ -35,6 +37,7 @@ function labelOf(o: { name: string; kind: string }): string {
  * has taken it (mind_waiting cleared).
  */
 export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, compact }) => {
+  const tr = useWords(commonWords);
   const waiting = mindWaitingOf(want);
   const [sent, setSent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +70,7 @@ export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, com
         compact ? 'px-2 py-1.5 text-xs' : 'px-3 py-2 text-sm',
       )}
       role="group"
-      aria-label="承認"
+      aria-label={tr.approval}
     >
       <div className="flex items-start gap-1.5 text-amber-800 dark:text-amber-200">
         <ShieldQuestion className="h-4 w-4 mt-px shrink-0" />
@@ -96,7 +99,7 @@ export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, com
           onClick={() => void answer('cancel')}
           className="rounded-md px-2.5 py-1 text-gray-600 dark:text-gray-300 hover:underline disabled:opacity-50"
         >
-          やめる
+          {tr.cancel}
         </button>
       </div>
       {error && <div className="mt-1 text-red-600 dark:text-red-400">{error}</div>}

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { CornerDownRight, HelpCircle } from 'lucide-react';
 import { apiClient, type ConversationLine } from '@/api/client';
@@ -21,9 +23,10 @@ const POLL_MS = 4000;
 const idOf = (w: Want) => w.metadata?.id ?? w.id ?? '';
 
 const partyName = (p?: { kind?: string; name?: string; id?: string }) =>
-  p?.name || p?.id || (p?.kind === 'Outside' ? '外から' : '');
+  p?.name || p?.id || (p?.kind === 'Outside' ? detailWords.now().outside : '');
 
 export const ConversationView: React.FC<{ want: Want }> = ({ want }) => {
+  const tr = useWords(detailWords);
   const id = idOf(want);
   const [lines, setLines] = useState<ConversationLine[] | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -38,9 +41,9 @@ export const ConversationView: React.FC<{ want: Want }> = ({ want }) => {
   const count = lines?.length ?? 0;
   useEffect(() => { bottom.current?.scrollIntoView({ block: 'end' }); }, [count]);
 
-  if (lines === null) return <p className="text-xs text-gray-400 px-1 py-2">読み込み中…</p>;
+  if (lines === null) return <p className="text-xs text-gray-400 px-1 py-2">{tr.loading}</p>;
   if (lines.length === 0) {
-    return <p className="text-xs text-gray-500 dark:text-gray-400 px-1 py-2">まだ何も話していません。</p>;
+    return <p className="text-xs text-gray-500 dark:text-gray-400 px-1 py-2">{tr.nothingSaid}</p>;
   }
   return (
     <div className="flex flex-col gap-2 py-1">
@@ -61,6 +64,7 @@ export const ConversationTab: React.FC<{ want: Want }> = ({ want }) => (
 );
 
 const Line: React.FC<{ line: ConversationLine }> = ({ line }) => {
+  const tr = useWords(detailWords);
   const m = line.murmur;
   const text = m.spec?.text ?? '';
   const at = m.metadata?.at;
@@ -98,7 +102,7 @@ const Line: React.FC<{ line: ConversationLine }> = ({ line }) => {
         )}>
           <div className="flex items-center gap-1.5 mb-0.5 text-[10px] text-gray-500 dark:text-gray-400">
             {isAnswer ? <CornerDownRight className="w-3 h-3" /> : <HelpCircle className="w-3 h-3" />}
-            <span>{isAnswer ? `${who || 'この want'} が答えた` : `${who || '誰か'} が聞いた`}</span>
+            <span>{isAnswer ? tr.answered(who) : tr.asked(who)}</span>
             {capability && (
               <span className="rounded-full bg-white/80 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 px-1.5 font-mono">{capability}</span>
             )}
@@ -116,12 +120,12 @@ const Line: React.FC<{ line: ConversationLine }> = ({ line }) => {
         <div className={classNames('flex flex-col max-w-[85%] px-1', heard ? 'self-start items-start' : 'self-end items-end')}>
           {heard && who && (
             <span className="text-[10px] text-gray-500 dark:text-gray-400 mb-0.5 px-2">
-              {line.kind === 'outside' ? `${who}（外から）` : who}
+              {line.kind === 'outside' ? tr.fromOutside(who) : who}
             </span>
           )}
           <ThoughtCloud right={!heard}>
             <span className="whitespace-pre-wrap wrap-break-word">{text}</span>
-            {m.spec?.timings?.length ? <span className="ml-1 text-[10px] text-gray-400">（{m.spec.timings.join('・')}）</span> : null}
+            {m.spec?.timings?.length ? <span className="ml-1 text-[10px] text-gray-400">{tr.timingList(m.spec.timings.join(tr.timingSep))}</span> : null}
           </ThoughtCloud>
           <When at={at} right={!heard} />
         </div>

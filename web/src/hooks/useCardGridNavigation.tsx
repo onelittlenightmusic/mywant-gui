@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 /**
  * 2D card-grid keyboard + gamepad navigation hook.
  *
@@ -187,7 +188,7 @@ export function useCardGridNavigation({
       e.preventDefault();
       void copyText(text).then(ok => {
         const shown = text.length > 40 ? text.slice(0, 40) + '…' : text;
-        notify(ok ? `コピーしました：${shown}` : 'コピーできませんでした');
+        notify(ok ? appWords.now().copied(shown) : appWords.now().cannotCopy);
         if (ok) playSound('gridMove');
       });
     };

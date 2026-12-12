@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 import React from 'react';
 import { LayoutGrid, Globe, MessageCircleOff } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
@@ -19,8 +21,8 @@ export const answersAsked = (c: CapabilityDef) =>
  *  is asked 「これからのゴルフの予約の一覧は？」. */
 const askedAs = (c: CapabilityDef) => {
   const head = (c.description || c.name).split(/\s+[—–-]\s+/)[0].trim().replace(/[。.]$/, '');
-  const what = head.replace(/(を|が)?(答えられる|調べられる|検索できる|分かる|わかる|教えられる|読める|見られる)$/, '').trim();
-  return `${what || c.name}は？`;
+  const what = head.replace(/(を|が)?(答えられる|調べられる|検索できる|分かる|わかる|教えられる|読める|見られる)$/, '').trim(); // i18n-ok: the ending of a capability's own description, taken off
+  return detailWords.now().askedAs(what || c.name);
 };
 
 
@@ -48,6 +50,7 @@ export const AnswersSection: React.FC<{
   onExitTop?: () => void;
   onExitBottom?: () => void;
 }> = ({ capabilities, answer, onChange, typeName, category, want, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
+  const tr = useWords(detailWords);
   const caps = capabilities.filter(answersAsked);
   const cubeColor = solidTypeColor(typeName ?? '', category ?? '');
   const toWants = new Set(answer?.want ?? caps.map(c => c.name));
@@ -71,14 +74,14 @@ export const AnswersSection: React.FC<{
 
   // Pressed, a card's icon opens the pill of whom it answers (PillTile).
   const choices: Array<{ telling: Answering; label: string; Icon: React.ElementType }> = [
-    { telling: 'none', label: '答えない', Icon: MessageCircleOff },
-    { telling: 'want', label: 'want からだけ', Icon: LayoutGrid },
-    { telling: 'outside', label: 'want＋外部', Icon: Globe },
+    { telling: 'none', label: tr.answerNone, Icon: MessageCircleOff },
+    { telling: 'want', label: tr.answerWant, Icon: LayoutGrid },
+    { telling: 'outside', label: tr.answerOutside, Icon: Globe },
   ];
   const WAY: Record<Answering, { label: string; badge: React.ReactNode; tone: CardTone }> = {
-    none: { label: '答えない', badge: <OffBadge />, tone: 'none' },
-    want: { label: 'want からだけ', badge: <WayBadge Icon={LayoutGrid} tone="dark" />, tone: 'dark' },
-    outside: { label: 'want＋外部', badge: <WayBadge Icon={Globe} tone="sky" />, tone: 'sky' },
+    none: { label: tr.answerNone, badge: <OffBadge />, tone: 'none' },
+    want: { label: tr.answerWant, badge: <WayBadge Icon={LayoutGrid} tone="dark" />, tone: 'dark' },
+    outside: { label: tr.answerOutside, badge: <WayBadge Icon={Globe} tone="sky" />, tone: 'sky' },
   };
 
   const pad = useSettingsPad<Answering>({
@@ -99,9 +102,9 @@ export const AnswersSection: React.FC<{
           // What it is asked about: the capability's own icon, else what it answers with.
           const icon = c.icon || (c.returns ? 'database' : 'message-square-text');
           return (
-            <SettingCard key={c.name} tone={way.tone} tail="right" title={`${c.name} · ${c.returns ? 'データで答える' : 'ことばで答える'}`} focused={pad.focused === i}>
+            <SettingCard key={c.name} tone={way.tone} tail="right" title={`${c.name} · ${c.returns ? tr.answersWithData : tr.answersWithWords}`} focused={pad.focused === i}>
               <PillTile icon={icon} color={cubeColor} dim={at === 'none'} badge={way.badge}
-                label={`${askedAs(c)}：${way.label}（押して変える）`} groupLabel="どこからの問い合わせに答えるか"
+                label={tr.pressToChange(askedAs(c), way.label)} groupLabel={tr.whoToAnswer}
                 choices={choices} at={at} onChoose={to => choose(c.name, to)} onDark={false} {...pad.pillOf(i)} />
               <div className="flex-1 min-w-0">
                 <div className={classNames('text-xs font-bold leading-tight line-clamp-2',
@@ -119,10 +122,10 @@ export const AnswersSection: React.FC<{
       <div className="flex justify-end text-[11px] text-gray-400">
         {answer ? (
           <button type="button" onClick={() => onChange(undefined)} className="underline hover:text-gray-600 dark:hover:text-gray-300">
-            type の既定に戻す
+            {tr.resetToType}
           </button>
         ) : (
-          <span>type の既定どおり（want からだけ）</span>
+          <span>{tr.typeDefaultWant}</span>
         )}
       </div>
     </div>

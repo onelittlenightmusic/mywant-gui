@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { Bike, Car, Footprints, ArrowLeftRight, MapPin } from 'lucide-react';
@@ -24,9 +26,9 @@ import { useConfigStore } from '@/stores/configStore';
 // The want's vocabulary, Valhalla's, and what to draw for each. Kept in one
 // place so a fourth mode is one row rather than four edits.
 const MODES = {
-  walking:  { costing: 'pedestrian', label: '徒歩',   Icon: Footprints, color: '#16a34a' },
-  cycling:  { costing: 'bicycle',    label: '自転車', Icon: Bike,       color: '#0891b2' },
-  driving:  { costing: 'auto',       label: '車',     Icon: Car,        color: '#7c3aed' },
+  walking:  { costing: 'pedestrian', get label() { return cardWords.now().walking; }, Icon: Footprints, color: '#16a34a' },
+  cycling:  { costing: 'bicycle',    get label() { return cardWords.now().cycling; }, Icon: Bike,       color: '#0891b2' },
+  driving:  { costing: 'auto',       get label() { return cardWords.now().driving; }, Icon: Car,        color: '#7c3aed' },
 } as const;
 type ModeKey = keyof typeof MODES;
 const MODE_ORDER: ModeKey[] = ['walking', 'cycling', 'driving'];
@@ -111,7 +113,7 @@ const COORD_RE = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
 function asCoords(place: string): Place | null {
   const m = COORD_RE.exec(place);
   if (!m) return null;
-  return { lat: Number(m[1]), lon: Number(m[2]), label: '現在地' };
+  return { lat: Number(m[1]), lon: Number(m[2]), label: cardWords.now().here };
 }
 
 function geocode(place: string, country?: string): Promise<Place> {
@@ -144,12 +146,12 @@ function geocode(place: string, country?: string): Promise<Place> {
     } catch {
       // fetch only throws for network/CORS failures. The overwhelmingly common
       // cause here is a rate-limited response we are not allowed to read.
-      throw new Error('地名検索が混み合っています。少し待って再試行してください');
+      throw new Error(cardWords.now().geocodeBusy);
     }
-    if (res.status === 429) throw new Error('地名検索が混み合っています。少し待って再試行してください');
-    if (!res.ok) throw new Error(`場所を探せません (${res.status})`);
+    if (res.status === 429) throw new Error(cardWords.now().geocodeBusy);
+    if (!res.ok) throw new Error(cardWords.now().cannotFindPlace(res.status));
     const hits = await res.json();
-    if (!Array.isArray(hits) || hits.length === 0) throw new Error(`「${place.trim()}」が見つかりません`);
+    if (!Array.isArray(hits) || hits.length === 0) throw new Error(cardWords.now().notFound(place.trim()));
     const found: Place = {
       lat: Number(hits[0].lat), lon: Number(hits[0].lon),
       label: String(hits[0].display_name ?? key),
@@ -202,11 +204,11 @@ async function solve(places: string[], mode: ModeKey, country?: string): Promise
       const err = await res.json();
       why = String(err?.error ?? '').trim();
     } catch { /* not JSON; the status is all we have */ }
-    throw new Error(why ? `経路を引けません: ${why}` : `経路を引けません (${res.status})`);
+    throw new Error(why ? cardWords.now().noRouteWhy(why) : cardWords.now().noRouteStatus(res.status));
   }
   const data = await res.json();
   const trip = data?.trip;
-  if (!trip?.legs?.length) throw new Error('経路が返ってきませんでした');
+  if (!trip?.legs?.length) throw new Error(cardWords.now().noRouteBack);
   const points = trip.legs.flatMap((leg: { shape: string }) => decodePolyline6(leg.shape));
   return {
     points,
@@ -242,6 +244,7 @@ async function putParams(wantId: string, patch: Record<string, string>): Promise
 }
 
 const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }) => {
+  const tr = useWords(cardWords);
   const wantId = want.metadata?.id ?? '';
   const cur = want.state?.current ?? {};
   const from = String(cur.from ?? want.spec?.params?.from ?? '');
@@ -299,7 +302,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
     setError(null);
     solveOnce(question, [fromResolved, ...via, toResolved], mode, geocodeCountry || undefined)
       .then(r => { if (!cancelled) setSolved(r); })
-      .catch(e => { if (!cancelled) { setSolved(null); setError(e instanceof Error ? e.message : '経路を引けません'); } })
+      .catch(e => { if (!cancelled) { setSolved(null); setError(e instanceof Error ? e.message : cardWords.now().noRoute); } })
       .finally(() => { if (!cancelled) setBusy(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -358,7 +361,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
       if (!hereRef.current) {
         hereRef.current = L.circleMarker(here, {
           radius: 7, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1,
-        }).addTo(mapObjRef.current).bindTooltip('現在地');
+        }).addTo(mapObjRef.current).bindTooltip(cardWords.now().here);
       } else {
         hereRef.current.setLatLng(here);
       }
@@ -386,7 +389,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
     try {
       await putParams(wantId, patch);
     } catch (e) {
-      setError(e instanceof Error ? e.message : '更新できません');
+      setError(e instanceof Error ? e.message : cardWords.now().cannotUpdate);
       setBusy(false);
     }
     // Success leaves busy set: the want reloads and the question effect above
@@ -396,7 +399,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
   const ModeIcon = MODES[mode].Icon;
   // A coordinate in `from` is the "start from where I am" button's doing, and
   // reading it back as digits tells the user nothing they wanted to know.
-  const shown = (p: string) => (asCoords(p) ? '現在地' : p);
+  const shown = (p: string) => (asCoords(p) ? tr.here : p);
 
   // On the want's tile up close the map is a picture of itself (StaticMap):
   // no map element, so none of the Leaflet effects above starts.
@@ -419,7 +422,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
       )}
       {(!solved || busy) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400 bg-black/5 rounded-lg px-3 text-center">
-          <span>{error ?? (busy ? '経路を検索中…' : '出発地と目的地を入れてください')}</span>
+          <span>{error ?? (busy ? tr.searchingRoute : tr.enterFromTo)}</span>
           {/* The way out has to be here as well as on the expanded card: a
               failure you can only clear by making the card bigger is a failure
               you are stuck with at the size you normally read it. */}
@@ -429,7 +432,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
               onClick={(e) => { e.stopPropagation(); setRetry(n => n + 1); }}
               className="px-2 py-0.5 rounded-full border border-gray-400/60 font-semibold text-gray-600 dark:text-gray-300"
             >
-              再試行
+              {tr.retry}
             </button>
           )}
         </div>
@@ -450,7 +453,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
             <span className="truncate">{shown(from) || '?'} → {to || '?'}</span>
             {solved && (
               <span className="ml-auto shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
-                {solved.km.toFixed(1)}km · {solved.minutes}分
+                {tr.kmMin(solved.km.toFixed(1), solved.minutes)}
               </span>
             )}
           </div>
@@ -473,7 +476,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
             </span>
             {solved && (
               <span className="ml-auto shrink-0 tabular-nums text-gray-500 dark:text-gray-400">
-                {solved.km.toFixed(1)}km · {solved.minutes}分
+                {tr.kmMin(solved.km.toFixed(1), solved.minutes)}
               </span>
             )}
           </div>
@@ -492,7 +495,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
                   {...(on ? { 'data-inner-focus-default': true } : {})}
                   disabled={busy}
                   onClick={(e) => { e.stopPropagation(); void edit({ mode: m }); }}
-                  title={`${M.label}で経路を引き直す`}
+                  title={tr.rerouteBy(M.label)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold transition-colors disabled:opacity-50"
                   style={on
                     ? { background: M.color, borderColor: M.color, color: '#fff' }
@@ -512,12 +515,12 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
                 data-inner-focus
                 disabled={busy}
                 onClick={(e) => { e.stopPropagation(); void edit({ from: `${here[0]},${here[1]}` }); }}
-                title="いまいる場所から引き直す"
+                title={tr.fromHereTitle}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-semibold transition-colors disabled:opacity-50"
                 style={{ background: '#2563eb', borderColor: '#2563eb', color: '#fff' }}
               >
                 <MapPin className="w-4 h-4" />
-                現在地から
+                {tr.fromHere}
               </button>
             )}
 
@@ -526,11 +529,11 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
               data-inner-focus
               disabled={busy || (!from && !to)}
               onClick={(e) => { e.stopPropagation(); void edit({ from: to, to: from }); }}
-              title="出発地と目的地を入れ替える"
+              title={tr.swapTitle}
               className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-gray-400/60 font-semibold text-gray-600 dark:text-gray-300 transition-colors disabled:opacity-50"
             >
               <ArrowLeftRight className="w-4 h-4" />
-              入れ替え
+              {tr.swap}
             </button>
           </div>
 
@@ -544,7 +547,7 @@ const RouteContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
                 onClick={(e) => { e.stopPropagation(); setRetry(n => n + 1); }}
                 className="px-2 py-0.5 rounded-full border border-gray-400/60 font-semibold text-gray-600 dark:text-gray-300 disabled:opacity-50"
               >
-                再試行
+                {tr.retry}
               </button>
             </div>
           )}

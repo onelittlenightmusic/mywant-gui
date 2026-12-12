@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from '../../dashboard.i18n';
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ResultPages } from '../hooks/useResultPages';
@@ -25,6 +27,7 @@ import type { ResultPages } from '../hooks/useResultPages';
  * board.
  */
 export const ResultPager: React.FC<{ pages: ResultPages }> = ({ pages }) => {
+  const tr = useWords(boardWords);
   const { page, turn } = pages;
   const total = pages.pages.length;
   if (total < 2) return null;
@@ -42,7 +45,7 @@ export const ResultPager: React.FC<{ pages: ResultPages }> = ({ pages }) => {
       {page < total - 1 && (
         <button
           type="button"
-          title="前の答え"
+          title={tr.prevAnswer}
           onClick={(e) => { stop(e); turn(1); }}
           onMouseDown={stop}
           className={`${edge} absolute left-0 top-1/2 -translate-y-1/2 rounded-l-none`}
@@ -54,7 +57,7 @@ export const ResultPager: React.FC<{ pages: ResultPages }> = ({ pages }) => {
       {page > 0 && (
         <button
           type="button"
-          title="次の答え"
+          title={tr.nextAnswer}
           onClick={(e) => { stop(e); turn(-1); }}
           onMouseDown={stop}
           className={`${edge} absolute right-0 top-1/2 -translate-y-1/2 rounded-r-none`}

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -48,8 +50,8 @@ function dayLabel(date: string): string {
   if (Number.isNaN(d.getTime())) return date;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = Math.round((d.getTime() - today.getTime()) / 86_400_000);
-  if (days === 0) return '今日';
-  if (days === 1) return '明日';
+  if (days === 0) return cardWords.now().today;
+  if (days === 1) return cardWords.now().tomorrow;
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
@@ -76,6 +78,7 @@ function timeline(slots: Slot[]): Day[] {
 }
 
 const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, isExpanded }) => {
+  const tr = useWords(cardWords);
   const cur = want.state?.current ?? {};
   const raw = cur.smartgolf_all_available_times ?? want.state?.final_result;
   const slots: Slot[] = Array.isArray(raw) ? raw : [];
@@ -103,7 +106,7 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
       onMouseDown={isExpanded ? e => e.stopPropagation() : undefined}
     >
       {days.length === 0 && (
-        <div className="text-gray-500 dark:text-gray-400">空きはありません</div>
+        <div className="text-gray-500 dark:text-gray-400">{tr.noSlots}</div>
       )}
       {days.map(day => (
         <div key={day.date} className="flex flex-col">
@@ -130,7 +133,7 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
                       key={s.store}
                       type="button"
                       data-inner-focus
-                      title={`${s.store}の予約ページを開く`}
+                      title={tr.openStoreReservations(s.store)}
                       onClick={open(s.url, s.slot)}
                       onMouseDown={e => { e.stopPropagation(); e.preventDefault(); }}
                       className={`${cls} hover:brightness-95 hover:underline`}

@@ -1,3 +1,4 @@
+import { detailWords } from './wantDetails.i18n';
 /** The Agents tab — which agent capabilities ran, and what they did. */
 import React from 'react';
 import { Bot } from 'lucide-react';
@@ -7,11 +8,11 @@ import { HistoryCard } from './HistoryCard';
 
 /** What became of a run, in the history's words. */
 const STATUS: Record<string, { word: string; ink: string }> = {
-  running:               { word: '実行中', ink: 'text-sky-600 dark:text-sky-400' },
-  achieved:              { word: '完了',   ink: 'text-emerald-600 dark:text-emerald-400' },
-  achieved_with_warning: { word: '完了(注意)', ink: 'text-amber-600 dark:text-amber-400' },
-  failed:                { word: '失敗',   ink: 'text-red-600 dark:text-red-400' },
-  terminated:            { word: '中止',   ink: 'text-gray-500 dark:text-gray-400' },
+  running:               { get word() { return detailWords.now().running; }, ink: 'text-sky-600 dark:text-sky-400' },
+  achieved:              { get word() { return detailWords.now().achieved; }, ink: 'text-emerald-600 dark:text-emerald-400' },
+  achieved_with_warning: { get word() { return detailWords.now().achievedWarn; }, ink: 'text-amber-600 dark:text-amber-400' },
+  failed:                { get word() { return detailWords.now().failed; }, ink: 'text-red-600 dark:text-red-400' },
+  terminated:            { get word() { return detailWords.now().terminated; }, ink: 'text-gray-500 dark:text-gray-400' },
 };
 
 const Status: React.FC<{ status: string }> = ({ status }) => {

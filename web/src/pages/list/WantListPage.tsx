@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { appWords } from '@/lib/app.i18n';
 import { CardEmbeddedContext } from '@/components/dashboard/WantCard/plugins/registry';
 import { usePeoplePanel } from '@/components/sidebar/PeoplePanel';
 import React, { useEffect, useMemo, useRef } from 'react';
@@ -55,6 +57,7 @@ export const WantListPage: React.FC<{
    */
   card?: boolean;
 }> = ({ card = false }) => {
+  const tr = useWords(appWords);
   const board = useNoBoard();
   /** The constellation filter's panel (the header's Filter). */
   const [filterOpen, setFilterOpen] = React.useState(false);
@@ -375,7 +378,7 @@ export const WantListPage: React.FC<{
       active: filterOpen,
       toneClass: constellationFilter ? 'text-sky-500 dark:text-sky-400' : undefined,
       hostIcon: constellationFilter ? 'WaypointsFilled' : undefined,
-      tooltip: constellationFilter ? '星座で絞り込み中' : '星座で絞り込む',
+      tooltip: constellationFilter ? tr.filteringByConstellation : tr.filterByConstellation,
     },
   });
 

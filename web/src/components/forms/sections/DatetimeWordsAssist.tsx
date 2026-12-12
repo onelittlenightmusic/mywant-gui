@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from '../forms.i18n';
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { WHEN_DAYS, WHEN_PARTS, composeWhenWords, formatDatetimeValue, isDatetimeValue } from '@/utils/datetimeWords';
@@ -11,6 +13,7 @@ export const DatetimeWordsAssist: React.FC<{
   draft: string;
   onPick: (words: string) => void;
 }> = ({ draft, onPick }) => {
+  const tr = useWords(formWords);
   const [read, setRead] = useState<{ q: string; at: string | null } | null>(null);
   useEffect(() => {
     const q = draft.trim();
@@ -32,7 +35,7 @@ export const DatetimeWordsAssist: React.FC<{
     <div className="mt-1 space-y-1">
       {(shown || unread) && (
         <div className={unread ? 'text-[10px] text-red-600 dark:text-red-400' : 'text-[10px] text-amber-700 dark:text-amber-300'}>
-          {unread ? '日時として読めません（例: 明日、土曜の朝、明日 9時）' : `→ ${shown}`}
+          {unread ? tr.unreadableDate : `→ ${shown}`}
         </div>
       )}
       <div className="flex flex-wrap gap-1">

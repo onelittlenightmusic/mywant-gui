@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { appWords } from '@/lib/app.i18n';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useWantStore } from '@/stores/wantStore';
@@ -19,6 +21,7 @@ import { WantPushToggle } from '@/components/dashboard/WantPushToggle';
  * to this want's while it is open.
  */
 export const WantAppPage: React.FC = () => {
+  const tr = useWords(appWords);
   const { id } = useParams<{ id: string }>();
   const want = useWantStore((s) => s.wants.find((w) => (w.metadata?.id || w.id) === id));
   const fetchWants = useWantStore((s) => s.fetchWants);
@@ -104,7 +107,7 @@ export const WantAppPage: React.FC = () => {
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-          {loading ? '読み込み中…' : 'この want は見つかりませんでした'}
+          {loading ? tr.loading : tr.wantNotFound}
         </div>
       )}
     </div>

@@ -1,4 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useWords } from '@/lib/i18n';
+import { words } from './CharacterSeenMap.i18n';
 import type { CharacterSeen } from '@/api/client';
 import type { Character } from '@/types/character';
 import { Slot } from '@/extensions/Slot';
@@ -28,6 +30,7 @@ export const MOOD_HEX: Record<string, string> = {
 
 export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterSeen }> = ({ character, seen }) => {
   const characters = useCharacterStore(s => s.characters);
+  const w = useWords(words);
   const hasBoard = extensionSlot('seenBoard').length > 0;
   const placed = !!seen.now || seen.seen.length > 0;
 
@@ -49,7 +52,7 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
   const last = seen.seen.reduce<{ x: number; y: number; at: string } | null>((a, c) => (!a || c.at > a.at ? c : a), null);
   const centre = seen.now ?? (last ? { x: last.x, y: last.y } : null);
   if (!centre) {
-    return <p className="text-xs text-gray-500 dark:text-gray-400">今日はまだ盤面に出ていません。</p>;
+    return <p className="text-xs text-gray-500 dark:text-gray-400">{w.notOutToday}</p>;
   }
   const x0 = centre.x - Math.floor(COLS / 2);
   const y0 = centre.y - Math.floor(ROWS / 2);
@@ -73,7 +76,7 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
       const when = seenAt.get(`${x},${y}`);
       if (when && seesNow(x, y)) continue;
       cover.push(
-        <div key={`c-${x},${y}`} title={when ? `${time(when)}に見た` : 'まだ見ていない'}
+        <div key={`c-${x},${y}`} title={when ? w.seenAt(time(when)) : w.notSeen}
           className={when ? 'bg-gray-50/55 dark:bg-gray-900/55' : 'bg-slate-100 dark:bg-slate-900'}
           style={{ ...at(x, y), width: step + 0.5, height: step + 0.5, backgroundImage: when ? undefined : fogImage }} />,
       );
@@ -92,7 +95,7 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
     <div>
       <div ref={box} className="relative w-full overflow-hidden rounded-md bg-gray-50 dark:bg-gray-800/60"
         style={{ aspectRatio: `${COLS} / ${ROWS}` }}
-        role="img" aria-label={`${character.name}が今日見たもの`}>
+        role="img" aria-label={w.seenToday(character.name)}>
         {step > 0 && (
           <>
             <Slot name="seenBoard" x0={x0} y0={y0} cols={COLS} rows={ROWS} step={step} tiles={seen.tiles} />
@@ -128,12 +131,12 @@ export const CharacterSeenMap: React.FC<{ character: Character; seen: CharacterS
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-500 dark:text-gray-400">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-xs" style={{ backgroundImage: fogImage }} />まだ見ていない
+          <span className="inline-block h-2.5 w-2.5 rounded-xs" style={{ backgroundImage: fogImage }} />{w.notSeen}
         </span>
-        <span>薄いところ: 今は見えない</span>
-        <span>右上の点: 聞いたときの気分</span>
+        <span>{w.pale}</span>
+        <span>{w.dot}</span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: wayInk }} />今日歩いた道
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: wayInk }} />{w.walked}
         </span>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useMemo, useState } from 'react';
 import { Mail, ExternalLink } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
@@ -16,6 +18,7 @@ import { myDeviceId } from '@/hooks/useDeviceSession';
  * memo to be openable.
  */
 const GmailMemoContentSection: React.FC<WantCardPluginProps> = ({ want, isFocused }) => {
+  const tr = useWords(cardWords);
   const { types } = useDataTypes();
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState('');
@@ -76,7 +79,7 @@ const GmailMemoContentSection: React.FC<WantCardPluginProps> = ({ want, isFocuse
       // The queue accepts the claim even with no extension listening, so the
       // only failures worth showing here are the ones that never got queued.
       console.error('[GmailMemoCard] open failed:', err);
-      setError('拡張に渡せませんでした');
+      setError(cardWords.now().cannotHandOff);
     } finally {
       setOpening(false);
     }
@@ -94,12 +97,12 @@ const GmailMemoContentSection: React.FC<WantCardPluginProps> = ({ want, isFocuse
         <CardFrameBadge
           color="#f43f5e"
           icon={<Mail className="w-[1.8em] h-[1.8em]" strokeWidth={2.5} />}
-          caption="メモ"
+          caption={tr.memo}
         />
       }
     >
       <CardFrameTitle className="whitespace-normal line-clamp-2">
-        {subject || <span className="italic text-gray-400">件名なし</span>}
+        {subject || <span className="italic text-gray-400">{tr.noSubject}</span>}
       </CardFrameTitle>
 
       {sender && <CardFrameNote>{sender}</CardFrameNote>}
@@ -135,7 +138,7 @@ const GmailMemoContentSection: React.FC<WantCardPluginProps> = ({ want, isFocuse
                      bg-rose-500 text-white shadow disabled:opacity-40 hover:bg-rose-600"
         >
           <ExternalLink className="w-[1em] h-[1em]" />
-          {opening ? '送信中…' : 'メールを表示'}
+          {opening ? tr.sending : tr.showMail}
         </button>
       </div>
     </CardFrame>

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
@@ -55,6 +57,7 @@ const UsageRing: React.FC<{ pct: number }> = ({ pct }) => {
 };
 
 const ClaudeInfoContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const cur = want.state?.current ?? {};
   const sessionPct = Number(cur.session_usage_pct ?? 0);
   const sessionResets = String(cur.session_resets_in ?? '');
@@ -64,12 +67,12 @@ const ClaudeInfoContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
   const content = (
     <CardFrame eyecatch={<UsageRing pct={sessionPct} />}>
       <CardFrameTitle>
-        {sessionResets ? `あと ${sessionResets}` : 'セッション'}
+        {sessionResets ? tr.left(sessionResets) : tr.session}
       </CardFrameTitle>
       <CardFrameLine>
-        週 <span className="tabular-nums" style={{ color: usageColor(weeklyPct) }}>{Math.round(weeklyPct)}%</span>
+        {tr.week}<span className="tabular-nums" style={{ color: usageColor(weeklyPct) }}>{Math.round(weeklyPct)}%</span>
       </CardFrameLine>
-      {weeklyResets && <CardFrameNote>{weeklyResets} にリセット</CardFrameNote>}
+      {weeklyResets && <CardFrameNote>{tr.resetsAt(weeklyResets)}</CardFrameNote>}
     </CardFrame>
   );
 

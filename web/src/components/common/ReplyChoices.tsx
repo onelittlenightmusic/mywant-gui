@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React, { useEffect, useState } from 'react';
 import type { Want } from '@/types/want';
 import { apiClient, type RobotSuggestion } from '@/api/client';
@@ -30,6 +32,7 @@ export const ReplyChoices: React.FC<{
   disabled?: boolean;
   onChoose: (choice: string) => void;
 }> = ({ want, typed, disabled, onChoose }) => {
+  const tr = useWords(commonWords);
   // A question — a want's, or a reply's plain choices — is answered on its
   // card in the thread (AskPicker), not by pills here.
   const asking = !!lastResponseAsks(want);
@@ -78,8 +81,8 @@ export const ReplyChoices: React.FC<{
   const refresh = (
     <button
       type="button"
-      title="おすすめを更新"
-      aria-label="おすすめを更新"
+      title={tr.refreshSuggestions}
+      aria-label={tr.refreshSuggestions}
       disabled={disabled || taking || refreshing}
       onClick={(e) => { e.stopPropagation(); void ask(true); }}
       onMouseDown={(e) => e.stopPropagation()}

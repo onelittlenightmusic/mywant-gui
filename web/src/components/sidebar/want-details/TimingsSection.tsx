@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 import React from 'react';
 import { BellRing, MessageCircle, MessageCircleOff } from 'lucide-react';
 import { SectionGrid, SectionLead, SettingCard, PillTile, WayBadge, OffBadge, useSettingsPad, type CardTone } from './SectionLead';
@@ -48,6 +50,7 @@ export const TimingsSection: React.FC<{
   onExitTop?: () => void;
   onExitBottom?: () => void;
 }> = ({ timings, voice, labels, onChange, typeName, category, want, isActive = false, focusRequest, onExitTop, onExitBottom }) => {
+  const tr = useWords(detailWords);
   const said = useWantMurmurs(want?.metadata?.id ?? want?.id, 'speaker');
   const lastAt = (name: string) => said.find(m => m.spec?.timings?.includes(name));
   const cubeColor = solidTypeColor(typeName ?? '', category ?? '');
@@ -89,14 +92,14 @@ export const TimingsSection: React.FC<{
 
   // Pressed, a card's icon opens the pill of the ways (PillTile).
   const choices: Array<{ telling: Telling; label: string; Icon: React.ElementType }> = [
-    { telling: 'none', label: 'なし', Icon: MessageCircleOff },
-    { telling: 'murmur', label: 'つぶやき', Icon: MessageCircle },
-    { telling: 'notify', label: '＋通知', Icon: BellRing },
+    { telling: 'none', label: tr.tellNone, Icon: MessageCircleOff },
+    { telling: 'murmur', label: tr.tellMurmur, Icon: MessageCircle },
+    { telling: 'notify', label: tr.tellNotify, Icon: BellRing },
   ];
   const WAY: Record<Telling, { label: string; badge: React.ReactNode; tone: CardTone }> = {
-    none: { label: '話さない', badge: <OffBadge />, tone: 'none' },
-    murmur: { label: 'つぶやく', badge: <WayBadge Icon={MessageCircle} tone="dark" />, tone: 'dark' },
-    notify: { label: 'つぶやき＋通知', badge: <WayBadge Icon={BellRing} tone="blue" />, tone: 'blue' },
+    none: { label: tr.wayNone, badge: <OffBadge />, tone: 'none' },
+    murmur: { label: tr.wayMurmur, badge: <WayBadge Icon={MessageCircle} tone="dark" />, tone: 'dark' },
+    notify: { label: tr.wayNotify, badge: <WayBadge Icon={BellRing} tone="blue" />, tone: 'blue' },
   };
 
   const pad = useSettingsPad<Telling>({
@@ -109,7 +112,7 @@ export const TimingsSection: React.FC<{
   return (
     <div className="space-y-2 pt-2">
       <SectionGrid rows={Math.ceil(timings.length / 2)} gridProps={pad.gridProps}
-        lead={<SectionLead role="talk" want={want} typeName={typeName} category={category} hint={<>アイコンを<br />押して<br />変える</>} />}>
+        lead={<SectionLead role="talk" want={want} typeName={typeName} category={category} hint={tr.iconHint} />}>
         {timings.map((t, i) => {
           const telling = tellingAt(t.name);
           const way = WAY[telling];
@@ -118,7 +121,7 @@ export const TimingsSection: React.FC<{
           return (
             <SettingCard key={t.name} tone={way.tone} tail="left" title={t.description || t.name} focused={pad.focused === i}>
               <PillTile icon={t.icon} color={cubeColor} dim={telling === 'none'} badge={way.badge}
-                label={`${t.description || t.name}：${way.label}（押して変える）`}
+                label={tr.pressToChange(t.description || t.name, way.label)}
                 choices={choices} at={telling} onChoose={way2 => choose(t.name, way2)} onDark={onBlue} {...pad.pillOf(i)} />
               <div className="flex-1 min-w-0">
                 <div className={classNames('text-xs font-bold leading-tight line-clamp-2',
@@ -137,10 +140,10 @@ export const TimingsSection: React.FC<{
       <div className="flex justify-end text-[11px] text-gray-400">
         {own ? (
           <button type="button" onClick={reset} className="underline hover:text-gray-600 dark:hover:text-gray-300">
-            type の既定に戻す
+            {tr.resetToType}
           </button>
         ) : (
-          <span>type の既定どおり</span>
+          <span>{tr.typeDefault}</span>
         )}
       </div>
     </div>
@@ -153,7 +156,7 @@ export const TimingsSection: React.FC<{
  * sideways slide is the pill's (touch-action pan-y): one up or down still
  * scrolls the panel.
  */
-export function SwipePill<T extends string>({ choices, at, onChoose, onDark, label: groupLabel = '伝え方' }: {
+export function SwipePill<T extends string>({ choices, at, onChoose, onDark, label: groupLabel = detailWords.now().howTo }: {
   choices: Array<{ telling: T; label: string; Icon: React.ElementType }>;
   at: T;
   onChoose: (t: T) => void;
@@ -212,8 +215,8 @@ export function SwipePill<T extends string>({ choices, at, onChoose, onDark, lab
             aria-checked={at === telling}
             // A slide ends on a button too: its own click is not a second choice.
             onClick={() => { if (!moved.current) onChoose(telling); moved.current = false; }}
-            title={telling === 'notify' ? 'つぶやき＋通知' : label}
-            aria-label={telling === 'notify' ? 'つぶやき＋通知' : label}
+            title={telling === 'notify' ? detailWords.now().wayNotify : label}
+            aria-label={telling === 'notify' ? detailWords.now().wayNotify : label}
             className={classNames(
               'flex items-center justify-center w-7 h-7 rounded-full transition-colors',
               on

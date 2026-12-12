@@ -1,3 +1,4 @@
+import { detailWords } from './wantDetails.i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { Ear, MessageCircleOff } from 'lucide-react';
 import type { Want } from '@/types/want';
@@ -24,7 +25,7 @@ const CONVERSE_TALK_INK = '#22c55e';
 
 export type LeadRole = 'talk' | 'answer' | 'hear';
 
-const ROLE_LABEL: Record<LeadRole, string> = { talk: '話す', answer: '答える', hear: '聞く' };
+const roleLabel = (role: LeadRole): string => detailWords.now()[role];
 
 /** A question asked: a bubble with ？ in it. */
 const AskedIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -80,7 +81,7 @@ export const SectionLead: React.FC<{
         {role === 'talk' && <Talking size={size} />}
         <WantCube type={typeName ?? want?.metadata?.type ?? ''} category={category ?? ''} size={size} title={want?.metadata?.name} badge={badge} />
       </span>
-      <span className="text-[13px] font-extrabold text-gray-900 dark:text-white">{ROLE_LABEL[role]}</span>
+      <span className="text-[13px] font-extrabold text-gray-900 dark:text-white">{roleLabel(role)}</span>
       {hint && <span className="text-[9px] leading-tight text-center text-gray-500 dark:text-gray-300">{hint}</span>}
     </div>
   );

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from './dashboard.i18n';
 import React, { useRef, useEffect } from 'react';
 import { Want } from '@/types/want';
 import { WantCardContent } from './WantCardContent';
@@ -22,6 +24,7 @@ export const DraftWantCard: React.FC<DraftWantCardProps> = ({
   onClick,
   onDelete,
 }) => {
+  const tr = useWords(boardWords);
   const cardRef = useRef<HTMLDivElement>(null);
   const wantId = want.metadata?.id || want.id;
 
@@ -92,14 +95,14 @@ export const DraftWantCard: React.FC<DraftWantCardProps> = ({
                   <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
                 <span className="text-[10px] sm:text-xs text-blue-500 font-medium animate-pulse truncate">
-                  {hasIdeas ? '選択を待機中...' : 'アイディアを拡張中...'}
+                  {hasIdeas ? tr.waitingChoice : tr.expandingIdeas}
                 </span>
               </>
             ) : error ? (
-              <p className="text-[10px] sm:text-xs text-red-600 font-medium truncate">詳細を確認して再試行してください</p>
+              <p className="text-[10px] sm:text-xs text-red-600 font-medium truncate">{tr.checkAndRetry}</p>
             ) : (
               <span className="text-[10px] sm:text-xs text-green-600 font-bold bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded-lg">
-                結晶化完了
+                {tr.crystallized}
               </span>
             )}
           </div>

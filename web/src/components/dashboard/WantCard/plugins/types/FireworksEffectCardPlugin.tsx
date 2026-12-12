@@ -1,3 +1,4 @@
+import { cardWords } from '../cards.i18n';
 import { PartyPopper } from 'lucide-react';
 import { registerWantCardPlugin } from '../registry';
 import { makeEffectContentSection } from '../effectCardFrame';
@@ -8,6 +9,6 @@ registerWantCardPlugin({
     stateKey: 'fireworks_triggers',
     icon: PartyPopper,
     color: '#ffb400',
-    label: '打ち上げました',
+    get label() { return cardWords.now().launched; },
   }),
 });

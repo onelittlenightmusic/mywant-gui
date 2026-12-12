@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useEffect, useMemo } from 'react';
 import { Archive, Check, Waypoints, X } from 'lucide-react';
 import { useConstellationStore } from '@/stores/constellationStore';
@@ -36,6 +38,7 @@ export function useConstellationFilter(page: FilterPage): Set<string> | null {
  * chosen one holds. Shared by the want list and the thing list.
  */
 export const ConstellationFilterPanel: React.FC<{ page: FilterPage }> = ({ page }) => {
+  const tr = useWords(sideWords);
   const constellations = useConstellationStore(s => s.constellations);
   const fetch = useConstellationStore(s => s.fetchConstellations);
   const selected = useConstellationFilterStore(s => s.selected[page]);
@@ -53,17 +56,17 @@ export const ConstellationFilterPanel: React.FC<{ page: FilterPage }> = ({ page 
       <div className="flex items-center gap-2">
         <Waypoints className="w-4 h-4 text-gray-500" />
         <span className="text-sm text-gray-600 dark:text-gray-300 flex-1">
-          {selected.length ? `${selected.length} 個の星座で絞り込み中` : '星座を選ぶと、その星座のものだけを表示します'}
+          {selected.length ? tr.filtering(selected.length) : tr.filterHint}
         </span>
         {selected.length > 0 && (
           <button type="button" onClick={() => clear(page)}
             className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
-            <X className="w-3 h-3" />クリア
+            <X className="w-3 h-3" />{tr.clear}
           </button>
         )}
       </div>
       {offered.length === 0 ? (
-        <p className="text-sm text-gray-400">星座がまだありません。</p>
+        <p className="text-sm text-gray-400">{tr.noConstellations}</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {offered.map(c => {
@@ -96,9 +99,9 @@ export const ConstellationFilterPanel: React.FC<{ page: FilterPage }> = ({ page 
 };
 
 const ARCHIVE_CHOICES: Array<{ value: ArchiveFilter; label: string }> = [
-  { value: 'hide', label: '隠す' },
-  { value: 'include', label: '含める' },
-  { value: 'only', label: 'アーカイブのみ' },
+  { value: 'hide', get label() { return sideWords.now().hide; } },
+  { value: 'include', get label() { return sideWords.now().include; } },
+  { value: 'only', get label() { return sideWords.now().archivedOnly; } },
 ];
 
 /**
@@ -106,13 +109,14 @@ const ARCHIVE_CHOICES: Array<{ value: ArchiveFilter; label: string }> = [
  * One choice of three, so a segmented row rather than pills that toggle.
  */
 const ArchiveFilterRow: React.FC = () => {
+  const tr = useWords(sideWords);
   const archive = useConstellationFilterStore(s => s.archive);
   const setArchive = useConstellationFilterStore(s => s.setArchive);
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Archive className="w-4 h-4 text-gray-500" />
-        <span className="text-sm text-gray-600 dark:text-gray-300">アーカイブ</span>
+        <span className="text-sm text-gray-600 dark:text-gray-300">{tr.archive}</span>
       </div>
       <div className="inline-flex rounded-full border border-gray-300 dark:border-gray-600 overflow-hidden">
         {ARCHIVE_CHOICES.map(c => {

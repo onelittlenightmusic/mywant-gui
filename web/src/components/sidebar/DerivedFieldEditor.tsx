@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useState, useEffect } from 'react';
 import { Plus, X, Type, Braces, Save, Trash2 } from 'lucide-react';
 import { Want } from '@/types/want';
@@ -55,14 +57,16 @@ const TokenRow: React.FC<{
   tokens: TextToken[];
   fieldNames: string[];
   onChange: (t: TextToken[]) => void;
-}> = ({ tokens, fieldNames, onChange }) => (
+}> = ({ tokens, fieldNames, onChange }) => {
+  const tr = useWords(sideWords);
+  return (
   <div
     className="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 min-h-[40px]"
     onDragOver={e => { if (e.dataTransfer.types.includes('application/mywant-field')) e.preventDefault(); }}
     onDrop={e => { const f = e.dataTransfer.getData('application/mywant-field'); if (f) { e.preventDefault(); onChange([...tokens, { field: f }]); } }}
   >
     {tokens.length === 0 && (
-      <span className="text-[11px] text-gray-400 dark:text-gray-500">フィールドか自由文字列をドロップ／追加</span>
+      <span className="text-[11px] text-gray-400 dark:text-gray-500">{tr.dropHint}</span>
     )}
     {tokens.map((t, i) => (
       <span key={i} className="inline-flex items-center gap-1">
@@ -74,14 +78,14 @@ const TokenRow: React.FC<{
           <input
             value={t.literal}
             onChange={e => { const next = tokens.slice(); next[i] = { literal: e.target.value }; onChange(next); }}
-            placeholder="文字"
+            placeholder={tr.textPlaceholder}
             className="px-1.5 py-0.5 w-16 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-800 dark:text-gray-100 outline-hidden focus:border-blue-400"
           />
         )}
         <button
           onClick={() => onChange(tokens.filter((_, j) => j !== i))}
           className="text-gray-400 hover:text-red-500"
-          title="削除"
+          title={tr.remove}
         >
           <X className="w-3 h-3" />
         </button>
@@ -91,7 +95,7 @@ const TokenRow: React.FC<{
       value=""
       onChange={e => { if (e.target.value) onChange([...tokens, { field: e.target.value }]); e.currentTarget.value = ''; }}
       className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-[11px] text-gray-600 dark:text-gray-300 outline-hidden"
-      title="フィールドを追加"
+      title={tr.addField}
     >
       <option value="">＋ field</option>
       {fieldNames.map(n => <option key={n} value={n}>{n}</option>)}
@@ -99,12 +103,13 @@ const TokenRow: React.FC<{
     <button
       onClick={() => onChange([...tokens, { literal: '' }])}
       className="px-1.5 py-0.5 rounded-sm border border-gray-300 dark:border-gray-600 text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-      title="自由文字列を追加"
+      title={tr.addText}
     >
       ＋ text
     </button>
   </div>
-);
+  );
+};
 
 export const DerivedFieldEditor: React.FC<{
   want: Want;
@@ -116,6 +121,7 @@ export const DerivedFieldEditor: React.FC<{
   editTarget?: DerivedDef | null;
   onEditConsumed?: () => void;
 }> = ({ want, fieldNames, onSaved, editTarget, onEditConsumed }) => {
+  const tr = useWords(sideWords);
   const { types: dataTypeCatalog } = useDataTypes();
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState('');
@@ -280,7 +286,7 @@ export const DerivedFieldEditor: React.FC<{
               <div className="flex-1">
                 <TokenRow tokens={e.tokens} fieldNames={fieldNames} onChange={t => { const next = jsonEntries.slice(); next[i] = { ...next[i], tokens: t }; setJsonEntries(next); }} />
               </div>
-              <button onClick={() => setJsonEntries(jsonEntries.filter((_, j) => j !== i))} className="mt-1 text-gray-400 hover:text-red-500" title="行を削除"><Trash2 className="w-3.5 h-3.5" /></button>
+              <button onClick={() => setJsonEntries(jsonEntries.filter((_, j) => j !== i))} className="mt-1 text-gray-400 hover:text-red-500" title={tr.removeRow}><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
           <button onClick={() => setJsonEntries([...jsonEntries, { key: '', tokens: [] }])} className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">＋ key</button>
@@ -288,7 +294,7 @@ export const DerivedFieldEditor: React.FC<{
       )}
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button onClick={() => { reset(); setOpen(false); }} className="px-2.5 py-1 rounded-sm text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">キャンセル</button>
+        <button onClick={() => { reset(); setOpen(false); }} className="px-2.5 py-1 rounded-sm text-[11px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">{tr.cancel}</button>
         <button onClick={handleSave} disabled={saving || !key.trim()} className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-500 disabled:opacity-50">
           <Save className="w-3 h-3" /> Save
         </button>

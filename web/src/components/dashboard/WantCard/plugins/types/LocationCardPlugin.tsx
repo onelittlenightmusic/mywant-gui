@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '../registry';
 import { StaticMap } from '@/components/common/ThingMap';
@@ -28,6 +30,7 @@ function ensureLeafletCSS() {
 }
 
 export const LocationContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
+  const tr = useWords(cardWords);
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -204,7 +207,7 @@ export const LocationContentSection: React.FC<WantCardPluginProps> = ({ want }) 
           ) : (
             <div className="h-full flex flex-col items-center justify-center gap-1 text-gray-500">
               <span className="text-2xl">🗺️</span>
-              <span>位置情報なし</span>
+              <span>{tr.noLocation}</span>
             </div>
           )}
         </div>

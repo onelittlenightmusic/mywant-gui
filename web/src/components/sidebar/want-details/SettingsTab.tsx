@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { detailWords } from './wantDetails.i18n';
 /** The Settings tab — the want's own YAML, edited as a form or as text. */
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
@@ -85,6 +87,7 @@ export const SettingsTab: React.FC<{
   focusRequest,
   onBackToCard,
 }) => {
+  const tr = useWords(detailWords);
   const [localUpdateLoading, setLocalUpdateLoading] = useState(false);
   const [localUpdateError, setLocalUpdateError] = useState<string | null>(null);
 
@@ -565,7 +568,7 @@ export const SettingsTab: React.FC<{
                 {missingRequired.length > 0 && (
                   <div role="status" className="mb-2 flex items-start gap-2 rounded-lg border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/30 px-3 py-2 text-xs text-red-700 dark:text-red-300">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
-                    <span>必須のパラメータが未入力のため待機中です: <b>{missingRequired.join(', ')}</b></span>
+                    <span>{tr.waitingRequired(missingRequired.join(', '))}</span>
                   </div>
                 )}
                 <ParameterGridSection

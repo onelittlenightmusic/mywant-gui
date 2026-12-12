@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { sideWords } from './sidebar.i18n';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Check, Folder, Plus, Trash2, Undo2, X } from 'lucide-react';
 import { ThingRecord } from '@/types/thing';
@@ -108,6 +110,7 @@ interface ThemeOrderSectionProps {
  * panels are worked the same way rather than each having its own manners.
  */
 export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wantId, getOrigin, onArranged, isActive = true }) => {
+  const tr = useWords(sideWords);
   const selfId = record?.id ?? wantId ?? '';
   const forWant = !record && !!wantId;
   const thingRecords = useThingStore((s) => s.records);
@@ -352,7 +355,7 @@ export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wa
               type="button"
               disabled={!!busy}
               onClick={() => void addMembers(c.name, [selfId])}
-              title={`${c.name} に参加`}
+              title={tr.join(c.name)}
               className={classNames(
                 'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
                 'border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800',
@@ -372,11 +375,11 @@ export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wa
   if (myThemes.length === 0) {
     return (
       <div className="space-y-2">
-        <p className="text-xs text-gray-500 dark:text-gray-400">まだどの星座にも入っていません。</p>
-        {joinSection('既存の星座に参加')}
+        <p className="text-xs text-gray-500 dark:text-gray-400">{tr.inNoConstellation}</p>
+        {joinSection(tr.joinExisting)}
         {!forWant && (
           <p className="text-[11px] text-gray-400 dark:text-gray-500">
-            Thing ページで複数選び、まとめて名前を付けると新しい星座になります。
+            {tr.newConstellationHint}
           </p>
         )}
       </div>
@@ -419,7 +422,7 @@ export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wa
           onCommitRemoval={() => void commitRemoval(theme.name)}
         />
       ))}
-      {joinSection('他の星座に参加')}
+      {joinSection(tr.joinOther)}
     </div>
   );
 };
@@ -464,6 +467,7 @@ const ThemeRow: React.FC<{
   theme, members, allRecords, onAdd, selfId, isActive, entry, onExitBottom, onExitTopBeyond, removing, marked, busy,
   onToggleRemoving, onArrange, onMove, onReorder, onToggleMark, onCommitRemoval,
 }) => {
+  const tr = useWords(sideWords);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [activatedIndex, setActivatedIndex] = useState<number | null>(null);
   const isDark = useDarkMode();
@@ -715,7 +719,7 @@ const ThemeRow: React.FC<{
               type="button"
               className="flex items-center rounded-sm p-0.5 -m-0.5 hover:bg-gray-200 dark:hover:bg-gray-700"
               onClick={() => setShowPalette((v) => !v)}
-              title="テーマの色を選ぶ"
+              title={tr.pickThemeColor}
             >
               <Folder
                 className="w-3.5 h-3.5"
@@ -749,7 +753,7 @@ const ThemeRow: React.FC<{
                       !themeColor ? 'ring-2 ring-blue-400 ring-offset-1 dark:ring-offset-gray-800' : 'border-black/10 dark:border-white/20',
                     )}
                     onClick={() => { void setConstellationColor(theme.name, 'thing', null); setShowPalette(false); }}
-                    title="自動（既定の星あかり）"
+                    title={tr.autoColor}
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -863,7 +867,7 @@ const ThemeRow: React.FC<{
                   type="button"
                   disabled={busy}
                   onClick={() => { setAddFilter(''); setAddingOpen((v) => !v); }}
-                  title={`${theme.name} に thing を追加`}
+                  title={tr.addThing(theme.name)}
                   className={classNames(
                     'flex h-full min-h-14 w-14 flex-col items-center justify-center rounded-lg border border-dashed',
                     'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200',
@@ -880,12 +884,12 @@ const ThemeRow: React.FC<{
                       autoFocus
                       value={addFilter}
                       onChange={(e) => setAddFilter(e.target.value)}
-                      placeholder="thing を検索"
+                      placeholder={tr.searchThing}
                       className="w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm outline-hidden focus:border-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                     />
                     <div className="mt-1 max-h-56 overflow-y-auto">
                       {addCandidates.length === 0 && (
-                        <div className="px-2 py-3 text-xs text-gray-400">候補なし</div>
+                        <div className="px-2 py-3 text-xs text-gray-400">{tr.noCandidates}</div>
                       )}
                       {addCandidates.map((r) => (
                         <button
@@ -920,7 +924,7 @@ const ThemeRow: React.FC<{
       {removing && (
         <div className="flex items-center gap-2 border-t border-gray-100 dark:border-gray-700/60 px-2 py-2">
           <span className="text-[11px] text-gray-500 dark:text-gray-400 flex-1">
-            {marked.size === 0 ? '外すものを選んでください' : `${marked.size}件を ${theme.name} から外します`}
+            {marked.size === 0 ? tr.pickToRemove : tr.willRemove(marked.size, theme.name)}
           </span>
           <button
             type="button"
@@ -928,7 +932,7 @@ const ThemeRow: React.FC<{
             onClick={onToggleRemoving}
             disabled={busy}
           >
-            キャンセル
+            {tr.cancel}
           </button>
           <button
             type="button"
@@ -936,7 +940,7 @@ const ThemeRow: React.FC<{
             onClick={onCommitRemoval}
             disabled={busy || marked.size === 0}
           >
-            <Check className="w-3.5 h-3.5" /> 確定
+            <Check className="w-3.5 h-3.5" /> {tr.confirm}
           </button>
         </div>
       )}
@@ -981,6 +985,7 @@ const ThemeMemberCard: React.FC<{
   member, position, isSelf, isFocused, activated, onActivationConsumed, onFocusRequest,
   marked, canMoveEarlier, canMoveLater, busy, onMove, onToggleMark, dragProps, isDragSource,
 }) => {
+  const tr = useWords(sideWords);
   const [showOverlay, setShowOverlay] = useState(false);
   // The card that IS the panel's thing wears the current character: their
   // avatar in the corner and a wash of their colour over the whole card, so
@@ -1016,7 +1021,7 @@ const ThemeMemberCard: React.FC<{
       // so "earlier" is the way the reading goes — to the left.
       icon: <ArrowLeft className="w-4 h-4 text-white" />,
       label: 'Earlier',
-      title: 'ひとつ前へ',
+      title: tr.earlier,
       onClick: () => { setShowOverlay(false); onMove(-1); },
       tone: 'primary' as const,
       delay: 0,
@@ -1025,7 +1030,7 @@ const ThemeMemberCard: React.FC<{
     {
       icon: <ArrowRight className="w-4 h-4 text-white" />,
       label: 'Later',
-      title: 'ひとつ後ろへ',
+      title: tr.later,
       onClick: () => { setShowOverlay(false); onMove(1); },
       tone: 'primary' as const,
       delay: 0,
@@ -1036,7 +1041,7 @@ const ThemeMemberCard: React.FC<{
       // takes anything out of a theme.
       icon: marked ? <Undo2 className="w-4 h-4 text-white" /> : <Trash2 className="w-4 h-4 text-white" />,
       label: marked ? 'Keep' : 'Remove',
-      title: marked ? 'このまま残す' : 'テーマから外す（確定するまで実行されません）',
+      title: marked ? tr.keep : tr.removeFromTheme,
       onClick: () => { setShowOverlay(false); onToggleMark(); },
       tone: marked ? 'cancel' as const : 'danger' as const,
       delay: 0,
@@ -1089,8 +1094,8 @@ const ThemeMemberCard: React.FC<{
         }
         headerRight={isSelf
           ? (myChar?.avatar
-              ? <span className="text-sm leading-none" title={`${myChar.name}（あなたの Thing）`}><CharacterFace character={myChar} /></span>
-              : <span className="w-2 h-2 rounded-full ring-1 ring-white/60 dark:ring-black/40" style={{ backgroundColor: selfColor }} title="あなたの Thing" />)
+              ? <span className="text-sm leading-none" title={tr.yourThingOf(myChar.name)}><CharacterFace character={myChar} /></span>
+              : <span className="w-2 h-2 rounded-full ring-1 ring-white/60 dark:ring-black/40" style={{ backgroundColor: selfColor }} title={tr.yourThing} />)
           : undefined}
         overlay={showOverlay && (
           <OverlayActionGrid

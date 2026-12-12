@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { apiClient } from '@/api/client';
@@ -255,7 +256,7 @@ export const useThingStore = create<ThingStore>()(
       if (!info) return null;
       const catalogKey = info.memoKey;
       if (get().records.some(r => r.catalogKey === catalogKey && r.value === record.value)) {
-        set({ error: `「${record.value}」は ${typeName} に既にあります` });
+        set({ error: appWords.now().alreadyIn(record.value, typeName) });
         return null;
       }
 
@@ -288,7 +289,7 @@ export const useThingStore = create<ThingStore>()(
       // Two things of one kind with one name would be one thing to anyone
       // asking by name — which is how a want is handed one.
       if (get().records.some(r => r.id !== record.id && r.catalogKey === record.catalogKey && r.value === trimmed)) {
-        set({ error: `「${trimmed}」は ${record.typeName} に既にあります` });
+        set({ error: appWords.now().alreadyIn(trimmed, record.typeName) });
         return null;
       }
 

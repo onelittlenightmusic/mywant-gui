@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { uiWords } from '../ui.i18n';
 import React, { useState, useRef, useEffect } from 'react';
 import { Bot, Send, Dices, Sparkles } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
@@ -43,6 +45,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
   hasUnreadReply = false,
   inline = false,
 }) => {
+  const tr = useWords(uiWords);
   const [message, setMessage] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -63,10 +66,10 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
   useEffect(() => cancelHold, []);
 
   const placeholders = [
-    'バグを直してほしい',
-    'この関数をリファクタしたい',
-    'テストを書いてほしい',
-    'コードの意味を説明して'
+    tr.ph1,
+    tr.ph2,
+    tr.ph3,
+    tr.ph4,
   ];
 
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -119,13 +122,13 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
 
   // Deploy the previewed riff straight from its structure — no LLM re-derivation.
   const deployPending = async () => {
-    if (!pendingRiff) { showFlash('先に🎲でriffを振ってください'); return; }
+    if (!pendingRiff) { showFlash(tr.rollFirst); return; }
     try {
       const res = await apiClient.deployRiff(pendingRiff);
-      showFlash(`✨ ${res.name} を作りました`);
+      showFlash(tr.made(res.name));
     } catch (err) {
       console.error('[InteractBubble] riff deploy failed:', err);
-      showFlash('デプロイに失敗しました');
+      showFlash(tr.deployFailed);
     }
     setPendingRiff(null);
   };
@@ -143,7 +146,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
     const m = message.trim();
     if (!m || disabled) return;
     if (m.startsWith('/')) {
-      if (!runSlashCommand(m)) showFlash(`不明なコマンド: ${m}`);
+      if (!runSlashCommand(m)) showFlash(tr.unknownCommand(m));
       setMessage('');
       return;
     }
@@ -237,14 +240,14 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
             with 🎲, deploy with ✨ (same as sending "/riff deploy"), dismiss with ×. */}
         {pendingRiff && (
           <div className="flex items-center gap-2 px-1 py-0.5 text-sm text-purple-700 dark:text-purple-300">
-            <button onClick={rollRiff} disabled={rolling} title="もう一回振る" className="text-purple-500 hover:text-purple-600 disabled:opacity-40">
+            <button onClick={rollRiff} disabled={rolling} title={tr.rollAgain} className="text-purple-500 hover:text-purple-600 disabled:opacity-40">
               <Dices className={classNames('h-4 w-4', rolling && 'animate-spin')} />
             </button>
             <span className={classNames('font-medium', inline && 'truncate max-w-48 xl:max-w-[16rem]')} title={pendingRiff.text}>{pendingRiff.text}</span>
-            <button onClick={deployPending} title="作る（/riff deploy）" className="text-emerald-500 hover:text-emerald-600">
+            <button onClick={deployPending} title={tr.makeIt} className="text-emerald-500 hover:text-emerald-600">
               <Sparkles className="h-4 w-4" />
             </button>
-            <button onClick={() => setPendingRiff(null)} title="やめる" className="text-gray-400 hover:text-gray-600">×</button>
+            <button onClick={() => setPendingRiff(null)} title={tr.cancel} className="text-gray-400 hover:text-gray-600">×</button>
           </div>
         )}
 
@@ -254,7 +257,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
         <div className={classNames('flex items-center gap-2', inline && pendingRiff && 'hidden')}>
           {isThinking && (
             <span className="text-gray-600 dark:text-gray-400 text-xs animate-pulse mr-2">
-              処理中...
+              {tr.working}
             </span>
           )}
           {flash ? (
@@ -295,7 +298,7 @@ export const InteractBubble: React.FC<InteractBubbleProps> = ({
             <button
               onClick={rollRiff}
               disabled={disabled || rolling}
-              title="ランダムな「〜したら〜する」を振る（何回でも）"
+              title={tr.rollTitle}
               className="text-purple-500 hover:text-purple-600 disabled:opacity-40"
             >
               <Dices className={classNames('h-4 w-4', rolling && 'animate-spin')} />

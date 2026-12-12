@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { appWords } from '@/lib/app.i18n';
 import { useHostPanel } from '@/lib/nativeHost';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Plus, Users, MousePointer2, User } from 'lucide-react';
@@ -364,6 +366,7 @@ interface NewCharacterFormProps {
 const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
   form, nameRef, onChange, onSave, onCancel, saving,
 }) => {
+  const tr = useWords(appWords);
   // What its mind can be (the capabilities labelled mind).
   const [minds, setMinds] = useState<CapabilityResponse[]>([]);
   useEffect(() => { apiClient.listMinds().then(setMinds).catch(() => setMinds([])); }, []);
@@ -427,8 +430,8 @@ const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
       <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider">Mind</p>
       <div className="flex flex-wrap gap-1">
         {[
-          { name: '', description: '人が動かす（心なし）' } as CapabilityResponse,
-          { name: FM_MIND, description: '端末内の Apple Foundation Models が答える（ロボットと同じモデルと道具。無料、通信は外に出ない）' } as CapabilityResponse,
+          { name: '', description: tr.mindPerson } as CapabilityResponse,
+          { name: FM_MIND, description: tr.mindFm } as CapabilityResponse,
           ...minds,
         ].map(m => (
           <button
@@ -442,12 +445,12 @@ const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
                 ? 'ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200'
                 : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200',
             )}
-          >{m.name === FM_MIND ? 'Apple FM（端末内）' : m.name ? m.name.replace(/^mind_/, '') : 'なし（人）'}</button>
+          >{m.name === FM_MIND ? tr.fmShort : m.name ? m.name.replace(/^mind_/, '') : tr.noneHuman}</button>
         ))}
       </div>
       {form.mind === FM_MIND && (
         <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
-          端末内の Apple Foundation Models が、ロボットと同じ道具で答えます（歩く・見る・want を作る）。無料で、通信は外に出ません。
+          {tr.fmHint}
         </p>
       )}
       {form.mind && form.mind !== FM_MIND && (
@@ -457,13 +460,13 @@ const NewCharacterForm: React.FC<NewCharacterFormProps> = ({
             type="text"
             value={form.cwd}
             onChange={e => onChange({ ...form, cwd: e.target.value })}
-            placeholder="作業フォルダ（例 ~/work/mywant。空ならホーム）"
+            placeholder={tr.cwdPlaceholder}
             className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
           />
           <label className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-200">
             <input type="checkbox" checked={form.askBeforeChange}
               onChange={e => onChange({ ...form, askBeforeChange: e.target.checked })} />
-            want を変える前に許可を求める
+            {tr.askBeforeChange}
           </label>
         </div>
       )}

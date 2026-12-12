@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Want } from '@/types/want';
 import { WantSeed } from '@/stores/wantSeedStore';
@@ -201,10 +202,10 @@ export function useAddWantForm(api: AddWantFormApi) {
         metadata: { name, type: 'note', labels: { 'mywant.io/type': 'note' }, annotations: canvasLabels },
         spec: { params: { content: '' }, resetOnRestart: false },
       });
-      a.showNotification(`✓ ノート "${name}" を作成しました`);
+      a.showNotification(appWords.now().noteCreated(name));
       await a.fetchWants();
     } catch (e: any) {
-      a.showNotification(`✗ ノート作成失敗: ${e?.message ?? 'Unknown error'}`);
+      a.showNotification(appWords.now().noteFailed(e?.message ?? 'Unknown error'));
     }
   }, []);
 

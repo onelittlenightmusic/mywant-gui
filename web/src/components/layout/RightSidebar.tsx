@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { uiWords } from '../ui.i18n';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useHeaderAtBottom } from '@/hooks/useDisplaySettings';
 import { usePickStore } from '@/stores/pickStore';
@@ -104,6 +106,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   claimsInputOnOpen = false,
   hostRoute,
 }) => {
+  const tr = useWords(uiWords);
   const asHostSheet = hostSheetsOn() && isOpen && !!hostRoute;
   useHostSheet(asHostSheet ? hostRoute! : null, title ?? '',
     iconName(TitleIcon as { displayName?: string } | undefined, ''), onClose);
@@ -811,7 +814,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
             className="shrink-0 flex justify-center pt-2.5 pb-2 cursor-pointer relative z-20"
             onClick={onClose}
             role="button"
-            aria-label="閉じる（下スワイプでも閉じます）"
+            aria-label={tr.closeSwipe}
           >
             <div className="w-12 h-1.5 bg-gray-400/80 dark:bg-gray-500 rounded-full" />
           </div>

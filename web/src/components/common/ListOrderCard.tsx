@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import { nativeHost } from '@/lib/nativeHost';
 import React from 'react';
 import { Clock, Heart } from 'lucide-react';
@@ -15,15 +17,15 @@ import { classNames } from '@/utils/helpers';
  */
 const FACES: Record<ListOrder, { label: string; caption: string; Icon: typeof Clock; light: string; dark: string }> = {
   favorite: {
-    label: 'お気に入り',
-    caption: '自分で並べた順',
+    get label() { return commonWords.now().favorite; },
+    get caption() { return commonWords.now().favoriteCaption; },
     Icon: Heart,
     light: 'linear-gradient(135deg, #fbbf24 0%, #f472b6 100%)',
     dark: 'linear-gradient(135deg, #b45309 0%, #be185d 100%)',
   },
   recent: {
-    label: '最近',
-    caption: '最後に更新された順',
+    get label() { return commonWords.now().recent; },
+    get caption() { return commonWords.now().recentCaption; },
     Icon: Clock,
     light: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 100%)',
     dark: 'linear-gradient(135deg, #0369a1 0%, #4338ca 100%)',
@@ -57,6 +59,7 @@ export const ListOrderCard: React.FC<{
   children?: React.ReactNode;
   className?: string;
 }> = ({ list, focused = false, sizeClass, children, className }) => {
+  const tr = useWords(commonWords);
   const order = useListOrderStore(s => s.order[list]);
   const toggle = useListOrderStore(s => s.toggle);
   const isDark = useDarkMode();
@@ -71,7 +74,7 @@ export const ListOrderCard: React.FC<{
       data-keyboard-nav-id="__list-order__"
       data-keyboard-nav-selected={focused}
       tabIndex={0}
-      aria-label={`並び順：${face.label}（タップで切り替え）`}
+      aria-label={tr.orderLabel(face.label)}
       className={classNames(
         CARD_SHELL_BASE, CARD_HOVER_RING, CARD_BORDER_BASE, CARD_FOCUS_BASE,
         'relative w-full text-left select-none group hover:shadow-md transition-[box-shadow,transform] duration-300 active:scale-[0.98]',

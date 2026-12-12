@@ -1,3 +1,4 @@
+import { appWords } from '@/lib/app.i18n';
 /**
  * A picture made into a character's avatar (Character.avatarImage): the middle
  * square of it, AVATAR_PX on a side, as a JPEG data: URL — about 10KB, small
@@ -14,15 +15,15 @@ export async function imageToAvatar(file: Blob): Promise<string> {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('画像を読み込めませんでした'));
+      el.onerror = () => reject(new Error(appWords.now().cannotLoadImage));
       el.src = url;
     });
     const side = Math.min(img.naturalWidth, img.naturalHeight);
-    if (!side) throw new Error('画像を読み込めませんでした');
+    if (!side) throw new Error(appWords.now().cannotLoadImage);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = AVATAR_PX;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('画像を縮められませんでした');
+    if (!ctx) throw new Error(appWords.now().cannotShrinkImage);
     // A JPEG has no transparency: what a PNG leaves clear comes out white.
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, AVATAR_PX, AVATAR_PX);

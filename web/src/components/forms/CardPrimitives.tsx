@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from './forms.i18n';
 /**
  * Shared card UI primitives used by ParameterGridSection, LabelsSection,
  * DependenciesSection, ExposeSection, SchedulingSection.
@@ -398,7 +400,9 @@ export const ExpandedCardActions: React.FC<{
   saveDisabled?: boolean;
   /** The keep button's colours (the card's kind's). */
   saveColorClass?: string;
-}> = ({ onSave, onClose, saveDisabled, saveColorClass = BLUE_SCHEME.saveColor }) => (
+}> = ({ onSave, onClose, saveDisabled, saveColorClass = BLUE_SCHEME.saveColor }) => {
+  const tr = useWords(formWords);
+  return (
   <span className="flex items-center gap-1">
     {onSave && <button
       type="button"
@@ -406,8 +410,8 @@ export const ExpandedCardActions: React.FC<{
       onMouseDown={e => e.preventDefault()}
       onClick={e => { e.stopPropagation(); onSave(); }}
       disabled={saveDisabled}
-      aria-label="保存"
-      title="保存 (Enter)"
+      aria-label={tr.save}
+      title={tr.saveEnter}
       className={classNames('w-7 h-7 rounded-full flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed', saveColorClass)}
     >
       <Check className="w-3.5 h-3.5" />
@@ -416,14 +420,15 @@ export const ExpandedCardActions: React.FC<{
       type="button"
       onMouseDown={e => e.preventDefault()}
       onClick={e => { e.stopPropagation(); onClose(); }}
-      aria-label="閉じる"
-      title="閉じる (Esc)"
+      aria-label={tr.close}
+      title={tr.closeEsc}
       className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
     >
       <X className="w-3.5 h-3.5" />
     </button>
   </span>
-);
+  );
+};
 
 // ── Form Card (dashed, inline add / edit form) ────────────────────────────────
 

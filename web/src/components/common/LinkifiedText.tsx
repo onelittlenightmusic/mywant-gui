@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { commonWords } from './common.i18n';
 import React, { useState, useRef, useEffect } from 'react';
 import { ExternalLink, Monitor } from 'lucide-react';
 
@@ -16,6 +18,7 @@ interface PopoverState {
 }
 
 export const LinkifiedText: React.FC<LinkifiedTextProps> = ({ text, onOpenIframe, className }) => {
+  const tr = useWords(commonWords);
   const [popover, setPopover] = useState<PopoverState | null>(null);
   const containerRef = useRef<HTMLSpanElement>(null);
 
@@ -82,7 +85,7 @@ export const LinkifiedText: React.FC<LinkifiedTextProps> = ({ text, onOpenIframe
             onClick={(e) => { e.stopPropagation(); window.open(popover.url, '_blank'); setPopover(null); }}
           >
             <ExternalLink className="w-3 h-3" />
-            新タブ
+            {tr.newTab}
           </button>
         </span>
       )}

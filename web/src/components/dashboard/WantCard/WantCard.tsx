@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { boardWords } from '../dashboard.i18n';
 import { openWebWant } from './plugins/types/WebFrameCardPlugin';
 import { CardEmbeddedContext } from './plugins/registry';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useContext } from 'react';
@@ -189,6 +191,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   onEnterMoveMode,
   isKbReorderSource = false,
 }) => {
+  const tr = useWords(boardWords);
   const wantId = want.metadata?.id || want.id;
   // Per-field selectors, NOT `useWantStore()`. A selector-less subscription
   // compares the whole state object, which zustand reallocates on every set(),
@@ -552,7 +555,7 @@ export const WantCard: React.FC<WantCardProps> = ({
     buildDeleteConfirmConfig(
       () => { overlay.clearOverlay(); void deleteFocusedAnswer(want, historyFocus); },
       overlay.clearOverlay,
-      'この履歴を削除しますか？',
+      tr.deleteHistoryAsk,
     ),
   ) : null;
   // What the content offers as the card's own actions (cardActions), from the
@@ -699,12 +702,12 @@ export const WantCard: React.FC<WantCardProps> = ({
   const addAura = useCallback(() => {
     if (!wantId) return;
     if (!myCharacterId) {
-      notify('名前を付けるにはキャラクターが要ります。Characters ページで自分のカーソルを選んでください。',
+      notify(tr.needCharacter,
              { targetType: 'want_card', targetId: wantId });
       return;
     }
     if (!markField) {
-      notify('この want には名前を付けられるフィールドがありません。',
+      notify(tr.noNameField,
              { targetType: 'want_card', targetId: wantId });
       return;
     }
@@ -1324,21 +1327,21 @@ export const WantCard: React.FC<WantCardProps> = ({
                 <button
                   onClick={(e) => { e.stopPropagation(); if (iframeRef.current) iframeRef.current.src = iframeUrl; }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="再読み込み"
+                  title={tr.reload}
                 >
                   <RefreshCw className="w-3 h-3" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); window.open(iframeUrl, '_blank'); }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="新しいタブで開く"
+                  title={tr.openNewTab}
                 >
                   <ExternalLink className="w-3 h-3" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setIframeUrl(null); }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="閉じる"
+                  title={tr.close}
                 >
                   <XIcon className="w-3 h-3" />
                 </button>
@@ -1462,8 +1465,8 @@ export const WantCard: React.FC<WantCardProps> = ({
         {markField && !cardAura.isOpen && (
           <button
             type="button"
-            aria-label={cardAura.myNamedDef ? `名前: ${cardAura.myNamedDef.name}` : '名前を付ける'}
-            title={cardAura.myNamedDef ? cardAura.myNamedDef.name : '名前を付ける (X)'}
+            aria-label={cardAura.myNamedDef ? tr.nameOf(cardAura.myNamedDef.name) : tr.giveName}
+            title={cardAura.myNamedDef ? cardAura.myNamedDef.name : tr.giveNameX}
             onClick={(e) => { e.stopPropagation(); e.preventDefault(); addAura(); }}
             onPointerDown={(e) => e.stopPropagation()}
             className={classNames(
@@ -1561,17 +1564,17 @@ export const WantCard: React.FC<WantCardProps> = ({
                 <button
                   onClick={(e) => { e.stopPropagation(); if (iframeRef.current) iframeRef.current.src = iframeUrl; }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="再読み込み"
+                  title={tr.reload}
                 ><RefreshCw className="w-3 h-3" /></button>
                 <button
                   onClick={(e) => { e.stopPropagation(); window.open(iframeUrl, '_blank'); }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="新しいタブで開く"
+                  title={tr.openNewTab}
                 ><ExternalLink className="w-3 h-3" /></button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setIframeUrl(null); }}
                   className="p-0.5 rounded-sm text-white/60 hover:text-white transition-colors"
-                  title="閉じる"
+                  title={tr.close}
                 ><XIcon className="w-3 h-3" /></button>
               </div>
               <EmbeddedPage

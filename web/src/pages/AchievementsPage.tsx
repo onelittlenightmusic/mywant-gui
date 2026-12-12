@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { appWords } from '@/lib/app.i18n';
 import { useHostPanel } from '@/lib/nativeHost';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Trophy, Zap, Trash2, Plus } from 'lucide-react';
@@ -16,6 +18,7 @@ import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
 type Tab = 'achievements' | 'rules';
 
 export const AchievementsPage: React.FC = () => {
+  const tr = useWords(appWords);
   const {
     achievements, rules, loading, error,
     fetchAchievements, fetchRules,
@@ -265,7 +268,7 @@ export const AchievementsPage: React.FC = () => {
                       <label className="text-xs text-gray-500 mb-1 block">Award title *</label>
                       <input
                         className="w-full text-sm px-2 py-1.5 border rounded-sm dark:bg-gray-700 dark:border-gray-600"
-                        placeholder="e.g. ホテル達人"
+                        placeholder={tr.achievementExample}
                         value={newRule.award?.title ?? ''}
                         onChange={(e) => setNewRule((r) => ({ ...r, award: { ...r.award!, title: e.target.value } }))}
                       />

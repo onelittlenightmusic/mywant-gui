@@ -1,0 +1,41 @@
+import { defineWords } from '@/lib/i18n';
+
+/** The words of the board's cards (components/dashboard). */
+export const boardWords = defineWords({
+  ja: {
+    waitingChoice: '選択を待機中...', expandingIdeas: 'アイディアを拡張中...',
+    checkAndRetry: '詳細を確認して再試行してください', crystallized: '結晶化完了',
+    goTo: (name: string) => `盤面の "${name}" へ行く`, makeSize: (size: string) => `${size} にする`,
+    copied: (v: string) => `コピーしました：${v}`, cannotCopy: 'コピーできませんでした',
+    over: '超過', left: (t: string) => `残 ${t}`,
+    unreadNotices: (n: number) => `${n} 件の未読通知`,
+    notifyOn: '通知オン', notifyDenied: 'ブラウザで通知が拒否されています', turnNotifyOn: '通知をオン',
+    deleteHistoryAsk: 'この履歴を削除しますか？',
+    needCharacter: '名前を付けるにはキャラクターが要ります。Characters ページで自分のカーソルを選んでください。',
+    noNameField: 'この want には名前を付けられるフィールドがありません。',
+    reload: '再読み込み', openNewTab: '新しいタブで開く', close: '閉じる',
+    nameOf: (name: string) => `名前: ${name}`, giveName: '名前を付ける', giveNameX: '名前を付ける (X)',
+    unwiden: '元の幅に戻す', widen: '横に広げる', openAlone: '単独のページで開く（Open w）',
+    cancel: 'キャンセル', newTabShort: '新しいタブ', showInCard: 'cardに表示', whereOpen: 'どこで開く？',
+    cellTaken: 'このマスにはほかの want がいるので、1 には戻せません', deleteHistory: 'この履歴を削除する',
+    childWant: '子Want', prevAnswer: '前の答え', nextAnswer: '次の答え',
+  },
+  en: {
+    waitingChoice: 'Waiting for a choice...', expandingIdeas: 'Growing ideas...',
+    checkAndRetry: 'Check the details and try again', crystallized: 'Crystallized',
+    goTo: (name: string) => `Go to "${name}" on the board`, makeSize: (size: string) => `Make it ${size}`,
+    copied: (v: string) => `Copied: ${v}`, cannotCopy: 'Could not copy',
+    over: 'Over', left: (t: string) => `${t} left`,
+    unreadNotices: (n: number) => `${n} unread notices`,
+    notifyOn: 'Notifications on', notifyDenied: 'The browser blocks notifications', turnNotifyOn: 'Turn notifications on',
+    deleteHistoryAsk: 'Delete this history?',
+    needCharacter: 'Naming needs a character. Choose your cursor on the Characters page.',
+    noNameField: 'This want has no field that can be named.',
+    reload: 'Reload', openNewTab: 'Open in a new tab', close: 'Close',
+    nameOf: (name: string) => `Name: ${name}`, giveName: 'Name it', giveNameX: 'Name it (X)',
+    unwiden: 'Back to the normal width', widen: 'Widen', openAlone: 'Open on a page of its own (Open w)',
+    cancel: 'Cancel', newTabShort: 'New tab', showInCard: 'Show in card', whereOpen: 'Open where?',
+    cellTaken: 'Another want is on this cell, so it cannot go back to 1', deleteHistory: 'Delete this history',
+    childWant: 'Child want', prevAnswer: 'Previous answer', nextAnswer: 'Next answer',
+  },
+});

@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from '../forms.i18n';
 import React, { useState, useCallback, useEffect, forwardRef, useRef } from 'react';
 import { labelTone } from '@/design/labelTags';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
@@ -38,6 +40,7 @@ export const LabelsSection = forwardRef<HTMLButtonElement, LabelsSectionProps>((
   onExitBottom,
   entry,
 }, ref) => {
+  const tr = useWords(formWords);
   const [edit, setEdit] = useState<EditState>({ key: null, draftKey: '', draftValue: '' });
   const [navFocused, setNavFocused] = useState(-1);
   const autocompleteRef = useRef<CommitInputHandle>(null);
@@ -158,7 +161,7 @@ export const LabelsSection = forwardRef<HTMLButtonElement, LabelsSectionProps>((
         // Opened, it is still the tag it was: its key, in its key's ink.
         renderFormHeader={(isNew) => (
           <span className={classNames('text-[10px] font-extrabold tracking-wide truncate leading-none opacity-75', isNew ? 'text-gray-500 dark:text-gray-400' : labelTone(edit.key ?? '').ink)}>
-            {isNew ? '新しいラベル' : edit.key}
+            {isNew ? tr.newLabel : edit.key}
           </span>
         )}
         renderFormContent={() => (

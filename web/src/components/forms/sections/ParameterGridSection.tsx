@@ -1,3 +1,5 @@
+import { useWords } from '@/lib/i18n';
+import { formWords } from '../forms.i18n';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useIconFont } from '@/hooks/useDisplaySettings';
 import { Type, Hash, ToggleLeft, Link, Plus, X, Zap, List, LucideIcon, Globe, Rows3, Braces, Edit3, RotateCcw, Trash2, Star, ChevronDown, Pipette } from 'lucide-react';
@@ -106,13 +108,13 @@ export interface TypeStyle {
 }
 
 const TYPE_LOOK = {
-  choice: { tint: 'bg-cyan-50 dark:bg-cyan-950/40',     badge: 'bg-cyan-600 dark:bg-cyan-500',     typeName: '選択' },
-  list:   { tint: 'bg-indigo-50 dark:bg-indigo-950/40', badge: 'bg-indigo-600 dark:bg-indigo-500', typeName: '一覧' },
-  number: { tint: 'bg-orange-50 dark:bg-orange-950/40', badge: 'bg-orange-600 dark:bg-orange-500', typeName: '数値' },
+  choice: { tint: 'bg-cyan-50 dark:bg-cyan-950/40',     badge: 'bg-cyan-600 dark:bg-cyan-500',     get typeName() { return formWords.now().choice; } },
+  list:   { tint: 'bg-indigo-50 dark:bg-indigo-950/40', badge: 'bg-indigo-600 dark:bg-indigo-500', get typeName() { return formWords.now().list; } },
+  number: { tint: 'bg-orange-50 dark:bg-orange-950/40', badge: 'bg-orange-600 dark:bg-orange-500', get typeName() { return formWords.now().number; } },
   bool:   { tint: 'bg-green-50 dark:bg-green-950/40',   badge: 'bg-green-600 dark:bg-green-500',   typeName: 'ON/OFF' },
-  kind:   { tint: 'bg-purple-50 dark:bg-purple-950/40', badge: 'bg-purple-600 dark:bg-purple-500', typeName: '種類' },
+  kind:   { tint: 'bg-purple-50 dark:bg-purple-950/40', badge: 'bg-purple-600 dark:bg-purple-500', get typeName() { return formWords.now().kind; } },
   json:   { tint: 'bg-amber-50 dark:bg-amber-950/40',   badge: 'bg-amber-600 dark:bg-amber-500',   typeName: 'JSON' },
-  text:   { tint: 'bg-blue-50 dark:bg-blue-950/40',     badge: 'bg-blue-600 dark:bg-blue-500',     typeName: '文字' },
+  text:   { tint: 'bg-blue-50 dark:bg-blue-950/40',     badge: 'bg-blue-600 dark:bg-blue-500',     get typeName() { return formWords.now().text; } },
 } as const;
 
 export function getTypeStyle(type: string, hasEnum: boolean, subTypeIcon?: LucideIcon | null): TypeStyle {
@@ -182,6 +184,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   onApplyRecommendation,
   pickAsker,
 }) => {
+  const tr = useWords(formWords);
   const characters = useCharacterStore(s => s.characters);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   // editingIndex: which card is in "edit mode" (actual input shown).
@@ -595,7 +598,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       {
         icon: <Pipette className="w-4 h-4 text-white" />,
         label: 'Pick',
-        title: canPick(param) ? 'キャンバスや一覧から選ぶ' : '選べるものがありません',
+        title: canPick(param) ? tr.pickFromCanvas : tr.nothingToPick,
         onClick: () => { close(); exitEditMode(); pickFor(param); },
         tone: 'info' as const,
         delay: 15,
@@ -604,7 +607,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       {
         icon: <Globe className="w-4 h-4 text-white" />,
         label: ctx.isParamRef ? 'Literal' : 'Ref',
-        title: ctx.isParamRef ? 'Global param 参照をやめてリテラル値に戻す' : 'Global param を参照する',
+        title: ctx.isParamRef ? tr.stopParamRef : tr.useParamRef,
         onClick: () => { close(); handleToggleParamRef(param.name, ctx.isParamRef ? (ctx.paramRef ?? '') : null); },
         tone: 'info' as const, off: !ctx.isParamRef,
         delay: 30,
@@ -612,7 +615,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       {
         icon: <RotateCcw className="w-4 h-4 text-white" />,
         label: 'Reset',
-        title: ctx.isModified ? '既定値に戻す' : '変更されていません',
+        title: ctx.isModified ? tr.resetDefault : tr.notModified,
         onClick: () => { close(); handleUpdateParam(param.name, String(ctx.origVal ?? ''), param.type); },
         tone: 'caution' as const,
         delay: 60,
@@ -621,7 +624,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       {
         icon: <Trash2 className="w-4 h-4 text-white" />,
         label: 'Clear',
-        title: param.required ? '必須パラメータは削除できません' : 'この値を未設定に戻す',
+        title: param.required ? tr.requiredCannotRemove : tr.unset,
         onClick: () => { close(); clearParam(param.name); },
         tone: 'danger' as const,
         delay: 90,
@@ -971,7 +974,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         type="button"
                         onMouseDown={e => e.preventDefault()}
                         onClick={e => { e.stopPropagation(); exitEditMode(); pickFor(param); }}
-                        title="キャンバスや一覧から選ぶ"
+                        title={tr.pickFromCanvas}
                         aria-label={`Pick ${param.title || param.name}`}
                         className={classNames(
                           'w-4 h-4 flex items-center justify-center rounded-sm transition-colors',
@@ -1008,7 +1011,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         // before the click lands.
                         onMouseDown={e => e.preventDefault()}
                         onClick={e => { e.stopPropagation(); clearParam(param.name); exitEditMode(); }}
-                        title="この値を未設定に戻す"
+                        title={tr.unset}
                         aria-label={`Clear ${param.title || param.name}`}
                         className="w-7 h-7 flex items-center justify-center rounded-full text-red-500/70 dark:text-red-400/70 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-100/60 dark:hover:bg-red-900/30 transition-colors"
                       >
@@ -1313,8 +1316,8 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                       const quoted = !isNumber && !isEmpty && !!displayValue;
                       // Empty, with an example to show: said as one (例: …), so it
                       // is never taken for a value already given.
-                      const shownText = isEmpty && !displayValue ? '未入力'
-                        : isEmpty ? `例: ${displayValue}`
+                      const shownText = isEmpty && !displayValue ? tr.notEntered
+                        : isEmpty ? tr.example(displayValue)
                         : quoted ? `“${displayValue}”` : (displayValue || param.description || '—');
                       const bigFont = shownText.length <= 8;
                       const paramValueColor = (() => {

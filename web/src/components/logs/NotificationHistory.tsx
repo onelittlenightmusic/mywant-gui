@@ -17,7 +17,7 @@ import { classNames } from '@/utils/helpers';
 /** Errors are marked with ✗ at the call site (the bubble itself has no colour
  *  for severity), so that marker is the only signal available here. */
 function isFailure(message: string): boolean {
-  return message.startsWith('✗') || message.startsWith('Failed') || message.includes('できませんでした');
+  return message.startsWith('✗') || message.startsWith('Failed') || message.includes('できませんでした') || message.startsWith('Could not'); // i18n-ok: a failure told in either language
 }
 
 function formatWhen(iso: string): string {
