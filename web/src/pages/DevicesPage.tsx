@@ -25,7 +25,7 @@ export default function DevicesPage() {
   const [devices, setDevices] = useState<BrowserDevice[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [activeDevice, setActiveDevice] = useState<string>('');
-  const [homeDevice, setHomeDevice] = useState<string>('');
+  const [browserDevices, setBrowserDevices] = useState<string[]>([]);
   const [noticesOff, setNoticesOff] = useState<string[]>([]);
   const [guiSeq, setGuiSeq] = useState<number>(0);
   const [saving, setSaving] = useState(false);
@@ -62,7 +62,7 @@ export default function DevicesPage() {
     const devList: BrowserDevice[] = Array.isArray(state.devices) ? state.devices as BrowserDevice[] : [];
     setDevices(devList);
     setActiveDevice(String(state.activeLocationDevice ?? ''));
-    setHomeDevice(String(state.homeBrowserDevice ?? ''));
+    setBrowserDevices(Array.isArray(state.browserDevices) ? (state.browserDevices as string[]) : []);
     setNoticesOff(Array.isArray(state.noticesOff) ? (state.noticesOff as string[]) : []);
   }, []);
 
@@ -114,19 +114,19 @@ export default function DevicesPage() {
    * through a proxy, as on Fly) was always behind it. The server mirrors the
    * settings back into gui_state, and its push brings them here.
    */
-  const writeSetting = async (updates: { homeBrowserDevice?: string; activeLocationDevice?: string; noticesOff?: string[] }) => {
+  const writeSetting = async (updates: { browserDevices?: string[]; activeLocationDevice?: string; noticesOff?: string[] }) => {
     await apiClient.putDeviceSettings(updates);
   };
 
-  // The browser that browser-run work is pinned to. Unset means whichever
-  // browser polls first, which is how it behaved before there was a home.
+  // The devices that take browser-run work: whichever of them asks first
+  // takes the next errand. None named means any browser that asks.
   const handleToggleHome = async (id: string) => {
     if (saving) return;
-    const next = homeDevice === id ? '' : id;
-    setHomeDevice(next);
+    const next = browserDevices.includes(id) ? browserDevices.filter(d => d !== id) : [...browserDevices, id];
+    setBrowserDevices(next);
     setSaving(true);
     try {
-      await writeSetting({ homeBrowserDevice: next });
+      await writeSetting({ browserDevices: next });
     } catch {
       await load();
     } finally {
@@ -236,7 +236,7 @@ export default function DevicesPage() {
         characters={characters}
         assignedCharacterId={deviceCharacterMap.get(focusedDevice.id)}
         onCharacterChange={handleCharacterChange}
-        isHome={homeDevice === focusedDevice.id}
+        isHome={browserDevices.includes(focusedDevice.id)}
         onToggleLocation={() => handleSelectDevice(focusedDevice.id)}
         onToggleHome={() => handleToggleHome(focusedDevice.id)}
         notices={!noticesOff.includes(focusedDevice.id)}
@@ -284,7 +284,7 @@ export default function DevicesPage() {
                   device={device}
                   isFocused={focusedIdx === idx}
                   isActive={activeDevice === device.id}
-                  isHome={homeDevice === device.id}
+                  isHome={browserDevices.includes(device.id)}
                   isMe={device.id === myDeviceId}
                   isOnline={isOnline(device)}
                   onClick={() => setFocusedIdx(idx)}

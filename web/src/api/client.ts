@@ -1799,9 +1799,10 @@ class MyWantApiClient {
     return response.data;
   }
 
-  /** Which browser browser work is pinned to and which sends its location
-   *  (devices.yaml) — PUT /devices/settings; "" unsets. */
-  async putDeviceSettings(settings: { homeBrowserDevice?: string; activeLocationDevice?: string; locationWantId?: string; noticesOff?: string[] }): Promise<{ homeBrowserDevice?: string; activeLocationDevice?: string; locationWantId?: string; noticesOff?: string[] }> {
+  /** Which devices take browser work (any of them the next errand; [] any
+   *  device) and which sends its location (devices.yaml) — PUT
+   *  /devices/settings; "" unsets. */
+  async putDeviceSettings(settings: { browserDevices?: string[]; activeLocationDevice?: string; locationWantId?: string; noticesOff?: string[] }): Promise<{ browserDevices?: string[]; activeLocationDevice?: string; locationWantId?: string; noticesOff?: string[] }> {
     const response = await this.client.put('/api/v1/devices/settings', settings);
     return response.data;
   }

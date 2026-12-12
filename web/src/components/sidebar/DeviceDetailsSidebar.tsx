@@ -51,12 +51,12 @@ interface DeviceDetailsSidebarProps {
   isOnline: boolean;
   characters: Character[];
   assignedCharacterId?: string;
-  /** This device's browser runs all browser work. */
+  /** This device takes browser work (one of browserDevices). */
   isHome?: boolean;
   onCharacterChange?: (deviceId: string, characterId: string | null) => void;
   /**
    * The card's own overlay actions. The embedded card disables any action whose
-   * handler is missing, so without these the sheet shows Locate and Set home
+   * handler is missing, so without these the sheet shows Locate and Web on
    * greyed out — the one place a phone user can reach them.
    */
   onToggleLocation?: () => void;
@@ -96,8 +96,8 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
     ...(isHome ? [{
       key: 'home',
       icon: <Home className="w-3.5 h-3.5 text-indigo-500" />,
-      label: 'Home browser',
-      title: 'All browser work runs in this browser',
+      label: 'Takes web work',
+      title: 'Takes browser work — whichever of the devices taking it asks first',
     }] : []),
     ...(isMe ? [{
       key: 'me',

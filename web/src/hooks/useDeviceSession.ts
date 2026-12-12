@@ -98,8 +98,8 @@ export function useDeviceSession() {
 
   useEffect(() => {
     // Tell the browser extension which device this browser counts as, so its
-    // poll can identify itself and the server can pin browser work to one
-    // browser (see homeBrowserDevice). bridge.js relays it; a browser without
+    // poll can identify itself and the server can give browser work only to
+    // the browsers named for it (see browserDevices). bridge.js relays it; a browser without
     // the extension simply has nobody listening.
     window.postMessage({ source: 'mywant-gui', type: 'MYWANT_DEVICE_ID', deviceId: myDeviceId }, window.location.origin);
   }, []);

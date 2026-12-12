@@ -7,7 +7,9 @@ export interface BrowserDevice {
 export interface DeviceGuiState {
   devices?: BrowserDevice[];
   activeLocationDevice?: string;
-  /** Device whose browser runs all browser work; unset means whoever polls first. */
+  /** Devices that take browser work, whichever asks first; empty means any. */
+  browserDevices?: string[];
+  /** The first of browserDevices — for a client that knows only one. */
   homeBrowserDevice?: string;
   locationWantId?: string;
   /** Devices that do not show a want's notices as their notifications. */

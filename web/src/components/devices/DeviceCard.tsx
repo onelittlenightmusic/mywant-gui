@@ -26,9 +26,9 @@ interface DeviceCardProps {
   onClick: () => void;
   /** Starts/stops location sending from this device. */
   onToggleLocation?: () => void;
-  /** This device's browser runs all browser work (tabs open here, nowhere else). */
+  /** This device takes browser work (one of browserDevices: whichever of them asks first). */
   isHome?: boolean;
-  /** Makes this device home, or clears it when it already is. */
+  /** Turns browser work on for this device, or off when it is on. */
   onToggleHome?: () => void;
   /** It shows a want's notices as its notifications (Devices' 通知). */
   notices?: boolean;
@@ -105,21 +105,22 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
     },
   ];
 
-  // Home is a server-side setting naming which browser runs browser work, so
-  // any device can set it — including for a device the user is not sitting at,
-  // which is the case that matters when the home browser is the one across the
-  // room.
+  // Which devices take browser work is a server-side setting (devices.yaml
+  // browserDevices), so any device can turn it on or off — including for a
+  // device the user is not sitting at. Several may be on: whichever of them
+  // asks first takes the next errand, so one that has stopped leaves the work
+  // to the rest.
   actions.push({
     icon: <Home className="w-5 h-5 text-white" />,
-    label: isHome ? 'Unhome' : 'Set home',
+    label: isHome ? 'Web off' : 'Web on',
     onClick: () => onToggleHome?.(),
     tone: isHome ? 'confirm' : 'accent',
     disabled: !onToggleHome,
     title: isHome
-      ? 'Stop running browser work here — any browser may take it again'
+      ? 'Stop taking browser work here — the other devices taking it go on'
       : isMe
-        ? 'Run all browser work in this browser'
-        : `Run all browser work in ${device.name}`,
+        ? 'Take browser work in this browser too, with any others taking it'
+        : `Take browser work in ${device.name} too, with any others taking it`,
   });
 
   // Whether a want's notices (its spec.voice.notify) come up on this device as
@@ -234,7 +235,7 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
           </span>
         )}
         {isHome && (
-          <span title="Home browser — all browser work runs here" className="inline-flex">
+          <span title="Takes browser work — whichever of the devices taking it asks first" className="inline-flex">
             <Home className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" />
           </span>
         )}
