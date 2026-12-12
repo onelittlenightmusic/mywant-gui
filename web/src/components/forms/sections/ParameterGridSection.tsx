@@ -2,7 +2,7 @@ import { useWords } from '@/lib/i18n';
 import { formWords } from '../forms.i18n';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useIconFont } from '@/hooks/useDisplaySettings';
-import { Type, Hash, ToggleLeft, Link, Plus, X, Zap, List, LucideIcon, Globe, Rows3, Braces, Edit3, RotateCcw, Trash2, Star, ChevronDown, Pipette } from 'lucide-react';
+import { Type, Hash, ToggleLeft, Link, Plus, X, Zap, List, LucideIcon, Globe, Rows3, Braces, Edit3, RotateCcw, Trash2, Star, Pipette, ArrowUpDown, ChevronDown } from 'lucide-react';
 import { startPick, usePickStore, type PickChoice } from '@/stores/pickStore';
 import { OverlayActionGrid, OverlayItem } from '@/components/overlay';
 import { resolveLucideIcon } from '@/utils/subtypeIcons';
@@ -20,21 +20,46 @@ import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
 import { useConfigStore } from '@/stores/configStore';
-import { NotebookPen, Eraser } from 'lucide-react';
 import { apiClient, type ParamRecommendation } from '@/api/client';
 import { useDataTypes, selfDescribedSubtype } from '@/hooks/useDataTypes';
 import { classNames } from '@/utils/helpers';
-import { DisplayCard, AddCard, FormCard, ExpandableCell, ExpandedCardActions, CardScheme, BLUE_SCHEME, GREEN_SCHEME, TEAL_SCHEME, PURPLE_SCHEME, AMBER_SCHEME, CYAN_SCHEME, INDIGO_SCHEME, ORANGE_SCHEME } from '@/components/forms/CardPrimitives';
+import { DisplayCard, FormCard, CardScheme, BLUE_SCHEME, GREEN_SCHEME, TEAL_SCHEME, PURPLE_SCHEME, AMBER_SCHEME, CYAN_SCHEME, INDIGO_SCHEME, ORANGE_SCHEME } from '@/components/forms/CardPrimitives';
 import { NumberSliderInput } from '@/components/common/NumberSliderInput';
 import { CharacterMultiSelect } from '@/components/characters/CharacterMultiSelect';
 import { useCharacterStore } from '@/stores/characterStore';
 import { useParamSpotlightStore } from '@/stores/paramSpotlightStore';
 import { acceptedSubTypes } from '@/utils/wantSeed';
-import { DatetimeWordsAssist } from './DatetimeWordsAssist';
-import { formatDatetimeValue } from '@/utils/datetimeWords';
+import { ParamField, CandidatePills, WhenTray, TimeTray, type Candidate } from './ParamField';
+import { formatDatetimeValue, wordsOfInstant } from '@/utils/datetimeWords';
+import { CommitChip } from '@/components/common/CommitChip';
 
-/** Three to a row, on a phone and in a browser alike (as the app draws them). */
-const COLS = 3;
+/** One to a row: each parameter is a control, the width of the panel. */
+const COLS = 1;
+
+/** The kinds a parameter is grouped by, when its type does not say (group). */
+const PLACE_KINDS = new Set(['station', 'place', 'city', 'location', 'address', 'location_coordinate']);
+const TIME_KINDS = new Set(['time', 'datetime', 'date']);
+
+/**
+ * Which group a parameter is in, for the faint rule drawn between groups: the
+ * one its type names (group), else its kind's — places together, times
+ * together (a choice right after a time goes with it: 出発 / 到着), the rest
+ * together.
+ */
+function groupKeyOf(p: ParameterDef, prevKey: string | null): string {
+  if (p.group) return `g:${p.group}`;
+  const st = p.subType ?? '';
+  if (PLACE_KINDS.has(st)) return 'place';
+  if (TIME_KINDS.has(st)) return 'time';
+  if (!st && p.validation?.enum?.length && prevKey === 'time') return 'time';
+  return 'other';
+}
+
+/** Each kind of value's colour, when its subtype has none (the icon's colour). */
+const TYPE_HEX: Record<string, string> = {
+  choice: '#0d9488', list: '#4f46e5', number: '#ea580c', bool: '#16a34a',
+  kind: '#9333ea', json: '#d97706', text: '#2563eb',
+};
 
 /** Serialize an array item for display in a text input */
 function serializeItem(item: any): string {
@@ -105,6 +130,8 @@ export interface TypeStyle {
   /** The type's name and its badge's colour, before the parameter's name. */
   typeName: string;
   badge: string;
+  /** Which kind of value it is (a key of TYPE_LOOK). */
+  typeKey: keyof typeof TYPE_LOOK;
 }
 
 const TYPE_LOOK = {
@@ -119,17 +146,17 @@ const TYPE_LOOK = {
 
 export function getTypeStyle(type: string, hasEnum: boolean, subTypeIcon?: LucideIcon | null): TypeStyle {
   const SubIcon = subTypeIcon ?? null;
-  if (hasEnum) return { scheme: CYAN_SCHEME, BgIcon: SubIcon ?? List, ...TYPE_LOOK.choice };
+  if (hasEnum) return { scheme: CYAN_SCHEME, BgIcon: SubIcon ?? List, ...TYPE_LOOK.choice, typeKey: 'choice' };
   switch (type) {
-    case 'array':    return { scheme: INDIGO_SCHEME, BgIcon: SubIcon ?? Rows3, ...TYPE_LOOK.list };
+    case 'array':    return { scheme: INDIGO_SCHEME, BgIcon: SubIcon ?? Rows3, ...TYPE_LOOK.list, typeKey: 'list' };
     case 'percent':
     case 'int':
-    case 'float64':  return { scheme: ORANGE_SCHEME, BgIcon: SubIcon ?? Hash, ...TYPE_LOOK.number };
-    case 'bool':     return { scheme: GREEN_SCHEME,  BgIcon: SubIcon ?? ToggleLeft, ...TYPE_LOOK.bool };
-    case 'want_type':return { scheme: PURPLE_SCHEME, BgIcon: SubIcon ?? Zap, ...TYPE_LOOK.kind };
+    case 'float64':  return { scheme: ORANGE_SCHEME, BgIcon: SubIcon ?? Hash, ...TYPE_LOOK.number, typeKey: 'number' };
+    case 'bool':     return { scheme: GREEN_SCHEME,  BgIcon: SubIcon ?? ToggleLeft, ...TYPE_LOOK.bool, typeKey: 'bool' };
+    case 'want_type':return { scheme: PURPLE_SCHEME, BgIcon: SubIcon ?? Zap, ...TYPE_LOOK.kind, typeKey: 'kind' };
     case 'json':
-    case 'object':   return { scheme: AMBER_SCHEME,  BgIcon: SubIcon ?? Braces, ...TYPE_LOOK.json };
-    default:         return { scheme: BLUE_SCHEME,   BgIcon: SubIcon ?? Type, ...TYPE_LOOK.text };
+    case 'object':   return { scheme: AMBER_SCHEME,  BgIcon: SubIcon ?? Braces, ...TYPE_LOOK.json, typeKey: 'json' };
+    default:         return { scheme: BLUE_SCHEME,   BgIcon: SubIcon ?? Type, ...TYPE_LOOK.text, typeKey: 'text' };
   }
 }
 
@@ -260,9 +287,16 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   onChangeRef.current = onChange;
 
   const inputRefs = useRef<Array<CommitInputHandle | SelectInputHandle | EnumToggleGroupHandle | null>>([]);
-  // What a datetime parameter's field holds as it is typed (before it is
-  // committed), for DatetimeWordsAssist to read.
-  const [datetimeDrafts, setDatetimeDrafts] = useState<Record<string, string>>({});
+  // What a field holds as it is typed (before it is committed): what its
+  // candidates are narrowed to, and a datetime's words as they stand.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  // A value made in a tray (the clock, the day) and not yet set: set with
+  // Enter / A or its chip — each press of + is not a want run again.
+  const [pending, setPending] = useState<Record<string, string>>({});
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
+  // Which parameter has what can be put in it open under its field.
+  const [trayOpen, setTrayOpen] = useState<string | null>(null);
 
   /**
    * iOS Safari keyboard proxy.
@@ -276,22 +310,23 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
    *
    * font-size ≥ 16px is required to prevent iOS auto-zoom on focus.
    */
-  // Fetch thing suggestions when a parameter that takes one enters edit mode.
+  // The values remembered for each kind a shown parameter takes — asked for
+  // up front, so its chevron is there only when there is something to open.
   // Every subtype it ACCEPTS, not only the one it records as: a route's `from`
   // records stations and also takes named places, and offering only stations
   // would hide the very values the widening was for.
+  const wantedSubTypes = (parameterDefinitions ?? [])
+    .filter(pd => !pd.validation?.enum && (pd.recordThing ?? pd.recordMemo) !== false && pd.subType)
+    .flatMap(pd => acceptedSubTypes(pd));
+  const wantedSubTypesKey = [...new Set(wantedSubTypes)].sort().join(',');
   useEffect(() => {
-    if (editingIndex < 0 || !parameterDefinitions) return;
-    const filtered = parameterDefinitions.filter(pd => !pd.validation?.enum);
-    const pd = filtered[editingIndex];
-    if (!pd) return;
-    for (const st of acceptedSubTypes(pd)) {
+    for (const st of wantedSubTypesKey.split(',').filter(Boolean)) {
       if (thingSuggestions[st] !== undefined) continue;
       apiClient.getThingSuggestions(st, 10).then(suggestions => {
         setMemoSuggestions(prev => ({ ...prev, [st]: suggestions }));
       }).catch(() => {});
     }
-  }, [editingIndex, parameterDefinitions]);
+  }, [wantedSubTypesKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const iosProxyRef = useRef<HTMLInputElement>(null);
 
@@ -414,6 +449,11 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       const extra = extraParamKeysRef.current;
       // AddCard: open FormCard
       if (i === fp.length + extra.length) { setPendingKey(''); return; }
+      // A value made in its tray and waiting: Enter / A sets it.
+      if (i < fp.length && pendingRef.current[fp[i].name] !== undefined) {
+        commitPendingRef.current(fp[i]);
+        return;
+      }
       // bool: toggle directly — no separate edit mode needed
       if (i < fp.length && fp[i].type === 'bool') {
         const name = fp[i].name;
@@ -447,6 +487,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   // Exit edit mode and return keyboard focus to the grid container.
   const exitEditMode = useCallback(() => {
     setEditingIndex(-1);
+    setDrafts({});
     requestAnimationFrame(() => gridRef.current?.focus());
   }, [gridRef]);
 
@@ -474,6 +515,16 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
     else next[key] = typedValue;
     onChange(next);
   }, [parameters, onChange]);
+
+  const commitPending = (param: ParameterDef) => {
+    const v = pendingRef.current[param.name];
+    if (v === undefined) return;
+    setPending(p => { const n = { ...p }; delete n[param.name]; return n; });
+    handleUpdateParam(param.name, v, param.type);
+  };
+  const commitPendingRef = useRef(commitPending);
+  commitPendingRef.current = commitPending;
+  const dropPending = (name: string) => setPending(p => { const n = { ...p }; delete n[name]; return n; });
 
   // Take a value away: the parameter goes back to unset, as if never given.
   // The overlay's Clear and the × on a card being edited both do this.
@@ -644,6 +695,24 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   // callback was last created.
   }, [handleToggleParamRef, handleUpdateParam, clearParam, onDetailFocusEnter, aura, focusedIndex, pickFor, canPick, exitEditMode]);
 
+  // The groups the shown parameters fall in, and where two of a kind stand
+  // together (from / to) — a press swaps them.
+  const groupKeys: string[] = [];
+  filteredParams.forEach((p, i) => { groupKeys.push(groupKeyOf(p, i > 0 ? groupKeys[i - 1] : null)); });
+  const swapPairAt = (i: number): boolean => {
+    const a = filteredParams[i], b = filteredParams[i + 1];
+    return !!a && !!b && groupKeys[i] === groupKeys[i + 1] && a.type !== 'array' && b.type !== 'array'
+      && !!a.subType && a.subType === b.subType && PLACE_KINDS.has(a.subType)
+      && (i === 0 || groupKeys[i - 1] !== groupKeys[i] || !swapPairAt(i - 1));
+  };
+  const swapValues = (a: string, b: string) => {
+    const next = { ...parametersRef.current };
+    const va = next[a], vb = next[b];
+    if (vb === undefined) delete next[a]; else next[a] = vb;
+    if (va === undefined) delete next[b]; else next[b] = va;
+    onChangeRef.current(next);
+  };
+
   const hiddenOptionalCount = (parameterDefinitions ?? []).filter(
     p => !p.required && parameters[p.name] === undefined
   ).length;
@@ -670,8 +739,9 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
           zIndex: -1,
         }}
       />
-      <div {...gridProps} data-card-grid className="grid grid-cols-3 gap-1 sm:gap-2 outline-hidden">
+      <div {...gridProps} data-card-grid className="flex flex-col gap-2 outline-hidden">
         {filteredParams.map((param, index) => {
+          const el = (() => {
             const hasEnum = !!(param.validation?.enum?.length);
             const isArray = param.type === 'array';
             const isCheckbox = param.type === 'bool';
@@ -897,114 +967,312 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
               );
             }
 
-            // ── Normal card ──────────────────────────────────────────────────
+            // ── A control: one row, its kind's icon, the value or what writes it ──
+            const isDatetime = effectiveParamSubType === 'datetime';
+            const isClock = effectiveParamSubType === 'time';
+            // Always a control of its own, in both modes: a switch flips, a
+            // choice is pressed — neither needs to be opened first.
+            const inlineControl = isCheckbox || hasEnum;
+            const plainValue = !isParamRef && !(hasGlobal && !isOverride) && !isSlider && !isWantType && !isCharacter && !inlineControl;
+            // What can be put in, opened under the field by its chevron: the
+            // values wants on the board give (followed when they change), the
+            // values remembered for its kinds, and for a time, the clock.
+            const otherValues = new Set(Object.entries(parameters)
+              .filter(([k, v]) => k !== param.name && v != null && v !== '')
+              .map(([, v]) => String(v)));
+            const recs = (recommendations[param.name] ?? []).filter(r => !otherValues.has(String(r.value)));
+            const recValues = new Set(recs.map(r => String(r.value)));
+            const takesThings = !!param.subType && (param.recordThing ?? param.recordMemo) !== false;
+            const things = takesThings
+              ? [...new Set(acceptedSubTypes(param).flatMap(st => thingSuggestions[st] ?? []))]
+                  .filter(t => !recValues.has(t) && !otherValues.has(t))
+              : [];
+            const draft = isEditing ? drafts[param.name] : undefined;
+            const query = draft !== undefined && draft !== displayValue ? draft : '';
+            const pickDone = () => { setTrayOpen(null); if (isEditing) exitEditMode(); };
+            const allCandidates: Candidate[] = [
+              ...recs.map(rec => ({
+                key: `${rec.sourceId ?? 'thing'}-${rec.paramName}-${String(rec.value)}`,
+                value: String(rec.value),
+                title: rec.sourceName === 'thing' ? tr.remembered : tr.followsWant(rec.sourceName ?? ''),
+                wantIcon: rec.sourceType ? (
+                  <WantIcon
+                    typeName={rec.sourceType}
+                    category={recCategory(rec.sourceType)}
+                    iconFont={iconFont}
+                    size={14}
+                    iconStyle={wantTypeIconStyle(rec.sourceType, recCategory(rec.sourceType), isDarkMode)}
+                    className="shrink-0"
+                  />
+                ) : undefined,
+                onPick: () => {
+                  if (onApplyRecommendation) onApplyRecommendation(rec);
+                  else handleUpdateParam(param.name, String(rec.value), param.type);
+                  pickDone();
+                },
+              })),
+              ...things.map(s => ({
+                key: `thing-${s}`,
+                value: s,
+                title: tr.remembered,
+                onPick: () => { handleUpdateParam(param.name, s, param.type); pickDone(); },
+              })),
+            ];
+            const candidates = query
+              ? allCandidates.filter(c => c.value.toLowerCase().includes(query.toLowerCase()))
+              : allCandidates;
+            const hasTray = plainValue && (isDatetime || isClock || allCandidates.length > 0);
+            const pend = pending[param.name];
+            const whenWords = pend ?? (draft !== undefined ? draft : (isEmpty ? '' : wordsOfInstant(displayValue)));
+            // A press in the tray makes the value waiting to be set, on this
+            // field (focused, so Enter / A set it).
+            const toPending = (v: string) => {
+              setPending(p => ({ ...p, [param.name]: v }));
+              if (isEditing) exitEditMode();
+              else requestAnimationFrame(() => gridRef.current?.focus());
+              setFocusedIndex(index);
+              // The panel takes the keys, as a press on the field does — or
+              // Enter and A go to the board, not to this value.
+              onDetailFocusEnter?.();
+            };
+            const tray = !hasTray ? null : isDatetime ? (
+              <WhenTray
+                words={whenWords}
+                onWords={toPending}
+                onEnter={() => commitPending(param)}
+              />
+            ) : isClock ? (
+              <TimeTray
+                value={pend ?? (isEmpty ? '' : displayValue)}
+                onValue={toPending}
+                onEnter={() => commitPending(param)}
+              />
+            ) : candidates.length > 0 ? (
+              <CandidatePills items={candidates} query={query} />
+            ) : null;
+            const kindLabel = param.subType || typeStyle.typeName;
+            const iconColor = subTypeColor || TYPE_HEX[typeStyle.typeKey];
+
+            // The value as it stands, when nothing is being written in.
+            const shownValue = (() => {
+              if (pend !== undefined) {
+                return (
+                  <span className="block truncate leading-snug text-[17px] font-extrabold text-amber-600 dark:text-amber-400">
+                    {pend || tr.notEntered}
+                  </span>
+                );
+              }
+              if (isSlider && !isParamRef && (!hasGlobal || isOverride)) {
+                return (
+                  <span className="flex items-center gap-2">
+                    <span className="text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 min-w-8">
+                      {displayValue || String(sliderMin)}
+                    </span>
+                    <span className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <span
+                        className="block h-full rounded-full"
+                        style={{ background: iconColor, width: `${Math.max(0, Math.min(100, ((Number(displayValue || sliderMin) - sliderMin) / (sliderMax - sliderMin)) * 100))}%` }}
+                      />
+                    </span>
+                  </span>
+                );
+              }
+              if (isParamRef) {
+                return (
+                  <span className="flex items-center gap-1.5 text-[15px] font-semibold text-teal-700 dark:text-teal-300 truncate">
+                    <Globe className="w-3.5 h-3.5 shrink-0" />{paramRef || '—'}
+                  </span>
+                );
+              }
+              if (hasGlobal && !isOverride && !hasEnum) {
+                return (
+                  <span className="block text-base font-bold text-purple-600 dark:text-purple-300 truncate">
+                    {globalValue !== undefined ? String(globalValue) : '—'}
+                  </span>
+                );
+              }
+              if (isCharacter) {
+                return (
+                  <span className="block text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                    {characterOptions.find(o => o.value === displayValue)?.label || (displayValue ? `? ${displayValue}` : tr.notEntered)}
+                  </span>
+                );
+              }
+              const asDatetime = isDatetime && !isEmpty ? formatDatetimeValue(displayValue) : null;
+              // A secret is not shown: that one is there is all the field says.
+              const masked = effectiveParamSubType === 'secret' && !isEmpty ? '\u2022'.repeat(10) : null;
+              const text = masked ?? asDatetime ?? (isEmpty && !displayValue ? tr.notEntered : isEmpty ? tr.example(displayValue) : (displayValue || '—'));
+              const percentColor = param.type === 'percent' && displayValue && !isNaN(parseFloat(displayValue))
+                ? (parseFloat(displayValue) >= 80 ? 'text-red-600 dark:text-red-400' : parseFloat(displayValue) >= 70 ? 'text-orange-500 dark:text-orange-400' : '')
+                : '';
+              return (
+                <span className={classNames(
+                  'block truncate leading-snug',
+                  isEmpty
+                    ? 'text-[15px] font-medium text-slate-400 dark:text-slate-500'
+                    : classNames('text-[17px] font-extrabold text-slate-900 dark:text-slate-50', isNumber && 'font-mono tabular-nums', percentColor),
+                )}>
+                  {text}
+                </span>
+              );
+            })();
+
+            // What writes it, while it is being written in.
+            const editor = isSlider && !isParamRef && (!hasGlobal || isOverride) ? (
+              <NumberSliderInput
+                value={typeof currentValue === 'number' ? currentValue : (typeof param.default === 'number' ? param.default : sliderMin)}
+                min={sliderMin}
+                max={sliderMax}
+                step={sliderStep}
+                onChange={v => handleUpdateParam(param.name, String(v), param.type)}
+              />
+            ) : isParamRef ? (
+              <SelectInput
+                ref={el => { inputRefs.current[index] = el; }}
+                value={paramRef ?? ''}
+                onChange={val => handleUpdateParamRef(param.name, val)}
+                options={[
+                  { value: '', label: '— select global param —' },
+                  ...Object.keys(globalParams).map(k => ({ value: k })),
+                ]}
+                className="w-full"
+                transparent
+              />
+            ) : hasGlobal && !isOverride ? shownValue : isWantType ? (
+              <SelectInput
+                ref={el => { inputRefs.current[index] = el; }}
+                value={displayValue}
+                onChange={val => handleUpdateParam(param.name, val, param.type)}
+                options={[{ value: '', label: '— select type —' }, ...wantTypeOptions]}
+                className="w-full"
+                transparent
+              />
+            ) : isCharacter ? (
+              <EnumToggleGroup
+                ref={el => { inputRefs.current[index] = el; }}
+                value={String(displayValue ?? '')}
+                onChange={val => handleUpdateParam(param.name, val, param.type)}
+                options={characterOptions}
+                className="w-full"
+                wrap
+              />
+            ) : (
+              <CommitInput
+                ref={el => { inputRefs.current[index] = el as CommitInputHandle | null; }}
+                type={isNumber ? 'number' : effectiveParamSubType === 'secret' ? 'password' : 'text'}
+                value={isEmpty ? '' : displayValue}
+                onChange={val => handleUpdateParam(param.name, val, param.type)}
+                onInput={(e: React.FormEvent<HTMLInputElement>) => {
+                  const v = e.currentTarget.value;
+                  setDrafts(prev => ({ ...prev, [param.name]: v }));
+                }}
+                placeholder={param.example !== undefined ? tr.example(String(param.example)) : tr.notEntered}
+                className="w-full border-0! bg-transparent! ring-0! focus:ring-0! px-0! py-0! text-[17px]! font-extrabold text-slate-900! dark:text-slate-50! placeholder:text-slate-400 placeholder:font-medium"
+                multiline={false}
+              />
+            );
+
+            // A switch flips; a choice is pressed — in the row, always.
+            const inline = isCheckbox ? ((() => {
+              const on = Boolean(currentValue ?? param.default ?? false);
+              return (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={param.title || param.name}
+                  onClick={e => { e.stopPropagation(); handleUpdateParam(param.name, String(!on), 'bool'); }}
+                  className="flex items-center gap-2 w-full"
+                >
+                  <span className={classNames('flex-1 text-left text-[17px] font-extrabold', on ? 'text-green-700 dark:text-green-400' : 'text-slate-900 dark:text-slate-100')}>
+                    {on ? 'ON' : 'OFF'}
+                  </span>
+                  <span className={classNames('relative shrink-0 w-[51px] h-[31px] rounded-full transition-colors', on ? 'bg-green-600 dark:bg-green-500' : 'bg-slate-300 dark:bg-slate-600')}>
+                    <span className={classNames('absolute top-0.5 w-[27px] h-[27px] rounded-full bg-white shadow transition-all', on ? 'left-[22px]' : 'left-0.5')} />
+                  </span>
+                </button>
+              );
+            })()) : hasEnum ? (
+              <div onClick={e => e.stopPropagation()} className="pt-0.5 flex">
+                <EnumToggleGroup
+                  ref={el => { if (isEditing) inputRefs.current[index] = el; }}
+                  value={String(hasGlobal && !isOverride && globalValue !== undefined ? globalValue : displayValue)}
+                  onChange={val => {
+                    if (hasGlobal && !isOverride) setGlobalOverrides(prev => ({ ...prev, [param.name]: true }));
+                    handleUpdateParam(param.name, val, param.type);
+                  }}
+                  options={(param.validation!.enum! as string[]).map(v => ({ value: String(v) }))}
+                  className="w-full"
+                  wrap
+                />
+              </div>
+            ) : null;
+
+            const miniBtn = 'shrink-0 w-[30px] h-[30px] rounded-lg flex items-center justify-center transition-colors';
             return (
-              <ExpandableCell key={param.name} expanded={isEditing}>
-              <DisplayCard
-                key={param.name}
+              <ParamField
+                icon={BgIcon}
+                color={iconColor}
+                name={param.title || param.name}
+                required={param.required}
+                kind={kindLabel}
+                modified={isModified}
+                focused={isFocused}
+                spotlit={isSpotlit}
+                active={isEditing && plainValue}
+                trayOpen={trayOpen === param.name}
+                hasTray={hasTray}
+                onToggleTray={() => setTrayOpen(o => o === param.name ? null : param.name)}
+                tray={tray}
                 dataAttrs={{ 'data-robot-target': 'param_field', 'data-robot-param': param.name, 'data-param-key': param.name }}
-                backgroundImage={isEditing ? undefined : param.backgroundImage}
-                className={classNames(
-                  // A sticky note (mw-postit) in its type's colour.
-                  'relative mw-postit p-1.5 transition-all duration-150 cursor-pointer',
-                  !isEditing && 'h-14',
-                  // Focused, it keeps its own colour and is lifted and washed
-                  // (index.css .mw-card-focus) — not turned white.
-                  isFocused && 'mw-card-focus',
-                  isModified
-                      ? 'bg-amber-50/60 dark:bg-amber-900/20 shadow-sm hover:shadow-md hover:bg-amber-100/60 dark:hover:bg-amber-900/30'
-                      : param.required && isEmpty
-                        // Wanted and not given: the want waits for it, so it is
-                        // ringed, not merely tinted, to be found at a glance.
-                        ? 'bg-red-50 dark:bg-red-900/25 ring-2 ring-inset ring-red-400/70 dark:ring-red-500/60 shadow-xs hover:shadow-sm hover:bg-red-100/60 dark:hover:bg-red-900/35'
-                        : `${typeStyle.tint} hover:shadow-md`
-                )}
-                bgIconLarge
-                BgIcon={BgIcon}
-                bgIconColor={subTypeColor ? '' : ts.bgIconColor}
-                inkColor={subTypeColor || ts.color}
-                bgIconStyle={subTypeColor ? { color: subTypeColor } : undefined}
-                showBgIcon={true}
-                showFocusBar={isFocused}
-                // Right-click opens the action overlay, matching the state
-                // field cards. Focus moves here first so the overlay's Aura
-                // entry describes THIS card's value.
                 onContextMenu={(e) => {
                   e.preventDefault();
                   setFocusedIndex(index);
                   setOverlayIndex(index);
                 }}
-                overlay={overlayIndex === index ? (
-                  <OverlayActionGrid
-                    items={buildParamOverlayItems(param, index, { isParamRef, paramRef, isModified, origVal })}
-                    cols={3}
-                    onClose={() => setOverlayIndex(null)}
-                    showLabel={true}
-                    className="absolute inset-0 z-20 rounded-lg overflow-hidden"
-                    onMouseDown={e => e.stopPropagation()}
-                  />
-                ) : undefined}
                 onClick={() => {
                   if (overlayIndex === index) return;   // overlay owns the clicks
                   // Already being written in: a click inside it is the field's
-                  // (to place the caret). Taken as the card's, the proxy below
-                  // took the focus from the field, and the field never had it
-                  // back — the edit ended under the click.
+                  // (to place the caret) — see the proxy below.
                   if (editingIndex === index) return;
+                  if (inlineControl) { setFocusedIndex(index); onDetailFocusEnter?.(); return; }
                   // iOS: focus a real <input> synchronously so the keyboard opens.
                   iosProxyRef.current?.focus();
                   // Prevent focusedIndex effect from resetting editingIndex.
                   skipEditResetRef.current = true;
                   setFocusedIndex(index); setEditingIndex(index); onDetailFocusEnter?.();
                 }}
-                headerLeft={
-                  <span className="flex items-center gap-1 min-w-0">
-                    <span className={classNames('shrink-0 px-1 py-px rounded-full text-[8px] font-bold leading-none text-white', typeStyle.badge)}>
-                      {typeStyle.typeName}
-                    </span>
-                    <span className="text-[11px] font-semibold card-ink truncate leading-none">
-                      {param.title || param.name}{param.required && <span className="text-red-500 ml-0.5">★</span>}
-                    </span>
-                  </span>
-                }
-                headerRight={
+                actions={
                   <>
-                    {canPick(param) && (
-                      <button
-                        type="button"
-                        onMouseDown={e => e.preventDefault()}
-                        onClick={e => { e.stopPropagation(); exitEditMode(); pickFor(param); }}
-                        title={tr.pickFromCanvas}
-                        aria-label={`Pick ${param.title || param.name}`}
-                        className={classNames(
-                          'w-4 h-4 flex items-center justify-center rounded-sm transition-colors',
-                          pickingParam === param.name
-                            ? 'bg-sky-500 text-white'
-                            : 'text-sky-600/80 dark:text-sky-400/80 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-sky-100/60 dark:hover:bg-sky-900/30',
-                        )}
-                      >
-                        <Pipette className="w-2.5 h-2.5" />
-                      </button>
+                    {pend !== undefined && (
+                      <>
+                        <CommitChip onCommit={() => commitPending(param)} />
+                        <button
+                          type="button"
+                          onMouseDown={e => e.preventDefault()}
+                          onClick={e => { e.stopPropagation(); dropPending(param.name); }}
+                          aria-label={tr.close}
+                          title={tr.close}
+                          className={classNames(miniBtn, 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700')}
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </>
                     )}
                     {hasGlobal && (
                       <button
                         type="button"
+                        onMouseDown={e => e.preventDefault()}
                         onClick={e => { e.stopPropagation(); handleToggleGlobal(param.name); }}
                         title={isOverride ? `Custom (click → global: ${param.defaultGlobalParameter})` : `Global: ${param.defaultGlobalParameter} (click → override)`}
-                        className={classNames(
-                          'flex items-center px-1 py-0.5 rounded-full text-[8px] transition-colors',
-                          isOverride
-                            ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400'
-                            : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'
-                        )}
+                        className={classNames(miniBtn, isOverride
+                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                          : 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300')}
                       >
-                        <Link className="w-2 h-2" />
+                        <Link className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    {isModified && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="Modified" />
-                    )}
-                    {isEditing && !param.required && currentValue !== undefined && currentValue !== '' && (
+                    {isEditing && plainValue && !param.required && currentValue !== undefined && currentValue !== '' && (
                       <button
                         type="button"
                         // Keep the input's focus: a blur would leave edit mode
@@ -1013,397 +1281,129 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                         onClick={e => { e.stopPropagation(); clearParam(param.name); exitEditMode(); }}
                         title={tr.unset}
                         aria-label={`Clear ${param.title || param.name}`}
-                        className="w-7 h-7 flex items-center justify-center rounded-full text-red-500/70 dark:text-red-400/70 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-100/60 dark:hover:bg-red-900/30 transition-colors"
+                        className={classNames(miniBtn, 'text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40')}
                       >
-                        <Eraser className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
                     )}
-                    {/* Open: keep (✓) and close (×), at the end of its head. */}
-                    {isEditing && (
-                      <ExpandedCardActions
-                        onSave={() => {
-                          const t = inputRefs.current[index];
-                          if (t && 'commit' in t) (t as CommitInputHandle).commit();
-                          exitEditMode();
-                        }}
-                        onClose={exitEditMode}
-                        saveColorClass={classNames(typeStyle.badge, 'text-white hover:opacity-90')}
-                      />
+                    {canPick(param) && !inlineControl && pend === undefined && (
+                      <button
+                        type="button"
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={e => { e.stopPropagation(); exitEditMode(); pickFor(param); }}
+                        title={tr.pickFromCanvas}
+                        aria-label={`Pick ${param.title || param.name}`}
+                        className={classNames(miniBtn, pickingParam === param.name
+                          ? 'bg-sky-500 text-white'
+                          : 'bg-blue-50 dark:bg-slate-700 text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-slate-600')}
+                      >
+                        <Pipette className="w-[15px] h-[15px]" />
+                      </button>
                     )}
                   </>
                 }
+                below={isEditing && plainValue && param.description ? (
+                  <p className="mt-1 px-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">{param.description}</p>
+                ) : undefined}
+                overlay={
+                  <>
+                    {overlayIndex === index && (
+                      <OverlayActionGrid
+                        items={buildParamOverlayItems(param, index, { isParamRef, paramRef, isModified, origVal })}
+                        cols={3}
+                        onClose={() => setOverlayIndex(null)}
+                        showLabel={true}
+                        className="absolute left-0 right-0 top-0 z-30 h-32 rounded-xl overflow-hidden shadow-xl"
+                        onMouseDown={e => e.stopPropagation()}
+                      />
+                    )}
+                    {isFocused && aura.editorNode}
+                    {/* What this value is — a property of the value, asked for
+                        per field (see ParamMarks). */}
+                    {!isEditing && <ParamMarks value={currentValue} subType={effectiveParamSubType} />}
+                  </>
+                }
               >
-                {/* Input area — display box when not editing, actual control when editing */}
-                {isEditing ? (
-                  /* ── Edit mode: real input, Escape/blur → exit ── */
+                {inline ?? (isEditing ? (
                   <div
                     className="min-w-0"
+                    onClick={e => e.stopPropagation()}
                     onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); exitEditMode(); } }}
                     onBlur={e => { const rt = e.relatedTarget as Node | null; if (!rt || !e.currentTarget.contains(rt)) exitEditMode(); }}
                   >
-                    {isSlider && !isParamRef && (!hasGlobal || isOverride) ? (
-                      <NumberSliderInput
-                        value={typeof currentValue === 'number' ? currentValue : (typeof param.default === 'number' ? param.default : sliderMin)}
-                        min={sliderMin}
-                        max={sliderMax}
-                        step={sliderStep}
-                        onChange={v => handleUpdateParam(param.name, String(v), param.type)}
-                      />
-                    ) : isParamRef ? (
-                      <SelectInput
-                        ref={el => { inputRefs.current[index] = el; }}
-                        value={paramRef ?? ''}
-                        onChange={val => handleUpdateParamRef(param.name, val)}
-                        options={[
-                          { value: '', label: '— select global param —' },
-                          ...Object.keys(globalParams).map(k => ({ value: k })),
-                        ]}
-                        className="w-full"
-                        transparent
-                      />
-                    ) : hasGlobal && !isOverride && !hasEnum ? (
-                      <span className="block text-sm text-purple-500 dark:text-purple-400 italic truncate">
-                        {globalValue !== undefined
-                          ? String(globalValue)
-                          : <span className="text-gray-300 dark:text-gray-600 not-italic text-xs">global</span>}
-                      </span>
-                    ) : isWantType ? (
-                      <SelectInput
-                        ref={el => { inputRefs.current[index] = el; }}
-                        value={displayValue}
-                        onChange={val => handleUpdateParam(param.name, val, param.type)}
-                        options={[{ value: '', label: '— select type —' }, ...wantTypeOptions]}
-                        className="w-full"
-                        transparent
-                      />
-                    ) : isCharacter ? (
-                      <EnumToggleGroup
-                        ref={el => { inputRefs.current[index] = el; }}
-                        value={String(displayValue ?? '')}
-                        onChange={val => handleUpdateParam(param.name, val, param.type)}
-                        options={characterOptions}
-                        className="w-full"
-                        wrap
-                      />
-                    ) : hasEnum ? (
-                      <EnumToggleGroup
-                        ref={el => { inputRefs.current[index] = el; }}
-                        value={String(hasGlobal && !isOverride && globalValue !== undefined ? globalValue : displayValue)}
-                        onChange={val => {
-                          if (hasGlobal && !isOverride) setGlobalOverrides(prev => ({ ...prev, [param.name]: true }));
-                          handleUpdateParam(param.name, val, param.type);
-                        }}
-                        options={(param.validation!.enum! as string[]).map(v => ({ value: String(v) }))}
-                        className="w-full"
-                      />
-                    ) : isCheckbox ? (
-                      <input
-                        type="checkbox"
-                        checked={Boolean(currentValue ?? param.default ?? false)}
-                        onChange={e => handleUpdateParam(param.name, String(e.target.checked), 'bool')}
-                        className="w-5 h-5 text-blue-600 border-gray-300 rounded-sm mt-0.5"
-                      />
-                    ) : (
-                      <>
-                        <CommitInput
-                          ref={el => { inputRefs.current[index] = el as CommitInputHandle | null; }}
-                          type={isNumber ? 'number' : 'text'}
-                          value={displayValue}
-                          onChange={val => handleUpdateParam(param.name, val, param.type)}
-                          onInput={effectiveParamSubType === 'datetime'
-                            ? (e: React.FormEvent<HTMLInputElement>) => {
-                                const v = e.currentTarget.value;
-                                setDatetimeDrafts(prev => ({ ...prev, [param.name]: v }));
-                              }
-                            : undefined}
-                          // The description is said under it now; the field shows an example.
-                          placeholder={param.example !== undefined ? String(param.example) : ''}
-                          className="w-full"
-                          multiline={false}
-                          transparent
-                        />
-                        {/* Said in words (明日の朝), read by the server's dictionary. */}
-                        {effectiveParamSubType === 'datetime' && (
-                          <DatetimeWordsAssist
-                            draft={datetimeDrafts[param.name] ?? displayValue}
-                            onPick={words => {
-                              setDatetimeDrafts(prev => ({ ...prev, [param.name]: words }));
-                              handleUpdateParam(param.name, words, param.type);
-                            }}
-                          />
-                        )}
-                        {/* Things this parameter takes (skip when recordThing=false).
-                            Drawn across every accepted subtype, deduped: two
-                            catalogs can hold the same name and it is one
-                            suggestion either way. */}
-                        {param.subType && (param.recordThing ?? param.recordMemo) !== false && (() => {
-                          const offered = [...new Set(acceptedSubTypes(param).flatMap(st => thingSuggestions[st] ?? []))];
-                          return offered.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {offered.map(s => (
-                              <button
-                                key={s}
-                                type="button"
-                                onMouseDown={e => { e.preventDefault(); handleUpdateParam(param.name, s, param.type); }}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800/60 transition-colors"
-                              >
-                                {s}
-                              </button>
-                            ))}
-                          </div>
-                          );
-                        })()}
-                      </>
-                    )}
-                    {/* What it is, last and quiet — under what is being written and
-                        what can be picked for it. */}
-                    {param.description && (
-                      <p className="mt-2 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">{param.description}</p>
-                    )}
+                    {editor}
                   </div>
-                ) : (
-                  /* ── Display mode: bottom-right aligned within fixed card height ── */
-                  isEmpty && (recommendations[param.name]?.length ?? 0) > 0 ? (
-                    /* Nothing here yet, but the system knows values that fit —
-                       offer them where the value would go, so filling a want is
-                       a tap. Each chip pops in as it arrives. */
-                    <div className="h-full flex flex-col items-end justify-end gap-0.5 overflow-hidden">
-                      {/* Says out loud that nothing has been chosen. Without it
-                          the candidates sit where a value sits and read as an
-                          answer already given. */}
-                      <span className={classNames(
-                        'text-[9px] font-bold uppercase tracking-wide leading-none',
-                        param.required ? 'text-amber-600 dark:text-amber-400' : 'text-gray-400 dark:text-gray-500',
-                      )}>
-                        {param.required ? 'Choose one' : 'Suggestions'}
-                      </span>
-                      <div className="flex flex-wrap gap-1 justify-end">
-                        {recommendations[param.name]!
-                          // A value already sitting in another parameter is not
-                          // a candidate here — offering the destination back as
-                          // a possible origin is noise.
-                          .filter((rec) => !Object.entries(parameters).some(
-                            ([k, v]) => k !== param.name && v != null && v !== '' && String(v) === String(rec.value),
-                          ))
-                          .map((rec, ri) => (
-                          <button
-                            key={`${rec.sourceId ?? 'thing'}-${rec.paramName}-${String(rec.value)}`}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (onApplyRecommendation) onApplyRecommendation(rec);
-                              else handleUpdateParam(param.name, String(rec.value), param.type);
-                            }}
-                            className="animate-card-enter inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-[10px] font-medium border border-dashed border-gray-400/70 dark:border-gray-500/70 bg-transparent text-gray-500 dark:text-gray-400 hover:border-solid hover:bg-white dark:hover:bg-gray-900 hover:text-gray-800 dark:hover:text-gray-100 transition-colors max-w-34"
-                            style={{ animationDelay: `${ri * 45}ms` }}
-                            title={rec.sourceName === 'thing'
-                              ? 'Remembered value'
-                              : `${rec.sourceName} — follows this want when it changes`}
-                          >
-                            {/* Whose value this is. Several wants can offer the
-                                same field, so the type icon is what tells them
-                                apart; the thing gets its own mark. */}
-                            {rec.sourceType ? (
-                              <WantIcon
-                                typeName={rec.sourceType}
-                                category={recCategory(rec.sourceType)}
-                                iconFont={iconFont}
-                                size={11}
-                                iconStyle={wantTypeIconStyle(rec.sourceType, recCategory(rec.sourceType), isDarkMode)}
-                                className="shrink-0"
-                              />
-                            ) : (
-                              <NotebookPen className="w-2.5 h-2.5 shrink-0 opacity-70" />
-                            )}
-                            <span className="truncate">{String(rec.value)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                  <div className="h-full flex items-end justify-end overflow-hidden relative">
-                    {isEmpty && param.required && (
-                      <span className="absolute top-0 right-0 text-[9px] font-bold uppercase tracking-wide leading-none text-amber-600 dark:text-amber-400">
-                        Required
-                      </span>
-                    )}
-                    {isSlider && !isParamRef && (!hasGlobal || isOverride) ? (
-                      <div className="w-full flex items-center gap-2">
-                        <span className="text-xs font-mono text-gray-700 dark:text-gray-300 min-w-10 text-right tabular-nums">
-                          {displayValue || String(sliderMin)}
-                        </span>
-                        <div className="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
-                          <div
-                            className={classNames('h-full rounded-full transition-all', ts.bgIconColor.replace('text-', 'bg-'))}
-                            style={{ width: `${Math.max(0, Math.min(100, ((Number(displayValue || sliderMin) - sliderMin) / (sliderMax - sliderMin)) * 100))}%` }}
-                          />
-                        </div>
-                      </div>
-                    ) : isParamRef ? (
-                      <div className="flex items-center gap-1.5">
-                        <Globe className="w-2.5 h-2.5 text-teal-500 dark:text-teal-400 shrink-0" />
-                        <span className="text-xs text-teal-600 dark:text-teal-400 truncate">
-                          {paramRef || <span className="italic text-[10px] text-gray-400 dark:text-gray-600">— select —</span>}
-                        </span>
-                      </div>
-                    ) : hasGlobal && !isOverride && !hasEnum ? (
-                      (() => {
-                        const shownText = globalValue !== undefined ? String(globalValue) : '—';
-                        const bigFont = shownText.length <= 8;
-                        return (
-                          <span className={classNames(
-                            'text-right leading-none',
-                            bigFont ? 'text-2xl font-medium text-purple-500 dark:text-purple-400' : 'text-xs text-purple-500 dark:text-purple-400 truncate',
-                          )}>
-                            {shownText}
-                          </span>
-                        );
-                      })()
-                    ) : isCheckbox ? ((() => {
-                      // A switch, as it is: pressed here, it flips — the one
-                      // value a press can say all of.
-                      const on = Boolean(currentValue ?? param.default ?? false);
-                      return (
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={on}
-                          aria-label={param.title || param.name}
-                          onClick={e => { e.stopPropagation(); handleUpdateParam(param.name, String(!on), 'bool'); }}
-                          className="flex items-center gap-1.5"
-                        >
-                          <span className={classNames('text-[10px] font-bold', on ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400')}>{on ? 'ON' : 'OFF'}</span>
-                          <span className={classNames('relative w-8 h-[18px] rounded-full transition-colors', on ? 'bg-green-600 dark:bg-green-500' : 'bg-gray-300 dark:bg-gray-600')}>
-                            <span className={classNames('absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-all', on ? 'right-0.5' : 'left-0.5')} />
-                          </span>
-                        </button>
-                      );
-                    })()
-                    ) : isCharacter ? (
-                      // The person, not their id. Picking somebody by their
-                      // face and then being shown chr-2c52fa0b undoes the point
-                      // of picking by face; the id is what gets stored, and
-                      // nobody needs to read it.
-                      <span className={classNames(
-                        'text-[10px] font-medium px-2 py-0.5 rounded-sm border truncate',
-                        ts.cardBg, ts.iconColor, ts.formBorder,
-                      )}>
-                        {characterOptions.find(o => o.value === displayValue)?.label
-                          || (displayValue ? `? ${displayValue}` : '—')}
-                      </span>
-                    ) : hasEnum ? (
-                      // One of its choices, as the chip a choice is picked from.
-                      <span className={classNames(
-                        'inline-flex items-center gap-0.5 max-w-full pl-2 pr-1 py-0.5 rounded-full text-xs font-bold text-white',
-                        typeStyle.badge,
-                      )}>
-                        <span className="truncate">{String(hasGlobal && !isOverride && globalValue !== undefined ? globalValue : displayValue) || '—'}</span>
-                        <ChevronDown className="w-3 h-3 shrink-0" />
-                      </span>
-                    ) : (() => {
-                      // Words between quotes, so they read as words given;
-                      // a number as a number, digits lined up.
-                      // An instant, as it is said (明日 11/30(月) 9:00), not RFC3339.
-                      const asDatetime = effectiveParamSubType === 'datetime' && !isEmpty
-                        ? formatDatetimeValue(displayValue) : null;
-                      if (asDatetime) {
-                        return (
-                          <span className="text-right leading-none text-xs font-semibold text-gray-700 dark:text-gray-300 truncate">
-                            {asDatetime}
-                          </span>
-                        );
-                      }
-                      const quoted = !isNumber && !isEmpty && !!displayValue;
-                      // Empty, with an example to show: said as one (例: …), so it
-                      // is never taken for a value already given.
-                      const shownText = isEmpty && !displayValue ? tr.notEntered
-                        : isEmpty ? tr.example(displayValue)
-                        : quoted ? `“${displayValue}”` : (displayValue || param.description || '—');
-                      const bigFont = shownText.length <= 8;
-                      const paramValueColor = (() => {
-                        if (param.type === 'percent' && displayValue) {
-                          const n = parseFloat(displayValue);
-                          if (!isNaN(n)) {
-                            if (n >= 80) return 'text-red-600 dark:text-red-400';
-                            if (n >= 70) return 'text-orange-500 dark:text-orange-400';
-                          }
-                        }
-                        // An example standing in for an unanswered parameter is
-                        // shown faintly, so it reads as "a value like this" and
-                        // never as an answer already given.
-                        if (isEmpty) return 'text-gray-400/60 dark:text-gray-500/60 italic';
-                        return displayValue ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 dark:text-gray-600';
-                      })();
-                      return (
-                        <span className={classNames(
-                          'text-right leading-none',
-                          bigFont ? (isNumber ? 'text-2xl font-bold tabular-nums' : 'text-xl font-semibold') : 'text-xs truncate',
-                          paramValueColor,
-                        )}>
-                          {shownText}
-                        </span>
-                      );
-                    })()}
-                  </div>
-                  )
-                )}
-
-                {isFocused && aura.editorNode}
-                {/* What this value is, on every card that is something — not
-                    only the focused one. The naming flow runs once, for the
-                    focused card (see `aura` above), and hanging the mark off it
-                    meant a parameter holding a thing looked like a plain value
-                    until you happened to land on it. The mark is a property of
-                    the value, so it is asked for per card. Out of the way while
-                    the card is being edited: the editor owns the whole card. */}
-                {!isEditing && <ParamMarks value={currentValue} subType={effectiveParamSubType} />}
-              </DisplayCard>
-              </ExpandableCell>
+                ) : shownValue)}
+              </ParamField>
             );
+          })();
+          return (
+            <React.Fragment key={param.name}>
+              {index > 0 && groupKeys[index] !== groupKeys[index - 1] && (
+                <hr aria-hidden="true" className="my-0.5 mx-1.5 border-0 h-px bg-slate-900/15 dark:bg-white/15" />
+              )}
+              {el}
+              {swapPairAt(index) && editingIndex !== index && editingIndex !== index + 1 && (() => {
+                const a = filteredParams[index], b = filteredParams[index + 1];
+                const label = tr.swapValues(a.title || a.name, b.title || b.name);
+                return (
+                  <div className="relative h-0 -my-1 z-10">
+                    <button
+                      type="button"
+                      aria-label={label}
+                      title={label}
+                      onClick={() => swapValues(a.name, b.name)}
+                      className="absolute right-14 -top-[15px] w-[30px] h-[30px] rounded-full flex items-center justify-center bg-emerald-600 text-white shadow-md hover:bg-emerald-700"
+                    >
+                      <ArrowUpDown className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })()}
+            </React.Fragment>
+          );
           })}
         {/* Extra custom params not in parameterDefinitions */}
+        {extraParamKeys.length > 0 && filteredParams.length > 0 && (
+          <hr aria-hidden="true" className="my-0.5 mx-1.5 border-0 h-px bg-slate-900/15 dark:bg-white/15" />
+        )}
         {extraParamKeys.map((key, ei) => {
           const extraIndex = filteredParams.length + ei;
           const isExtraFocused = focusedIndex === extraIndex;
           const isExtraEditing = editingIndex === extraIndex;
           const extraValue = String(parameters[key] ?? '');
           return (
-            <DisplayCard
+            <ParamField
               key={`extra-${key}`}
+              icon={Type}
+              color="#64748b"
+              name={key}
+              focused={isExtraFocused}
+              active={isExtraEditing}
               dataAttrs={{ 'data-robot-target': 'param_field', 'data-robot-param': key, 'data-param-key': key }}
-              className={classNames(
-                'relative rounded-lg sm:rounded-xl p-1.5 transition-all duration-150 cursor-pointer shadow-xs',
-                !isExtraEditing && 'h-14',
-                isExtraFocused
-                  ? classNames('mw-card-focus', `${BLUE_SCHEME.cardBg} ${BLUE_SCHEME.cardHover}`)
-                  : `${BLUE_SCHEME.cardBg} ${BLUE_SCHEME.cardHover}`
-              )}
-              BgIcon={Type}
-              bgIconColor={BLUE_SCHEME.bgIconColor}
-              showBgIcon={true}
-              showFocusBar={isExtraFocused}
               onClick={() => {
                 if (editingIndex === extraIndex) return; // the field's click, as above
                 iosProxyRef.current?.focus();
                 skipEditResetRef.current = true;
                 setFocusedIndex(extraIndex); setEditingIndex(extraIndex); onDetailFocusEnter?.();
               }}
-              headerLeft={
-                <span className="text-[11px] font-semibold card-ink truncate leading-none">{key}</span>
-              }
-              headerRight={
+              actions={
                 <button
                   type="button"
+                  onMouseDown={e => e.preventDefault()}
                   onClick={e => { e.stopPropagation(); const next = { ...parameters }; delete next[key]; onChange(next); }}
-                  className="w-4 h-4 flex items-center justify-center text-gray-300 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-500 transition-colors"
+                  aria-label={`Remove ${key}`}
+                  className="shrink-0 w-[30px] h-[30px] rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
                 >
-                  <X className="w-2.5 h-2.5" />
+                  <X className="w-4 h-4" />
                 </button>
               }
+              overlay={!isExtraEditing ? <ParamMarks value={parameters[key]} /> : undefined}
             >
               {isExtraEditing ? (
                 <div
                   className="min-w-0"
+                  onClick={e => e.stopPropagation()}
                   onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); exitEditMode(); } }}
                   onBlur={e => { const rt = e.relatedTarget as Node | null; if (!rt || !e.currentTarget.contains(rt)) exitEditMode(); }}
                 >
@@ -1412,43 +1412,36 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
                     type="text"
                     value={extraValue}
                     onChange={val => onChange({ ...parameters, [key]: val })}
-                    placeholder="value"
-                    className="w-full"
+                    placeholder={tr.notEntered}
+                    className="w-full border-0! bg-transparent! ring-0! focus:ring-0! px-0! py-0! text-[17px]! font-extrabold text-slate-900! dark:text-slate-50! placeholder:text-slate-400 placeholder:font-medium"
                     multiline={false}
-                    transparent
                   />
                 </div>
-              ) : (() => {
-                const shownExtra = extraValue || '—';
-                const bigFont = shownExtra.length <= 8;
-                return (
-                  <div className="h-full flex items-end justify-end overflow-hidden">
-                    <span className={classNames(
-                      'text-right leading-none',
-                      bigFont ? 'text-2xl font-medium' : 'text-xs truncate',
-                      extraValue ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 dark:text-gray-600',
-                    )}>
-                      {shownExtra}
-                    </span>
-                  </div>
-                );
-              })()}
-              {/* A custom parameter carries a value like any other, so it wears
-                  the same mark. It has no declared subtype — whatever the value
-                  describes itself as is all there is to go on. */}
-              {!isExtraEditing && <ParamMarks value={parameters[key]} />}
-            </DisplayCard>
+              ) : (
+                <span className={classNames('block truncate leading-snug', extraValue
+                  ? 'text-[17px] font-extrabold text-slate-900 dark:text-slate-50'
+                  : 'text-[15px] font-medium text-slate-400 dark:text-slate-500')}>
+                  {extraValue || tr.notEntered}
+                </span>
+              )}
+            </ParamField>
           );
         })}
         {/* Add param dashed card */}
         {pendingKey === null ? (
-          <AddCard
-            borderClass={BLUE_SCHEME.addBorder}
-            iconClass={BLUE_SCHEME.addIcon}
-            label="Add param"
+          <button
+            type="button"
+            data-free-cursor-item
             onClick={() => setPendingKey('')}
-            isFocused={focusedIndex === addCardIndex}
-          />
+            className={classNames(
+              'w-full h-11 flex items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed transition-colors',
+              'border-slate-900/25 dark:border-white/30 text-slate-700 dark:text-white/85 text-[13px] font-semibold',
+              'hover:bg-white/40 dark:hover:bg-white/10',
+              focusedIndex === addCardIndex && 'ring-2 ring-blue-500/70 dark:ring-blue-400/70',
+            )}
+          >
+            <Plus className="w-4 h-4" />Add param
+          </button>
         ) : (
           <FormCard
             borderClass={BLUE_SCHEME.formBorder}
@@ -1481,10 +1474,12 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
       {hiddenOptionalCount > 0 && (
         <button
           type="button"
+          aria-expanded={showOptional}
           onClick={() => setShowOptional(v => !v)}
-          className="text-xs text-blue-500 dark:text-blue-400 flex items-center gap-1 px-2 py-0.5 rounded-sm hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+          className="w-full h-10 px-3 flex items-center gap-2 rounded-xl text-[13px] font-bold transition-colors bg-slate-900/5 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-900/10 dark:hover:bg-white/15"
         >
-          {showOptional ? '▼ Hide' : '▶ Show'} optional ({hiddenOptionalCount})
+          <span className="flex-1 text-left">{showOptional ? tr.hideOptional : tr.optionalParams(hiddenOptionalCount)}</span>
+          <ChevronDown className={classNames('w-[18px] h-[18px] transition-transform', showOptional && 'rotate-180')} />
         </button>
       )}
 

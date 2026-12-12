@@ -14,6 +14,11 @@ export const formWords = defineWords({
     resetDefault: '既定値に戻す', notModified: '変更されていません',
     requiredCannotRemove: '必須パラメータは削除できません', unset: 'この値を未設定に戻す',
     notEntered: '未入力', example: (v: string) => `例: ${v}`,
+    showCandidates: '候補を開く', hideCandidates: '候補を閉じる',
+    swapValues: (a: string, b: string) => `${a} と ${b} を入れ替える`,
+    clockNow: '今', minutesEarlier: (n: number) => `${n}分前`, minutesLater: (n: number) => `${n}分後`,
+    hours: '時', minutes: '分', followsWant: (name: string) => `${name} の値 — 変わればこちらも変わる`, remembered: '覚えている値',
+    optionalParams: (n: number) => `任意の項目 ${n}`, hideOptional: '任意の項目を隠す',
   },
   en: {
     save: 'Save', saveEnter: 'Save (Enter)', close: 'Close', closeEsc: 'Close (Esc)',
@@ -27,5 +32,10 @@ export const formWords = defineWords({
     resetDefault: 'Back to the default', notModified: 'Not changed',
     requiredCannotRemove: 'A required parameter cannot be removed', unset: 'Unset this value',
     notEntered: 'Not set', example: (v: string) => `e.g. ${v}`,
+    showCandidates: 'Show suggestions', hideCandidates: 'Hide suggestions',
+    swapValues: (a: string, b: string) => `Swap ${a} and ${b}`,
+    clockNow: 'Now', minutesEarlier: (n: number) => `${n} min earlier`, minutesLater: (n: number) => `${n} min later`,
+    hours: 'Hour', minutes: 'Minute', followsWant: (name: string) => `${name}'s value — follows it when it changes`, remembered: 'Remembered value',
+    optionalParams: (n: number) => `Optional ${n}`, hideOptional: 'Hide optional',
   },
 });

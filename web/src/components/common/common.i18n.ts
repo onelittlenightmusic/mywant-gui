@@ -3,6 +3,7 @@ import { defineWords } from '@/lib/i18n';
 /** The words of the shared pieces (components/common). */
 export const commonWords = defineWords({
   ja: {
+    commit: '確定', commitHint: 'Enter または A で確定（押しても確定）',
     recommendedOf: (label: string) => `${label}（おすすめ）`, recommended: 'おすすめ',
     nChecks: (n: number) => `${n}つの確認`, askLater: '（あとで聞きます）', listSep: '・',
     undoOf: (label: string) => `${label}（取り消す）`, good: 'いいね', wrong: '違う',
@@ -18,6 +19,7 @@ export const commonWords = defineWords({
     refreshSuggestions: 'おすすめを更新',
   },
   en: {
+    commit: 'Set', commitHint: 'Set with Enter or A (or press here)',
     recommendedOf: (label: string) => `${label} (recommended)`, recommended: 'Recommended',
     nChecks: (n: number) => `${n} checks`, askLater: '(asked later)', listSep: ', ',
     undoOf: (label: string) => `${label} (undo)`, good: 'Good', wrong: 'Wrong',

@@ -43,6 +43,9 @@ export interface ParameterDef {
   /** A picture drawn behind the parameter's card (URL or data: URL) — a web
    *  want's saved object as it looked on its page. */
   backgroundImage?: string;
+  /** The group it is shown in with others (from and to: a route) — the
+   *  parameter fields are ruled off between groups. */
+  group?: string;
 }
 
 export interface StateDef {

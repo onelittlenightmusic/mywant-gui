@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import { classNames } from '@/utils/helpers';
+import { CommitChip } from './CommitChip';
 
 interface CommitInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   value: string | number;
@@ -190,9 +191,20 @@ export const CommitInput = React.forwardRef<CommitInputHandle, CommitInputProps>
         />
       )}
       {looksChanged && (
-        <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-sm shadow-xs border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
-          {hint ?? (multiline ? 'Enter to commit / Shift+Enter for newline' : 'Enter to commit')}
-        </div>
+        hint ? (
+          <div className="absolute right-2 -top-5 text-[10px] font-medium text-yellow-700 bg-yellow-100 px-1.5 py-0.5 rounded-sm shadow-xs border border-yellow-200 pointer-events-none animate-in fade-in slide-in-from-bottom-1">
+            {hint}
+          </div>
+        ) : (
+          // Enter sets it; so does a press on what says so.
+          <CommitChip
+            className="absolute right-1 -top-7 z-20 animate-in fade-in slide-in-from-bottom-1"
+            onCommit={() => {
+              onChange(localValue);
+              if (multiline) textareaRef.current?.blur(); else inputRef.current?.blur();
+            }}
+          />
+        )
       )}
     </div>
   );
