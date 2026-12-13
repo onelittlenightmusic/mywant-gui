@@ -80,6 +80,8 @@ interface HostBridge {
   press?: (id: string) => void;
   /** The app reads the controller itself and hands the page its state. */
   ownsController?: boolean;
+  /** The app runs on a Mac (Catalyst), not an iPhone or iPad. */
+  mac?: boolean;
   controller?: (frame: { buttons: boolean[]; axes: number[] }) => void;
   /** The app saying where its power comes from: 'charging' or 'battery' (frameLoop). */
   power?: (p: string) => void;
@@ -954,10 +956,13 @@ export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): 
  * otherwise this is said (X — read, or read again). `queue`: said after what
  * is being said, a breath apart (SPEAK_GAP_MS), not over it — several at one
  * place answering in turn; a line not queued cuts off all still to be said.
+ * `lang`: the language the line is in, and so the voices it is said in —
+ * Japanese unless it says English (a character who speaks English).
  */
-export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean }): void {
+export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean; lang?: SpeakLang }): void {
   if (!text) return;
-  const said = spokenText(text);
+  // A clock time read as Japanese says it (6時1分) — an English line keeps its own.
+  const said = who?.lang === 'en' ? text : spokenText(text);
   if (nativeHost) { postToHost({ type: 'speak', text: said, ...who }); return; }
   pageSpeak(said, who);
 }
@@ -986,18 +991,21 @@ function pageSpeechReady(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 
+/** The language a line is read in: its voices, and how the browser is told. */
+export type SpeakLang = 'ja' | 'en';
+
 /**
- * The browser's Japanese voices that read plainly: a Mac also lists its
- * novelty voices in Japanese (Grandma, Bubbles, Zarvox …), and one of them
- * read a route's times as a cartoon would (2026-12-04). The ordinary ones
- * when there are any — Kyoko, Otoya, Hattori, O-ren, Google's, Microsoft's —
- * else every Japanese voice.
+ * The browser's voices in a language that read plainly: a Mac also lists its
+ * novelty voices (Grandma, Bubbles, Zarvox …), and one of them read a route's
+ * times as a cartoon would (2026-12-04). The ordinary ones when there are any
+ * — Kyoko, Otoya, Hattori, O-ren; Samantha, Alex, Daniel, Karen, Moira;
+ * Google's, Microsoft's, Siri — else every voice in that language.
  */
-const PLAIN_VOICE = /Kyoko|Otoya|Hattori|O-ren|Google|Microsoft|Siri/i;
-function readingVoices(all: SpeechSynthesisVoice[]): SpeechSynthesisVoice[] {
-  const ja = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith('ja'));
-  const plain = ja.filter(v => PLAIN_VOICE.test(v.name));
-  return plain.length ? plain : ja;
+const PLAIN_VOICE = /Kyoko|Otoya|Hattori|O-ren|Samantha|Alex|Daniel|Karen|Moira|Tessa|Google|Microsoft|Siri/i;
+function readingVoices(all: SpeechSynthesisVoice[], lang: SpeakLang = 'ja'): SpeechSynthesisVoice[] {
+  const inLang = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
+  const plain = inLang.filter(v => PLAIN_VOICE.test(v.name));
+  return plain.length ? plain : inLang;
 }
 
 /** A string's hash, 0–1: the same key, the same place every time. */
@@ -1017,10 +1025,10 @@ function keyed(key: string): number {
 export const SPEAK_GAP_MS = 500;
 
 /** Lines waiting their turn in the browser's voice, and the gap's timer. */
-let pageQueue: { text: string; who?: { voice?: string; variant?: string } }[] = [];
+let pageQueue: { text: string; who?: { voice?: string; variant?: string; lang?: SpeakLang } }[] = [];
 let pageGap: ReturnType<typeof setTimeout> | null = null;
 
-function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean }): void {
+function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean; lang?: SpeakLang }): void {
   if (!pageSpeechReady()) return;
   const synth = window.speechSynthesis;
   if (who?.queue && (synth.speaking || synth.pending || pageGap || pageQueue.length)) {
@@ -1034,7 +1042,7 @@ function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggl
   pageUtter(text, who);
 }
 
-function pageUtter(text: string, who?: { voice?: string; variant?: string }): void {
+function pageUtter(text: string, who?: { voice?: string; variant?: string; lang?: SpeakLang }): void {
   const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(text);
   // Done: the next in line, after a breath.
@@ -1046,8 +1054,9 @@ function pageUtter(text: string, who?: { voice?: string; variant?: string }): vo
       if (next) pageUtter(next.text, next.who);
     }, SPEAK_GAP_MS);
   };
-  u.lang = 'ja-JP';
-  const voices = readingVoices(synth.getVoices());
+  const lang = who?.lang ?? 'ja';
+  u.lang = lang === 'en' ? 'en-US' : 'ja-JP';
+  const voices = readingVoices(synth.getVoices(), lang);
   if (voices.length) u.voice = voices[Math.floor(keyed(who?.voice ?? '') * voices.length)];
   u.pitch = 0.9 + keyed(`${who?.voice ?? ''}|${who?.variant ?? ''}`) * 0.3;
   u.rate = 1.15;
