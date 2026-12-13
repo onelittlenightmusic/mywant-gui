@@ -1,7 +1,7 @@
 /**
  * Correlation labels that describe an actual flow of data between two wants,
  * as opposed to the looser couplings (shared metadata labels, `using` selectors,
- * sibling-of-a-common-provider) that also appear in `metadata.correlation`.
+ * shared constellations) that also appear in `metadata.correlation`.
  *
  * The backend emits them as `stateAccess/<role>:<channel>/<key>`:
  *
