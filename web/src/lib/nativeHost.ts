@@ -951,9 +951,11 @@ export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): 
  * want's type) — and `variant` shades it a little (a want's own id), so two
  * wants of one type are still told apart. `toggle`: if something is still
  * being said, that is stopped and this is not said (X pressed again — stop);
- * otherwise this is said (X — read, or read again).
+ * otherwise this is said (X — read, or read again). `queue`: said after what
+ * is being said, a breath apart (SPEAK_GAP_MS), not over it — several at one
+ * place answering in turn; a line not queued cuts off all still to be said.
  */
-export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean }): void {
+export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean }): void {
   if (!text) return;
   const said = spokenText(text);
   if (nativeHost) { postToHost({ type: 'speak', text: said, ...who }); return; }
@@ -964,6 +966,8 @@ export function hostSpeak(text: string, who?: { voice?: string; variant?: string
  *  the browser's own voice (Escape: the panel closed, and its words with it). */
 export function hostHush(): void {
   if (nativeHost) { postToHost({ type: 'hush' }); return; }
+  pageQueue = [];
+  if (pageGap) { clearTimeout(pageGap); pageGap = null; }
   if (pageSpeechReady()) window.speechSynthesis.cancel();
 }
 
@@ -1009,12 +1013,39 @@ function keyed(key: string): number {
  * by `variant`, a little quicker than plain. Chrome says nothing until the
  * page has had a click or a key (as with its sounds).
  */
-function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean }): void {
+/** The breath between one queued line and the next (the app keeps the same). */
+export const SPEAK_GAP_MS = 500;
+
+/** Lines waiting their turn in the browser's voice, and the gap's timer. */
+let pageQueue: { text: string; who?: { voice?: string; variant?: string } }[] = [];
+let pageGap: ReturnType<typeof setTimeout> | null = null;
+
+function pageSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean }): void {
   if (!pageSpeechReady()) return;
   const synth = window.speechSynthesis;
+  if (who?.queue && (synth.speaking || synth.pending || pageGap || pageQueue.length)) {
+    pageQueue.push({ text, who });
+    return;
+  }
+  pageQueue = [];
+  if (pageGap) { clearTimeout(pageGap); pageGap = null; }
   if (who?.toggle && (synth.speaking || synth.pending)) { synth.cancel(); return; }
   synth.cancel();
+  pageUtter(text, who);
+}
+
+function pageUtter(text: string, who?: { voice?: string; variant?: string }): void {
+  const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(text);
+  // Done: the next in line, after a breath.
+  u.onend = () => {
+    if (!pageQueue.length) return;
+    pageGap = setTimeout(() => {
+      pageGap = null;
+      const next = pageQueue.shift();
+      if (next) pageUtter(next.text, next.who);
+    }, SPEAK_GAP_MS);
+  };
   u.lang = 'ja-JP';
   const voices = readingVoices(synth.getVoices());
   if (voices.length) u.voice = voices[Math.floor(keyed(who?.voice ?? '') * voices.length)];
