@@ -38,8 +38,10 @@ const AskedIcon: React.FC<{ className?: string }> = ({ className }) => (
 
 /**
  * The want talking, as the board draws it (CanvasConverseOverlay): ringed,
- * and three short strokes fanned up and out from it, flashing close, further,
- * close in a turn of 850ms.
+ * and three short strokes fanned up and out from it, close and further. Still
+ * here: the board flashes them on its ambient layer, and a flashing of the
+ * sidebar's own (an infinite CSS animation) kept the browser drawing every
+ * frame while the tab was open (CLAUDE.md, the rule for animations).
  */
 const Talking: React.FC<{ size: number }> = ({ size }) => {
   // The strokes, on a 200-box with the want at its centre: the board's fan
@@ -53,8 +55,8 @@ const Talking: React.FC<{ size: number }> = ({ size }) => {
       <svg aria-hidden viewBox="0 0 200 200" width={box} height={box} fill="none" stroke={CONVERSE_TALK_INK} strokeWidth={7.5} strokeLinecap="round"
         className="absolute pointer-events-none overflow-visible"
         style={{ left: size / 2 - box / 2, top: size / 2 - box / 2, filter: `drop-shadow(0 0 4px ${CONVERSE_TALK_INK})` }}>
-        <g className="mw-talk-close"><path d="M119.6 52.7L126.7 35.5M143.6 56.4L156.7 43.3M147.3 80.4L164.5 73.3" /></g>
-        <g className="mw-talk-far"><path d="M122.3 46.1L131.2 24.7M148.6 51.4L165 35M153.9 77.7L175.3 68.8" /></g>
+        <g><path d="M119.6 52.7L126.7 35.5M143.6 56.4L156.7 43.3M147.3 80.4L164.5 73.3" /></g>
+        <g opacity={0.55}><path d="M122.3 46.1L131.2 24.7M148.6 51.4L165 35M153.9 77.7L175.3 68.8" /></g>
       </svg>
     </>
   );
