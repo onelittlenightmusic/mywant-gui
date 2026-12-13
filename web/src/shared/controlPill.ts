@@ -167,7 +167,11 @@ export function controlPillCss(): string {
     '.mwp-status:not(.is-paused):not(.is-unknown) .mwp-icon svg { animation:mwp-pulse 2s cubic-bezier(.4,0,.6,1) infinite; }',
     // A pill that breathes by its host's own pacing (the GUI's ambient layer:
     // an infinite animation kept the browser drawing every frame), not by CSS.
-    '.mwp-paced .mwp-icon svg { animation:none !important; }',
+    // Its own layer: an opacity written on a sign in the page's paint redid
+    // the whole page's layers each time (3.7ms, thirty times a second, on a
+    // dashboard of cards — measured 2026-12-13); on a layer of its own it is
+    // the compositor's alone.
+    '.mwp-paced .mwp-icon svg { animation:none !important; will-change:opacity; }',
     // Tones, as the overlay design has them.
     '.mwp-toggle.is-paused { background:var(--mwp-confirm, rgba(5,150,105,.9)); color:#fff; }',
     '.mwp-alert { background:var(--mwp-caution, #d97706); color:#fff; }',

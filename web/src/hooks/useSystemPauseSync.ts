@@ -7,6 +7,9 @@ import { useCharacterStore } from '@/stores/characterStore';
 import { apiClient } from '@/api/client';
 import { useAttentionStore } from '@/stores/attentionStore';
 
+/** How soon after a want changes what needs a person is asked again, ms. */
+const BOARD_ASK_MS = 2000;
+
 /**
  * Keeps the control pill's two cross-tab facts current. Mount once, at the app
  * shell.
@@ -40,7 +43,14 @@ export function useSystemPauseSync(): void {
   useEffect(() => {
     void loadAttention();
     const t = setInterval(() => { if (document.visibilityState === 'visible') void loadAttention(); }, 5000);
-    const unsub = onBoardChanged((c) => { if (touchesWants(c)) void loadAttention(); });
+    // A want changing is asked about at most every BOARD_ASK_MS: a want that
+    // changes every second (a live clock) asked it every second.
+    let soon: ReturnType<typeof setTimeout> | null = null;
+    const unsubBoard = onBoardChanged((c) => {
+      if (!touchesWants(c) || soon) return;
+      soon = setTimeout(() => { soon = null; void loadAttention(); }, BOARD_ASK_MS);
+    });
+    const unsub = () => { unsubBoard(); if (soon) clearTimeout(soon); };
     const onVisible = () => { if (document.visibilityState === 'visible') void loadAttention(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { clearInterval(t); unsub(); document.removeEventListener('visibilitychange', onVisible); };

@@ -12,11 +12,18 @@ interface AttentionStore {
   load: () => Promise<void>;
 }
 
+let lastLoaded = '';
+
 export const useAttentionStore = create<AttentionStore>((set) => ({
   items: [],
   load: async () => {
     try {
-      set({ items: await apiClient.getAttention() });
+      const items = await apiClient.getAttention();
+      // The same as before: nothing set, so nothing drawn again — it is asked
+      // every few seconds and on every change to a want, and is mostly the same.
+      if (JSON.stringify(items) === lastLoaded) return;
+      lastLoaded = JSON.stringify(items);
+      set({ items });
     } catch {
       // Server down or an older backend — keep what was known.
     }
