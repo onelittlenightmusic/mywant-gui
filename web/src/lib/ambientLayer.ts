@@ -33,7 +33,40 @@ export function useAmbientFps(): number {
   return fps;
 }
 
-interface Layer { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; painters: Set<AmbientPainter> }
+interface Layer {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  /** What painters are handed: the ctx, noting (drawn) whether they drew. */
+  pen: CanvasRenderingContext2D;
+  painters: Set<AmbientPainter>;
+  /** Something was drawn since the canvas was last cleared. */
+  drawn: boolean;
+}
+
+/** Calls that put nothing on the canvas — anything else is a drawing. */
+const NOT_DRAWING = new Set(['save', 'restore', 'setTransform', 'resetTransform', 'translate', 'scale', 'rotate', 'transform',
+  'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'arcTo', 'ellipse', 'rect', 'roundRect', 'quadraticCurveTo', 'bezierCurveTo',
+  'setLineDash', 'getLineDash', 'measureText', 'createLinearGradient', 'createRadialGradient', 'createPattern', 'getTransform', 'isPointInPath']);
+
+/**
+ * The ctx as a painter is handed it: the same, but it says when something is
+ * drawn on it (layer.drawn). A canvas nothing was drawn on is not cleared
+ * again — a layer whose painters had nothing to draw (a conversation off
+ * screen) was cleared thirty times a second, each a whole-screen canvas sent
+ * to be drawn again (2026-12-13).
+ */
+function penFor(layer: Layer): CanvasRenderingContext2D {
+  const ctx = layer.ctx;
+  return new Proxy(ctx, {
+    get(target, key) {
+      const v = Reflect.get(target, key, target);
+      if (typeof v !== 'function') return v;
+      if (typeof key === 'string' && NOT_DRAWING.has(key)) return v.bind(target);
+      return (...args: unknown[]) => { layer.drawn = true; return (v as (...a: unknown[]) => unknown).apply(target, args); };
+    },
+    set(target, key, value) { return Reflect.set(target, key, value, target); },
+  });
+}
 // One canvas for each depth in each place: a layer is drawn where its
 // painters are mounted (their `host`'s parent), so it stacks with the page
 // they are part of — appended to <body> at its depth, the board's rings
@@ -60,7 +93,8 @@ function layerFor(z: number, parent: Element): Layer | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   parent.appendChild(canvas);
-  layer = { canvas, ctx, painters: new Set() };
+  layer = { canvas, ctx, pen: ctx, painters: new Set(), drawn: true };
+  layer.pen = penFor(layer);
   layers.set(key, layer);
   size(layer);
   return layer;
@@ -92,10 +126,12 @@ export function paintAmbientNow(): boolean {
     try { tick(now); } catch (err) { console.error('[ambientLayer]', err); }
   }
   for (const layer of layers.values()) {
-    layer.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    // Cleared only if something is on it: drawn on since the last clear.
+    if (layer.drawn) layer.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    layer.drawn = false;
     for (const paint of layer.painters) {
       try {
-        if (paint(layer.ctx, now)) moving = true;
+        if (paint(layer.pen, now)) moving = true;
       } catch (err) {
         console.error('[ambientLayer]', err);
       }
