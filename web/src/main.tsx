@@ -9,6 +9,7 @@ import './styles/index.css'
 import { registerWantCardPlugin } from './components/dashboard/WantCard/plugins/registry'
 import { loadRuntimeExtensions } from './extensions/runtime'
 import { startPageMeter } from './lib/pageMeter'
+import { startAmbientAnimations } from './lib/ambientAnimations'
 import { registerOverlayDesign } from './components/overlay/design'
 import { useCardActions, CardActionsOutlet } from './components/dashboard/WantCard/cardActions'
 
@@ -83,4 +84,6 @@ void loadRuntimeExtensions().finally(() => {
   installCardOverlaySounds();
   // What this page did each minute, for the app that frames it (lib/pageMeter).
   startPageMeter();
+  // Endless CSS animations moved at the ambient layer's pace, not every frame.
+  startAmbientAnimations();
 })

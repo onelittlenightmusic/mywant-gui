@@ -1304,17 +1304,6 @@ body::-webkit-scrollbar,
   50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35); opacity: 0.75; }
 }
 
-/* A timing's cube is a moment — something happening — and says so with the
-   lines that fly off its corner (TimingCube), blinking as a surprise does. */
-@keyframes timing-spark {
-  50% { opacity: 0.25; }
-}
-.timing-spark {
-  animation: timing-spark 1.2s steps(2) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .timing-spark { animation: none; }
-}
 
 
 /* A card's badge opening its pill (PillTile): grown out of the badge; shrunk

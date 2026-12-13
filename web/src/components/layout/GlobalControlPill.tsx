@@ -15,6 +15,7 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { useSystemPauseStore } from '@/stores/systemPauseStore';
 import { usePrefersReducedMotion } from '@/components/ui/originReveal';
 import { playSound } from '@/utils/sounds';
+import { useAmbientTick } from '@/lib/ambientLayer';
 
 /**
  * The global control pill: the controls that mean the same thing on every tab.
@@ -50,6 +51,9 @@ import { playSound } from '@/utils/sounds';
  */
 // The shared pill's stylesheet, once, before the first paint of the header.
 if (typeof document !== 'undefined') ensureControlPillCss(document);
+
+/** The running sign's breath, ms (the shared pill's mwp-pulse). */
+const PULSE_MS = 2000;
 
 export interface GlobalControlPillProps {
   isBottom: boolean;
@@ -178,6 +182,21 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
     </>
   );
   const called = attentionItems.length > 0;
+  // Running, the sign breathes — its opacity down to a half and back in 2s —
+  // on the ambient layer (lib/ambientLayer), not by a CSS animation of its own
+  // (mwp-paced turns the shared pill's off).
+  const breathing = known && !paused && !reduceMotion;
+  useAmbientTick(breathing ? (now) => {
+    const sign = rowRef.current?.querySelector<SVGElement>('.mwp-status .mwp-icon svg');
+    if (!sign) return;
+    const p = (now % PULSE_MS) / PULSE_MS;
+    const tri = p < 0.5 ? p * 2 : (1 - p) * 2;
+    sign.style.opacity = (1 - 0.5 * tri * tri * (3 - 2 * tri)).toFixed(3);
+  } : null);
+  useEffect(() => {
+    if (breathing) return;
+    rowRef.current?.querySelector<SVGElement>('.mwp-status .mwp-icon svg')?.style.removeProperty('opacity');
+  }, [breathing]);
   const statusClass = classNames('mwp-cell mwp-status mwp-start', !known && 'is-unknown', paused && 'is-paused', called && 'is-called');
 
   const pill = (
@@ -186,7 +205,7 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
       aria-label="Global control"
       data-global-control-pill
       className={classNames(
-        'mwp-pill', isDark && 'mwp-dark', paused && 'mwp-paused',
+        'mwp-pill mwp-paced', isDark && 'mwp-dark', paused && 'mwp-paused',
         compact
           ? classNames('absolute left-0 inset-y-0 z-10', open ? 'shadow-lg' : 'shadow-xs')
           : 'flex self-stretch shrink-0 -my-1 sm:-my-2',

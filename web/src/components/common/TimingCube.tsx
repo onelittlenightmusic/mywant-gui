@@ -1,6 +1,7 @@
 import React from 'react';
 import * as LucideIcons from 'lucide-react';
 import { Clock, type LucideIcon } from 'lucide-react';
+import { useAmbientTick } from '@/lib/ambientLayer';
 
 /**
  * A timing — a moment of a type's answer worth telling of (engine
@@ -47,12 +48,27 @@ const SPARK_LINES: Array<[number, number, number, number]> = [
   [-7, -5, -6, -9],
 ];
 
+/** Each of the sparks' two beats (bright, dim), ms. */
+const SPARK_BEAT_MS = 600;
+const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 const Sparks: React.FC<{ size: number }> = ({ size }) => {
   const k = size / 36;
+  // Blinking as a surprise does — bright, dim, a beat each — on the ambient
+  // layer (lib/ambientLayer), written only when it turns: it was an infinite
+  // CSS animation, which kept the browser drawing every frame.
+  const ref = React.useRef<SVGSVGElement>(null);
+  const lit = React.useRef<boolean | null>(null);
+  useAmbientTick(reducedMotion ? null : (now) => {
+    const on = Math.floor(now / SPARK_BEAT_MS) % 2 === 0;
+    if (on === lit.current || !ref.current) return;
+    lit.current = on;
+    ref.current.style.opacity = on ? '1' : '0.25';
+  });
   // A box around the corner holding every line and its round caps: x -9…8,
   // y -11…7 from the corner.
   return (
-    <svg aria-hidden className="timing-spark absolute pointer-events-none overflow-visible"
+    <svg ref={ref} aria-hidden className="absolute pointer-events-none overflow-visible"
       width={17 * k} height={18 * k} viewBox="-9 -11 17 18"
       style={{ left: size - 9 * k, top: -11 * k }}>
       <g stroke="#f59e0b" strokeWidth={3} strokeLinecap="round">
