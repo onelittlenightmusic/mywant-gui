@@ -41,6 +41,9 @@ interface Layer {
   painters: Set<AmbientPainter>;
   /** Something was drawn since the canvas was last cleared. */
   drawn: boolean;
+  /** Laid on the board, drawn in its units (useAmbientPainter's `board`):
+   *  the part of the board seen now, in board units, and pixels per unit. */
+  board?: { x: number; y: number; w: number; h: number; k: number };
 }
 
 /** Calls that put nothing on the canvas — anything else is a drawing. */
@@ -81,26 +84,70 @@ let watching = false;
 const hostIds = new WeakMap<Element, number>();
 let nextHostId = 1;
 
-function layerFor(z: number, parent: Element): Layer | null {
+function layerFor(z: number, parent: Element, board = false): Layer | null {
   let hid = hostIds.get(parent);
   if (!hid) { hid = nextHostId++; hostIds.set(parent, hid); }
-  const key = `${hid}:${z}`;
+  const key = `${hid}:${z}${board ? ':board' : ''}`;
   let layer = layers.get(key);
   if (layer?.canvas.isConnected) return layer;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = `position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:${z}`;
+  canvas.style.cssText = board
+    // A layer of its own (will-change): drawn again, it is put over the board
+    // again, not drawn into the board's own picture. As part of the board's
+    // layer, a road's light at thirty a second had the Mac app's GPU process
+    // at 24%; as its own, 6% (2026-12-16) — an SVG's dashes moved, 20%.
+    ? `position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:${z};will-change:transform`
+    : `position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:${z}`;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   parent.appendChild(canvas);
   layer = { canvas, ctx, pen: ctx, painters: new Set(), drawn: true };
+  if (board) layer.board = { x: 0, y: 0, w: 0, h: 0, k: 0 };
   layer.pen = penFor(layer);
   layers.set(key, layer);
   size(layer);
   return layer;
 }
 
+/** WebKit draws nothing sensible on a canvas past ~16.7M pixels. */
+const MAX_PIXELS = 8e6;
+
+/**
+ * A board layer is only the part of the board seen now (its parent, the
+ * board's own box, as the camera shows it): a canvas over every road lit,
+ * far off screen too, came past WebKit's size and drew nothing sensible. At
+ * the zoom it is seen at, so its lines are as sharp as the board's. Says
+ * whether any of it is seen.
+ */
+function sizeBoard(layer: Layer): boolean {
+  const b = layer.board!;
+  const p = layer.canvas.parentElement as HTMLElement | null;
+  if (!p) return false;
+  const r = p.getBoundingClientRect();
+  const zoom = r.width / (p.offsetWidth || 1);
+  if (!zoom) return false;
+  const x0 = Math.floor(Math.max(0, -r.left / zoom)), y0 = Math.floor(Math.max(0, -r.top / zoom));
+  const x1 = Math.ceil(Math.min(p.offsetWidth, (window.innerWidth - r.left) / zoom));
+  const y1 = Math.ceil(Math.min(p.offsetHeight, (window.innerHeight - r.top) / zoom));
+  const w = Math.max(0, x1 - x0), h = Math.max(0, y1 - y0);
+  if (!w || !h) return false;
+  let k = Math.min(4, Math.sqrt(MAX_PIXELS / (w * h)), zoom * Math.min(window.devicePixelRatio || 1, 2));
+  // A zoom a little off is drawn at the density it was: a new canvas each
+  // step of a pinch would be cleared and sent again for nothing.
+  if (b.k && Math.abs(k - b.k) / k < 0.1 && b.k * b.k * w * h <= MAX_PIXELS) k = b.k;
+  const c = layer.canvas;
+  if (x0 !== b.x || y0 !== b.y || w !== b.w || h !== b.h) {
+    Object.assign(c.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px` });
+  }
+  const pw = Math.ceil(w * k), ph = Math.ceil(h * k);
+  if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; layer.drawn = false; }
+  Object.assign(b, { x: x0, y: y0, w, h, k });
+  return true;
+}
+
 function size(layer: Layer): void {
+  if (layer.board) { sizeBoard(layer); return; }
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
   if (layer.canvas.width !== w || layer.canvas.height !== h) {
@@ -126,9 +173,24 @@ export function paintAmbientNow(): boolean {
     try { tick(now); } catch (err) { console.error('[ambientLayer]', err); }
   }
   for (const layer of layers.values()) {
-    // Cleared only if something is on it: drawn on since the last clear.
-    if (layer.drawn) layer.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    layer.drawn = false;
+    const b = layer.board;
+    // The board being moved under it (a drag, a pinch, a glide): held as it
+    // is, moved with the board, not painted again until it stops.
+    if (b && layer.canvas.closest('[data-want-canvas][data-moving], [data-want-canvas][data-zooming]')) { if (layer.painters.size) moving = true; continue; }
+    if (b) {
+      const seen = sizeBoard(layer);
+      if (layer.drawn) { layer.ctx.setTransform(1, 0, 0, 1, 0, 0); layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height); }
+      layer.drawn = false;
+      // Off screen, nothing to draw; its painters are still asked whether
+      // they are moving (with nothing on screen, they draw on no pixel).
+      layer.ctx.setTransform(b.k, 0, 0, b.k, -b.x * b.k, -b.y * b.k);
+      // None of it seen: nothing is drawn, the canvas left as it is.
+      if (!seen) { if (layer.painters.size) moving = true; continue; }
+    } else {
+      // Cleared only if something is on it: drawn on since the last clear.
+      if (layer.drawn) layer.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      layer.drawn = false;
+    }
     for (const paint of layer.painters) {
       try {
         if (paint(layer.pen, now)) moving = true;
@@ -178,14 +240,21 @@ export function useAmbientTick(tick: ((now: number) => void) | null): void {
 
 /** Puts `paint` on the layer at `z` while the component is up, drawn where
  *  `host` is (beside it, in its parent; on <body> without one). The latest
- *  `paint` is used (a ref), so it may read the component's current values. */
-export function useAmbientPainter(z: number, paint: AmbientPainter | null, host?: React.RefObject<Element | null>): void {
+ *  `paint` is used (a ref), so it may read the component's current values.
+ *
+ *  `board`: the layer is laid on the board — `host` in the board's own box —
+ *  at `z` among what is drawn there (under the tiles, a road's slot), and
+ *  `paint` draws in the board's units: it pans and zooms with the board, the
+ *  layer working out the part seen and its sharpness; held as it is while
+ *  the board is moved. */
+export function useAmbientPainter(z: number, paint: AmbientPainter | null, host?: React.RefObject<Element | null>, opts?: { board?: boolean }): void {
+  const board = !!opts?.board;
   const ref = useRef(paint);
   ref.current = paint;
   const on = !!paint;
   useEffect(() => {
     if (!on) return;
-    const layer = layerFor(z, host?.current?.parentElement ?? document.body);
+    const layer = layerFor(z, host?.current?.parentElement ?? document.body, board);
     if (!layer) return;
     watch();
     const painter: AmbientPainter = (ctx, now) => ref.current?.(ctx, now) ?? false;
@@ -201,5 +270,5 @@ export function useAmbientPainter(z: number, paint: AmbientPainter | null, host?
       paintAmbientNow();
       schedule();
     };
-  }, [z, on]);
+  }, [z, on, board]);
 }
