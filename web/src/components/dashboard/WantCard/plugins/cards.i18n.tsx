@@ -47,6 +47,7 @@ export const cardWords = defineWords({
     openSiteNewTab: '実サイトを新しいタブで開く', clickToOperate: 'クリックでページを操作',
     canvasMode: 'キャンバスモード（タップでブラウズへ・b）', browseMode: 'ブラウズモード（タップでキャンバスへ・c）',
     world: 'ワールド', open: '開く',
+    dtDate: (m: number, d: number, wd: number) => `${m}月${d}日 ${'日月火水木金土'[wd]}`,
   },
   en: {
     cells: ' cells', times: ' times',
@@ -92,5 +93,7 @@ export const cardWords = defineWords({
     openSiteNewTab: 'Open the real site in a new tab', clickToOperate: 'Click to use the page',
     canvasMode: 'Canvas mode (tap for browse · b)', browseMode: 'Browse mode (tap for canvas · c)',
     world: 'World', open: 'Open',
+    dtDate: (m: number, d: number, wd: number) =>
+      `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd]}, ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}`,
   },
 });

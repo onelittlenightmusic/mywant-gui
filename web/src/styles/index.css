@@ -870,6 +870,15 @@ body::-webkit-scrollbar,
   }
 }
 
+/* Date & Time card: while it is a tile the detail half is the glance (the
+   date in a line, the time as large as a score); maximised, the calendar and
+   the selects take its place. */
+.wc-dt-full { display: none !important; }
+@container wc (min-width: 480px) and (min-height: 300px) {
+  .wc-dt-glance { display: none !important; }
+  .wc-dt-full { display: flex !important; }
+}
+
 /* Maximised: eyecatch on top, detail beneath — the same rearrangement the
    Spotify card makes, at the same breakpoint, so the two feel like one system. */
 @container wc (min-width: 480px) and (min-height: 300px) {

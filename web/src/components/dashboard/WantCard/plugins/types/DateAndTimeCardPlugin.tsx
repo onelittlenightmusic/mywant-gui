@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useContext } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
+import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '../registry';
+import { useLiveClockTime, useLiveSecond } from '@/lib/liveClock';
 import { CardFrame } from '../../CardFrame';
 import { CX, CY, R_FACE } from '../../../../forms/timerUtils';
 import { writeWantState } from '@/api/wantState';
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -55,6 +58,25 @@ function handXY(angleDeg: number, length: number) {
   return { x: CX + length * Math.cos(rad), y: CY + length * Math.sin(rad) };
 }
 
+/** The three hands' angles (hour, minute, second) at h:m:s. */
+function handAngles(hour: number, minute: number, second: number): [number, number, number] {
+  return [
+    ((hour % 12) / 12) * 360 + (minute / 60) * 30 + (second / 3600) * 30,
+    (minute / 60) * 360 + (second / 60) * 6,
+    (second / 60) * 360,
+  ];
+}
+const HAND_LEN = [R_HOUR, R_MINUTE, R_SECOND] as const;
+
+/** Refs a live clock writes each second, bypassing React (lib/liveClock). */
+interface LiveRefs {
+  hands: (SVGLineElement | null)[];
+  hm: HTMLSpanElement | null;
+  ss: HTMLSpanElement | null;
+  /** What was last written to each, so an unchanged value is not written. */
+  drawn: string[];
+}
+
 // Radial zone boundaries (in viewBox units)
 const ZONE_H = R_FACE / 3;       // 0 … ZONE_H  → hour
 const ZONE_M = (R_FACE * 2) / 3; // ZONE_H … ZONE_M → minute
@@ -74,6 +96,8 @@ interface AnalogClockProps {
   onCommitHour?: (h: number) => void;
   onCommitMinute?: (m: number) => void;
   onCommitSecond?: (s: number) => void;
+  /** Live (`now` on): the hands' elements, moved each second from outside. */
+  live?: React.MutableRefObject<LiveRefs>;
 }
 
 const AnalogClock: React.FC<AnalogClockProps> = ({
@@ -82,12 +106,10 @@ const AnalogClock: React.FC<AnalogClockProps> = ({
   // — the dial stayed 96px however much room the card had.
   hour, minute, second, size,
   onDragHour, onDragMinute, onDragSecond,
-  onCommitHour, onCommitMinute, onCommitSecond,
+  onCommitHour, onCommitMinute, onCommitSecond, live,
 }) => {
   const isPM = hour >= 12;
-  const hourAngle   = ((hour % 12) / 12) * 360 + (minute / 60) * 30 + (second / 3600) * 30;
-  const minuteAngle = (minute / 60) * 360 + (second / 60) * 6;
-  const secondAngle = (second / 60) * 360;
+  const [hourAngle, minuteAngle, secondAngle] = handAngles(hour, minute, second);
 
   const hourEnd   = handXY(hourAngle,   R_HOUR);
   const minuteEnd = handXY(minuteAngle, R_MINUTE);
@@ -220,40 +242,43 @@ const AnalogClock: React.FC<AnalogClockProps> = ({
           );
         })}
 
-        {/* 12/3/6/9 labels */}
-        {([12, 3, 6, 9] as const).map((num, qi) => {
-          const rad = (qi * 90 - 90) * (Math.PI / 180);
-          const r   = R_FACE - 17;
+        {/* 1–12, so the time reads without judging a hand's angle */}
+        {range(1, 12).map(num => {
+          const rad = (num * 30 - 90) * (Math.PI / 180);
+          const r   = R_FACE - 16;
           return (
             <text key={num}
               x={CX + r * Math.cos(rad)} y={CY + r * Math.sin(rad)}
               textAnchor="middle" dominantBaseline="central"
-              fontSize="9.5" fontFamily="monospace" fontWeight="bold"
-              className="fill-gray-500 dark:fill-gray-400">
+              fontSize="12" fontWeight="bold"
+              className="fill-gray-700 dark:fill-gray-300">
               {num}
             </text>
           );
         })}
 
         {/* Hour hand — highlighted when hour zone is active */}
-        <line x1={CX} y1={CY} x2={hourEnd.x} y2={hourEnd.y}
+        <line ref={el => { if (live) live.current.hands[0] = el; }}
+          x1={CX} y1={CY} x2={hourEnd.x} y2={hourEnd.y}
           className={active === 'hour' ? '' : 'stroke-gray-900 dark:stroke-gray-100'}
           style={{ stroke: active === 'hour' ? ZONE_COLORS.hour : undefined, transition: noTransition('hour') }}
-          strokeWidth={active === 'hour' ? 4 : 3.5} strokeLinecap="round" />
+          strokeWidth={active === 'hour' ? 5.5 : 5} strokeLinecap="round" />
 
         {/* Minute hand — highlighted when minute zone is active */}
-        <line x1={CX} y1={CY} x2={minuteEnd.x} y2={minuteEnd.y}
+        <line ref={el => { if (live) live.current.hands[1] = el; }}
+          x1={CX} y1={CY} x2={minuteEnd.x} y2={minuteEnd.y}
           className={active === 'minute' ? '' : 'stroke-gray-700 dark:stroke-gray-300'}
           style={{ stroke: active === 'minute' ? ZONE_COLORS.minute : undefined, transition: noTransition('minute') }}
-          strokeWidth={active === 'minute' ? 3 : 2.2} strokeLinecap="round" />
+          strokeWidth={active === 'minute' ? 3.8 : 3.4} strokeLinecap="round" />
 
         {/* Second hand — always red, brighter when active */}
-        <line x1={CX} y1={CY} x2={secondEnd.x} y2={secondEnd.y}
+        <line ref={el => { if (live) live.current.hands[2] = el; }}
+          x1={CX} y1={CY} x2={secondEnd.x} y2={secondEnd.y}
           style={{ stroke: active === 'second' ? '#ff3333' : '#ef4444', transition: noTransition('second') }}
           strokeWidth={active === 'second' ? 1.8 : 1.2} strokeLinecap="round" />
 
         {/* Center cap */}
-        <circle cx={CX} cy={CY} r="3.5" className="fill-gray-900 dark:fill-gray-100" />
+        <circle cx={CX} cy={CY} r="4" className="fill-gray-900 dark:fill-gray-100" />
 
         {/* Active zone label */}
         {active && isInteractive && (
@@ -264,7 +289,6 @@ const AnalogClock: React.FC<AnalogClockProps> = ({
           </text>
         )}
       </svg>
-      <AmPmBadge isPM={isPM} />
     </div>
   );
 };
@@ -560,6 +584,46 @@ const MiniCalendar: React.FC<{
   );
 };
 
+// ── Glance: the date in a line, the time as large as a score ────────────────
+//
+// What the card says from across the board. The dial beside it carries the
+// same time, but a hand's angle has to be judged; these digits are simply
+// read. Sized off the card (cqw / cqh of the .wc-ct container), the way the
+// other faces' big figures are, so a small tile and the board's tile face keep
+// the same proportions. When the card is maximised this gives way to the
+// calendar and the selects (index.css, .wc-dt-glance / .wc-dt-full).
+
+const DateTimeGlance: React.FC<{
+  date: string; hour: number; minute: number; second: number;
+  live?: React.MutableRefObject<LiveRefs>;
+}> = ({ date, hour, minute, second, live }) => {
+  const tr = useWords(cardWords);
+  const ymd = parseYMD(date);
+  const wd = ymd ? new Date(ymd.y, ymd.m, ymd.d).getDay() : -1;
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return (
+    <div className="wc-dt-glance flex flex-col justify-center min-w-0 select-none">
+      <div className="flex items-center gap-1.5 min-w-0 leading-tight"
+        style={{ fontSize: 'min(4.2cqw, 11cqh)' }}>
+        {ymd && (
+          <span className="font-bold truncate text-gray-700 dark:text-gray-200">
+            {tr.dtDate(ymd.m + 1, ymd.d, wd)}
+          </span>
+        )}
+        <AmPmBadge isPM={hour >= 12} />
+      </div>
+      <div className="font-bold tabular-nums leading-none whitespace-nowrap text-gray-900 dark:text-gray-50"
+        style={{ fontSize: 'min(16cqw, 42cqh)', letterSpacing: '-0.02em' }}>
+        <span ref={el => { if (live) live.current.hm = el; }}>{h12}:{String(minute).padStart(2, '0')}</span>
+        <span ref={el => { if (live) live.current.ss = el; }} className="text-gray-400 dark:text-gray-400 align-baseline"
+          style={{ fontSize: '0.32em', marginLeft: '0.15em', letterSpacing: 0 }}>
+          {String(second).padStart(2, '0')}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 // ── component ─────────────────────────────────────────────────────────────────
 
 const DateAndTimeContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
@@ -635,16 +699,64 @@ const DateAndTimeContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
     if (id) await putState(id, 'hour', v);
   }, [hour, id]);
 
+  // `now` on: a live clock, ticking a second at a time on the page (the
+  // server says its time once a minute) — the same count as the board's clock
+  // tile (lib/liveClock). Only the hands and digits are written, only when the
+  // second changes, only while the card is on screen; nothing re-renders. Not
+  // on a tile's face, which is a still (STYLE.md §5b). Its hands are not
+  // dragged then: the server sets the time each minute anyway.
+  const rawNow = want.spec?.params?.now;
+  const still = useContext(TileFaceContext);
+  const live = (rawNow === true || rawNow === 'true') && !still;
+  const liveRefs = useRef<LiveRefs>({ hands: [], hm: null, ss: null, drawn: [] });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const timeAt = useLiveClockTime(
+    want.state?.current?.hour !== undefined ? serverHour * 3600 + serverMinute * 60 + serverSecond : undefined,
+    timeZone || undefined,
+  );
+  const [liveSec, setLiveSec] = useState(-1);
+  useLiveSecond(live, timeAt, (sec) => {
+    if (clockType === 'digital') { setLiveSec(sec); return; } // seven segments are drawn by React
+    const r = liveRefs.current;
+    const h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60, sc = sec % 60;
+    const put = (i: number, v: string, write: (v: string) => void) => {
+      if (r.drawn[i] === v) return;
+      r.drawn[i] = v; write(v);
+    };
+    // The hour and minute hands step once a minute (the second left out of
+    // their angle), so a second writes the second hand alone.
+    handAngles(h, m, 0).map((deg, i) => i === 2 ? (sc / 60) * 360 : deg).forEach((deg, i) => {
+      const end = handXY(deg, HAND_LEN[i]);
+      put(i, `${end.x.toFixed(2)},${end.y.toFixed(2)}`, () => {
+        r.hands[i]?.setAttribute('x2', end.x.toFixed(2));
+        r.hands[i]?.setAttribute('y2', end.y.toFixed(2));
+      });
+    });
+    put(3, `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')}`, v => { if (r.hm) r.hm.textContent = v; });
+    put(4, String(sc).padStart(2, '0'), v => { if (r.ss) r.ss.textContent = v; });
+  }, cardRef);
+  // A new time from the server re-renders the hands and digits: forget what
+  // was written so the next second writes over it.
+  useEffect(() => { liveRefs.current.drawn = []; }, [serverHour, serverMinute, serverSecond]);
+  const segSec = live && clockType === 'digital' && liveSec >= 0 ? liveSec : -1;
+  const segH = segSec >= 0 ? Math.floor(segSec / 3600) % 24 : hour;
+  const segM = segSec >= 0 ? Math.floor(segSec / 60) % 60 : minute;
+  const segS = segSec >= 0 ? segSec % 60 : second;
+
   const clock = clockType === 'digital' ? (
-    <SevenSegClock hour={hour} minute={minute} second={second}
+    <SevenSegClock hour={segH} minute={segM} second={segS}
       onIncrHour={incrHour}     onIncrHourTen={incrHourTen}
       onIncrMinute={incrMinute} onIncrMinuteTen={incrMinuteTen}
       onIncrSecond={incrSecond} onIncrSecondTen={incrSecondTen}
       onToggleAmPm={toggleAmPm} />
   ) : (
-    <AnalogClock hour={hour} minute={minute} second={second}
-      onDragHour={onDragHour} onDragMinute={onDragMinute} onDragSecond={onDragSecond}
-      onCommitHour={onCommitHour} onCommitMinute={onCommitMinute} onCommitSecond={onCommitSecond} />
+    live ? (
+      <AnalogClock hour={hour} minute={minute} second={second} live={liveRefs} />
+    ) : (
+      <AnalogClock hour={hour} minute={minute} second={second}
+        onDragHour={onDragHour} onDragMinute={onDragMinute} onDragSecond={onDragSecond}
+        onCommitHour={onCommitHour} onCommitMinute={onCommitMinute} onCommitSecond={onCommitSecond} />
+    )
   );
 
   // Time selects row (shared between layouts)
@@ -677,15 +789,16 @@ const DateAndTimeContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
 
   return (
     // The clock is the eyecatch — it is what this card is recognised by, and
-    // what should get the room when the card is maximised. The calendar and the
-    // time selects are the detail beside it. collapseDetail keeps the older
-    // behaviour of showing the clock alone on a narrow tile: a month grid and a
-    // row of selects are unusable at that width.
+    // what should get the room when the card is maximised. Beside it on a tile
+    // is the glance (date and time in digits, readable at a glance like the
+    // other cards' figures); maximised, the calendar and the selects. On a
+    // narrow tile collapseDetail leaves the clock alone.
     <CardFrame
       collapseDetail
       eyecatch={
         <div
-          className="flex items-center justify-center w-full h-full p-2"
+          ref={cardRef}
+          className="flex items-center justify-center w-full h-full p-0.5"
           onMouseDown={e => e.stopPropagation()}
           onTouchStart={e => e.stopPropagation()}
         >
@@ -693,8 +806,15 @@ const DateAndTimeContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
         </div>
       }
     >
+      {clockType !== 'digital' && (
+        <DateTimeGlance date={date} hour={hour} minute={minute} second={second}
+          live={live ? liveRefs : undefined} />
+      )}
       <div
-        className="flex flex-col gap-3 p-3 overflow-auto h-full"
+        className={[
+          clockType !== 'digital' ? 'wc-dt-full' : '',
+          'flex flex-col gap-3 p-3 overflow-auto h-full',
+        ].join(' ')}
         onMouseDown={e => e.stopPropagation()}
         onTouchStart={e => e.stopPropagation()}
       >
