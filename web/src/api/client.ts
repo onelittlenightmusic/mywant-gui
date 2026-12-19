@@ -758,10 +758,16 @@ class MyWantApiClient {
   // its type's voice script, or the default lines — null for nothing — and
   // the line's mood, which the board plays as it comes up.
   /** `lang`: the language the one standing there reads in — the line's
-   *  translation when the server has one, else the line as it is. */
-  async getWantVoice(id: string, lang?: string): Promise<WantVoiceLine | null> {
+   *  translation when the server has one, else the line as it is.
+   *  `character`: who stands there — the want's voice is told their bond
+   *  with it (how often they came, how long they were away; the server's
+   *  want_context.go), and says its line to them. */
+  async getWantVoice(id: string, lang?: string, character?: string | null): Promise<WantVoiceLine | null> {
+    const params: Record<string, string> = {};
+    if (lang && lang !== 'ja') params.lang = lang;
+    if (character) params.character = character;
     const response = await this.client.get<{ say: string | null; mood?: WantVoiceMood; news?: boolean }>(
-      `/api/v1/wants/${encodeURIComponent(id)}/voice`, { params: lang && lang !== 'ja' ? { lang } : undefined });
+      `/api/v1/wants/${encodeURIComponent(id)}/voice`, { params: Object.keys(params).length ? params : undefined });
     const { say, mood, news } = response.data;
     return say ? { say, mood: mood ?? 'calm', ...(news ? { news } : {}) } : null;
   }
