@@ -181,10 +181,16 @@ import { CANVAS_LABEL_X, CANVAS_LABEL_Y, isSystemWant } from '@/utils/wantPlacem
 import { Cell, knownCursorManCell } from '@/utils/cursorManCell';
 import { useReflectingStore, boardPartsWritten, boardPartRead } from '@/stores/reflectingStore';
 
-/** This page is a panel or a card inside an app's frame (lib/nativeHost):
- *  it shows this person's GUI, and writes back none of its screen state. */
-const hostViewOnly = typeof window !== 'undefined' && !!window.__mywantHost && (
-  new URLSearchParams(location.search).has('__panel') || location.pathname.startsWith('/panel/card/'));
+/** This page is a panel or a card inside an app's frame (lib/nativeHost), or
+ *  a page opened only to watch (?watch: the board as a character, for a
+ *  picture of it — mywant-guiex dev-scripts/boardshot): it shows this
+ *  person's GUI, and writes back none of its screen state. Opened as the
+ *  phone's character, a reload of the watching page wrote that character's
+ *  place as (0, 0) — its own default — and moved the person (2026-12-18). */
+const hostViewOnly = typeof window !== 'undefined' && (
+  new URLSearchParams(location.search).has('watch') ||
+  (!!window.__mywantHost && (
+    new URLSearchParams(location.search).has('__panel') || location.pathname.startsWith('/panel/card/'))));
 
 /** One pill the robot offers in its chat (GET /api/v1/robot/suggestions). */
 export interface RobotSuggestion {
