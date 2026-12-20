@@ -2,7 +2,7 @@ import { usePanelTab } from '@/stores/panelTabStore';
 import React, { useState, useEffect, useRef } from 'react';
 import { useWords } from '@/lib/i18n';
 import { words } from './CharacterDetailsSidebar.i18n';
-import { Check, X, MousePointer2, Users, UserRound, Palette, Smile, Droplet, Shapes, Sparkles, Image as ImageIcon, BarChart3, Bell, MessageSquare, Eye, Bot, Cable } from 'lucide-react';
+import { Check, X, MousePointer2, Users, UserRound, Palette, Smile, Droplet, Shapes, Sparkles, Image as ImageIcon, BarChart3, Bell, MessageSquare, Eye, Bot, Cable, Brain } from 'lucide-react';
 import { Character } from '@/types/character';
 import { classNames } from '@/utils/helpers';
 import { AVATAR_PRESETS, COLOR_PRESETS } from '@/components/characters/characterPresets';
@@ -25,6 +25,7 @@ import { AvatarImagePicker } from '@/components/characters/AvatarImagePicker';
 import { apiClient } from '@/api/client';
 import { useCharacterStore } from '@/stores/characterStore';
 import { CharacterChatTab } from './CharacterChatTab';
+import { CharacterConfigTab } from './CharacterConfigTab';
 import { CharacterMemoryTab } from './CharacterMemoryTab';
 import { CharacterWiringTab } from './CharacterWiringTab';
 
@@ -95,7 +96,7 @@ const AboutEditor: React.FC<{ character: Character }> = ({ character }) => {
   );
 };
 
-export const CHARACTER_SHEET_TABS = ['about', 'chat', 'seen', 'wiring', 'display', 'story', 'notices', 'skills'] as const;
+export const CHARACTER_SHEET_TABS = ['about', 'chat', 'config', 'seen', 'wiring', 'display', 'story', 'notices', 'skills'] as const;
 export type CharacterSheetTab = typeof CHARACTER_SHEET_TABS[number];
 type SheetTab = CharacterSheetTab;
 
@@ -125,7 +126,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
   // that can only be tabbed with a finger is a sheet the gamepad has to be put
   // down for, and the two sheets are read the same way.
   const cycleTab = (dir: 1 | -1) => {
-    const order: SheetTab[] = hasSkills ? ['about', 'chat', 'wiring', 'display', 'story', 'notices', 'skills'] : ['about', 'chat', 'wiring', 'display', 'story', 'notices'];
+    const order: SheetTab[] = hasSkills ? ['about', 'chat', 'config', 'wiring', 'display', 'story', 'notices', 'skills'] : ['about', 'chat', 'config', 'wiring', 'display', 'story', 'notices'];
     setTab(prev => order[(order.indexOf(prev) + dir + order.length) % order.length]);
   };
   useInputActions({
@@ -223,6 +224,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
           tabs={[
             { id: 'about',   label: w.tabCharacter, icon: UserRound, hasData: true },
             { id: 'chat',    label: w.tabChat, icon: MessageSquare, hasData: true },
+            { id: 'config',  label: w.tabConfig, icon: Brain,     hasData: true },
             { id: 'seen',    label: w.tabSeen, icon: Eye,       hasData: true },
             { id: 'wiring',  label: w.tabWiring, icon: Cable,     hasData: true },
             { id: 'display', label: w.tabDisplay, icon: Palette,   hasData: true },
@@ -237,6 +239,8 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
         <div className={classNames('flex-1 min-h-0 overflow-y-auto', isBottom && 'order-first')}>
         {tab === 'chat' ? (
           <CharacterChatTab character={character} />
+        ) : tab === 'config' ? (
+          <CharacterConfigTab character={character} />
         ) : tab === 'seen' ? (
           <CharacterMemoryTab character={character} />
         ) : tab === 'wiring' ? (

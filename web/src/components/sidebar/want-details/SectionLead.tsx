@@ -112,12 +112,20 @@ const TAIL_LEFT: Record<CardTone, string> = {
 const TAIL_RIGHT: Record<CardTone, string> = {
   none: 'border-l-slate-400/60', dark: 'border-l-white dark:border-l-gray-800', blue: 'border-l-blue-600', sky: 'border-l-sky-600', light: 'border-l-white',
 };
+const TAIL_UP: Record<CardTone, string> = {
+  none: 'border-b-slate-400/60', dark: 'border-b-white dark:border-b-gray-800', blue: 'border-b-blue-600', sky: 'border-b-sky-600', light: 'border-b-white',
+};
+const TAIL_DOWN: Record<CardTone, string> = {
+  none: 'border-t-slate-400/60', dark: 'border-t-white dark:border-t-gray-800', blue: 'border-t-blue-600', sky: 'border-t-sky-600', light: 'border-t-white',
+};
 
 /** A setting: a bubble, its tail toward whoever is talking. */
 export const SettingCard: React.FC<{
   tone: CardTone;
-  /** Where the tail points: the want (left) or the other party (right). */
-  tail: 'left' | 'right';
+  /** Where the tail points: the want (left) or the other party (right) — or
+   *  up and down, to one standing above or below (a character's mind and
+   *  memories, CharacterConfigTab); none, no tail. */
+  tail: 'left' | 'right' | 'up' | 'down' | 'none';
   title?: string;
   children: React.ReactNode;
   className?: string;
@@ -125,10 +133,17 @@ export const SettingCard: React.FC<{
   focused?: boolean;
 }> = ({ tone, tail, title, children, className, focused }) => (
   <div title={title} className={classNames('relative flex items-center gap-1.5 rounded-2xl py-1 pl-1 pr-1.5 min-w-0',
-    tail === 'right' ? 'mr-2.5' : 'ml-0.5', SURFACE[tone], focused && 'ring-2 ring-sky-400 ring-offset-1 ring-offset-transparent', className)}>
-    <span aria-hidden className={classNames('absolute top-[23px] w-0 h-0 border-y-[7px] border-y-transparent',
-      tail === 'left' ? 'left-[-9px] border-r-[10px]' : 'right-[-9px] border-l-[10px]',
-      tail === 'left' ? TAIL_LEFT[tone] : TAIL_RIGHT[tone])} />
+    tail === 'right' ? 'mr-2.5' : tail === 'left' ? 'ml-0.5' : '', SURFACE[tone], focused && 'ring-2 ring-sky-400 ring-offset-1 ring-offset-transparent', className)}>
+    {(tail === 'left' || tail === 'right') && (
+      <span aria-hidden className={classNames('absolute top-[23px] w-0 h-0 border-y-[7px] border-y-transparent',
+        tail === 'left' ? 'left-[-9px] border-r-[10px]' : 'right-[-9px] border-l-[10px]',
+        tail === 'left' ? TAIL_LEFT[tone] : TAIL_RIGHT[tone])} />
+    )}
+    {(tail === 'up' || tail === 'down') && (
+      <span aria-hidden className={classNames('absolute left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent',
+        tail === 'up' ? 'top-[-9px] border-b-[10px]' : 'bottom-[-9px] border-t-[10px]',
+        tail === 'up' ? TAIL_UP[tone] : TAIL_DOWN[tone])} />
+    )}
     {children}
   </div>
 );
@@ -139,8 +154,10 @@ export const SettingCard: React.FC<{
  * it is lit); a way chosen there is set, and the pill shrinks back into it. A press
  * anywhere else, or Escape, puts it back as it was.
  */
-export function PillTile<T extends string>({ icon, color, dim, badge, label, choices, at, onChoose, onDark, groupLabel, open: openOuter, pick, onOpenChange }: {
+export function PillTile<T extends string>({ icon, color, dim, badge, label, choices, at, onChoose, onDark, groupLabel, open: openOuter, pick, onOpenChange, sparks }: {
   icon?: string;
+  /** The strokes off the icon's corner (TimingCube); on unless false. */
+  sparks?: boolean;
   color: string;
   dim?: boolean;
   /** The way it is set, drawn on its corner. */
@@ -194,7 +211,7 @@ export function PillTile<T extends string>({ icon, color, dim, badge, label, cho
       {/* The icon itself opens it too, as its badge does. */}
       <button type="button" onClick={() => (open ? shut() : setOpen(true))} aria-label={label} title={label} aria-expanded={open}
         className={classNames('block rounded-xl focus:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-400 active:scale-95 transition-transform', dim && 'opacity-50')}>
-        <TimingCube icon={icon} color={color} size={48} />
+        <TimingCube icon={icon} color={color} size={48} sparks={sparks} />
       </button>
       {/* The way it is set, on the icon's corner — pressed, its pill grows out of it. */}
       <button type="button" onClick={() => (open ? shut() : setOpen(true))} aria-label={label} title={label} aria-expanded={open}

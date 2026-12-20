@@ -88,7 +88,10 @@ export const TimingCube: React.FC<{
   /** A word under the glyph, on the face. */
   label?: string;
   title?: string;
-}> = ({ icon, color, size = 36, label, title }) => {
+  /** The strokes off its corner (a timing talking); off for a tile that is
+   *  no timing (a character's mind or memory, CharacterConfigTab). */
+  sparks?: boolean;
+}> = ({ icon, color, size = 36, label, title, sparks = true }) => {
   const Icon = timingIcon(icon);
   const wall = Math.max(3, Math.round(size * 0.1));
   const face = mix(color, 0.16);
@@ -102,7 +105,7 @@ export const TimingCube: React.FC<{
         <Icon style={{ width: size * (label ? 0.36 : 0.48), height: size * (label ? 0.36 : 0.48) }} strokeWidth={2.2} />
         {label && <span className="font-bold leading-none truncate max-w-[90%]" style={{ fontSize: Math.max(8, size * 0.14) }}>{label}</span>}
       </span>
-      <Sparks size={size} />
+      {sparks && <Sparks size={size} />}
     </span>
   );
 };

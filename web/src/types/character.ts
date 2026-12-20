@@ -261,3 +261,20 @@ export interface CharacterMind {
   agent: string;
   params?: Record<string, unknown>;
 }
+
+/** A mind a character can have (a capability labelled mind): its name, how
+ *  it is spoken to (mind: acp | fm | ollama), and what it is. */
+export interface MindChoice {
+  name: string;
+  protocol: string;
+  description?: string;
+}
+
+/** One of a character's contexts — its memory: what it was told and
+ *  answered (GET /api/v1/characters/{id}/contexts). */
+export interface CharacterContext {
+  name: string;
+  entries: number;
+  last_at: string;
+  current: boolean;
+}

@@ -1,0 +1,189 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Brain, BookOpen, MessageCircle, Hand, Play, MessageCircleOff } from 'lucide-react';
+import { useWords } from '@/lib/i18n';
+import { words } from './CharacterConfigTab.i18n';
+import type { Character, CharacterContext, MindChoice } from '@/types/character';
+import { apiClient } from '@/api/client';
+import { useCharacterStore } from '@/stores/characterStore';
+import { classNames } from '@/utils/helpers';
+import { TimingCube, timingIcon } from '@/components/common/TimingCube';
+import { CharacterBadge } from '@/components/dashboard/CharacterBadge';
+import { SectionHeading } from './want-details/SectionHeading';
+import { SettingCard, PillTile, WayBadge } from './want-details/SectionLead';
+
+/**
+ * A character's make-up: its mind above it, its memories below it.
+ *
+ * The mind is the model that answers for it (a capability labelled mind:
+ * Claude Code, Apple FM, an Ollama model); only the one it has is shown, and
+ * its icon, pressed, opens the others as a pill — the same press as a want's
+ * timings. Its memories are its contexts: every turn its mind answered, kept
+ * by the server whatever model answered (engine want_context_contexts.go). One
+ * is in use (▶ on its corner); another, pressed, asks in its own card whether
+ * to use it. A new one is made at the end. Laid out as the want's settings
+ * are (SettingCard, PillTile), the character standing between the two.
+ */
+
+/** How each mind is shown: its icon (a lucide name), its name and a word. */
+function mindLook(name: string, character: Character): { icon: string; label: string; sub: string; acts: boolean } {
+  const model = typeof character.mind?.params?.model === 'string' ? character.mind.params.model as string : '';
+  switch (name) {
+    case 'mind_apple_fm': return { icon: 'apple', label: 'Apple FM', sub: 'Apple Foundation Models', acts: false };
+    case 'mind_claude_code': return { icon: 'terminal', label: 'Claude Code', sub: 'ACP', acts: true };
+    case 'mind_ollama': return { icon: 'server', label: 'Ollama', sub: model || 'gemma4:12b', acts: false };
+    default: return { icon: 'brain', label: name.replace(/^mind_/, ''), sub: name, acts: false };
+  }
+}
+
+const MIND_INK = '#db2777';
+const MEMORY_INK = '#059669';
+const NONE = '';
+
+export const CharacterConfigTab: React.FC<{ character: Character }> = ({ character }) => {
+  const w = useWords(words);
+  const fetchCharacters = useCharacterStore(s => s.fetchCharacters);
+  const [minds, setMinds] = useState<MindChoice[]>([]);
+  const [contexts, setContexts] = useState<CharacterContext[]>([]);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [error, setError] = useState('');
+
+  const loadContexts = useCallback(() => {
+    apiClient.listCharacterContexts(character.id)
+      .then(r => setContexts(r.contexts))
+      .catch(() => setContexts([]));
+  }, [character.id]);
+
+  useEffect(() => {
+    apiClient.listMinds()
+      .then(cs => setMinds(cs.map(c => ({ name: c.name, protocol: c.labels?.mind ?? '', description: c.description }))))
+      .catch(() => setMinds([]));
+    loadContexts();
+    setAsking(null);
+    setMaking(false);
+  }, [character.id, loadContexts]);
+
+  const mind = character.mind?.agent ?? NONE;
+  const look = mind ? mindLook(mind, character) : { icon: 'message-circle-off', label: w.noMind, sub: w.noMindSub, acts: false };
+  const choices = [
+    ...minds.map(m => {
+      const l = mindLook(m.name, character);
+      return { telling: m.name, label: l.label, Icon: timingIcon(l.icon) };
+    }),
+    { telling: NONE, label: w.noMind, Icon: MessageCircleOff },
+  ];
+
+  const changeMind = (agent: string) => {
+    setError('');
+    apiClient.setCharacterMind(character.id, agent)
+      .then(() => fetchCharacters())
+      .catch(() => setError(w.failed));
+  };
+  const useContext = (name: string) => {
+    setError('');
+    apiClient.useCharacterContext(character.id, name)
+      .then(() => { setAsking(null); loadContexts(); })
+      .catch(() => setError(w.failed));
+  };
+  const makeContext = () => {
+    const name = newName.trim();
+    if (!name) return;
+    setError('');
+    apiClient.createCharacterContext(character.id, name)
+      .then(() => apiClient.useCharacterContext(character.id, name))
+      .then(() => { setMaking(false); setNewName(''); loadContexts(); })
+      .catch(() => setError(w.failed));
+  };
+
+  const when = (at: string) => {
+    const t = new Date(at);
+    return Number.isNaN(t.getTime()) ? '' : `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="flex flex-col gap-3 px-3 py-3">
+      {/* Its mind, above it: only the one it has; the icon opens the others. */}
+      <SectionHeading icon={Brain} label={w.mind} tone="pink" className="mb-0" />
+      <SettingCard tone="dark" tail="down" className="py-1.5 pl-1.5">
+        <PillTile<string> icon={look.icon} color={MIND_INK} dim={!mind}
+          badge={<WayBadge Icon={!mind ? MessageCircleOff : look.acts ? Hand : MessageCircle} tone={!mind ? 'off' : 'dark'} />}
+          label={w.changeMind} groupLabel={w.changeMind}
+          choices={choices} at={mind} onChoose={changeMind} sparks={false} />
+        <span className="min-w-0 pl-2 grid">
+          <span className="text-[15px] font-bold truncate">{look.label}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{look.sub}</span>
+        </span>
+      </SettingCard>
+
+      {/* The character, between its mind and its memories. */}
+      <div className="flex flex-col items-center gap-1 py-1">
+        {/* One made without a picture or a colour (from the CLI): its first letter, on grey. */}
+        <CharacterBadge avatar={character.avatar || character.name.slice(0, 1).toUpperCase()} image={character.avatarImage || undefined} color={character.color || '#64748b'}
+          shape={character.shape} size={64} strokeWidth={2.5} fontSize={34} />
+        <span className="text-[15px] font-bold">{character.name}</span>
+      </div>
+
+      {/* Its memories, below it: the one in use ▶; another pressed asks in its card. */}
+      <div className="flex flex-col gap-2.5">
+        {contexts.map((c, i) => {
+          const open = asking === c.name && !c.current;
+          return (
+            <SettingCard key={c.name} tone="dark" tail={i === 0 ? 'up' : 'none'}
+              className={classNames('flex-wrap py-1.5 pl-1.5', open && 'ring-2 ring-white/80')}>
+              <button type="button" onClick={() => !c.current && setAsking(open ? null : c.name)}
+                className="flex items-center gap-2 min-w-0 flex-1 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
+                aria-expanded={open} title={c.current ? w.inUse : w.useAsk(c.name)}>
+                <span className="relative flex-none">
+                  <TimingCube icon="book-open" color={MEMORY_INK} size={48} sparks={false} />
+                  {c.current && (
+                    <span className="absolute -right-2 -bottom-2 w-[22px] h-[22px] rounded-full border-2 border-slate-300 dark:border-slate-600 bg-emerald-400 text-emerald-950 flex items-center justify-center"
+                      role="img" aria-label={w.inUse}>
+                      <Play className="w-3 h-3 fill-current" strokeWidth={2.6} />
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 pl-1 grid">
+                  <span className="text-[15px] font-bold truncate">{c.name}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums truncate">
+                    {w.entries(c.entries)}{c.last_at && ` · ${when(c.last_at)}`}
+                  </span>
+                </span>
+              </button>
+              {open && (
+                <span className="basis-full flex items-center gap-2 pl-2 pr-1 pt-2 pb-1 border-t border-gray-200 dark:border-gray-700 mt-1.5">
+                  <span className="flex-1 text-sm">{w.useAsk(c.name)}</span>
+                  <button type="button" onClick={() => setAsking(null)}
+                    className="text-sm px-3 py-1 rounded-lg text-gray-500 dark:text-gray-400">{w.cancel}</button>
+                  <button type="button" onClick={() => useContext(c.name)}
+                    className="text-sm font-bold px-3 py-1 rounded-lg bg-emerald-400 text-emerald-950 inline-flex items-center gap-1">
+                    <Play className="w-3 h-3 fill-current" strokeWidth={2.6} />{w.use}
+                  </button>
+                </span>
+              )}
+            </SettingCard>
+          );
+        })}
+        <SettingCard tone="none" tail="none" className="py-1.5 pl-1.5">
+          {making ? (
+            <form className="flex items-center gap-2 flex-1 min-w-0" onSubmit={e => { e.preventDefault(); makeContext(); }}>
+              <TimingCube icon="plus" color={MEMORY_INK} size={48} sparks={false} />
+              <input id="character-context-new" autoFocus value={newName} onChange={e => setNewName(e.target.value.toLowerCase())}
+                placeholder={w.newName} aria-label={w.newMemory} pattern="[a-z0-9][a-z0-9_-]*"
+                className="flex-1 min-w-0 bg-transparent text-sm font-mono outline-hidden" />
+              <button type="submit" className="text-sm font-bold px-3 py-1 rounded-lg bg-emerald-400 text-emerald-950">{w.make}</button>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setMaking(true)} className="flex items-center gap-2 flex-1 text-left">
+              <TimingCube icon="plus" color={MEMORY_INK} size={48} sparks={false} />
+              <span className="text-[15px] font-bold text-gray-600 dark:text-gray-300 pl-1">{w.newMemory}</span>
+            </button>
+          )}
+        </SettingCard>
+        <SectionHeading icon={BookOpen} label={w.memory} tone="emerald" count={contexts.length} className="mb-0 mt-1" />
+        {error && <span className="text-xs text-red-500" role="alert">{error}</span>}
+      </div>
+    </div>
+  );
+};
+

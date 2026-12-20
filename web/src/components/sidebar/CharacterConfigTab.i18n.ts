@@ -1,0 +1,36 @@
+import { defineWords } from '@/lib/i18n';
+
+export const words = defineWords({
+  ja: {
+    mind: '脳',
+    memory: '記憶',
+    noMind: '脳なし',
+    noMindSub: '話しかけても答えない',
+    changeMind: '脳を替える',
+    useAsk: (name: string) => `${name} を使う？`,
+    use: '使う',
+    cancel: 'やめる',
+    inUse: '使っている',
+    newMemory: '新しい記憶',
+    newName: '名前（英小文字）',
+    make: '作る',
+    entries: (n: number) => `${n}件`,
+    failed: 'できませんでした',
+  },
+  en: {
+    mind: 'Mind',
+    memory: 'Memory',
+    noMind: 'No mind',
+    noMindSub: 'does not answer',
+    changeMind: 'Change the mind',
+    useAsk: (name: string) => `Use ${name}?`,
+    use: 'Use',
+    cancel: 'Cancel',
+    inUse: 'In use',
+    newMemory: 'New memory',
+    newName: 'name (a-z, 0-9, -)',
+    make: 'Make',
+    entries: (n: number) => `${n}`,
+    failed: 'Could not do it',
+  },
+});

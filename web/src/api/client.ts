@@ -175,7 +175,7 @@ import {
   Achievement, AchievementListResponse, CreateAchievementRequest,
   AchievementRule, AchievementRuleListResponse, CreateRuleRequest,
 } from '@/types/achievement';
-import { Character, CharacterDisplay, CharacterListResponse, RemoteCursor } from '@/types/character';
+import { Character, CharacterContext, CharacterDisplay, CharacterListResponse, RemoteCursor } from '@/types/character';
 import { KataListResponse, KataRecord, LiveKataResponse } from '@/types/kata';
 import { CANVAS_LABEL_X, CANVAS_LABEL_Y, isSystemWant } from '@/utils/wantPlacement';
 import { Cell, knownCursorManCell } from '@/utils/cursorManCell';
@@ -1836,6 +1836,28 @@ class MyWantApiClient {
   /** The character's picture (a data: URL, see shared/avatarImage), or '' to
    *  go back to the emoji. Its own endpoint: identity updates leave it be. */
   /** Who a character says they are ("": none) — PUT /characters/{id}/about. */
+  /** Changes the model that answers for a character; its contexts go on. */
+  async setCharacterMind(id: string, agent: string, params?: Record<string, unknown>): Promise<Character> {
+    const response = await this.client.put<Character>(`/api/v1/characters/${encodeURIComponent(id)}/mind`, { agent, params });
+    return response.data;
+  }
+
+  /** A character's contexts (its memories), and the one in use. */
+  async listCharacterContexts(id: string): Promise<{ current: string; contexts: CharacterContext[] }> {
+    const response = await this.client.get<{ current: string; contexts: CharacterContext[] }>(`/api/v1/characters/${encodeURIComponent(id)}/contexts`);
+    return response.data;
+  }
+
+  /** Makes a context for a character. */
+  async createCharacterContext(id: string, name: string): Promise<void> {
+    await this.client.post(`/api/v1/characters/${encodeURIComponent(id)}/contexts`, { name });
+  }
+
+  /** Puts one of a character's contexts in use: it goes on from it. */
+  async useCharacterContext(id: string, name: string): Promise<void> {
+    await this.client.post(`/api/v1/characters/${encodeURIComponent(id)}/contexts/${encodeURIComponent(name)}/use`, {});
+  }
+
   async setCharacterAbout(id: string, about: string): Promise<Character> {
     const response = await this.client.put<Character>(`/api/v1/characters/${id}/about`, { about });
     return response.data;
