@@ -87,6 +87,11 @@ interface HostBridge {
   power?: (p: string) => void;
   /** …and where it came from as the page loaded. */
   powerSource?: string;
+  /** The device in Low Power Mode as the page loaded (hostLowPower)… */
+  lowPower?: boolean;
+  /** …and the app saying so when it changes, or when the page asks
+   *  (a `low-power` message). */
+  lowPowerMode?: (on: boolean) => void;
   /** Panels as the app's drawers from the side, whatever the width — the
    *  app on a Mac, whose window is never a phone's (see hostSheetsOn). */
   sideSheets?: boolean;
@@ -242,6 +247,7 @@ export type HostScrollMove =
 export function postToHost(message: HostMessage | HostChoice | HostSheetDone | HostMapRect | HostCardAct | HostCardSlot | HostFocusCard | HostControls | { type: 'haptic'; kind: 'lift' | 'drop' | 'land' | 'choose' | 'show' }
   | { type: 'panel-focus'; on: boolean }
   | { type: 'rumble'; ms: number }
+  | { type: 'low-power' }
   | HostScrollMove
   | { type: 'drag-shape'; shape: 'circle'; x: number; y: number; w: number; h: number }
   | { type: 'card-buttons'; list: { id: string; label: string; icon: string }[] }
@@ -1443,4 +1449,30 @@ export function useHostChoices(items: HostControlItem[], columns: number, onPres
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [el, itemsKey, columns, id]);
   return setEl;
+}
+
+// Low Power Mode, as the app says it is (__mywantHost.lowPower, then
+// lowPowerMode on a change). Asked for again once loaded: the value the app
+// announces at a page's start is the one of the web view's making, and a page
+// loaded later would otherwise keep a stale one. A browser says nothing: false.
+let lowPowerNow = false;
+const lowPowerListeners = new Set<(on: boolean) => void>();
+if (nativeHost && typeof window !== 'undefined' && window.__mywantHost) {
+  const told = (on: boolean) => {
+    if (on === lowPowerNow) return;
+    lowPowerNow = on;
+    lowPowerListeners.forEach(fn => fn(on));
+  };
+  window.__mywantHost.lowPowerMode = told;
+  told(!!window.__mywantHost.lowPower);
+  postToHost({ type: 'low-power' });
+}
+
+/** Whether the device is in Low Power Mode now (only the app knows; false in a browser). */
+export function hostLowPower(): boolean { return lowPowerNow; }
+
+/** Told when Low Power Mode goes on or off. */
+export function onHostLowPower(fn: (on: boolean) => void): () => void {
+  lowPowerListeners.add(fn);
+  return () => { lowPowerListeners.delete(fn); };
 }
