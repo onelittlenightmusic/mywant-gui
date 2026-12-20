@@ -1,7 +1,7 @@
 import { useWords } from '@/lib/i18n';
 import { cardWords } from '../cards.i18n';
-import React, { useContext, useState } from 'react';
-import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '../registry';
+import React, { useState } from 'react';
+import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
 import { apiClient } from '@/api/client';
 import { myDeviceId } from '@/hooks/useDeviceSession';
@@ -17,9 +17,8 @@ import { KeyRound } from 'lucide-react';
  * the extension, as a web want opens), 既読, メモ — and 全部既読にする, each
  * the type's own capability (POST /wants/{id}/capabilities/{name}/run).
  *
- * On its tile (TileFaceContext): a post box — the flag down while nothing is
- * unread; up, with a letter in the slot, when there is; letters spilling over
- * when it has piled up. A still: it changes only as the count does.
+ * Its tile is not this card: a post box, the type's form-style (mailbox,
+ * drawn by guiex's forms/surfaces/mailbox) — so the card is not put on it.
  */
 
 interface Mail {
@@ -100,7 +99,6 @@ async function openInBrowser(url: string): Promise<void> {
 
 const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }) => {
   const tr = useWords(cardWords);
-  const onTile = useContext(TileFaceContext);
   const [busy, setBusy] = useState('');
   const cur = (want.state?.current ?? {}) as Record<string, unknown>;
   const id = want.metadata?.id || want.id || '';
@@ -111,7 +109,6 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
   const authUrl = typeof cur.auth_url === 'string' ? cur.auth_url : '';
   const piled = count >= PILED_UP;
 
-  if (onTile) return <MailboxFace count={count} />;
 
   const run = async (name: string, question = '') => {
     if (busy) return;
@@ -139,8 +136,9 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
     };
     return (
       <WantCardLayout centerContent content={
-        <div style={{ padding: '0.6em 0.9em', display: 'grid', gap: '0.6em', justifyItems: 'center', fontSize: '0.85em' }}>
-          <MailboxFace count={0} />
+        <div style={{ padding: '0.6em 0.9em', display: 'flex', gap: '0.9em', alignItems: 'center', justifyContent: 'center', fontSize: '0.85em' }}>
+          <div style={{ width: '4.2em', height: '4.2em', flex: 'none' }}><MailboxFace count={0} /></div>
+          <div style={{ display: 'grid', gap: '0.5em', justifyItems: 'start' }}>
           <span>{tr.gmailWaitingAuth}</span>
           <button
             type="button"
@@ -154,6 +152,7 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
             <KeyRound style={{ width: '1em', height: '1em' }} />
             {tr.allowGmail}
           </button>
+          </div>
         </div>
       } />
     );
@@ -229,5 +228,5 @@ registerWantCardPlugin({
   types: ['gmail'],
   ContentSection: GmailContentSection,
   hideFinalResult: true,
-  tileFace: true,
+  tileFace: false,
 });
