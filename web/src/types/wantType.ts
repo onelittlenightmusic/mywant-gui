@@ -213,6 +213,9 @@ export interface CapabilityDef {
   skill?: string;
   attends?: string[];
   returns?: { from: string; key?: string; labels?: Record<string, string> };
+  /** When it is offered to whoever stays on the want, off its answer
+   *  (want-spec's CapabilitySuggest; spec.answer.visitor chooses which). */
+  suggest?: { if?: string; after?: string; before?: string; within?: string; fact: string; done?: string };
 }
 
 export interface WantTypeDetailResponse {

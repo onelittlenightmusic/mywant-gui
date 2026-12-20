@@ -5,7 +5,7 @@ import { HearSection } from './HearSection';
 import { useWords } from '@/lib/i18n';
 import { detailWords } from './wantDetails.i18n';
 import { TimingsSection } from './TimingsSection';
-import { AnswersSection, answersAsked } from './AnswersSection';
+import { AnswersSection, answersShown } from './AnswersSection';
 import type { AnswerSpec, HearSpec, VoiceSpec } from '@/types/want';
 import { updateWantLabels } from '@/utils/wantUtils';
 import { ThemeOrderSection } from '@/components/sidebar/ThemeOrderSection';
@@ -212,7 +212,7 @@ export const WiringTab: React.FC<{
   // What it says, answers and hears: below Expose, in that order, each there
   // only when the type has any.
   const hasTimings = !!wantTypeDef?.timings?.length;
-  const hasAnswers = !!wantTypeDef?.capabilities?.some(answersAsked);
+  const hasAnswers = !!wantTypeDef?.capabilities?.some(answersShown);
   const go = (to: typeof half) => {
     setHalf(to);
     if (to === 'expose') setExposeArrival(t => t + 1);
@@ -286,9 +286,9 @@ export const WiringTab: React.FC<{
       {/* Answer and Hear: their headings stay with nothing under them, so
           the place for each is where it always is. */}
       <div>
-        <WiringHeading icon={MessageCircleReply} label="Answer" count={wantTypeDef?.capabilities?.filter(answersAsked).length ?? 0}
+        <WiringHeading icon={MessageCircleReply} label="Answer" count={wantTypeDef?.capabilities?.filter(answersShown).length ?? 0}
           tone="sky" />
-        {!wantTypeDef?.capabilities?.some(answersAsked) ? (
+        {!wantTypeDef?.capabilities?.some(answersShown) ? (
           <p className="text-xs text-gray-500 dark:text-gray-400 pl-1">{words.noAnswers}</p>
         ) : (
           <AnswersSection capabilities={wantTypeDef.capabilities} answer={want.spec?.answer} onChange={handleAnswerChange} want={want}

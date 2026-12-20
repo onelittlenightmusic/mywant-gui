@@ -136,6 +136,9 @@ export interface VoiceSpec {
 export interface AnswerSpec {
   want?: string[];
   outside?: string[];
+  /** What it may offer whoever stays on it (capabilities with a suggest);
+   *  left out, every one; empty, none. */
+  visitor?: string[];
 }
 
 /** One kind of murmur a want hears: from wants of `type`, at its `timings`,
