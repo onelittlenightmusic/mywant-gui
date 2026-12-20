@@ -4,7 +4,7 @@ export const words = defineWords({
   ja: {
     mind: '脳',
     memory: '記憶',
-    noMind: '脳なし',
+    noMind: '未設定',
     noMindSub: '話しかけても答えない',
     byDefault: '既定',
     changeMind: '脳を替える',
@@ -21,7 +21,7 @@ export const words = defineWords({
   en: {
     mind: 'Mind',
     memory: 'Memory',
-    noMind: 'No mind',
+    noMind: 'Not set',
     noMindSub: 'does not answer',
     byDefault: 'default',
     changeMind: 'Change the mind',
