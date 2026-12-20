@@ -29,6 +29,8 @@ function mindLook(name: string, character: Character): { icon: string; label: st
   const model = typeof character.mind?.params?.model === 'string' ? character.mind.params.model as string : '';
   switch (name) {
     case 'mind_apple_fm': return { icon: 'apple', label: 'Apple FM', sub: 'Apple Foundation Models', acts: false };
+    // One acting as a robot: the robot's way, on the device's Apple FM (the server's robot_body.go).
+    case 'robot_body': return { icon: 'apple', label: 'Apple FM', sub: words.now().robotBody, acts: true };
     case 'mind_claude_code': return { icon: 'terminal', label: 'Claude Code', sub: 'ACP', acts: true };
     case 'mind_ollama': return { icon: 'server', label: 'Ollama', sub: model || 'gemma4:12b', acts: false };
     default: return { icon: 'brain', label: name.replace(/^mind_/, ''), sub: name, acts: false };
@@ -74,7 +76,7 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
 
   const mind = mindNow.agent;
   const look = mind ? mindLook(mind, character) : { icon: 'message-circle-off', label: w.noMind, sub: w.noMindSub, acts: false };
-  const sub = mindNow.isDefault ? `${look.sub} · ${w.byDefault}` : look.sub;
+  const sub = mindNow.isDefault && mind !== 'robot_body' ? `${look.sub} · ${w.byDefault}` : look.sub;
   const choices = [
     ...minds.map(m => {
       const l = mindLook(m.name, character);
@@ -115,10 +117,18 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
       {/* Its mind, above it: only the one it has; the icon opens the others. */}
       <SectionHeading icon={Brain} label={w.mind} tone="pink" className="mb-0" />
       <SettingCard tone="dark" tail="down" className="py-1.5 pl-1.5">
-        <PillTile<string> icon={look.icon} color={MIND_INK} dim={!mind}
-          badge={<WayBadge Icon={!mind ? MessageCircleOff : look.acts ? Hand : MessageCircle} tone={!mind ? 'off' : 'dark'} />}
-          label={w.changeMind} groupLabel={w.changeMind}
-          choices={choices} at={mind} onChoose={changeMind} sparks={false} />
+        {mind === 'robot_body' ? (
+          // Not one to change here: it acts as the robot does.
+          <span className="relative flex-none">
+            <TimingCube icon={look.icon} color={MIND_INK} size={48} sparks={false} />
+            <span className="absolute -right-2.5 -bottom-2.5 p-1"><WayBadge Icon={Hand} tone="dark" /></span>
+          </span>
+        ) : (
+          <PillTile<string> icon={look.icon} color={MIND_INK} dim={!mind}
+            badge={<WayBadge Icon={!mind ? MessageCircleOff : look.acts ? Hand : MessageCircle} tone={!mind ? 'off' : 'dark'} />}
+            label={w.changeMind} groupLabel={w.changeMind}
+            choices={choices} at={mind} onChoose={changeMind} sparks={false} />
+        )}
         <span className="min-w-0 pl-2 grid">
           <span className="text-[15px] font-bold truncate">{look.label}</span>
           <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{sub}</span>
