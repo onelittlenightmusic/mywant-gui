@@ -1836,6 +1836,13 @@ class MyWantApiClient {
   /** The character's picture (a data: URL, see shared/avatarImage), or '' to
    *  go back to the emoji. Its own endpoint: identity updates leave it be. */
   /** Who a character says they are ("": none) — PUT /characters/{id}/about. */
+  /** The mind that answers for a character now — the robot's default too —
+   *  and whether it is that default. */
+  async getCharacterMind(id: string): Promise<{ agent: string; default: boolean; params?: Record<string, unknown> }> {
+    const response = await this.client.get<{ agent: string; default: boolean; params?: Record<string, unknown> }>(`/api/v1/characters/${encodeURIComponent(id)}/mind`);
+    return response.data;
+  }
+
   /** Changes the model that answers for a character; its contexts go on. */
   async setCharacterMind(id: string, agent: string, params?: Record<string, unknown>): Promise<Character> {
     const response = await this.client.put<Character>(`/api/v1/characters/${encodeURIComponent(id)}/mind`, { agent, params });

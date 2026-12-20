@@ -48,6 +48,13 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
   const [making, setMaking] = useState(false);
   const [newName, setNewName] = useState('');
   const [error, setError] = useState('');
+  // The mind that answers now, as the server has it (the robot's default too).
+  const [mindNow, setMindNow] = useState<{ agent: string; isDefault: boolean }>({ agent: character.mind?.agent ?? NONE, isDefault: false });
+  const loadMind = useCallback(() => {
+    apiClient.getCharacterMind(character.id)
+      .then(m => setMindNow({ agent: m.agent, isDefault: m.default }))
+      .catch(() => setMindNow({ agent: character.mind?.agent ?? NONE, isDefault: false }));
+  }, [character.id, character.mind?.agent]);
 
   const loadContexts = useCallback(() => {
     apiClient.listCharacterContexts(character.id)
@@ -60,12 +67,14 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
       .then(cs => setMinds(cs.map(c => ({ name: c.name, protocol: c.labels?.mind ?? '', description: c.description }))))
       .catch(() => setMinds([]));
     loadContexts();
+    loadMind();
     setAsking(null);
     setMaking(false);
-  }, [character.id, loadContexts]);
+  }, [character.id, loadContexts, loadMind]);
 
-  const mind = character.mind?.agent ?? NONE;
+  const mind = mindNow.agent;
   const look = mind ? mindLook(mind, character) : { icon: 'message-circle-off', label: w.noMind, sub: w.noMindSub, acts: false };
+  const sub = mindNow.isDefault ? `${look.sub} · ${w.byDefault}` : look.sub;
   const choices = [
     ...minds.map(m => {
       const l = mindLook(m.name, character);
@@ -77,7 +86,7 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
   const changeMind = (agent: string) => {
     setError('');
     apiClient.setCharacterMind(character.id, agent)
-      .then(() => fetchCharacters())
+      .then(() => { loadMind(); return fetchCharacters(); })
       .catch(() => setError(w.failed));
   };
   const useContext = (name: string) => {
@@ -112,7 +121,7 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
           choices={choices} at={mind} onChoose={changeMind} sparks={false} />
         <span className="min-w-0 pl-2 grid">
           <span className="text-[15px] font-bold truncate">{look.label}</span>
-          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{look.sub}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{sub}</span>
         </span>
       </SettingCard>
 
@@ -124,12 +133,13 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
         <span className="text-[15px] font-bold">{character.name}</span>
       </div>
 
-      {/* Its memories, below it: the one in use ▶; another pressed asks in its card. */}
+      {/* Its memories, below it, under their heading: the one in use ▶; another pressed asks in its card. */}
       <div className="flex flex-col gap-2.5">
-        {contexts.map((c, i) => {
+        <SectionHeading icon={BookOpen} label={w.memory} tone="emerald" count={contexts.length} className="mb-0" />
+        {contexts.map(c => {
           const open = asking === c.name && !c.current;
           return (
-            <SettingCard key={c.name} tone="dark" tail={i === 0 ? 'up' : 'none'}
+            <SettingCard key={c.name} tone="dark" tail="none"
               className={classNames('flex-wrap py-1.5 pl-1.5', open && 'ring-2 ring-white/80')}>
               <button type="button" onClick={() => !c.current && setAsking(open ? null : c.name)}
                 className="flex items-center gap-2 min-w-0 flex-1 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
@@ -180,7 +190,6 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
             </button>
           )}
         </SettingCard>
-        <SectionHeading icon={BookOpen} label={w.memory} tone="emerald" count={contexts.length} className="mb-0 mt-1" />
         {error && <span className="text-xs text-red-500" role="alert">{error}</span>}
       </div>
     </div>
