@@ -31,7 +31,7 @@ import { useAppHeader } from '@/hooks/useAppHeader';
 import { useTabHopStore } from '@/stores/tabHopStore';
 import { WantMinimap } from '@/components/dashboard/WantMinimap';
 import { DragOverlay } from '@/components/dashboard/DragOverlay';
-import { WeatherEffect } from '@/components/dashboard/WeatherEffect';
+import { CanvasEffect } from '@/components/dashboard/CanvasEffect';
 import { WantListView } from './WantListView';
 import { useWorkspaceShortcuts } from '../workspace/useWorkspaceShortcuts';
 import { useListNavigation } from './useListNavigation';
@@ -588,7 +588,7 @@ export const WantListPage: React.FC<{
         onDrop={handleGlobalDrop}
       >
         {/* Weather over the list (the board draws its own) */}
-        <WeatherEffect condition={weatherCondition} intensity={weatherIntensity} />
+        <CanvasEffect condition={weatherCondition} intensity={weatherIntensity} />
         <div
           ref={cardListScrollRef}
           className={classNames(

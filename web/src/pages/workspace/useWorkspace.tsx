@@ -30,7 +30,7 @@ import { WantMinimapRef } from '@/components/dashboard/WantMinimap';
 import { getTypeIcon, getCategoryIcon } from '@/components/dashboard/WantTypeVisuals';
 import { resolveLucideIcon } from '@/utils/subtypeIcons';
 import { useThingTileStore } from '@/stores/thingTileStore';
-import { WeatherCondition } from '@/components/dashboard/WeatherEffect';
+import { WeatherCondition } from '@/components/dashboard/CanvasEffect';
 import { useInputHandedOver } from '@/stores/focusOwner';
 import { useGlobalTemplateDrop } from './useGlobalTemplateDrop';
 import { useWantActions } from './useWantActions';

@@ -1,10 +1,30 @@
+/**
+ * The canvas effect layer: what is over the whole board — its weather (rain,
+ * storm, clouds, snow, fog) and its night (dark, light only where `night`
+ * says: a bed with someone asleep in it). One layer, one canvas over the
+ * board, every effect a part of it.
+ */
 import React, { useEffect, useRef } from 'react';
 
 export type WeatherCondition = 'rain' | 'storm' | 'cloudy' | 'snow' | 'fog' | 'sunny' | 'default' | '';
 
-interface WeatherEffectProps {
+/**
+ * Lights on the board while it is night: where each one is now, in the
+ * overlay's own pixels (from its top-left), and how far it reaches. The board
+ * says where (it knows its scroll and zoom); `subscribe` tells the overlay
+ * the board moved, so the lights follow it without the page drawing again.
+ */
+export interface BoardLights {
+  at: () => Array<{ x: number; y: number; r: number }>;
+  subscribe?: (moved: () => void) => () => void;
+}
+
+interface CanvasEffectProps {
   condition: WeatherCondition;
   intensity?: number; // 0-100
+  /** Night: the board darkened, light only where `lights` are (a bed with
+   *  someone asleep in it). Drawn with whatever weather there is. */
+  night?: BoardLights;
 }
 
 // ── Rain / Storm ─────────────────────────────────────────────────────────────
@@ -358,7 +378,53 @@ function useFogAnimation(
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export const WeatherEffect: React.FC<WeatherEffectProps> = ({ condition, intensity = 60 }) => {
+/** The night's darkness, and the warm light it is not dark in. */
+const NIGHT_SHADE = 'rgba(6, 10, 28, 0.62)';
+const NIGHT_GLOW = 'rgba(255, 212, 140, 0.22)';
+
+/**
+ * Night over the board: a still darkness, with a hole of light at each of
+ * `lights` and a warm glow in it. Nothing moves: it is drawn again only when
+ * the board moves (scroll) or the lights change.
+ */
+const Night: React.FC<{ lights: BoardLights }> = ({ lights }) => {
+  const shade = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const ls = lights.at();
+      const holes = ls.map(l => `radial-gradient(circle at ${l.x}px ${l.y}px, transparent 0, transparent ${l.r * 0.55}px, black ${l.r}px)`);
+      const mask = holes.length ? holes.join(', ') : 'linear-gradient(black, black)';
+      if (shade.current) {
+        shade.current.style.maskImage = mask;
+        shade.current.style.webkitMaskImage = mask;
+        // Each hole cut out of the same darkness, not each other's.
+        shade.current.style.maskComposite = 'intersect';
+        (shade.current.style as CSSStyleDeclaration & { webkitMaskComposite: string }).webkitMaskComposite = 'source-in';
+      }
+      if (glow.current) {
+        glow.current.style.background = ls
+          .map(l => `radial-gradient(circle at ${l.x}px ${l.y}px, ${NIGHT_GLOW} 0, transparent ${l.r}px)`)
+          .join(', ') || 'none';
+      }
+    };
+    const moved = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    draw();
+    const off = lights.subscribe?.(moved);
+    return () => { off?.(); if (frame) cancelAnimationFrame(frame); };
+  }, [lights]);
+  const box: React.CSSProperties = { position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 30 };
+  return (
+    <>
+      <div ref={shade} style={{ ...box, background: NIGHT_SHADE }} />
+      <div ref={glow} style={box} />
+    </>
+  );
+};
+
+export const CanvasEffect: React.FC<CanvasEffectProps> = ({ condition, intensity = 60, night }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const isRain  = condition === 'rain';
@@ -390,9 +456,11 @@ export const WeatherEffect: React.FC<WeatherEffectProps> = ({ condition, intensi
   }, []);
 
   const visible = isRain || isStorm || isCloudy || isSnow || isFog;
-  if (!visible) return null;
+  if (!visible) return night ? <Night lights={night} /> : null;
 
   return (
+    <>
+    {night && <Night lights={night} />}
     <canvas
       ref={canvasRef}
       style={{
@@ -404,5 +472,6 @@ export const WeatherEffect: React.FC<WeatherEffectProps> = ({ condition, intensi
         zIndex: 30,
       }}
     />
+    </>
   );
 };
