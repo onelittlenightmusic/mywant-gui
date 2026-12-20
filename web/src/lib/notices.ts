@@ -24,6 +24,10 @@ export interface WantNotice {
   character?: string;
   avatar?: string;
   color?: string;
+  /** Why it was said and what about — an offer to whoever stays on a want
+   *  (reason visitor-offer: offer, offer_kind, character), which the app
+   *  answers with はい / いいえ. */
+  labels?: Record<string, string>;
 }
 
 let started = false;
