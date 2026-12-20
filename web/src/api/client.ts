@@ -815,6 +815,19 @@ class MyWantApiClient {
     await this.client.delete(`/api/v1/wants/${encodeURIComponent(id)}/results/${encodeURIComponent(key)}`);
   }
 
+  /**
+   * Answer what a want offered me as I stayed on it (want_suggest SSE; the
+   * server's want_suggest.go): its first choice has it done for me (its
+   * capability run), the other lets it go.
+   */
+  async takeWantSuggestion(wantId: string, suggestionId: string, character?: string | null, choice?: string): Promise<void> {
+    const params = new URLSearchParams();
+    if (character) params.set('character', character);
+    if (choice) params.set('choice', choice);
+    const q = params.toString() ? `?${params}` : '';
+    await this.client.post(`/api/v1/wants/${encodeURIComponent(wantId)}/suggestions/${encodeURIComponent(suggestionId)}/take${q}`);
+  }
+
   async updateWant(id: string, request: UpdateWantRequest): Promise<Want> {
     const response = await this.client.put<Want>(`/api/v1/wants/${id}${this.byParam()}`, request);
     return response.data;
