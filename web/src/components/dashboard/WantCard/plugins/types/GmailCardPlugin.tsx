@@ -1,0 +1,205 @@
+import { useWords } from '@/lib/i18n';
+import { cardWords } from '../cards.i18n';
+import React, { useContext, useState } from 'react';
+import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '../registry';
+import { WantCardLayout } from '../../WantCardLayout';
+import { apiClient } from '@/api/client';
+import { myDeviceId } from '@/hooks/useDeviceSession';
+
+/**
+ * Gmail (the engine's gmail type: its API, the server's one Google token) —
+ * as a scoreboard is read: the unread count large, so how the inbox stands is
+ * seen at a glance; the newest mail's sender and subject beside it, the other
+ * senders below. Piled up (20 or more), the count turns; nothing unread, it
+ * is quiet. Expanded: one row a mail — 開く (Gmail in the browser, through
+ * the extension, as a web want opens), 既読, メモ — and 全部既読にする, each
+ * the type's own capability (POST /wants/{id}/capabilities/{name}/run).
+ *
+ * On its tile (TileFaceContext): a post box — the flag down while nothing is
+ * unread; up, with a letter in the slot, when there is; letters spilling over
+ * when it has piled up. A still: it changes only as the count does.
+ */
+
+interface Mail {
+  no: number;
+  id: string;
+  sender: string;
+  subject: string;
+  date: string;
+  url: string;
+}
+
+const PILED_UP = 20;
+const AVATAR = ['#1a73e8', '#e37400', '#188038', '#c5221f', '#9334e6', '#00796b'];
+
+function hue(s: string): string {
+  let h = 0;
+  for (const ch of s) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return AVATAR[h % AVATAR.length];
+}
+
+const Avatar: React.FC<{ name: string; size?: number }> = ({ name, size = 26 }) => (
+  <span
+    aria-hidden="true"
+    style={{
+      width: size, height: size, flex: 'none', borderRadius: '50%', background: hue(name), color: '#fff',
+      display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: size * 0.46, border: '2px solid rgba(255,255,255,0.6)',
+    }}
+  >
+    {[...(name || '?').trim()][0]}
+  </span>
+);
+
+/** The post box on the tile: flag, letters and count by how many are unread. */
+export const MailboxFace: React.FC<{ count: number }> = ({ count }) => {
+  const up = count > 0;
+  const piled = count >= PILED_UP;
+  return (
+    <svg viewBox="0 0 104 104" style={{ width: '100%', height: '100%' }} role="img" aria-label={`${count}`}>
+      <rect x="44" y="70" width="14" height="30" rx="3" fill="#7a5a3a" />
+      {piled && <rect x="30" y="22" width="30" height="20" rx="2" fill="#fbfaf6" stroke="#c9c2b2" transform="rotate(-16 45 32)" />}
+      {piled && <rect x="44" y="20" width="30" height="20" rx="2" fill="#fbfaf6" stroke="#c9c2b2" transform="rotate(12 59 30)" />}
+      {up && <rect x="36" y={piled ? 28 : 30} width="30" height="20" rx="2" fill="#fbfaf6" stroke="#c9c2b2" transform={`rotate(${piled ? -3 : -8} 51 40)`} />}
+      <path d="M18 40 a24 24 0 0 1 24-24 h28 a24 24 0 0 1 24 24 v34 h-76z" fill="#2f6fd1" />
+      <path d="M18 40 a24 24 0 0 1 24-24 h6 a24 24 0 0 0-22 24 v34 h-8z" fill="#1f4f9c" />
+      <rect x="34" y="44" width="40" height="5" rx="2.5" fill="#1f4f9c" />
+      {up && <rect x="38" y="40" width="26" height="8" rx="1" fill="#fbfaf6" />}
+      {up ? (
+        <>
+          <rect x="88" y="8" width="4" height="40" fill="#9aa3ad" />
+          <path d="M92 8 h14 l-4 6 l4 6 h-14z" fill="#e8453c" />
+        </>
+      ) : (
+        <>
+          <rect x="88" y="34" width="4" height="30" fill="#9aa3ad" />
+          <rect x="88" y="58" width="16" height="9" rx="2" fill="#9aa3ad" />
+        </>
+      )}
+      {up && (
+        <>
+          <circle cx="24" cy="20" r={piled ? 13 : 11} fill={piled ? '#f2a83b' : '#d93025'} />
+          <text x="24" y="24.5" textAnchor="middle" fill={piled ? '#3b2300' : '#fff'} style={{ font: '800 12px system-ui, sans-serif' }}>
+            {count > 999 ? '999+' : count}
+          </text>
+        </>
+      )}
+    </svg>
+  );
+};
+
+/** Gmail in this browser, through the extension (as a web want opens). */
+async function openInBrowser(url: string): Promise<void> {
+  await fetch('/api/v1/web-wants/open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, device: myDeviceId }),
+  }).catch(() => undefined);
+}
+
+const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }) => {
+  const tr = useWords(cardWords);
+  const onTile = useContext(TileFaceContext);
+  const [busy, setBusy] = useState('');
+  const cur = (want.state?.current ?? {}) as Record<string, unknown>;
+  const id = want.metadata?.id || want.id || '';
+  const count = typeof cur.count === 'number' ? cur.count : 0;
+  const mails = (Array.isArray(cur.emails) ? cur.emails : []) as Mail[];
+  const checkedAt = typeof cur.checked_at === 'string' ? cur.checked_at : '';
+  const status = typeof cur.gmail_status === 'string' ? cur.gmail_status : '';
+  const authUrl = typeof cur.auth_url === 'string' ? cur.auth_url : '';
+  const piled = count >= PILED_UP;
+
+  if (onTile) return <MailboxFace count={count} />;
+
+  const run = async (name: string, question = '') => {
+    if (busy) return;
+    setBusy(name + question);
+    try { await apiClient.runWantCapability(id, name, question); } catch { /* shown by the next look */ }
+    setBusy('');
+  };
+  const stop = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); e.preventDefault(); fn(); };
+  const checked = checkedAt ? new Date(checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+  if (status === 'waiting_auth') {
+    return (
+      <WantCardLayout content={
+        <div style={{ padding: '0.6em 0.9em', display: 'grid', gap: '0.5em', fontSize: '0.85em' }}>
+          <span>{tr.gmailWaitingAuth}</span>
+          {authUrl && <a href={authUrl} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ fontWeight: 700 }}>{tr.allowGmail}</a>}
+        </div>
+      } />
+    );
+  }
+
+  const first = mails[0];
+  const others = [...new Set(mails.slice(1).map(m => m.sender))];
+  const big = (
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.3em', flex: 'none' }}>
+      <b style={{ fontSize: '3.2em', fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: count === 0 ? '#6b7682' : piled ? '#8a2a12' : undefined }}>{count}</b>
+      <span style={{ fontSize: '0.8em', opacity: 0.7 }}>{tr.unread}</span>
+    </div>
+  );
+
+  const glance = (
+    <div style={{ position: 'relative', padding: '0.5em 0.9em', display: 'flex', alignItems: 'center', gap: '0.9em', minHeight: '5.5em' }}>
+      {checked && <span style={{ position: 'absolute', top: '0.3em', right: '0.8em', fontSize: '0.75em', fontWeight: 700, opacity: 0.55 }}>{checked}</span>}
+      {big}
+      <div style={{ minWidth: 0, display: 'grid', gap: '0.25em' }}>
+        {first ? (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4em', minWidth: 0 }}>
+              <Avatar name={first.sender} />
+              <span style={{ fontWeight: 800, fontSize: '0.92em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{first.sender}</span>
+            </div>
+            <div style={{ fontSize: '0.8em', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{first.subject}</div>
+            {others.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                {others.slice(0, 3).map((s, i) => <span key={s} style={{ marginLeft: i ? -6 : 0 }}><Avatar name={s} size={20} /></span>)}
+                {others.length > 3 && <span style={{ fontSize: '0.72em', opacity: 0.7, marginLeft: '0.4em' }}>{tr.othersCount(others.length - 3)}</span>}
+              </div>
+            )}
+          </>
+        ) : (
+          <span style={{ fontSize: '0.85em', opacity: 0.7 }}>{tr.inboxEmpty}</span>
+        )}
+      </div>
+    </div>
+  );
+
+  if (!isExpanded) return <WantCardLayout content={glance} />;
+
+  const btn: React.CSSProperties = { font: 'inherit', fontSize: '0.75em', fontWeight: 600, border: 'none', borderRadius: 999, padding: '0.25em 0.7em', cursor: 'pointer', background: '#fff', color: '#1f2a33' };
+  return (
+    <WantCardLayout content={
+      <div style={{ display: 'grid', gap: '0.4em', padding: '0.5em 0.7em', overflowY: 'auto' }} onMouseDown={e => e.stopPropagation()}>
+        {glance}
+        {mails.map(m => (
+          <div key={m.id} style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: '0.6em', alignItems: 'center', background: 'rgba(255,255,255,0.55)', borderRadius: 10, padding: '0.45em 0.6em', color: '#1f2a33' }}>
+            <Avatar name={m.sender} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: '0.8em' }}>{m.sender} <span style={{ fontWeight: 400, opacity: 0.6, fontVariantNumeric: 'tabular-nums' }}>{m.date}</span></div>
+              <div style={{ fontSize: '0.8em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.subject}</div>
+            </div>
+            <div style={{ display: 'flex', gap: '0.3em' }}>
+              <button type="button" style={btn} onClick={stop(() => void openInBrowser(m.url))}>{tr.openMail}</button>
+              <button type="button" style={btn} disabled={!!busy} onClick={stop(() => void run('mark_read', String(m.no)))}>{tr.markRead}</button>
+              <button type="button" style={btn} disabled={!!busy} onClick={stop(() => void run('memo', String(m.no)))}>{tr.memo}</button>
+            </div>
+          </div>
+        ))}
+        {count > 0 && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" style={{ ...btn, background: '#1f2a33', color: '#fff' }} disabled={!!busy} onClick={stop(() => void run('mark_all_read'))}>{tr.markAllRead}</button>
+          </div>
+        )}
+      </div>
+    } />
+  );
+};
+
+registerWantCardPlugin({
+  types: ['gmail'],
+  ContentSection: GmailContentSection,
+  hideFinalResult: true,
+  tileFace: true,
+});

@@ -838,6 +838,13 @@ class MyWantApiClient {
     return res.data?.suggestions ?? [];
   }
 
+  /** Do a want's capability (POST /wants/{id}/capabilities/{name}/run) —
+   *  Gmail's 既読 or 全部既読 — and what it said it did. */
+  async runWantCapability(id: string, name: string, question = ''): Promise<string> {
+    const res = await this.client.post<{ said?: string }>(`/api/v1/wants/${encodeURIComponent(id)}/capabilities/${encodeURIComponent(name)}/run`, { question });
+    return res.data?.said ?? '';
+  }
+
   async updateWant(id: string, request: UpdateWantRequest): Promise<Want> {
     const response = await this.client.put<Want>(`/api/v1/wants/${id}${this.byParam()}`, request);
     return response.data;
