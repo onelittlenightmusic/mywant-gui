@@ -820,12 +820,14 @@ class MyWantApiClient {
    * server's want_suggest.go): its first choice has it done for me (its
    * capability run), the other lets it go.
    */
-  async takeWantSuggestion(wantId: string, suggestionId: string, character?: string | null, choice?: string): Promise<void> {
+  async takeWantSuggestion(wantId: string, suggestionId: string, character?: string | null, choice?: string): Promise<{ say?: string }> {
     const params = new URLSearchParams();
     if (character) params.set('character', character);
     if (choice) params.set('choice', choice);
     const q = params.toString() ? `?${params}` : '';
-    await this.client.post(`/api/v1/wants/${encodeURIComponent(wantId)}/suggestions/${encodeURIComponent(suggestionId)}/take${q}`);
+    const res = await this.client.post<{ say?: string }>(`/api/v1/wants/${encodeURIComponent(wantId)}/suggestions/${encodeURIComponent(suggestionId)}/take${q}`);
+    // Taken, what it says at once (わかった、待ってね).
+    return res.data ?? {};
   }
 
   async updateWant(id: string, request: UpdateWantRequest): Promise<Want> {
