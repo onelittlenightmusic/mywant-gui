@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Brain, BookOpen, ArrowLeftRight, Play, MessageCircleOff } from 'lucide-react';
+import { Brain, BookOpen, ArrowLeftRight, Play, MessageCircleOff, Trash2 } from 'lucide-react';
 import { useWords } from '@/lib/i18n';
 import { words } from './CharacterConfigTab.i18n';
 import type { Character, CharacterContext, MindChoice } from '@/types/character';
@@ -47,6 +47,8 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
   const [minds, setMinds] = useState<MindChoice[]>([]);
   const [contexts, setContexts] = useState<CharacterContext[]>([]);
   const [asking, setAsking] = useState<string | null>(null);
+  // The memory whose 🗑 was pressed once: pressed again, it is deleted.
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
   const [newName, setNewName] = useState('');
   const [error, setError] = useState('');
@@ -95,6 +97,13 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
     setError('');
     apiClient.useCharacterContext(character.id, name)
       .then(() => { setAsking(null); loadContexts(); })
+      .catch(() => setError(w.failed));
+  };
+  const deleteContext = (name: string) => {
+    if (deleting !== name) { setDeleting(name); return; }
+    setError('');
+    apiClient.deleteCharacterContext(character.id, name)
+      .then(() => { setAsking(null); setDeleting(null); loadContexts(); })
       .catch(() => setError(w.failed));
   };
   const makeContext = () => {
@@ -146,11 +155,11 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
       <div className="flex flex-col gap-2.5">
         <SectionHeading icon={BookOpen} label={w.memory} tone="emerald" count={contexts.length} className="mb-0" />
         {contexts.map(c => {
-          const open = asking === c.name && !c.current;
+          const open = asking === c.name;
           return (
             <SettingCard key={c.name} tone="dark" tail="none"
               className={classNames('flex-wrap py-1.5 pl-1.5', open && 'ring-2 ring-white/80')}>
-              <button type="button" onClick={() => !c.current && setAsking(open ? null : c.name)}
+              <button type="button" onClick={() => { setDeleting(null); setAsking(open ? null : c.name); }}
                 className="flex items-center gap-2 min-w-0 flex-1 text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
                 aria-expanded={open} title={c.current ? w.inUse : w.useAsk(c.name)}>
                 <span className="relative flex-none">
@@ -171,13 +180,20 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
               </button>
               {open && (
                 <span className="basis-full flex items-center gap-2 pl-2 pr-1 pt-2 pb-1 border-t border-gray-200 dark:border-gray-700 mt-1.5">
-                  <span className="flex-1 text-sm">{w.useAsk(c.name)}</span>
-                  <button type="button" onClick={() => setAsking(null)}
-                    className="text-sm px-3 py-1 rounded-lg text-gray-500 dark:text-gray-400">{w.cancel}</button>
-                  <button type="button" onClick={() => useContext(c.name)}
-                    className="text-sm font-bold px-3 py-1 rounded-lg bg-emerald-400 text-emerald-950 inline-flex items-center gap-1">
-                    <Play className="w-3 h-3 fill-current" strokeWidth={2.6} />{w.use}
+                  <span className="flex-1 text-sm truncate">{c.current ? c.name : w.useAsk(c.name)}</span>
+                  <button type="button" onClick={() => deleteContext(c.name)} title={w.delete} aria-label={w.delete}
+                    className={classNames('text-sm px-2 py-1 rounded-lg inline-flex items-center gap-1',
+                      deleting === c.name ? 'bg-red-500 text-white font-bold' : 'text-gray-500 dark:text-gray-400')}>
+                    <Trash2 className="w-4 h-4" />{deleting === c.name && w.deleteSure}
                   </button>
+                  <button type="button" onClick={() => { setAsking(null); setDeleting(null); }}
+                    className="text-sm px-3 py-1 rounded-lg text-gray-500 dark:text-gray-400">{w.cancel}</button>
+                  {!c.current && (
+                    <button type="button" onClick={() => useContext(c.name)}
+                      className="text-sm font-bold px-3 py-1 rounded-lg bg-emerald-400 text-emerald-950 inline-flex items-center gap-1">
+                      <Play className="w-3 h-3 fill-current" strokeWidth={2.6} />{w.use}
+                    </button>
+                  )}
                 </span>
               )}
             </SettingCard>

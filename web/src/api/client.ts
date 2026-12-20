@@ -1860,6 +1860,11 @@ class MyWantApiClient {
     await this.client.post(`/api/v1/characters/${encodeURIComponent(id)}/contexts`, { name });
   }
 
+  /** Deletes one of a character's contexts (its memories): the one in use goes back to default. */
+  async deleteCharacterContext(id: string, name: string): Promise<void> {
+    await this.client.delete(`/api/v1/characters/${encodeURIComponent(id)}/contexts/${encodeURIComponent(name)}`);
+  }
+
   /** Puts one of a character's contexts in use: it goes on from it. */
   async useCharacterContext(id: string, name: string): Promise<void> {
     await this.client.post(`/api/v1/characters/${encodeURIComponent(id)}/contexts/${encodeURIComponent(name)}/use`, {});
