@@ -5,6 +5,8 @@ import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '..
 import { WantCardLayout } from '../../WantCardLayout';
 import { apiClient } from '@/api/client';
 import { myDeviceId } from '@/hooks/useDeviceSession';
+import { writeWantState } from '@/api/wantState';
+import { KeyRound } from 'lucide-react';
 
 /**
  * Gmail (the engine's gmail type: its API, the server's one Google token) —
@@ -121,11 +123,37 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
   const checked = checkedAt ? new Date(checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 
   if (status === 'waiting_auth') {
+    // Google's consent screen, opened from the press — sent back to this
+    // board (its own origin), and the want told so, for the code to be
+    // exchanged with the same redirect (as the backup card does). The scopes
+    // are the server's (its auth_url): every Google type at once.
+    const authorize = () => {
+      if (!authUrl || !id) return;
+      const u = new URL(authUrl);
+      const redirect = `${window.location.origin}/api/v1/oauth/callback`;
+      u.searchParams.set('redirect_uri', redirect);
+      u.searchParams.set('prompt', 'consent');
+      u.searchParams.set('include_granted_scopes', 'true');
+      writeWantState(id, { oauth_redirect_uri: redirect });
+      window.open(u.toString(), '_blank', 'noopener,noreferrer');
+    };
     return (
-      <WantCardLayout content={
-        <div style={{ padding: '0.6em 0.9em', display: 'grid', gap: '0.5em', fontSize: '0.85em' }}>
+      <WantCardLayout centerContent content={
+        <div style={{ padding: '0.6em 0.9em', display: 'grid', gap: '0.6em', justifyItems: 'center', fontSize: '0.85em' }}>
+          <MailboxFace count={0} />
           <span>{tr.gmailWaitingAuth}</span>
-          {authUrl && <a href={authUrl} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ fontWeight: 700 }}>{tr.allowGmail}</a>}
+          <button
+            type="button"
+            data-inner-focus
+            data-inner-focus-default
+            disabled={!authUrl}
+            onMouseDown={e => e.stopPropagation()}
+            onClick={e => { e.stopPropagation(); authorize(); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.4em', font: 'inherit', fontWeight: 700, color: '#fff', background: authUrl ? '#0284c7' : '#9ca3af', border: 'none', borderRadius: 10, padding: '0.5em 1.1em', cursor: authUrl ? 'pointer' : 'not-allowed' }}
+          >
+            <KeyRound style={{ width: '1em', height: '1em' }} />
+            {tr.allowGmail}
+          </button>
         </div>
       } />
     );
