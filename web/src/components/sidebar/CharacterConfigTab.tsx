@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Brain, BookOpen, MessageCircle, Hand, Play, MessageCircleOff } from 'lucide-react';
+import { Brain, BookOpen, ArrowLeftRight, Play, MessageCircleOff } from 'lucide-react';
 import { useWords } from '@/lib/i18n';
 import { words } from './CharacterConfigTab.i18n';
 import type { Character, CharacterContext, MindChoice } from '@/types/character';
@@ -16,8 +16,8 @@ import { SettingCard, PillTile, WayBadge } from './want-details/SectionLead';
  *
  * The mind is the model that answers for it (a capability labelled mind:
  * Claude Code, Apple FM, an Ollama model); only the one it has is shown, and
- * its icon, pressed, opens the others as a pill — the same press as a want's
- * timings. Its memories are its contexts: every turn its mind answered, kept
+ * its icon, or the ⇄ on its corner, pressed, opens the others as a pill — the
+ * same press as a want's timings. Its memories are its contexts: every turn its mind answered, kept
  * by the server whatever model answered (engine want_context_contexts.go). One
  * is in use (▶ on its corner); another, pressed, asks in its own card whether
  * to use it. A new one is made at the end. Laid out as the want's settings
@@ -121,11 +121,10 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
           // Not one to change here: it acts as the robot does.
           <span className="relative flex-none">
             <TimingCube icon={look.icon} color={MIND_INK} size={48} sparks={false} />
-            <span className="absolute -right-2.5 -bottom-2.5 p-1"><WayBadge Icon={Hand} tone="dark" /></span>
           </span>
         ) : (
           <PillTile<string> icon={look.icon} color={MIND_INK} dim={!mind}
-            badge={<WayBadge Icon={!mind ? MessageCircleOff : look.acts ? Hand : MessageCircle} tone={!mind ? 'off' : 'dark'} />}
+            badge={<WayBadge Icon={ArrowLeftRight} tone="dark" />}
             label={w.changeMind} groupLabel={w.changeMind}
             choices={choices} at={mind} onChoose={changeMind} sparks={false} />
         )}
