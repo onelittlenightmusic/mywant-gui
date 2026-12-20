@@ -77,6 +77,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       localStorage.setItem(MY_CHAR_KEY, id);
     }
     set({ myCharacterId: id });
+    apiClient.setActor(id);
   },
 
   setMyDefaultCursorColor: (color) => {
@@ -216,3 +217,6 @@ export function getDefaultCursorColor(isDark: boolean): string {
   if (stored) return stored;
   return isDark ? DEFAULT_CURSOR_COLOR_DARK : DEFAULT_CURSOR_COLOR_LIGHT;
 }
+
+// The wants changed here are changed by my character.
+apiClient.setActor(useCharacterStore.getState().myCharacterId);

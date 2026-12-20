@@ -413,6 +413,20 @@ function constellationFromWire(c: ConstellationWire): Constellation {
 
 class MyWantApiClient {
   private client: AxiosInstance;
+  /**
+   * The person's own character (the character store sets it): said with a
+   * want they change (?by=), so the want remembers who changed it — what
+   * they set it to, the name they gave it (the server's want_context.go).
+   */
+  private actor: string | null = null;
+
+  setActor(id: string | null) {
+    this.actor = id;
+  }
+
+  private byParam(): string {
+    return this.actor ? `?by=${encodeURIComponent(this.actor)}` : '';
+  }
   private pendingRequests: Map<string, Promise<any>> = new Map();
 
   constructor(baseURL: string = '') {
@@ -802,7 +816,7 @@ class MyWantApiClient {
   }
 
   async updateWant(id: string, request: UpdateWantRequest): Promise<Want> {
-    const response = await this.client.put<Want>(`/api/v1/wants/${id}`, request);
+    const response = await this.client.put<Want>(`/api/v1/wants/${id}${this.byParam()}`, request);
     return response.data;
   }
 
@@ -823,7 +837,7 @@ class MyWantApiClient {
       };
     }
     if (patch.params) body.spec = { params: patch.params };
-    const response = await this.client.patch<Want>(`/api/v1/wants/${id}`, body);
+    const response = await this.client.patch<Want>(`/api/v1/wants/${id}${this.byParam()}`, body);
     return response.data;
   }
 
