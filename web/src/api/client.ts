@@ -830,6 +830,14 @@ class MyWantApiClient {
     return res.data ?? {};
   }
 
+  /** What wants offer my character now, still to be answered (the
+   *  server's want_suggest.go) — for a page opened, or back in front, after
+   *  one was said. */
+  async openWantSuggestions(character: string): Promise<unknown[]> {
+    const res = await this.client.get<{ suggestions?: unknown[] }>(`/api/v1/suggestions?character=${encodeURIComponent(character)}`);
+    return res.data?.suggestions ?? [];
+  }
+
   async updateWant(id: string, request: UpdateWantRequest): Promise<Want> {
     const response = await this.client.put<Want>(`/api/v1/wants/${id}${this.byParam()}`, request);
     return response.data;
