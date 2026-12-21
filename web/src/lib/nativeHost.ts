@@ -246,6 +246,10 @@ export type HostScrollMove =
 /** Hand a message to the app. Nothing happens without one. */
 export function postToHost(message: HostMessage | HostChoice | HostSheetDone | HostMapRect | HostCardAct | HostCardSlot | HostFocusCard | HostControls | { type: 'haptic'; kind: 'lift' | 'drop' | 'land' | 'choose' | 'show' }
   | { type: 'panel-focus'; on: boolean }
+  /** A question put to me (a want's suggestion) holds the keys, or no longer
+   *  does: the app gives this page the pad over the panel's, and back
+   *  (focusOwner's holdQuestion / releaseQuestion). */
+  | { type: 'question-focus'; on: boolean }
   | { type: 'rumble'; ms: number }
   | { type: 'low-power' }
   | HostScrollMove

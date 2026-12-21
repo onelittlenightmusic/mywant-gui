@@ -60,9 +60,11 @@ const Option: React.FC<{
   recommended?: boolean;
   disabled?: boolean;
   compact?: boolean;
+  /** The pad's button that says it, while the question holds the keys. */
+  padKey?: 'A' | 'B';
   onPoint: () => void;
   onPress: () => void;
-}> = ({ label, mark, lens, lensed, taken, recommended, disabled, compact, onPoint, onPress }) => {
+}> = ({ label, mark, lens, lensed, taken, recommended, disabled, compact, padKey, onPoint, onPress }) => {
   const tr = useWords(commonWords);
   return (
   <button
@@ -92,6 +94,11 @@ const Option: React.FC<{
     )}
     {mark && <span className="relative z-20 shrink-0 [&_svg]:h-4 [&_svg]:w-4">{mark}</span>}
     <span className="relative z-20 min-w-0 flex-1 leading-tight wrap-break-word line-clamp-2">{label}</span>
+    {padKey && (
+      <span aria-hidden className="relative z-20 shrink-0 rounded-full bg-slate-700 px-1.5 text-[0.8em] font-bold leading-[1.5] text-white dark:bg-slate-200 dark:text-slate-900">
+        {padKey}
+      </span>
+    )}
   </button>
   );
 };
@@ -128,7 +135,13 @@ export const AskPicker: React.FC<{
   hideQuestion?: boolean;
   compact?: boolean;
   className?: string;
-}> = ({ ask, onChoose, hideQuestion, compact, className }) => {
+  /**
+   * The question holds the keys (questionFocusStore): ringed as where the
+   * keys are (.mw-walked), the lens on `pointed` — what A says — and A / B
+   * on the answers the pad gives. The input itself is the asker's.
+   */
+  keys?: { pointed: string | null };
+}> = ({ ask, onChoose, hideQuestion, compact, className, keys }) => {
   const tr = useWords(commonWords);
   const live = !!onChoose;
   const [picked, setPicked] = useState<string[]>(ask.picked ?? []);
@@ -153,6 +166,7 @@ export const AskPicker: React.FC<{
   // The lens rests on the one pointed at; else the first recommended (or
   // taken), as the menu's rests on where you are.
   const resting = pointed
+    ?? keys?.pointed
     ?? choices.find(c => picked.includes(c.label))?.label
     ?? choices.find(c => c.recommended)?.label
     ?? (replies.some(r => LEAVE.has(r)) ? replies.find(r => LEAVE.has(r)) ?? null : null);
@@ -178,11 +192,15 @@ export const AskPicker: React.FC<{
     opt?.taken || toneOf(label) === 'yes' || label === DONE ? 'Check'
       : toneOf(label) === 'no' ? 'X'
       : opt?.recommended || LEAVE.has(label) ? 'Sparkles' : undefined;
+  // What the pad's A and B say while the question holds the keys.
+  const noLabel = choices.find(c => isNo(c.label))?.label;
+  const padKeyOf = (label: string): 'A' | 'B' | undefined =>
+    !keys ? undefined : label === (keys.pointed ?? resting) ? 'A' : label === noLabel ? 'B' : undefined;
   const nativeChoices: HostControlItem[] = choices.map(c => ({
     id: c.label, label: c.label, tone: toneOf(c.label),
     icon: iconOf(c.label, { recommended: c.recommended, taken: picked.includes(c.label) }),
-    active: picked.includes(c.label) || (!!c.recommended && !picked.length),
-    detail: c.recommended ? tr.recommended : undefined, disabled: !live,
+    active: keys ? c.label === (keys.pointed ?? resting) : picked.includes(c.label) || (!!c.recommended && !picked.length),
+    detail: [padKeyOf(c.label), c.recommended ? tr.recommended : undefined].filter(Boolean).join(' · ') || undefined, disabled: !live,
   }));
   const nativeReplies: HostControlItem[] = replies.map(r => ({
     id: r, label: r, tone: toneOf(r, true), icon: iconOf(r),
@@ -198,7 +216,7 @@ export const AskPicker: React.FC<{
       className={classNames(
         'relative isolate mt-2 overflow-hidden rounded-2xl text-left',
         'bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-[6px_8px_20px_rgba(15,23,42,0.18)]',
-        !live && 'opacity-60', compact ? 'text-xs' : 'text-sm', className,
+        !live && 'opacity-60', compact ? 'text-xs' : 'text-sm', keys && 'mw-walked', className,
       )}
       onMouseLeave={() => setPointed(null)}
       {...stop}
@@ -252,6 +270,7 @@ export const AskPicker: React.FC<{
                 recommended={c.recommended}
                 disabled={!live}
                 compact={compact}
+                padKey={padKeyOf(c.label)}
                 onPoint={() => setPointed(c.label)}
                 onPress={() => pick(c.label)}
               />

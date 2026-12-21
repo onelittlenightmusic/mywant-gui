@@ -1,6 +1,7 @@
 import { useCardInnerFocusStore, isAnyCardInnerFocused } from './cardInnerFocusStore';
 import { usePickStore } from './pickStore';
 import { useMinimapFocusStore } from './minimapFocusStore';
+import { useQuestionFocusStore } from './questionFocusStore';
 import {
   useSidebarFocusStore,
   isInSidebarSurface,
@@ -39,7 +40,7 @@ import { hostSheetsOn, nativePanelPage, postToHost, useHostSheetStore } from '@/
  * and those two calls in RightSidebar are deliberately not routed through
  * here.
  */
-export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick';
+export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick' | 'question';
 
 /**
  * Where the keys can be SENT.
@@ -50,7 +51,7 @@ export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick';
  * hands them to it from outside, so offering it as a destination would be
  * offering a move nobody can make.
  */
-export type FocusDestination = Exclude<FocusOwner, 'card'>;
+export type FocusDestination = Exclude<FocusOwner, 'card' | 'question'>;
 
 interface MoveOptions {
   /**
@@ -89,6 +90,9 @@ interface MoveOptions {
  * arbitration is the same fact asked twice, and was written out twice before.
  */
 function ownerWhere(panelHolds: () => boolean): FocusOwner {
+  // A question put to me (questionFocusStore): on top of everyone from the
+  // moment it is asked, until it is answered — see holdQuestion.
+  if (useQuestionFocusStore.getState().holder) return 'question';
   // A parameter asking the board for its value (pickStore): the keys are the
   // board's, and a press there answers it rather than doing what it would.
   if (usePickStore.getState().request) return 'pick';
@@ -154,6 +158,8 @@ export function useFocusOwner(): FocusOwner {
   const card = useCardInnerFocusStore(s => s.activeWantId !== null);
   const minimap = useMinimapFocusStore(s => s.focused);
   const panel = useSidebarFocusStore(s => s.focused);
+  const question = useQuestionFocusStore(s => s.holder !== null);
+  if (question) return 'question';
   if (pick) return 'pick';
   if (card) return 'card';
   if (minimap) return 'minimap';
@@ -174,7 +180,8 @@ export function useInputHandedOver(): boolean {
   // Its darkening is pick mode's own (only what can answer stands in front),
   // not this one's (the one tile the panel is about).
   const owner = useFocusOwner();
-  return owner !== 'board' && owner !== 'pick';
+  // A question asked on the board is on the board too: nothing to grey out.
+  return owner !== 'board' && owner !== 'pick' && owner !== 'question';
 }
 
 /**
@@ -437,4 +444,36 @@ export function handOverToMinimap(): void {
 /** Take them back out to the board. B / Escape on the minimap. */
 export function handBackFromMinimap(): void {
   moveFocusTo('board');
+}
+
+/**
+ * A question put to me takes the keys: pushed on top of wherever they are.
+ *
+ * Where they were is kept, so `releaseQuestion` can put them back there: the
+ * board, or the panel (in a browser its DOM focus, which would otherwise keep
+ * its own grids' claims live over the question's; framed by an app, its page
+ * beside this one, which the app takes the keys from — `question-focus`).
+ * A card being written in keeps its field: what is typed is not taken from it.
+ */
+let underQuestion: FocusOwner | null = null;
+
+export function holdQuestion(holder: string, pointed: string | null): void {
+  const q = useQuestionFocusStore.getState();
+  if (q.holder === holder) return;
+  if (!q.holder) {
+    underQuestion = readFocusOwner();
+    if (underQuestion === 'panel') moveFocusTo('board', { deliberate: false });
+    postToHost({ type: 'question-focus', on: true });
+  }
+  q.hold(holder, pointed);
+}
+
+/** The question answered, or gone: popped, and the keys back where they were. */
+export function releaseQuestion(holder: string): void {
+  if (useQuestionFocusStore.getState().holder !== holder) return;
+  useQuestionFocusStore.getState().release(holder);
+  postToHost({ type: 'question-focus', on: false });
+  const back = underQuestion;
+  underQuestion = null;
+  if (back === 'panel') moveFocusTo('panel', { deliberate: false });
 }
