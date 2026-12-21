@@ -9,6 +9,9 @@ import { useThingStore } from '@/stores/thingStore';
 import { placeMarks } from '@/types/character';
 import { thingDotHtml } from '@/components/common/ThingDot';
 import { useDarkMode } from '@/hooks/useDarkMode';
+import { useNavigate } from 'react-router-dom';
+import { Smartphone } from 'lucide-react';
+import { CardActionButton } from '../../CardActionButton';
 
 /** Place names come from user input, so they are escaped before going into the
  *  divIcon's HTML — Leaflet takes a raw string, not React nodes. */
@@ -31,6 +34,7 @@ function ensureLeafletCSS() {
 
 export const LocationContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
   const tr = useWords(cardWords);
+  const navigate = useNavigate();
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
@@ -205,9 +209,24 @@ export const LocationContentSection: React.FC<WantCardPluginProps> = ({ want }) 
               )}
             </>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center gap-1 text-gray-500">
-              <span className="text-2xl">🗺️</span>
+            <div className={still
+              ? 'h-full flex flex-col items-center justify-center gap-1 text-gray-500'
+              // Side by side: a card is too short for the words over the button.
+              : 'h-full flex flex-row flex-wrap items-center justify-center content-center gap-x-3 gap-y-1 text-gray-500'}>
+              {/* The button takes the map's place on a small card. */}
+              {still && <span className="text-2xl">🗺️</span>}
               <span>{tr.noLocation}</span>
+              {/* Nothing has been sent yet: where a device is set up to send it.
+                  Not on the tile's still face, where nothing can be pressed. */}
+              {!still && (
+                <CardActionButton
+                  icon={<Smartphone />}
+                  label={tr.openDevices}
+                  title={tr.openDevicesTitle}
+                  isDefaultStop
+                  onPress={() => navigate('/devices')}
+                />
+              )}
             </div>
           )}
         </div>
