@@ -1005,6 +1005,11 @@ class MyWantApiClient {
     await this.client.post('/api/v1/wants/start', { ids });
   }
 
+  /** Run wants again (POST /wants/restart) — what a microwave's button does to what is in it. */
+  async restartWants(ids: string[]): Promise<void> {
+    await this.client.post('/api/v1/wants/restart', { ids });
+  }
+
   // Error history operations
   async listErrorHistory(): Promise<ErrorHistoryResponse> {
     return this.deduplicatedGet<ErrorHistoryResponse>('/api/v1/errors');
