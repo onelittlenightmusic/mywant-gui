@@ -14,7 +14,6 @@ export interface BoardHandle {
   exitRotationGuide(): void;
   cancelKeyboardDrag(): void;
   panCamera(dir: Dir): void;
-  warpKeyboardDragCursor(dir: Dir): void;
 }
 
 /**

@@ -46,7 +46,7 @@ import { buildOpenUrlConfig } from './parts/OpenUrlOverlay';
 import { WantCardOverlay } from './parts/WantCardOverlay';
 import { CardCursorMan } from '../CardCursorMan';
 import { Slot } from '@/extensions/Slot';
-import { useCardInnerFocusStore, InnerFocusScope } from '@/stores/cardInnerFocusStore';
+import { useCardInnerFocusStore, InnerFocusScope, lendCardPageTurner } from '@/stores/cardInnerFocusStore';
 import { playSound } from '@/utils/sounds';
 import { useLongPress } from './hooks/useLongPress';
 import { useTouchReorder } from './hooks/useTouchReorder';
@@ -737,19 +737,18 @@ export const WantCard: React.FC<WantCardProps> = ({
     setIsInnerFocused(false);
   }, [activeSlideWant?.metadata?.id, activeSlideWant?.id]);
 
-  // Slideshow navigation for recipe-based target cards:
-  //   Opt+←/→  (keyboard)      → prev / next slide
-  //   Right stick X (gamepad)  → prev / next slide
-  //   Touch swipe on card      → handled locally by RecipeSlideDeck (disableTouchSwipe)
-  // Disabled while a slide's inner controls are being operated (isInnerFocused).
-  useInputActions({
-    enabled: selected && isRecipeBased && !!hasChildren && !overlay.showQuickActions && !isInnerFocused,
-    disableTouchSwipe: true,
-    onSwipeNavigate: (dir) => {
-      if (dir === 'right') slideDeckRef.current?.goRight();
-      else                 slideDeckRef.current?.goLeft();
-    },
-  });
+  // Slideshow navigation for recipe-based target cards: L1 / R1 (Shift+Tab /
+  // Tab) once the card holds the keys — the bumpers are the innermost "one
+  // before, one after" (cardInnerFocusStore.cardTakesTab). A touch swipe on the
+  // deck is RecipeSlideDeck's own.
+  const turnsSlides = !!isInnerFocused && !!selected && !!isRecipeBased && !!hasChildren && !overlay.showQuickActions;
+  useEffect(() => {
+    if (!turnsSlides) return;
+    return lendCardPageTurner((delta) => {
+      if (delta === 1) slideDeckRef.current?.goRight();
+      else             slideDeckRef.current?.goLeft();
+    });
+  }, [turnsSlides]);
 
   useEffect(() => {
     const wId = want.metadata?.id || want.id;

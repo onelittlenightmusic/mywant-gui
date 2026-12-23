@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
-import { isAnyCardInnerFocused } from '@/stores/cardInnerFocusStore';
+import { isAnyCardInnerFocused, cardTakesTab, cardTakesTabKey } from '@/stores/cardInnerFocusStore';
 import { heldModeAnswers, CANVAS_ACTIONS } from '@/stores/canvasActorStack';
 import { getControllerState, controllerNeedsFrames } from '@/lib/controllerHub';
 import { onFrame } from '@/lib/frameLoop';
@@ -64,22 +64,14 @@ export interface UseInputActionsOptions {
    */
   onContextMenu?: () => void;
   /**
-   * Called on Shift+Arrow (keyboard) or A-button held + left-stick (gamepad —
-   * the stick is polled centrally and dispatches a synthesized Shift+ArrowX
-   * keydown so it reaches this same handler).
+   * Called on Shift+Arrow (keyboard), or A-button held + the D-pad or the
+   * left stick (gamepad — the stick is polled centrally and dispatches a
+   * synthesized Shift+ArrowX keydown so it reaches this same handler), or an
+   * Arrow while the software A is held.
    * Intended for moving/reordering the focused item within a list or canvas
    * grid, one step at a time.
    */
   onMove?: (direction: NavigationDirection) => void;
-  /**
-   * Called on A-button held + D-pad (real gamepad chord), or on a keyboard
-   * Arrow key while _confirmHeld is set by simulateConfirmButton — used by
-   * the software A button (CanvasDPad) so its own D-pad reaches the same
-   * chord behavior without a bespoke keyboard binding like Cmd+Shift+Arrow.
-   * Intended for warping the focused item to an edge/boundary in one press,
-   * as opposed to onMove's one-step-at-a-time semantics.
-   */
-  onWarp?: (direction: NavigationDirection) => void;
   /** Called when A/Cross is released after a long-press (confirm-long already fired). */
   onConfirmLongRelease?: () => void;
   /**
@@ -129,8 +121,8 @@ export interface UseInputActionsOptions {
    */
   onYButtonRelease?: () => void;
   /**
-   * Called on the `z` key or the Gamepad L2/LT trigger (index 6) — Z mode's
-   * button. Pair with onZButtonRelease for hold-to-aim gestures, and isZHeld()
+   * Called on the `z` key or, on the board, the Gamepad R1 bumper (index 5,
+   * see setBoardBumpers) — Z mode's button. Pair with onZButtonRelease for hold-to-aim gestures, and isZHeld()
    * for callers whose own action is not itself a Z press.
    *
    * Deliberately its own channel rather than a second spelling of Y: the Y
@@ -140,8 +132,14 @@ export interface UseInputActionsOptions {
    * were on.
    */
   onZButton?: () => void;
-  /** Called when `z` or L2 is released. See onZButton. */
+  /** Called when `z` or the board's R1 is released. See onZButton. */
   onZButtonRelease?: () => void;
+  /**
+   * L1 on the board — the bag. While the board holds the bumpers (see
+   * setBoardBumpers) L1 is this and not onTabBackward, so the panel beside the
+   * board does not switch its tab on the same press.
+   */
+  onBagButton?: () => void;
   /**
    * Called on the Command key or the Gamepad R2/RT trigger (index 7) — aim
    * mode's button. The free-direction sibling of Z mode: where Z aims along a
@@ -252,34 +250,14 @@ export interface UseInputActionsOptions {
    */
   gamepadOnly?: boolean;
   /**
-   * Called on Alt+ArrowLeft/Right (keyboard), right-stick X-axis (gamepad),
-   * or a horizontal touch swipe (touch devices).
-   *
-   * Direction semantics are unified across all input devices:
-   *   'right' = advance / show next  (Opt+→ key, stick right, swipe LEFT with finger)
-   *   'left'  = go back / show prev  (Opt+← key, stick left,  swipe RIGHT with finger)
-   *
-   * Note: touch swipe direction is intentionally inverted from the gesture direction
-   * so that it matches keyboard/gamepad convention (swiping left in a carousel
-   * reveals the next item, same as pressing the right arrow key).
-   */
-  onSwipeNavigate?: (direction: 'left' | 'right') => void;
-  /**
    * Called on Cmd+Shift+Option+ArrowLeft/Right (keyboard). Reserved chord for
    * hopping the roaming CursorMan to an adjacent browser tab from the mywant-gui
    * tab (see CursorTabHopController) — routed through this common handler so it
-   * takes priority over onSwipeNavigate's plainer Alt+Arrow and can't be
-   * pre-empted by a component's own ad-hoc listener. The gamepad reaches the
+   * can't be pre-empted by a component's own ad-hoc listener. The gamepad reaches the
    * same feature through B+L1/R1 via onSubTabForward/Backward, so there's no
    * gamepad equivalent here.
    */
   onCursorTabHop?: (direction: 'left' | 'right') => void;
-  /**
-   * When true, the touch-swipe listener is suppressed even when onSwipeNavigate
-   * is provided.  Use on components that already have their own element-level
-   * touch handlers (e.g. RecipeSlideDeck) to avoid double-firing.
-   */
-  disableTouchSwipe?: boolean;
   /**
    * When true, this handler exclusively owns keyboard Tab / Shift+Tab.
    * A capture-phase window listener fires with e.preventDefault() so the
@@ -330,7 +308,7 @@ export interface UseInputActionsHandle {
 
 type GamepadActionType =
   | NavigationDirection
-  | 'warp-up' | 'warp-down' | 'warp-left' | 'warp-right'
+  | 'move-up' | 'move-down' | 'move-left' | 'move-right'
   | 'confirm'
   | 'cancel'
   | 'toggle'
@@ -341,6 +319,7 @@ type GamepadActionType =
   | 'tab-backward'
   | 'z-button'
   | 'z-button-release'
+  | 'bag-button'
   | 'aim-button'
   | 'aim-button-release'
   | 'sub-tab-forward'
@@ -356,8 +335,7 @@ type GamepadActionType =
   | 'confirm-released'
   | 'cancel-long'
   | 'cancel-long-release'
-  | 'recommend'
-  | 'swipe-left' | 'swipe-right';
+  | 'recommend';
 
 type GamepadActionListener = (action: GamepadActionType) => void;
 
@@ -368,7 +346,7 @@ const REPEAT_INTERVAL = 60;
  * How long A/Cross has to be down to be a hold rather than a press.
  *
  * Halved from 500ms. Every gesture built on it — picking a tile up and
- * carrying it, the A+D-pad warp chord — began with a wait long enough to feel
+ * carrying it, the A+D-pad move chord — began with a wait long enough to feel
  * like the button had not registered, and a threshold you notice waiting out
  * is too long by definition. 250ms is still comfortably above a deliberate
  * tap, which is what it has to clear: the short press fires on RELEASE, so
@@ -382,7 +360,7 @@ const CONFIRM_LONG_MS = 250;
  *
  * These shared A's number until A's was halved, which would have taken B's
  * with it. B's hold is not the same kind of gesture: A's opens something you
- * are about to do (pick this up, warp from here) and wants to be quick, while
+ * are about to do (pick this up, move it from here) and wants to be quick, while
  * B's leaves the thing you were doing for a mode — the rotation guide — and a
  * hold you can fall into by pausing on a cancel is worse than one you have to
  * mean. Kept where it was rather than tuned; nobody has complained about it.
@@ -436,7 +414,7 @@ const AXIS_DEADZONE = 0.5;
 // Button 0 (A/Cross) is intentionally excluded — it is handled with deferred-confirm
 // logic below so that short-press fires 'confirm' on RELEASE and long-press (≥ CONFIRM_LONG_MS)
 // fires 'confirm-long' without ever emitting 'confirm'.  This prevents the immediate
-// confirm from side-effecting (e.g. deselecting a want) before D-pad warp chords work.
+// confirm from side-effecting (e.g. deselecting a want) before D-pad move chords work.
 // Button 1 (B/Circle) is excluded for the same reason — see simulateCancelButton:
 // firing 'cancel' immediately on press (as this map used to) cleared the
 // selection before a long-press's threshold could ever be reached, so a
@@ -444,16 +422,14 @@ const AXIS_DEADZONE = 0.5;
 // the time it fired.
 // What the triggers used to be — the second level of tab navigation — moved
 // onto the bumpers as a chord: B held + L1/R1, see the tab-backward/forward
-// branch in _processGamepad. The triggers now hold the board's two aiming
-// modes instead: L2 is Z mode (jump along a connection), R2 is aim mode (jump
-// in a direction). One under each index finger, and neither of them a button
-// that means something else elsewhere in the app.
+// branch in _processGamepad. R2 holds aim mode (jump in a direction); Z mode
+// (jump along a connection) is R1 on the board (setBoardBumpers), L1 being the bag
+// there. L2 is free.
 const BUTTON_MAP: Readonly<Record<number, GamepadActionType>> = {
   2: 'toggle',        // X / Square
   3: 'y-button',      // Y / Triangle
   4: 'tab-backward',      // L Bumper (LB / L1) — 'sub-tab-backward' with B held
   5: 'tab-forward',       // R Bumper (RB / R1) — 'sub-tab-forward'  with B held
-  6: 'z-button',          // L2 / LT (Left Trigger)  — Z mode
   7: 'aim-button',        // R2 / RT (Right Trigger) — aim mode
   8: 'menu-toggle',       // Select / Back / View / Share
   9: 'context-menu',  // Start / Options / Menu
@@ -675,7 +651,7 @@ if (typeof window !== 'undefined') {
 /**
  * The board's two aiming modes, as held state.
  *
- * Z mode (z key / L2) aims along what the character is standing on — its
+ * Z mode (z key / R1 on the board) aims along what the character is standing on — its
  * connections — and aim mode (c key / R2) aims anywhere, jumping to the nearest
  * tile that way. Both are the same shape: a button you hold, a lamp that says
  * so, and a drag or a stick that means "aim" instead of "walk" for as long as
@@ -785,6 +761,18 @@ const _aimTracker = _makeHoldTracker(e => e.key === 'Meta');
 const _yTracker = _makeHoldTracker(e => (e.key === 'y' || e.key === 'Y') && _plain(e));
 
 const _setPadZHeld = _zTracker.setPad;
+
+/**
+ * Whether the board holds the bumpers right now: L1 is the bag (onBagButton)
+ * and R1 is Z mode (onZButton, held) — L2 is left free. The board is not this
+ * file's to know about, so it says: a probe, asked at each bumper press.
+ * Anywhere else (a panel holding the keys, a guide that reads the bumpers as
+ * "shorter / longer") the probe says no and they are the tabs.
+ */
+export type BoardBumpers = 'both' | 'bag' | false;
+/** 'both': L1 the bag, R1 Z. 'bag': only L1 (the bag is open; R1 is no mode). */
+let _boardBumpers: (() => BoardBumpers) | null = null;
+export function setBoardBumpers(probe: (() => BoardBumpers) | null): void { _boardBumpers = probe; }
 const _setPadAimHeld = _aimTracker.setPad;
 const _setPadYHeld = _yTracker.setPad;
 
@@ -820,10 +808,9 @@ let _navActionConsumed = false;
 let _confirmActionConsumed = false;
 
 // True while the A/Cross (confirm) button is physically held.
-// When held, D-pad direction inputs are upgraded to "warp-*" actions so
-// consumers can bind A+D-pad to a "warp to edge" operation. (A-held + left
-// stick maps to onMove instead — see the left-stick polling below, which
-// synthesizes a Shift+ArrowX keydown rather than going through this path.)
+// When held, D-pad direction inputs are upgraded to "move-*" actions: A+D-pad
+// is onMove, as Shift+Arrow is on a keyboard (and A-held + left stick, which
+// the left-stick polling below synthesizes as Shift+ArrowX).
 /**
  * How long a confirm press waits to find out whether it is half of a double.
  *
@@ -869,11 +856,11 @@ function _setPhysicalConfirm(pressed: boolean): void {
 // gamepad polling (_pollGamepads below) and any software/on-screen button
 // that wants full parity with a physical gamepad A button — same
 // confirm/confirm-long/confirm-long-release timing, and same _confirmHeld
-// flag so D-pad chords (warp-*) upgrade correctly regardless of which
+// flag so D-pad chords (move-*) upgrade correctly regardless of which
 // input drove the press:
 //   Short press  (< CONFIRM_LONG_MS): emits 'confirm' on RELEASE
 //   Long press   (≥ CONFIRM_LONG_MS): emits 'confirm-long' at that mark, never 'confirm'
-//   While held:  D-pad inputs are upgraded to 'warp-*' (chord navigation)
+//   While held:  D-pad inputs are upgraded to 'move-*' (onMove, as Shift+Arrow)
 /**
  * Select and Start, from the software pad.
  *
@@ -1026,10 +1013,10 @@ export function markCancelHeldAsModifier(): void {
 }
 
 function _emit(action: GamepadActionType): void {
-  // Upgrade direction → warp-<dir> while A button is held
+  // Upgrade direction → move-<dir> while A button is held
   const effectiveAction: GamepadActionType =
     _confirmHeld && NAV_ACTIONS.has(action as NavigationDirection)
-      ? (`warp-${action}` as GamepadActionType)
+      ? (`move-${action}` as GamepadActionType)
       : action;
 
   // The gamepad's single funnel, the counterpart to _primeKeyOwner's. Logged
@@ -1047,6 +1034,14 @@ function _emit(action: GamepadActionType): void {
   // tab-* and sub-tab-* always broadcast to ALL listeners regardless of who holds the claim.
   // This ensures L1/R1 reach WantDetailsSidebar's tab-switch handler even while a
   // card-grid (useCardGridNavigation) holds the capture slot.
+  // The board's L1, like the tabs it stands in for, reaches every listener —
+  // whoever holds the claim (a carry, a ring) — since only the bag binds it.
+  if (effectiveAction === 'bag-button') { _broadcast(effectiveAction); return; }
+
+  // A card being operated holds the keys, and the bumpers are its (pages,
+  // slides) — see cardTakesTab. Nobody behind it hears them.
+  if (isTabAction && cardTakesTab(effectiveAction === 'tab-forward' ? 1 : -1)) return;
+
   if (isTabAction || isSubTabAction) {
     _tabActionConsumed = false;
     _broadcast(effectiveAction);
@@ -1437,6 +1432,19 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Tab / Shift+Tab while a card with pages is being operated: its pages, as
+// L1 / R1 are (cardTakesTabKey) — a card without pages keeps Tab for walking
+// what it marks (useInnerFocusRing). Capture phase, registered at load, so it
+// runs before every Tab listener the panel has, which would switch its tabs.
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || _isTextEditableTarget(e.target)) return;
+    if (!cardTakesTabKey(e.shiftKey ? -1 : 1)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+}
+
 // Plain-Space keyboard tracker — the keyboard equivalent of the gamepad B
 // button being physically held, for consumers that read gamepad B's raw
 // hold state directly (e.g. useFreeCursorNav / WantCanvas's CursorMan drag
@@ -1500,13 +1508,12 @@ function _processGamepad(gi: number, gp: Gamepad): void {
   if (gp.buttons[0]) _setPhysicalConfirm(gp.buttons[0].pressed);
   // Deferred-cancel for B/Circle (button 1) — see simulateCancelButton.
   if (gp.buttons[1]) _setPhysicalCancel(gp.buttons[1].pressed);
-  // The two aiming modes' pad halves — L2 for Z mode, R2 for aim mode. Read
-  // straight off the frame, like the two above and unlike their button actions
-  // below, because these are HELD states: the action fires once per press, and
-  // the flag has to be true for the whole time in between whether or not
-  // anything happened to bind the action.
+  // Y's and aim mode's (R2) pad halves. Read straight off the frame, like the
+  // two above and unlike their button actions below, because these are HELD
+  // states: the action fires once per press, and the flag has to be true for
+  // the whole time in between whether or not anything happened to bind the
+  // action. Z mode's is R1's, decided at its press — see setBoardBumpers.
   if (gp.buttons[3]) _setPadYHeld(gp.buttons[3].pressed);
-  if (gp.buttons[6]) _setPadZHeld(gp.buttons[6].pressed);
   if (gp.buttons[7]) _setPadAimHeld(gp.buttons[7].pressed);
 
   // Mapped buttons
@@ -1526,10 +1533,20 @@ function _processGamepad(gi: number, gp: Gamepad): void {
       // the release must still be the release of what was actually emitted.
       const onBumper = action === 'tab-backward' || action === 'tab-forward';
       const chord = _cancelHeld && onBumper;
+      // The board's where it says so (setBoardBumpers): L1 the bag, R1 Z mode.
+      // Asked once, at the press, so the release is the release of what was
+      // pressed.
+      const board = !chord && onBumper ? (_boardBumpers?.() ?? false) : false;
+      const asZ = board === 'both' && action === 'tab-forward';
+      const asBag = !!board && action === 'tab-backward';
+      // R1 while the bag is open is the board's too, and nothing: no tab behind.
+      const swallowed = board === 'bag' && action === 'tab-forward';
+      if (swallowed) { state.pressed = true; state.action = undefined; continue; }
       const resolved: GamepadActionType = chord
         ? (action === 'tab-forward' ? 'sub-tab-forward' : 'sub-tab-backward')
-        : action;
+        : asZ ? 'z-button' : asBag ? 'bag-button' : action;
       if (chord) _markCancelChord();
+      if (asZ) _setPadZHeld(true);
       state.action = resolved;
       _emit(resolved);
       // X/Square button (toggle) also fires button-x so onButtonX listeners react.
@@ -1546,7 +1563,7 @@ function _processGamepad(gi: number, gp: Gamepad): void {
       // same treatment so a picker can be held open and confirmed on release.
       if (resolved === 'toggle') { _emit('toggle-release'); _emit('button-x-release'); }
       else if (resolved === 'y-button') _emit('y-button-release');
-      else if (resolved === 'z-button') _emit('z-button-release');
+      else if (resolved === 'z-button') { _setPadZHeld(false); _emit('z-button-release'); }
       else if (resolved === 'aim-button') _emit('aim-button-release');
       else if (resolved === 'sub-tab-forward') _emit('sub-tab-forward-release');
       else if (resolved === 'sub-tab-backward') _emit('sub-tab-backward-release');
@@ -1560,22 +1577,7 @@ function _processGamepad(gi: number, gp: Gamepad): void {
   // so list views get the same stick support as the canvas.
   if ((gp.axes?.length ?? 0) > 1) _pollLeftStick(gi, gp);
 
-  // Right stick: E/W zone (|x|>=|y|, ±45° from horizontal) → slide, N/S zone → canvas zoom.
-  // D-pad buttons (12-15) are the canonical navigation input.
-  if ((gp.axes?.length ?? 0) > 2) {
-    const rsxKey = `${gi}:rsx`;
-    const rsxState = _getOrCreate(rsxKey);
-    const x = gp.axes[2];
-    const y = gp.axes.length > 3 ? gp.axes[3] : 0;
-    // Fire slide only when X is past deadzone AND dominates Y (east/west sector)
-    const inZone = Math.abs(x) > AXIS_DEADZONE && Math.abs(x) >= Math.abs(y);
-    if (inZone && !rsxState.pressed) {
-      rsxState.pressed = true;
-      _emit(x < 0 ? 'swipe-left' : 'swipe-right');
-    } else if (!inZone && rsxState.pressed) {
-      rsxState.pressed = false;
-    }
-  }
+  // The right stick is read where it is used (the board's zoom, useStickPoll).
 }
 
 // Build a Gamepad-shaped view over a normalized {buttons, axes} frame so
@@ -1800,7 +1802,6 @@ function _focusNext(reverse: boolean): void {
  *
  * Keyboard mapping:
  *   Arrow keys         → onNavigate (up / down / left / right)
- *   Alt+ArrowLeft/Right→ onSwipeNavigate (left / right)
  *   Home / End         → onNavigate (home / end)
  *   Enter              → onConfirm (KeyUp - aligned with Gamepad A release)
  *   Shift+Enter        → onContextMenu (KeyUp, same as plain Enter)
@@ -1810,19 +1811,19 @@ function _focusNext(reverse: boolean): void {
  *                        Space is grouped with Escape/Cancel, NOT Enter/Confirm
  *   x / X              → onButtonX
  *   z / Z              → onZButton / onZButtonRelease — Z mode, the keyboard
- *                        spelling of L2; NOT a second Y, which it used to be
+ *                        spelling of the board's R1; NOT a second Y, which it used to be
  *   Meta (Command)     → onAimButton / onAimButtonRelease — aim mode, the
  *                        keyboard spelling of R2. Held, not chorded: what it
  *                        modifies is the arrows and the stick.
  *   any plain letter   → shortcuts[key] (KeyDown, unmodified, no repeat)
  *   Tab                → onTabForward  (no preventDefault — browser focus also moves)
  *   Shift+Tab          → onTabBackward (no preventDefault)
+ *   Option+Arrow       → the left stick (getOptionArrowVector), never onNavigate
  *
  * Gamepad mapping (Standard Gamepad layout):
  *   D-pad / Left stick  → onNavigate
- *   A (0) held + D-pad  → onWarp (chord; left stick unaffected)
+ *   A (0) held + D-pad  → onMove (as Shift+Arrow)
  *   A (0) held + Left stick → onMove (synthesized as a Shift+ArrowX keydown)
- *   Right stick X       → onSwipeNavigate (left / right, fires once per deadzone crossing)
  *   A (0)               → onConfirm (short press) / onConfirmLong + onConfirmLongRelease (held)
  *   B (1)               → onCancel (short press) / onCancelLong + onCancelLongRelease (held)
  *   X (2)               → onToggle + onButtonX (both fire)
@@ -1830,7 +1831,8 @@ function _focusNext(reverse: boolean): void {
  *   R Bumper (5)        → onTabForward  / simulate Tab
  *   B held + L Bumper   → onSubTabBackward, then onSubTabBackwardRelease on release
  *   B held + R Bumper   → onSubTabForward,  then onSubTabForwardRelease  on release
- *   L2 (6)              → onZButton / onZButtonRelease — Z mode, see isZHeld()
+ *   L1 (4) on the board → onBagButton — see setBoardBumpers
+ *   R1 (5) on the board → onZButton / onZButtonRelease — Z mode, see setBoardBumpers / isZHeld()
  *   R2 (7)              → onAimButton / onAimButtonRelease — aim, see isAimHeld()
  *   Select (8)          → onMenuToggle
  *   Start (9)           → onContextMenu
@@ -1838,9 +1840,6 @@ function _focusNext(reverse: boolean): void {
  * The second level of tab navigation is B + a bumper — one level down from the
  * bumpers alone, which is what it is, and the same shape the keyboard already
  * spells as Tab and Option+Tab.
- *
- * Touch (iPhone / touch devices):
- *   Horizontal swipe    → onSwipeNavigate (left / right)
  *
  * Navigation inputs have key-repeat behaviour (400 ms initial, 120 ms repeat).
  *
@@ -1862,7 +1861,6 @@ export function useInputActions({
   onMenuToggle,
   onContextMenu,
   onMove,
-  onWarp,
   onConfirmLong,
   shortcuts,
   onConfirmLongRelease,
@@ -1870,6 +1868,7 @@ export function useInputActions({
   onYButton,
   onZButton,
   onZButtonRelease,
+  onBagButton,
   onAimButton,
   onAimButtonRelease,
   onYButtonRelease,
@@ -1884,9 +1883,7 @@ export function useInputActions({
   onRecommend,
   onPickUp,
   onPickUpRelease,
-  onSwipeNavigate,
   onCursorTabHop,
-  disableTouchSwipe = false,
   enabled = true,
   ignoreWhenInputFocused = true,
   ignoreWhenInSidebar = true,
@@ -1898,7 +1895,6 @@ export function useInputActions({
   // Refs let us update callbacks without re-subscribing to events.
   const onNavigateRef        = useRef(onNavigate);
   const onMoveRef            = useRef(onMove);
-  const onWarpRef            = useRef(onWarp);
   const onConfirmRef         = useRef(onConfirm);
   const onDoubleConfirmRef   = useRef(onDoubleConfirm);
   const onConfirmLongRef        = useRef(onConfirmLong);
@@ -1915,6 +1911,7 @@ export function useInputActions({
   const onYButtonRef         = useRef(onYButton);
   const onZButtonRef         = useRef(onZButton);
   const onZButtonReleaseRef  = useRef(onZButtonRelease);
+  const onBagButtonRef = useRef(onBagButton);
   const onAimButtonRef        = useRef(onAimButton);
   const onAimButtonReleaseRef = useRef(onAimButtonRelease);
   const onYButtonReleaseRef  = useRef(onYButtonRelease);
@@ -1949,7 +1946,6 @@ export function useInputActions({
   const onRecommendRef       = useRef(onRecommend);
   const onPickUpRef          = useRef(onPickUp);
   const onPickUpReleaseRef   = useRef(onPickUpRelease);
-  const onSwipeNavigateRef   = useRef(onSwipeNavigate);
   const onCursorTabHopRef    = useRef(onCursorTabHop);
   const enabledRef           = useRef(enabled);
   /** Stable per-instance identity, used to tell whether THIS instance is the one
@@ -2012,7 +2008,6 @@ export function useInputActions({
   // Keep refs current on every render.
   onNavigateRef.current       = onNavigate;
   onMoveRef.current           = onMove;
-  onWarpRef.current           = onWarp;
   onConfirmRef.current        = onConfirm;
   onDoubleConfirmRef.current  = onDoubleConfirm;
   onConfirmLongRef.current        = onConfirmLong;
@@ -2029,6 +2024,7 @@ export function useInputActions({
   onYButtonRef.current        = onYButton;
   onZButtonRef.current        = onZButton;
   onZButtonReleaseRef.current = onZButtonRelease;
+  onBagButtonRef.current = onBagButton;
   onAimButtonRef.current        = onAimButton;
   onAimButtonReleaseRef.current = onAimButtonRelease;
   onYButtonReleaseRef.current = onYButtonRelease;
@@ -2043,7 +2039,6 @@ export function useInputActions({
   onRecommendRef.current      = onRecommend;
   onPickUpRef.current         = onPickUp;
   onPickUpReleaseRef.current  = onPickUpRelease;
-  onSwipeNavigateRef.current  = onSwipeNavigate;
   onCursorTabHopRef.current   = onCursorTabHop;
   enabledRef.current          = enabled;
 
@@ -2154,37 +2149,25 @@ export function useInputActions({
       }
 
       switch (e.key) {
-        // Navigation — A-held (chord) → onWarp; Shift+Arrow → onMove; plain Arrow → onNavigate.
-        // _confirmHeld is driven by real gamepad button 0 (see _pollGamepads) and by
-        // software A buttons via simulateConfirmButton — this is the only place a
-        // keyboard-dispatched Arrow (physical or software D-pad) can reach onWarp.
-        //
-        // The !e.shiftKey guard keeps A+D-pad (warp) distinct from A+left-stick
-        // (one-step move): _pollLeftStick synthesizes Shift+ArrowX while A is held,
-        // and _confirmHeld is true for both chords, so without this the stick's
-        // Shift never survives to the onMove branch and every stick nudge warped
-        // to the edge. The software D-pad never sets shiftKey, so it still warps.
+        // Navigation — Shift+Arrow, or an Arrow with A held (the pad's A+D-pad,
+        // the software A + D-pad), → onMove; plain Arrow → onNavigate.
+        // Option+Arrow is the left stick (getOptionArrowVector), read by
+        // whatever walks with the stick — not a direction pressed.
         case 'ArrowUp':
         case 'ArrowDown': {
+          if (e.altKey) break;
           const dir = e.key === 'ArrowUp' ? 'up' : 'down';
-          if (_confirmHeld && !e.shiftKey) { if (onWarpRef.current) { consume(); onWarpRef.current(dir); } }
-          else {
-            const fn = e.shiftKey ? onMoveRef.current : onNavigateRef.current;
-            if (fn) { consume(); fn(dir); }
-          }
+          const fn = (e.shiftKey || _confirmHeld) ? onMoveRef.current : onNavigateRef.current;
+          if (fn) { consume(); fn(dir); }
           break;
         }
         case 'ArrowLeft':
         case 'ArrowRight': {
           const dir = e.key === 'ArrowLeft' ? 'left' : 'right';
-          if (_confirmHeld && !e.shiftKey) {
-            if (onWarpRef.current) { consume(); onWarpRef.current(dir); }
-          } else if (e.metaKey && e.shiftKey && e.altKey) {
+          if (e.metaKey && e.shiftKey && e.altKey) {
             if (onCursorTabHopRef.current) { consume(); onCursorTabHopRef.current(dir); }
-          } else if (e.altKey) {
-            if (onSwipeNavigateRef.current) { consume(); onSwipeNavigateRef.current(dir); }
-          } else {
-            const fn = e.shiftKey ? onMoveRef.current : onNavigateRef.current;
+          } else if (!e.altKey) {
+            const fn = (e.shiftKey || _confirmHeld) ? onMoveRef.current : onNavigateRef.current;
             if (fn) { consume(); fn(dir); }
           }
           break;
@@ -2469,47 +2452,6 @@ export function useInputActions({
     };
   }, [enabled, captureTab, ignoreWhenInputFocused, ignoreWhenInSidebar]);
 
-  // ── Touch swipe (touch devices) ──────────────────────────────────────────────
-  // Fires onSwipeNavigate with unified direction semantics:
-  //   swipe LEFT  (dx < 0) → 'right' (advance/next) — matches carousel convention
-  //   swipe RIGHT (dx > 0) → 'left'  (back/prev)
-  // Only fires when the gesture is primarily horizontal:
-  //   |dx| ≥ SWIPE_MIN_PX  AND  |dy| < |dx| * SWIPE_H_RATIO  (≈within ±34°)
-  // Set disableTouchSwipe: true on components that already have their own
-  // element-level touch handler (e.g. RecipeSlideDeck) to avoid double-firing.
-  useEffect(() => {
-    if (!enabled || !onSwipeNavigate || disableTouchSwipe) return;
-
-    const SWIPE_MIN_PX   = 50;   // minimum horizontal distance to count as a swipe
-    const SWIPE_H_RATIO  = 0.65; // |dy| must be < 65% of |dx| to be "horizontal"
-
-    let startX = 0;
-    let startY = 0;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (!enabledRef.current) return;
-      if (ignoreWhenInputFocused && _isInputFocused()) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) < SWIPE_MIN_PX) return;
-      if (Math.abs(dy) >= Math.abs(dx) * SWIPE_H_RATIO) return;
-      // Invert: swipe left (dx < 0) → 'right' (advance) to match keyboard/gamepad convention
-      onSwipeNavigateRef.current?.(dx < 0 ? 'right' : 'left');
-    };
-
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend',   handleTouchEnd,   { passive: true });
-    return () => {
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend',   handleTouchEnd);
-    };
-  }, [enabled, onSwipeNavigate, disableTouchSwipe, ignoreWhenInputFocused]);
-
   // ── Gamepad ───────────────────────────────────────────────────────────────────
   // useLayoutEffect (not useEffect) ensures the claim is released
   // synchronously after React's commit, before the next requestAnimationFrame
@@ -2570,10 +2512,10 @@ export function useInputActions({
           // it had would swallow the arrow-key fallback in _emit.
           if (onNavigateRef.current) { _navActionConsumed = true; onNavigateRef.current(action); }
           break;
-        case 'warp-up':    onWarpRef.current?.('up');    break;
-        case 'warp-down':  onWarpRef.current?.('down');  break;
-        case 'warp-left':  onWarpRef.current?.('left');  break;
-        case 'warp-right': onWarpRef.current?.('right'); break;
+        case 'move-up':    onMoveRef.current?.('up');    break;
+        case 'move-down':  onMoveRef.current?.('down');  break;
+        case 'move-left':  onMoveRef.current?.('left');  break;
+        case 'move-right': onMoveRef.current?.('right'); break;
         case 'confirm': {
           // Past this instance's guards, as the directions are: a handler
           // that was skipped has not taken the press (see _fallBackToClick).
@@ -2609,6 +2551,7 @@ export function useInputActions({
         case 'y-button-release': yHeldRef.current = false; onYButtonReleaseRef.current?.(); break;
         case 'z-button':         onZButtonRef.current?.();        break;
         case 'z-button-release': onZButtonReleaseRef.current?.(); break;
+        case 'bag-button':       onBagButtonRef.current?.();       break;
         case 'aim-button':         onAimButtonRef.current?.();        break;
         case 'aim-button-release': onAimButtonReleaseRef.current?.(); break;
         case 'tab-forward':
@@ -2621,8 +2564,6 @@ export function useInputActions({
         case 'sub-tab-backward': onSubTabBackwardRef.current?.(); break;
         case 'sub-tab-forward-release':  onSubTabForwardReleaseRef.current?.();  break;
         case 'sub-tab-backward-release': onSubTabBackwardReleaseRef.current?.(); break;
-        case 'swipe-left':  onSwipeNavigateRef.current?.('left');  break;
-        case 'swipe-right': onSwipeNavigateRef.current?.('right'); break;
       }
     };
 

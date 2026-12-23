@@ -54,3 +54,44 @@ export const useCardInnerFocusStore = create<CardInnerFocusStore>((set, get) => 
 export function isAnyCardInnerFocused(): boolean {
   return useCardInnerFocusStore.getState().activeWantId !== null;
 }
+
+/**
+ * What L1 / R1 (Shift+Tab / Tab) do inside the card that holds the keys.
+ *
+ * The bumpers are "the one before, the one after" of the innermost thing that
+ * holds the keys (focusOwner's inside-out order): the panel's tabs while the
+ * panel has them, and — once a card is being operated, the 'card' level — that
+ * card's own pages or slides. While the card holds them, they go nowhere else:
+ * not to the panel's tabs behind it, which B (out of the card) gets back to.
+ *
+ * A card with something to turn hands its turner over while it is operated; a
+ * card with nothing to turn hands nothing, and the bumpers do nothing in it.
+ */
+type PageTurner = (delta: 1 | -1) => void;
+let pageTurner: PageTurner | null = null;
+
+/** Lend the turner for as long as the card is operated; returns the release. */
+export function lendCardPageTurner(turn: PageTurner): () => void {
+  pageTurner = turn;
+  return () => { if (pageTurner === turn) pageTurner = null; };
+}
+
+/**
+ * L1 / R1, asked of the card first: true when a card holds the keys (whether
+ * or not it had anything to turn), so the press goes no further.
+ */
+export function cardTakesTab(delta: 1 | -1): boolean {
+  if (!isAnyCardInnerFocused()) return false;
+  pageTurner?.(delta);
+  return true;
+}
+
+/**
+ * Keyboard Tab, which a card without pages keeps for walking what it marks to
+ * pick (useInnerFocusRing): taken only when there is something to turn.
+ */
+export function cardTakesTabKey(delta: 1 | -1): boolean {
+  if (!isAnyCardInnerFocused() || !pageTurner) return false;
+  pageTurner(delta);
+  return true;
+}

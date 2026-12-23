@@ -3,6 +3,7 @@ import { boardWords } from './dashboard.i18n';
 import React, { useState, useEffect, useReducer, useCallback, useRef, useContext } from 'react';
 import { OverlayActionGrid } from '@/components/overlay';
 import { useInputActions } from '@/hooks/useInputActions';
+import { lendCardPageTurner } from '@/stores/cardInnerFocusStore';
 import { useSystemFontSize, CARD_CONTENT_SIZE } from '@/hooks/useSystemFontSize';
 import { AlertTriangle, ThumbsUp, ThumbsDown, Copy, Check } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -542,30 +543,34 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
   const edgeToEdge = plugin || hasTypeRenderer;
 
   /**
-   * A held with left or right turns the pages once the card holds the keys
-   * (A/Enter into it) — Option with ← → on a keyboard, which has no A to hold —
-   * which is how a stack of cards on a table would work. The plain arrows are
-   * the card's own: they walk what it marks to pick (useInnerFocusRing).
+   * L1 / R1 (Shift+Tab / Tab) turn the pages once the card holds the keys
+   * (A/Enter into it) — the bumpers are the innermost "one before, one after"
+   * (cardInnerFocusStore.cardTakesTab), so the panel's tabs wait behind the
+   * card until B leaves it. L1 goes back in time, R1 comes forward again. The
+   * arrows stay the card's own: they walk what it marks to pick
+   * (useInnerFocusRing), or a control's value.
    *
-   * Off on a control card: those hand left/right to the thing they control (a
-   * slider's value, a gear's notch), and a control want has one answer anyway.
-   * Off while the reaction buttons are up: those own the same two keys for
-   * Deny/Approve. B backs out to the front of the stack before it gives
-   * the keys up, so escaping a card you turned back leaves it showing the present.
+   * Not on a slide of a recipe card (isChild): the bumpers turn its slides
+   * there (WantCard).
+   */
+  const canTurn = !!isInnerFocused && !isChild && pages.pages.length > 1;
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
+  useEffect(() => {
+    if (!canTurn) return;
+    return lendCardPageTurner((delta) => pagesRef.current.turn(delta === 1 ? -1 : 1));
+  }, [canTurn]);
+
+  /**
+   * B backs out to the front of the stack before it gives the keys up, so
+   * escaping a card you turned back leaves it showing the present. Not while
+   * the reaction buttons are up, whose B it is, nor on a control card.
    */
   useInputActions({
     enabled: !!isInnerFocused && pages.pages.length > 1 && !shouldShowReactionButtons && !isControl,
     captureInput: true,
     ignoreWhenInputFocused: false,
     ignoreWhenInSidebar: false,
-    onWarp: (dir) => {
-      if (dir === 'left') pages.turn(1);    // left goes back in time
-      if (dir === 'right') pages.turn(-1);  // right comes forward again
-    },
-    onSwipeNavigate: (dir) => {
-      if (dir === 'left') pages.turn(1);
-      if (dir === 'right') pages.turn(-1);
-    },
     onCancel: () => {
       if (pages.page > 0) pages.turn(-pages.page);
       else onExitInnerFocus?.();

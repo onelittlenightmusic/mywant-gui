@@ -507,15 +507,9 @@ export function useReorderableGroup<T>({
 
   useInputActions({
     enabled,
+    // Shift+Arrow, and A held with the D-pad or the stick: one step. The edge
+    // is Cmd+Shift+Arrow's (warpToEdge, list/useListReorder).
     onMove: handleMove,
-    // Once a reorder preview is active, D-pad steps the preview one
-    // position at a time just like Shift+Arrow/A+stick, instead of
-    // jumping to the edge — the "picked up" state changes what A+D-pad
-    // means for the duration.
-    onWarp: (dir) => {
-      if (kbReorderIdRef.current) { handleMove(dir); return; }
-      warpToEdge(dir);
-    },
     onConfirmReleased: commitPreview,
     onCancel: cancelPreview,
     onConfirmLong: startPreview,

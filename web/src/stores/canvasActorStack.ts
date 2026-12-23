@@ -100,7 +100,7 @@ export const CANVAS_ACTIONS = {
   PICK_UP: 'pickUp',
   /** Gamepad Y (or keyboard y) — the general "Y action". */
   Y_BUTTON: 'yButton',
-  /** Gamepad L2 (or keyboard z) — Z mode's jump-cluster overlay. */
+  /** Gamepad R1 on the board (or keyboard z) — Z mode's jump-cluster overlay. */
   Z_BUTTON: 'zButton',
   /**
    * Gamepad X / keyboard x — a want's own button, where it acts ON that want.

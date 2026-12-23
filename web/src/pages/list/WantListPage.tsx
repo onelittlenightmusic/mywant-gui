@@ -206,12 +206,10 @@ export const WantListPage: React.FC<{
   const reorder = useListReorder({
     canvasMode,
     canvasModeRef,
-    isCanvasDraggingRef,
     filteredWants,
     selectedWant,
     containerRef: wantGridContainerRef,
     onCommit: reorderWant,
-    onCanvasWarp: (dir) => { wantCanvasRef.current?.warpKeyboardDragCursor(dir); },
   });
 
   // The single-letter keys, and what they mean anywhere in the workspace.

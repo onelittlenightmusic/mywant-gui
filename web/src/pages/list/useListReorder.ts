@@ -21,15 +21,12 @@ export interface ListReorderApi {
   canvasMode: boolean;
   /** Read from the keydown handler, which must not be re-bound per render. */
   canvasModeRef: React.MutableRefObject<boolean>;
-  isCanvasDraggingRef: React.MutableRefObject<boolean>;
   /** The wants the grid is showing, in the order it is showing them. */
   filteredWants: Want[];
   selectedWant: Want | null;
   containerRef: React.RefObject<HTMLDivElement>;
   /** Persist the new order. */
   onCommit: Parameters<typeof useReorderableGroup<Want>>[0]['onCommit'];
-  /** Fling the carried tile to the neighbour in that direction, on the board. */
-  onCanvasWarp: (dir: 'up' | 'down' | 'left' | 'right') => void;
 }
 
 export function useListReorder(api: ListReorderApi) {
@@ -58,7 +55,8 @@ export function useListReorder(api: ListReorderApi) {
     onCommit,
   });
 
-  // Keyboard warp: Cmd+Shift+Arrow → warp drag cursor (canvas) or jump to edge (list)
+  // Keyboard warp: Cmd+Shift+Arrow → jump to the edge of the list. On the board
+  // it is Shift+Arrow's one step, as A+D-pad is (useInputActions' onMove).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const a = apiRef.current;
@@ -72,16 +70,10 @@ export function useListReorder(api: ListReorderApi) {
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
       if (target.closest?.('[data-sidebar="true"][data-sidebar-open="true"]')) return;
-      if (a.canvasModeRef.current) {
-        if (!a.isCanvasDraggingRef.current) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        a.onCanvasWarp(dir);
-      } else {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        reorder.warpToEdge(dir);
-      }
+      if (a.canvasModeRef.current) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      reorder.warpToEdge(dir);
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
