@@ -4,6 +4,7 @@ import { onFrame } from '@/lib/frameLoop';
 import { setStickNavSuppressed, setStickOwnerProbe, getOptionArrowVector, isCanvasCursorActive, isSpaceHeld } from './useInputActions';
 import { isStickWithPanel } from '@/stores/stickOwner';
 import { isMinimapFocused } from '@/stores/minimapFocusStore';
+import { isMenuHeld } from '@/stores/menuFocusStore';
 import { readCursorOwner, type FocusOwner } from '@/stores/focusOwner';
 import { useCharacterStore, getDefaultCursorColor } from '@/stores/characterStore';
 import { useDarkMode } from './useDarkMode';
@@ -136,7 +137,7 @@ function isSameSpot(from: HTMLElement | null, to: HTMLElement): boolean {
  * mid-walk (see stickOwner). While the board owns the keys this returns null and
  * nothing is confined at all.
  */
-const SURFACE_SELECTOR: Record<Exclude<FocusOwner, 'board' | 'pick' | 'question'>, string> = {
+const SURFACE_SELECTOR: Record<Exclude<FocusOwner, 'board' | 'pick' | 'question' | 'menu'>, string> = {
   // Drilling into a card is a deliberate narrowing — from "the panel" to "this
   // control" — and the cursor narrows with it rather than roaming the whole
   // panel and landing on a neighbouring card's button.
@@ -152,7 +153,7 @@ function keyHoldingSurface(): HTMLElement | null {
   // for why the cursor asks about the stick where the keys ask about focus.
   const owner = readCursorOwner();
   // Picking, the cursor is out over the board or the list, as on the board.
-  if (owner === 'board' || owner === 'pick' || owner === 'question') return null;
+  if (owner === 'board' || owner === 'pick' || owner === 'question' || owner === 'menu') return null;
   const el = document.querySelector<HTMLElement>(SURFACE_SELECTOR[owner]);
   if (el) return el;
   // A claim with nothing on screen to confine to. Only a card really gets here
@@ -393,8 +394,23 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
    */
   const engagedOnRef = useRef<HTMLElement | null>(null);
   const restPosRef = useRef<{ x: number; y: number } | null>(null); // last parked spot
+  /**
+   * What the cursor is parked ON, not only where.
+   *
+   * A spot on the screen stays put while the page moves under it: the list
+   * scrolled (an edge, a card scrolled into view, the panel's own scroll) and
+   * the cursor was left hanging over whatever came by, no longer on the card it
+   * had landed on. Parked on an element, it goes where the element goes — the
+   * scroll is the camera, and the cursor rides with it. And where the keys go
+   * (the D-pad, Tab, a click), it goes too: see followParked.
+   */
+  const parkedElRef = useRef<HTMLElement | null>(null);
+  /** Where the keys were at the last look — the cursor follows a change, not the place. */
+  const keysAtRef = useRef<HTMLElement | null>(null);
+  const visibleRef = useRef(false);
   const lastHighlightAtRef = useRef(0);
   const [visible, setVisible] = useState(false);
+  visibleRef.current = visible;
 
   const isDark = useDarkMode();
   const getMyCharacter = useCharacterStore(s => s.getMyCharacter);
@@ -407,6 +423,47 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
       const dom = cursorRef.current;
       if (dom) dom.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     };
+
+    /**
+     * Keep the parked cursor on what it is parked on.
+     *
+     * Two things move it: the keys going to another stop (the D-pad on a list,
+     * Tab in a panel — a change of where they are, so a stop the keys were
+     * already on never pulls the cursor back from where the stick took it), and
+     * the stop itself moving on the screen (the scroll). Reads one rect and
+     * writes only when it moved.
+     */
+    const followParked = () => {
+      if (!visibleRef.current || posRef.current || _carry) return;
+      const on = currentlyOn();
+      if (on !== keysAtRef.current) {
+        keysAtRef.current = on;
+        // The stop is the element itself, one it sits in, or — a grid's selected
+        // wrapper — the one inside it.
+        const item = on?.closest<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR)
+          ?? on?.querySelector<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR) ?? null;
+        const scope = keyHoldingSurface();
+        if (item && item !== parkedElRef.current && (!scope || scope.contains(item))) {
+          parkedElRef.current = item;
+          const dom = cursorRef.current;
+          if (dom) {
+            dom.style.transition = 'transform 0.15s cubic-bezier(.4,0,.2,1)';
+            setTimeout(() => { if (dom) dom.style.transition = ''; }, 170);
+          }
+        }
+      }
+      const el = parkedElRef.current;
+      if (!el) return;
+      if (!el.isConnected) { parkedElRef.current = null; return; }
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const rest = restPosRef.current;
+      if (rest && Math.abs(rest.x - cx) < 0.5 && Math.abs(rest.y - cy) < 0.5) return;
+      restPosRef.current = { x: cx, y: cy };
+      renderAt(cx, cy);
+    };
+    let lastFollowAt = 0;
 
     const showHighlight = (el: HTMLElement | null) => {
       const box = highlightRef.current;
@@ -435,7 +492,10 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
       // reads as "nobody is using the stick" at exactly the moment the camera
       // is. Both would then move on one push, and releasing would click whatever
       // the cursor had wandered onto.
-      if (isCanvasCursorActive() || isMinimapFocused()) {
+      // The hamburger menu too: the stick steps its entries (the arrows the
+      // stick poll makes, see the probe below), and nothing behind it is
+      // roamed onto or clicked.
+      if (isCanvasCursorActive() || isMinimapFocused() || isMenuHeld()) {
         if (posRef.current) {
           posRef.current = null;
           setStickNavSuppressed(false);
@@ -470,6 +530,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         renderAt(cx, cy);
         showHighlight(el);
         restPosRef.current = { x: cx, y: cy };
+        parkedElRef.current = el;
+        keysAtRef.current = currentlyOn();
         setTimeout(() => { if (dom) dom.style.transition = ''; }, 260);
         setTimeout(() => showHighlight(null), 700);
       }
@@ -514,6 +576,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           if (under && !c.source.contains(under)) dragEventAt('dragover', under, c.x, c.y, c.data);
         }
         restPosRef.current = { x: c.x, y: c.y };
+        parkedElRef.current = null;
         return;
       }
 
@@ -609,10 +672,18 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           if (!isSameSpot(from, nearest) && !nearest.hasAttribute(FREE_CURSOR_FOCUS_ONLY_ATTR)) clickTarget(nearest);
           const r = nearest.getBoundingClientRect();
           restPosRef.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          parkedElRef.current = nearest;
         } else {
           restPosRef.current = { x, y };
+          parkedElRef.current = null;
         }
+        keysAtRef.current = currentlyOn();
         renderAt(restPosRef.current.x, restPosRef.current.y);
+      } else {
+        // At rest: ride along with what it is parked on — a few times a second
+        // here; the scroll listener below does it every frame the page scrolls.
+        const now = performance.now();
+        if (now - lastFollowAt >= 100) { lastFollowAt = now; followParked(); }
       }
     };
 
@@ -652,7 +723,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     // See setStickOwnerProbe for the full account.
     setStickOwnerProbe((lx, ly, aHeld) => {
       if (_carry) return true;                  // carrying: the stick is ours, A held or not
-      if (aHeld) return false;                  // A+stick is the move/warp chord, not ours
+      if (aHeld) return false;                  // A+stick is the move chord, not ours
+      if (isMenuHeld()) return false;           // the menu's: stepped as the D-pad steps it
       const optArrow = getOptionArrowVector();
       const deflected = Math.hypot(lx + optArrow.x, ly + optArrow.y) > DRAG_THRESHOLD;
       // The camera takes it while the minimap holds the keys. Answered yes here
@@ -675,19 +747,32 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     // when the mouse goes idle (restPosRef so a later stick drag resumes there).
     const onMouseMove = (e: MouseEvent) => {
       if (posRef.current || _carry) return;  // a stick drag, or a carry, owns the position
-      if (isCanvasCursorActive() || isMinimapFocused()) return;  // the canvas owns movement here
+      if (isCanvasCursorActive() || isMinimapFocused() || isMenuHeld()) return;  // the canvas (or the menu) owns movement here
       const dom = cursorRef.current;
       if (dom) dom.style.transition = ''; // instant snap — cancel any warp easing
       restPosRef.current = { x: e.clientX, y: e.clientY };
+      parkedElRef.current = null;   // the pointer's spot, not a card's
       setVisible(true);
       renderAt(e.clientX, e.clientY);
     };
     window.addEventListener('mousemove', onMouseMove);
 
+    // A scroll anywhere (capture: a panel's or a list's own scroller does not
+    // bubble) carries the parked cursor with its card, once a frame.
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf || !parkedElRef.current || !visibleRef.current) return;
+      if (isCanvasCursorActive() || isMinimapFocused()) return;
+      scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; followParked(); });
+    };
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
     const offFrame = onFrame('free-cursor', poll, 'input');
     return () => {
       offFrame();
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      cancelAnimationFrame(scrollRaf);
       setStickOwnerProbe(null);
       if (posRef.current) { posRef.current = null; setStickNavSuppressed(false); }
     };

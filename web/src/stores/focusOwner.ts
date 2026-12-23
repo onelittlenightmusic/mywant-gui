@@ -2,6 +2,7 @@ import { useCardInnerFocusStore, isAnyCardInnerFocused } from './cardInnerFocusS
 import { usePickStore } from './pickStore';
 import { useMinimapFocusStore } from './minimapFocusStore';
 import { useQuestionFocusStore } from './questionFocusStore';
+import { useMenuFocusStore } from './menuFocusStore';
 import {
   useSidebarFocusStore,
   isInSidebarSurface,
@@ -40,7 +41,7 @@ import { hostSheetsOn, nativePanelPage, postToHost, useHostSheetStore } from '@/
  * and those two calls in RightSidebar are deliberately not routed through
  * here.
  */
-export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick' | 'question';
+export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick' | 'question' | 'menu';
 
 /**
  * Where the keys can be SENT.
@@ -51,7 +52,7 @@ export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick' | 'ques
  * hands them to it from outside, so offering it as a destination would be
  * offering a move nobody can make.
  */
-export type FocusDestination = Exclude<FocusOwner, 'card' | 'question'>;
+export type FocusDestination = Exclude<FocusOwner, 'card' | 'question' | 'menu'>;
 
 interface MoveOptions {
   /**
@@ -93,6 +94,9 @@ function ownerWhere(panelHolds: () => boolean): FocusOwner {
   // A question put to me (questionFocusStore): on top of everyone from the
   // moment it is asked, until it is answered — see holdQuestion.
   if (useQuestionFocusStore.getState().holder) return 'question';
+  // The hamburger menu (menuFocusStore): over everything else on screen, the
+  // stick included, until it closes — the keys are then where they were.
+  if (useMenuFocusStore.getState().open) return 'menu';
   // A parameter asking the board for its value (pickStore): the keys are the
   // board's, and a press there answers it rather than doing what it would.
   if (usePickStore.getState().request) return 'pick';
@@ -159,7 +163,9 @@ export function useFocusOwner(): FocusOwner {
   const minimap = useMinimapFocusStore(s => s.focused);
   const panel = useSidebarFocusStore(s => s.focused);
   const question = useQuestionFocusStore(s => s.holder !== null);
+  const menu = useMenuFocusStore(s => s.open);
   if (question) return 'question';
+  if (menu) return 'menu';
   if (pick) return 'pick';
   if (card) return 'card';
   if (minimap) return 'minimap';
@@ -181,7 +187,8 @@ export function useInputHandedOver(): boolean {
   // not this one's (the one tile the panel is about).
   const owner = useFocusOwner();
   // A question asked on the board is on the board too: nothing to grey out.
-  return owner !== 'board' && owner !== 'pick' && owner !== 'question';
+  // Nor the menu: it is drawn over the board with its own backdrop.
+  return owner !== 'board' && owner !== 'pick' && owner !== 'question' && owner !== 'menu';
 }
 
 /**

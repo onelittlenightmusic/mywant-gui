@@ -9,6 +9,7 @@ import { HEADER_TRAY, HEADER_CELL, HEADER_CELL_UNLIT, HEADER_LABEL } from '@/des
 import { classNames } from '@/utils/helpers';
 import { RobotChatIcon } from '@/components/common/RobotChatIcon';
 import { useConfigStore } from '@/stores/configStore';
+import { useMenuFocusStore } from '@/stores/menuFocusStore';
 import { NAV_LABEL_SIZE, SYSTEM_FONT_SIZE_DEFAULT } from '@/hooks/useSystemFontSize';
 import { NavCard } from './NavCard';
 import { GlobalControlPill, goToAttention } from './GlobalControlPill';
@@ -371,6 +372,11 @@ export const Header: React.FC<HeaderProps> = ({
   // that no longer exists would hang there with nothing under it.
   useEffect(() => { if (!compact) setCreateMenuOpen(false); }, [compact]);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Open, it holds the keys and the stick (focusOwner's 'menu').
+  useEffect(() => {
+    useMenuFocusStore.getState().setOpen(menuOpen);
+    return () => useMenuFocusStore.getState().setOpen(false);
+  }, [menuOpen]);
   // And the nav menu leaves the hamburger, for the same reason.
   const menuReveal = useOriginReveal(menuOpen, '[aria-label="Toggle menu"]');
   // Where the hamburger is, in viewport pixels, while its menu is open — the
