@@ -1,3 +1,4 @@
+import { useLeaveToClose } from '@/hooks/useLeaveToClose';
 import { useWords } from '@/lib/i18n';
 import { formWords } from '../forms.i18n';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
@@ -483,6 +484,12 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   useEffect(() => {
     if (!isActive) setOverlayIndex(null);
   }, [isActive]);
+
+  // Gone elsewhere — another section of the panel, the board — the card being
+  // edited closes, as moving to another card here already closes it
+  // (useLeaveToClose). What was typed and not committed with Enter goes, as it
+  // does then.
+  useLeaveToClose(() => { setEditingIndex(-1); setDrafts({}); }, editingIndex >= 0, gridRef as React.RefObject<HTMLElement | null>);
 
   // Exit edit mode and return keyboard focus to the grid container.
   const exitEditMode = useCallback(() => {

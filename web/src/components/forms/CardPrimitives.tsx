@@ -1,3 +1,4 @@
+import { useLeaveToClose } from '@/hooks/useLeaveToClose';
 import { useWords } from '@/lib/i18n';
 import { formWords } from './forms.i18n';
 /**
@@ -446,7 +447,9 @@ export const FormCard: React.FC<{
   bgIconColor?: string;
   bgIconStyle?: React.CSSProperties;
 }> = ({ borderClass, bgClass, header, onSave, onCancel, saveDisabled, saveColorClass, colSpan2, children, BgIcon, bgIconColor = '', bgIconStyle }) => (
-  <div className={classNames('relative rounded-lg sm:rounded-xl border-2 border-dashed overflow-hidden', borderClass, bgClass, colSpan2 ? 'col-span-2' : '')}>
+  // Left — focus gone to another card, a press elsewhere — it closes, as its ×
+  // would (useLeaveToClose).
+  <LeaveToClose onLeave={onCancel} className={classNames('relative rounded-lg sm:rounded-xl border-2 border-dashed overflow-hidden', borderClass, bgClass, colSpan2 ? 'col-span-2' : '')}>
     {BgIcon && (
       <div className="absolute inset-0 pointer-events-none">
         <BgIcon
@@ -465,8 +468,14 @@ export const FormCard: React.FC<{
       saveDisabled={saveDisabled}
       saveColorClass={saveColorClass}
     />
-  </div>
+  </LeaveToClose>
 );
+
+/** A div that calls onLeave when the person goes elsewhere (useLeaveToClose). */
+export const LeaveToClose: React.FC<React.HTMLAttributes<HTMLDivElement> & { onLeave: () => void }> = ({ onLeave, children, ...rest }) => {
+  const ref = useLeaveToClose<HTMLDivElement>(onLeave);
+  return <div ref={ref} {...rest}>{children}</div>;
+};
 
 // ── Card Grid Shell ───────────────────────────────────────────────────────────
 // Shared outer shell for label / dep / expose / schedule card grids.
@@ -561,7 +570,8 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
     const look = i !== null ? getItemLook?.(i) ?? null : null;
     const itemScheme = (i !== null ? getItemScheme?.(i) : null) ?? scheme;
     return (
-      <div
+      <LeaveToClose
+        onLeave={onCancel}
         className={classNames(
           'relative p-2 sm:p-2.5 flex flex-col gap-2',
           look ? look.className : classNames('rounded-lg sm:rounded-xl', itemScheme.cardBg),
@@ -575,7 +585,7 @@ export const CardGridShell: React.FC<CardGridShellProps> = ({
           <ExpandedCardActions onSave={onSave} onClose={onCancel} saveDisabled={saveDisabled} saveColorClass={itemScheme.saveColor} />
         </div>
         {renderFormContent()}
-      </div>
+      </LeaveToClose>
     );
   };
 

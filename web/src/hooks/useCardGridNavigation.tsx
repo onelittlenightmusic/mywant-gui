@@ -226,6 +226,24 @@ export function useCardGridNavigation({
     if (ownsHintRef.current) usePadActionStore.getState().setPadOverride(null);
   }, []);
 
+  // The card chosen, marked on the card itself (data-grid-focused) — the grid
+  // keeps it as a number and the focus on the grid, so nothing outside could
+  // tell which card it is; the free cursor goes to it (useFreeCursorNav's
+  // currentlyOn). Marked only when the grid's stops are its cards one for one.
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    let target: HTMLElement | null = null;
+    if (focusedIndex >= 0) {
+      const stops = [...grid.querySelectorAll<HTMLElement>('[data-free-cursor-item]')]
+        .filter(e => !e.parentElement?.closest('[data-free-cursor-item]'));
+      if (stops.length === count) target = stops[focusedIndex] ?? null;
+    }
+    // Written only when it moves (a render of the grid is not a move).
+    grid.querySelectorAll<HTMLElement>('[data-grid-focused]').forEach(e => { if (e !== target) e.removeAttribute('data-grid-focused'); });
+    if (target && !target.hasAttribute('data-grid-focused')) target.setAttribute('data-grid-focused', 'true');
+  }, [focusedIndex, count, gridRef]);
+
   // Auto-focus grid div when a card is highlighted and no input is focused.
   // When focusedIndex goes back to -1 (e.g. Escape), release DOM focus so the
   // ignoreWhenInSidebar guard lifts and want-card navigation resumes.

@@ -1,3 +1,4 @@
+import { usePanelSpeechFocus } from '@/stores/panelSpeechFocusStore';
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef, startTransition } from 'react';
 import { useBoardChanged } from '@/api/boardSync';
 import { useOutputFocusStore } from '@/stores/outputFocusStore';
@@ -223,7 +224,23 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
    * was gone in the same beat. Gating the grids on the region lets focus rest
    * on the card first; an arrow key hands it down.
    */
-  const [detailRegion, setDetailRegion] = useState<'card' | 'fields'>('card');
+  const [detailRegion, setDetailRegion] = useState<'speech' | 'card' | 'fields'>('card');
+  // The bubble over the card, the walk's top stop when there is one
+  // (panelSpeechFocusStore): stood on here, answered by the bubble itself.
+  const speechFocused = sidebarDetailFocused && detailRegion === 'speech';
+  useEffect(() => {
+    usePanelSpeechFocus.getState().setFocused(speechFocused);
+  }, [speechFocused]);
+  useEffect(() => () => usePanelSpeechFocus.getState().setFocused(false), []);
+  const speechLeave = usePanelSpeechFocus(s => s.leaveRequest);
+  // The bubble handed the keys back (↓, B, or answered): to the card.
+  const speechLeaveSeen = useRef(speechLeave);
+  useEffect(() => {
+    if (speechLeave === speechLeaveSeen.current) return;
+    speechLeaveSeen.current = speechLeave;
+    setDetailRegion('card');
+    focusSidebarCard();
+  }, [speechLeave]);
   /** What the tabs get: focused, but only once the arrows have gone down. */
   const fieldsFocused = sidebarDetailFocused && detailRegion === 'fields';
   /** The card is the top of the walk, whichever tab is showing below it. */
@@ -694,6 +711,15 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
             // Down (and Right, with no answers to turn) steps into whatever
             // tab is showing. Up is left alone: the card is the top of the
             // walk, so there is nowhere above it.
+            // Up reaches the bubble over the card, when there is one — its
+            // choices are answered there.
+            if (e.key === 'ArrowUp' && usePanelSpeechFocus.getState().present) {
+              e.preventDefault();
+              e.stopPropagation();
+              playSound('gridMove');
+              setDetailRegion('speech');
+              return;
+            }
             if (!['ArrowDown', 'ArrowRight'].includes(e.key)) return;
             // Hand the arrows down. The grids activate on the region change
             // and focus their first card themselves, so this only has to say

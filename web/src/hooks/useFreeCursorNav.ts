@@ -83,6 +83,15 @@ function edgeScroll(nx: number, ny: number, minY: number, maxY: number, scopeEl:
  * checkbox, ...) instead of every page hand-rolling an onSnap callback.
  */
 export const FREE_CURSOR_ITEM_ATTR = 'data-free-cursor-item';
+
+/**
+ * Whether the stick roams the cursor freely over the lists and panels. It
+ * did — pushed, the cursor glided, and let go it landed on the nearest card —
+ * and now it steps from card to card as the arrows do (see the stick owner
+ * probe); only a carry still roams. Kept as a switch, with the roaming code,
+ * in case a surface with no steps of its own needs it back.
+ */
+const STICK_ROAMS = false;
 const FREE_CURSOR_ITEM_SELECTOR = `[${FREE_CURSOR_ITEM_ATTR}]`;
 
 /**
@@ -107,9 +116,15 @@ function clickTarget(el: Element): void {
  * with no selection of their own.
  */
 function currentlyOn(): HTMLElement | null {
+  const active = document.activeElement as HTMLElement | null;
+  // A card grid in a panel holds the focus itself and marks its card
+  // (useCardGridNavigation) — and the keys being in a panel, the list's
+  // selection behind it is not where they are.
+  const gridCard = active?.querySelector<HTMLElement>('[data-grid-focused="true"]');
+  if (gridCard) return gridCard;
+  if (active?.closest('[data-sidebar="true"]')) return active;
   const selected = document.querySelector<HTMLElement>('[data-keyboard-nav-selected="true"]');
   if (selected) return selected;
-  const active = document.activeElement as HTMLElement | null;
   return active && active !== document.body ? active : null;
 }
 
@@ -419,7 +434,54 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
   colorRef.current = getMyCharacter()?.color ?? myDefaultCursorColor ?? getDefaultCursorColor(isDark);
 
   useEffect(() => {
+    /**
+     * The cursor parked on a card is drawn IN the card.
+     *
+     * Drawn over the page (fixed) and moved after the card by the scroll
+     * event, it fell behind whenever the list scrolled smoothly — a card
+     * brought to the middle of a panel left the cursor short of it until the
+     * scroll ended (2026-12-24). In the card, the scroll carries it with the
+     * card, frame for frame, as the browser moves the card; nothing follows
+     * anything. The overlay's cursor is hidden meanwhile and comes back the
+     * moment the stick, the mouse or a carry moves it freely (renderAt).
+     */
+    let marker: HTMLElement | null = null;
+    let markerHost: HTMLElement | null = null;
+    let hostPositioned = false;
+    const clearMarker = () => {
+      marker?.remove();
+      if (markerHost && hostPositioned) markerHost.style.position = '';
+      marker = null; markerHost = null; hostPositioned = false;
+      const dom = cursorRef.current;
+      if (dom) dom.style.opacity = '';
+    };
+    const placeMarker = (el: HTMLElement) => {
+      const dom = cursorRef.current;
+      if (!dom) return;
+      // A card that draws its own CursorMan when chosen (CardCursorMan — a want
+      // card, a thing card, the list's add card) is not given a second: one
+      // cursor, the card's (2026-12-24, "カーソルが２つある").
+      const card = el.closest<HTMLElement>('[data-want-id]') ?? el;
+      if (card.querySelector('[data-card-cursorman]') || el.querySelector('[data-card-cursorman]')) {
+        if (marker) clearMarker();
+        dom.style.opacity = '0';
+        return;
+      }
+      if (markerHost !== el || !marker?.isConnected) {
+        clearMarker();
+        const m = document.createElement('div');
+        m.setAttribute('aria-hidden', 'true');
+        m.dataset.freeCursorMarker = 'true';
+        m.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:60;';
+        m.innerHTML = dom.innerHTML;
+        if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; hostPositioned = true; }
+        el.appendChild(m);
+        marker = m; markerHost = el;
+      }
+      dom.style.opacity = '0';
+    };
     const renderAt = (x: number, y: number) => {
+      clearMarker();
       const dom = cursorRef.current;
       if (dom) dom.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     };
@@ -434,34 +496,48 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
      * writes only when it moved.
      */
     const followParked = () => {
-      if (!visibleRef.current || posRef.current || _carry) return;
+      if (posRef.current || _carry) return;
+      if (isCanvasCursorActive() || isMinimapFocused() || isMenuHeld()) { clearMarker(); return; }
       const on = currentlyOn();
+      if (!visibleRef.current && on === keysAtRef.current) return;
       if (on !== keysAtRef.current) {
         keysAtRef.current = on;
         // The stop is the element itself, one it sits in, or — a grid's selected
         // wrapper — the one inside it.
+        // Only a grid's selection is looked into: focus that went to a whole
+        // section (a heading pressed, a panel focused) is no stop, and its first
+        // card is not where the person is.
         const item = on?.closest<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR)
-          ?? on?.querySelector<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR) ?? null;
+          ?? (on?.getAttribute('data-keyboard-nav-selected') === 'true'
+            ? on.querySelector<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR) : null)
+          ?? null;
         const scope = keyHoldingSurface();
         if (item && item !== parkedElRef.current && (!scope || scope.contains(item))) {
+          // At once, with no easing: the cursor is where the keys are the
+          // frame they get there. Shown, if it was not — the keys alone bring
+          // it out, as the stick did.
           parkedElRef.current = item;
+          restPosRef.current = null;
           const dom = cursorRef.current;
-          if (dom) {
-            dom.style.transition = 'transform 0.15s cubic-bezier(.4,0,.2,1)';
-            setTimeout(() => { if (dom) dom.style.transition = ''; }, 170);
-          }
+          if (dom) dom.style.transition = '';
+          if (!visibleRef.current) { setVisible(true); visibleRef.current = true; }
         }
       }
+      if (!visibleRef.current) return;
       const el = parkedElRef.current;
-      if (!el) return;
-      if (!el.isConnected) { parkedElRef.current = null; return; }
+      if (!el) { clearMarker(); return; }
+      if (!el.isConnected) { parkedElRef.current = null; clearMarker(); return; }
+      placeMarker(el);
+      // Where it is on the screen, for the stick to start from (and the overlay,
+      // hidden, kept there for when it is shown again). Written only when moved.
       const r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) return;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const rest = restPosRef.current;
       if (rest && Math.abs(rest.x - cx) < 0.5 && Math.abs(rest.y - cy) < 0.5) return;
       restPosRef.current = { x: cx, y: cy };
-      renderAt(cx, cy);
+      const dom = cursorRef.current;
+      if (dom) dom.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
     };
     let lastFollowAt = 0;
 
@@ -501,6 +577,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           setStickNavSuppressed(false);
           showHighlight(null);
         }
+        clearMarker();
         setVisible(false);
         return;
       }
@@ -580,7 +657,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         return;
       }
 
-      if (!aHeld && mag > DRAG_THRESHOLD) {
+      if (STICK_ROAMS && !aHeld && mag > DRAG_THRESHOLD) {
         if (!posRef.current) {
           // Engage: resume from wherever the cursor last parked; otherwise
           // start at whichever item is currently DOM-focused, else viewport
@@ -737,7 +814,11 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
       if (isMinimapFocused()) return deflected;
       // Canvas CursorMan owns the stick, and does its own arrow handling.
       if (isCanvasCursorActive()) return false;
-      return deflected;
+      // Everywhere else — the lists and the panels — the stick is the arrows:
+      // a push steps to the next card, as the D-pad and the keys do, with no
+      // roaming, no glide and no landing to aim for (2026-12-24, "惰性なしで
+      // 急速に次のカードに移動"). The cursor goes with the keys (followParked).
+      return false;
     });
 
     // Mouse-follow: the CursorMan snaps to the real pointer as it moves, so it
@@ -757,6 +838,17 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     };
     window.addEventListener('mousemove', onMouseMove);
 
+    // A step of the keys (an arrow, Tab, or the stick's synthesized arrows) is
+    // followed the frame after the list has moved its selection, not at the
+    // next look of the poll (100ms later).
+    let keyRaf = 0;
+    const onKeyStep = (e: KeyboardEvent) => {
+      if (!e.key.startsWith('Arrow') && e.key !== 'Tab') return;
+      cancelAnimationFrame(keyRaf);
+      keyRaf = requestAnimationFrame(() => { keyRaf = requestAnimationFrame(() => { keyRaf = 0; followParked(); }); });
+    };
+    window.addEventListener('keydown', onKeyStep);
+
     // A scroll anywhere (capture: a panel's or a list's own scroller does not
     // bubble) carries the parked cursor with its card, once a frame.
     let scrollRaf = 0;
@@ -770,7 +862,10 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     const offFrame = onFrame('free-cursor', poll, 'input');
     return () => {
       offFrame();
+      clearMarker();
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('keydown', onKeyStep);
+      cancelAnimationFrame(keyRaf);
       window.removeEventListener('scroll', onScroll, { capture: true });
       cancelAnimationFrame(scrollRaf);
       setStickOwnerProbe(null);
