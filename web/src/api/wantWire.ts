@@ -24,6 +24,7 @@ const TOP: Record<string, string> = {
   historyScope: 'history_scope',
   connectivity: 'connectivity_metadata',
   hash: 'hash',
+  pollHash: 'poll_hash',
   exposableFields: 'exposable_fields',
   importableFields: 'importable_fields',
 };

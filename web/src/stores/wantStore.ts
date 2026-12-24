@@ -1,3 +1,4 @@
+import { outputEntryKey } from '@/stores/outputFocusStore';
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { Want, WantDetails, WantResults, CreateWantRequest, UpdateWantRequest, WantExecutionStatus, WantPatch } from '@/types/want';
@@ -7,7 +8,7 @@ import { apiClient, appStorePrefetch } from '@/api/client';
 import { send } from '@/api/outbox';
 import { useReflectingStore } from '@/stores/reflectingStore';
 import { loadWantSnapshot, saveWantSnapshot } from '@/lib/wantSnapshot';
-import { smartPollWants, registerWantCacheActions, getWantETag, setWantETag, getDetailETag, setDetailETag, seedWantETags, suspendWantPolling, invalidateCollectionETag } from '@/stores/wantHashCache';
+import { smartPollWants, refreshWants, registerWantCacheActions, getWantETag, setWantETag, getDetailETag, setDetailETag, seedWantETags, suspendWantPolling, invalidateCollectionETag } from '@/stores/wantHashCache';
 
 interface DraggingTemplate {
   id: string;
@@ -33,6 +34,8 @@ interface WantStore {
 
   // Actions
   fetchWants: () => Promise<void>;
+  /** The whole list read again (fetchWants reads only what changed when it can). */
+  fetchWantsWhole: () => Promise<void>;
   createWant: (request: CreateWantRequest) => Promise<Want>;
   updateWant: (id: string, request: UpdateWantRequest) => Promise<void>;
   deleteWant: (id: string) => Promise<void>;
@@ -93,7 +96,14 @@ interface WantStore {
 function overDetails(details: WantDetails | null, updated: Want | undefined): WantDetails | null {
   if (!updated) return details;
   if (updated.history_scope !== 'results' || !details?.history) return updated as WantDetails;
-  return { ...updated, history_scope: undefined, history: { ...details.history, resultHistory: updated.history?.resultHistory ?? [] } } as WantDetails;
+  // Its older answers may be headings (no body, `partial`): the panel's own
+  // copy of the same answer, read whole, stands in for each.
+  const whole = new Map((details.history.resultHistory ?? []).map(e => [outputEntryKey(e), e]));
+  const resultHistory = (updated.history?.resultHistory ?? []).map(e => {
+    const mine = e.partial ? whole.get(outputEntryKey(e)) : undefined;
+    return mine && mine.timestamp === e.timestamp ? { ...mine, current: e.current, resultHash: e.resultHash } : e;
+  });
+  return { ...updated, history_scope: undefined, history: { ...details.history, resultHistory } } as WantDetails;
 }
 
 // A want's details and answers read ahead of its panel (prefetchWant), kept
@@ -286,6 +296,24 @@ export const useWantStore = create<WantStore>()(
     },
 
     fetchWants: async () => {
+      // What is there now, read as the poll reads it — the hashes, then the
+      // wants that changed — not the whole list again (refreshWants). The
+      // first time, too, when this browser kept the board from last time: the
+      // snapshot's hashes are what is asked against.
+      if (useWantStore.getState().isInitialLoad) await snapshotRead;
+      const s0 = useWantStore.getState();
+      if (!s0.isInitialLoad || s0.wants.length > 0) {
+        const startedAt = Date.now();
+        if (await refreshWants()) {
+          if (useWantStore.getState().isInitialLoad) set({ loading: false, isInitialLoad: false });
+          useReflectingStore.getState().synced('wants', startedAt);
+          return;
+        }
+      }
+      await get().fetchWantsWhole();
+    },
+
+    fetchWantsWhole: async () => {
       const currentState = useWantStore.getState();
 
       // Only show loading on initial load
@@ -323,8 +351,10 @@ export const useWantStore = create<WantStore>()(
             // If either hash is missing/empty, consider it as changed
             if (!newWant.hash || !oldWant.hash) return true;
 
-            // Compare hashes
-            return newWant.hash !== oldWant.hash;
+            // Compare hashes — and the poll's: a want kept without it (a
+            // snapshot from before poll_hash) is replaced, or the next load
+            // asks the hashes against a hash they never give.
+            return newWant.hash !== oldWant.hash || newWant.poll_hash !== oldWant.poll_hash;
           });
 
         // Re-seed the smart-poll ETag cache with this fresh full list. Without
@@ -715,18 +745,25 @@ export const useWantStore = create<WantStore>()(
 registerWantCacheActions(
   (updated) => useWantStore.getState().patchWant(updated),
   (id) => useWantStore.getState().removeWantById(id),
-  (updatedList) => useWantStore.getState().patchWants(updatedList)
+  (updatedList) => useWantStore.getState().patchWants(updatedList),
+  () => useWantStore.getState().fetchWantsWhole(),
 );
 
 // The wants as last seen in this browser, drawn while the first fetch is out
 // (lib/wantSnapshot) — only if that fetch has not answered first. Their
 // hashes seed the poll's cache, so it asks again only for what changed.
-void loadWantSnapshot().then(cached => {
-  const s = useWantStore.getState();
-  if (!cached || !cached.length || !s.isInitialLoad || s.wants.length > 0) return;
-  seedWantETags(cached);
-  useWantStore.setState({ wants: cached });
-});
+// The first fetchWants waits for it (at most SNAPSHOT_WAIT_MS), to ask only
+// for what changed since.
+const SNAPSHOT_WAIT_MS = 400;
+const snapshotRead: Promise<void> = Promise.race([
+  loadWantSnapshot().then(cached => {
+    const s = useWantStore.getState();
+    if (!cached || !cached.length || !s.isInitialLoad || s.wants.length > 0) return;
+    seedWantETags(cached);
+    useWantStore.setState({ wants: cached });
+  }).catch(() => {}),
+  new Promise<void>(r => setTimeout(r, SNAPSHOT_WAIT_MS)),
+]);
 // ...and kept, once the server has said what they are.
 useWantStore.subscribe((state, prev) => {
   if (!state.isInitialLoad && state.wants !== prev.wants) saveWantSnapshot(state.wants);

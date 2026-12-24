@@ -35,13 +35,16 @@ type RemoveWantByIdFn = (id: string) => void;
 let _patchWant: PatchWantFn | null = null;
 let _removeWantById: RemoveWantByIdFn | null = null;
 let _patchWants: PatchWantsFn | null = null;
+let _fetchWhole: (() => Promise<void>) | null = null;
 
 /** Called from wantStore once the store is created. */
 export function registerWantCacheActions(
   patchWant: PatchWantFn,
   removeWantById: RemoveWantByIdFn,
-  patchWants: PatchWantsFn
+  patchWants: PatchWantsFn,
+  fetchWhole?: () => Promise<void>,
 ) {
+  _fetchWhole = fetchWhole ?? null;
   _patchWant = patchWant;
   _removeWantById = removeWantById;
   _patchWants = patchWants;
@@ -87,10 +90,15 @@ const detailETags = new Map<string, string>(); // id → hash of the whole want 
  * Seed the ETag cache from the initial full fetchWants() response.
  * Call this right after the first successful want list load.
  */
-export function seedWantETags(wants: Array<{ metadata?: { id?: string }; hash?: string }>) {
+export function seedWantETags(wants: Array<{ metadata?: { id?: string }; hash?: string; poll_hash?: string }>) {
+  // By the hash the hashes list gives (poll_hash): a body's own `hash` folds
+  // in its correlations and never matches it — seeded with that, the first
+  // poll after every list read took every want as changed and read them all
+  // again (all 92 on this board, 2026-12-24).
   wants.forEach(w => {
     const id = w.metadata?.id;
-    if (id && w.hash) wantETags.set(id, w.hash);
+    const h = w.poll_hash || w.hash;
+    if (id && h) wantETags.set(id, h);
   });
 }
 
@@ -155,11 +163,45 @@ export function suspendWantPolling(): () => void {
  * An in-flight guard prevents concurrent executions.
  */
 let polling = false;
+/** The poll under way, for a caller that has to see what is there after it. */
+let running: Promise<boolean> | null = null;
+let again: Promise<boolean> | null = null;
 
-export async function smartPollWants(): Promise<void> {
-  if (polling) return;
-  if (suspendDepth > 0) return;
-  if (!_patchWant || !_removeWantById || !_patchWants) return; // not yet registered
+/**
+ * Past this many changed wants a poll reads the whole list once instead of
+ * each want on its own — a board left for days, or another server's snapshot.
+ */
+const WHOLE_PAST = 24;
+
+/**
+ * The wants as they are now, read as a poll reads them — the hashes, then
+ * only the wants that changed — instead of the whole list again. A poll
+ * already under way started before what the caller did, so it is waited for
+ * and one more run. False when it could not be read so (a mutation holds the
+ * poll, nothing registered yet, an error): the caller reads the whole list.
+ *
+ * fetchWants() was the whole list (5MB on fly, 2026-12-24) after every create,
+ * drop and form save — twenty-odd callers — where a poll reads a few hundred
+ * bytes and the wants that changed.
+ */
+export function refreshWants(): Promise<boolean> {
+  if (!running) return smartPollWants();
+  if (!again) {
+    again = running.then(() => { again = null; return smartPollWants(); });
+  }
+  return again;
+}
+
+export function smartPollWants(): Promise<boolean> {
+  if (running) return running.then(() => false);
+  running = pollOnce().finally(() => { running = null; });
+  return running;
+}
+
+async function pollOnce(): Promise<boolean> {
+  if (polling) return false;
+  if (suspendDepth > 0) return false;
+  if (!_patchWant || !_removeWantById || !_patchWants) return false; // not yet registered
 
   const epoch = mutationEpoch;
   /** True once a mutation has started since this poll read its snapshot. */
@@ -174,7 +216,7 @@ export async function smartPollWants(): Promise<void> {
     // 304 → collection unchanged, nothing to do
     if (hashesResponse === null) {
       useReflectingStore.getState().synced('wants', startedAt);
-      return;
+      return true;
     }
 
     collectionETag = hashesResponse.collection_hash;
@@ -185,6 +227,16 @@ export async function smartPollWants(): Promise<void> {
     const changedEntries = hashesResponse.wants.filter(
       e => wantETags.get(e.id) !== e.hash
     );
+    if (changedEntries.length > WHOLE_PAST && _fetchWhole) {
+      await _fetchWhole();
+      // Kept by the hashes just read, which are what the next poll compares,
+      // whatever the bodies carried (a server without poll_hash).
+      if (!isStale()) {
+        hashesResponse.wants.forEach(e => wantETags.set(e.id, e.hash));
+        collectionETag = hashesResponse.collection_hash;
+      }
+      return true;
+    }
 
     // Phase 3: parallel fetch of only the changed wants. Results are applied
     // to the store in one batched patchWants() call after they've ALL
@@ -228,7 +280,7 @@ export async function smartPollWants(): Promise<void> {
       // These were marked as seen while the responses came back. Forget them
       // too, or the next poll would treat wants it never applied as up to date.
       changedEntries.forEach(({ id }) => wantETags.delete(id));
-      return;
+      return false;
     }
 
     if (updatedWants.length > 0) _patchWants!(updatedWants);
@@ -238,8 +290,10 @@ export async function smartPollWants(): Promise<void> {
       wantETags.delete(id);
     });
     useReflectingStore.getState().synced('wants', startedAt);
+    return true;
   } catch (err) {
     console.error('[smartPollWants] error:', err);
+    return false;
   } finally {
     polling = false;
   }

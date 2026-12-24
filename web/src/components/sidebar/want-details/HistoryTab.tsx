@@ -15,6 +15,7 @@ import { useScrollKeys } from '@/hooks/useScrollKeys';
 import { HistorySubTab } from './shared';
 import { AgentsTab } from './AgentsTab';
 import { HistoryCard } from './HistoryCard';
+import { useAnswerBodies } from '@/stores/answerBodyStore';
 
 
 
@@ -60,7 +61,9 @@ export const HistoryTab: React.FC<{
     (want.history?.agentHistory && want.history.agentHistory.length > 0)
   );
 
-  const outputs = want.history?.resultHistory ?? [];
+  // Whole: the panel reads its want whole, but a copy from the board laid over
+  // it may carry the older answers as headings (answerBodyStore).
+  const outputs = useAnswerBodies(want.metadata?.id || want.id || '', want.history?.resultHistory, historySubTab === 'outputs') ?? [];
   // The answer asked about, scrolled to once it is drawn.
   useEffect(() => {
     if (historySubTab !== 'outputs' || !highlightOutput) return;

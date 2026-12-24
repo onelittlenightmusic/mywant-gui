@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResultHistoryEntry, Want } from '@/types/want';
 import { outputEntryKey } from '@/stores/outputFocusStore';
 import { useResultPageStore } from '@/stores/resultPageStore';
+import { useAnswerBodies } from '@/stores/answerBodyStore';
 
 /**
  * A want card as a small stack of cards: what it answers now, and what it
@@ -79,6 +80,18 @@ const same = (a: unknown, b: unknown): boolean => {
 };
 
 /**
+ * The same answer, told by the hash the engine names each result with where
+ * both have one — an older answer may come as its heading alone, with no
+ * result to compare (engine answerHeadings) — else by the results themselves.
+ * Nothing ahead: the same only as an empty answer.
+ */
+const sameAnswer = (e: ResultHistoryEntry, ahead: { result?: unknown; resultHash?: string } | null): boolean => {
+  if (!ahead) return !e.partial && e.result == null;
+  if (e.resultHash && ahead.resultHash) return e.resultHash === ahead.resultHash;
+  return same(e.result, ahead.result);
+};
+
+/**
  * The want as it stood when one remembered answer arrived.
  *
  * `current` is REPLACED rather than merged, which is the point of a history:
@@ -114,16 +127,26 @@ const asWant = (want: Want, entry: ResultHistoryEntry): Want => {
 };
 
 export function useResultPages(want: Want): ResultPages {
-  const history = want.history?.resultHistory;
+  // Which page is in focus is not this card's to keep: it is the want's
+  // (resultPageStore), shared by every card of it and by the board's answer
+  // balls. Held by key, not by number, so the poll refetching the want every
+  // few seconds — a new answer arriving while you are three pages back — does
+  // not move it. An answer that is a copy of a page's (see the dedupe below)
+  // is that page; one no longer kept is the front.
+  const wantId = want.metadata?.id || want.id || '';
+  const focusKey = useResultPageStore(s => (wantId ? s.focus[wantId] : undefined));
+  // The older answers may have come as headings: their bodies are read once
+  // the card is turned back (a focus set), not for every card on the board.
+  const history = useAnswerBodies(wantId, want.history?.resultHistory, !!focusKey);
   // Which answer page 0 is: the history says (an entry's `current`), and it
   // is the truth — page 0 is that entry, and every other entry has a page.
   // None current, the live want has no answer now, and every entry is a page
   // behind it. A server that does not say (no entry carries the flag) is read
   // the old way: page 0 is final_result's answer.
   const told = (history ?? []).some(e => typeof e.current === 'boolean');
-  const live = told
-    ? (history ?? []).find(e => e.current)?.result
-    : want.state?.final_result;
+  const live: { result?: unknown; resultHash?: string } | null = told
+    ? (history ?? []).find(e => e.current) ?? null
+    : { result: want.state?.final_result };
 
   const pages = useMemo<ResultPage[]>(() => {
     const now: ResultPage = { want, isPast: false };
@@ -138,11 +161,11 @@ export function useResultPages(want: Want): ResultPages {
     // copies of one answer, and as pages they are the same card twice. The
     // newest copy is kept, because it is the most completely described.
     const entries: ResultHistoryEntry[] = [];
-    let ahead: unknown = live;
+    let ahead = live;
     for (const e of [...(history ?? [])].reverse()) {
-      if (e.current || same(e.result, ahead)) continue;
+      if (e.current || sameAnswer(e, ahead)) continue;
       entries.push(e);
-      ahead = e.result;
+      ahead = e;
     }
     return [
       now,
@@ -155,22 +178,19 @@ export function useResultPages(want: Want): ResultPages {
     ];
   }, [want, history, live]);
 
-  // Which page is in focus is not this card's to keep: it is the want's
-  // (resultPageStore), shared by every card of it and by the board's answer
-  // balls. Held by key, not by number, so the poll refetching the want every
-  // few seconds — a new answer arriving while you are three pages back — does
-  // not move it. An answer that is a copy of a page's (see the dedupe above)
-  // is that page; one no longer kept is the front.
-  const wantId = want.metadata?.id || want.id || '';
-  const focusKey = useResultPageStore(s => (wantId ? s.focus[wantId] : undefined));
   const target = useMemo(() => {
     if (!focusKey) return 0;
     const i = pages.findIndex(p => p.key === focusKey);
     if (i >= 0) return i;
     const entry = (history ?? []).find(e => outputEntryKey(e) === focusKey);
     if (!entry) return 0;
-    return Math.max(0, pages.findIndex(p => same(p.want.state?.final_result, entry.result)));
-  }, [focusKey, pages, history]);
+    const page = pages.findIndex(p => {
+      if (!p.isPast) return !!live && sameAnswer(entry, live);
+      const shown = (history ?? []).find(e => outputEntryKey(e) === p.key);
+      return !!shown && sameAnswer(entry, shown);
+    });
+    return Math.max(0, page);
+  }, [focusKey, pages, history, live]);
 
   // The page drawn: it follows the focus, a deal at a time.
   const [page, setPage] = useState(target);

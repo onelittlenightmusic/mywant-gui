@@ -47,6 +47,8 @@ export interface Want {
   current_agent?: string; // Name of the agent currently executing for this want
   running_agents?: string[]; // Array of all currently running agent names
   hash?: string; // Hash for change detection (metadata, spec, all state fields, status)
+  /** The hash GET /wants/hashes gives this want — what a poll compares (hash folds in correlations). */
+  poll_hash?: string;
   exposable_fields?: ExposableFieldInfo[]; // State fields marked exposable in the want type definition (backend-merged)
   /** The mirror: slots this want type asks to have filled from elsewhere.
    *  Same shape as exposable_fields, so anything that can draw one draws both. */
@@ -248,6 +250,14 @@ export interface ResultHistoryEntry {
   result?: unknown;
   /** The rest of the answer: the fields the type publishes or keeps. */
   fields?: Record<string, unknown>;
+  /**
+   * Sent as its heading alone — no result, fields, change or advice: the board
+   * is sent a want's older answers so when they are big (engine
+   * answerHeadings). Its body is read by answerBodyStore.
+   */
+  partial?: boolean;
+  /** Names its result, so two answers can be told apart without their bodies. */
+  resultHash?: string;
   /**
    * This answer is the want's answer now — the live state is this entry. At
    * most one is; none while the want has no answer. Absent from a server
