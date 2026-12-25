@@ -56,6 +56,8 @@ export function startNotices(): void {
     if (!read?.ids?.length) return;
     void useNotificationStore.getState().fetch();
     if (nativeHost) postToHost({ type: 'notice_read', ids: read.ids });
+    // This browser's own, shown with no extension: closed too.
+    for (const id of read.ids) { shownHere.get(id)?.close(); shownHere.delete(id); }
   });
   if (!nativeHost && !extensionShowsNotices()) askOnFirstTouch();
 }
@@ -65,11 +67,16 @@ function extensionShowsNotices(): boolean {
   return document.documentElement.dataset.mywantExtension === 'true';
 }
 
+/** The notifications this page showed itself, by notice id — closed when read anywhere. */
+const shownHere = new Map<string, Notification>();
+
 function showInBrowser(notice: WantNotice): void {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   // The tag makes a second tab's the same notification, not another.
   const icon = notice.character ? characterIcon(notice.avatar, notice.color) : undefined;
   const n = new Notification(notice.title, { body: notice.body, tag: notice.id, ...(icon ? { icon } : {}) });
+  shownHere.set(notice.id, n);
+  n.onclose = () => { if (shownHere.get(notice.id) === n) shownHere.delete(notice.id); };
   n.onclick = () => {
     window.focus();
     window.location.assign(`/w/${encodeURIComponent(notice.wantId)}`);

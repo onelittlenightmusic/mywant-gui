@@ -22,7 +22,7 @@ export interface ToldNotice {
 /** How a notice was read: its notification pressed (opened) or swept away
  *  (dismissed), rated, its words said near the person on the board (near),
  *  or pressed in the notices tab (list). */
-export type NoticeReadBy = 'opened' | 'dismissed' | 'rated' | 'near' | 'list' | string;
+export type NoticeReadBy = 'opened' | 'dismissed' | 'rated' | 'near' | 'list' | 'seen' | string;
 
 /** One thing a character remembers hearing (character_memory.go). */
 export interface CharacterMemoryItem {
@@ -1780,7 +1780,7 @@ class MyWantApiClient {
 
   /** A notice read in the notices tab: read everywhere — the board's "♪",
    *  the devices' notifications. */
-  async readNotice(id: string, how: 'list' = 'list'): Promise<void> {
+  async readNotice(id: string, how: 'list' | 'seen' = 'list'): Promise<void> {
     await this.client.post(`/api/v1/notices/${encodeURIComponent(id)}/read`, { how });
   }
 

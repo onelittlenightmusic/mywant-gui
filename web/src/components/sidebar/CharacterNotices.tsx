@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ThumbsUp, ThumbsDown } from 'lucide-react';
 import { apiClient, type ToldNotice, type NoticeReadBy } from '@/api/client';
 import { subscribeSSE } from '@/api/sseClient';
@@ -16,7 +16,10 @@ import { words } from './CharacterNotices.i18n';
  * (they go to every device but those turned off); a rating someone else gave
  * says whose. Unread ones stand out; a read one is quieter and says how it
  * was read (opened on a device, swept away, rated, on the board, here).
- * Pressed here, it is read — looking at the list is not reading it.
+ * Seen here, it is read: one that has stood in view for a moment — in the app,
+ * a browser or the iPhone, all one page — is told read (how: seen), and its
+ * notifications go from every device (notice_read; 2026-12-25: 「アプリを開いて
+ * 閲覧したら、その通知は消してよい」). Pressed, too.
  */
 
 const readLabel = (w: ReturnType<typeof words.in>, by?: NoticeReadBy): string => {
@@ -26,9 +29,13 @@ const readLabel = (w: ReturnType<typeof words.in>, by?: NoticeReadBy): string =>
     case 'rated': return w.readRated;
     case 'near': return w.readNear;
     case 'list': return w.readList;
+    case 'seen': return w.readSeen;
     default: return w.readDefault;
   }
 };
+/** How long a notice stays in view before it counts as read. */
+const SEEN_MS = 1500;
+
 export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterId }) => {
   const w = useWords(words);
   const [notices, setNotices] = useState<ToldNotice[] | null>(null);
@@ -55,6 +62,38 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
     if (n.read) return;
     setNotices(list => (list ?? []).map(x => x.id === n.id ? { ...x, read: true, readBy: 'list' } : x));
     apiClient.readNotice(n.id).catch(e => setError(e instanceof Error ? e.message : String(e)));
+  };
+
+  // In view for SEEN_MS, at least half of it, while the page is in front: seen.
+  const seenRef = useRef(new Set<string>());
+  const observer = useRef<IntersectionObserver | null>(null);
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const seen = (id: string) => {
+      if (seenRef.current.has(id)) return;
+      seenRef.current.add(id);
+      setNotices(list => (list ?? []).map(x => x.id === id && !x.read ? { ...x, read: true, readBy: 'seen' } : x));
+      apiClient.readNotice(id, 'seen').catch(() => { seenRef.current.delete(id); });
+    };
+    observer.current = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const id = (e.target as HTMLElement).dataset.noticeId;
+        if (!id) continue;
+        const t = timers.current.get(id);
+        if (e.isIntersecting && document.visibilityState === 'visible') {
+          if (!t) timers.current.set(id, setTimeout(() => { timers.current.delete(id); seen(id); }, SEEN_MS));
+        } else if (t) {
+          clearTimeout(t);
+          timers.current.delete(id);
+        }
+      }
+    }, { threshold: 0.5 });
+    const ts = timers.current;
+    return () => { observer.current?.disconnect(); observer.current = null; ts.forEach(clearTimeout); ts.clear(); };
+  }, []);
+  const watchUnread = (n: ToldNotice) => (el: HTMLLIElement | null) => {
+    if (!el || n.read || !observer.current) return;
+    observer.current.observe(el);
   };
 
   const rate = async (n: ToldNotice, up: boolean) => {
@@ -116,7 +155,7 @@ export const CharacterNotices: React.FC<{ characterId: string }> = ({ characterI
           const when = isNaN(at.getTime()) ? '' : at.toLocaleString(undefined, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const someoneElse = n.rating && n.ratedBy && n.ratedBy !== characterId;
           return (
-            <li key={n.id} data-free-cursor-item
+            <li key={n.id} data-free-cursor-item data-notice-id={n.id} ref={watchUnread(n)}
               onClick={() => markRead(n)}
               className={classNames('rounded-lg p-3 min-w-0 transition-colors',
                 n.read
