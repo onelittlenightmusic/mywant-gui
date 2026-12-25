@@ -27,7 +27,7 @@ import { characterShapePath } from '@/shared/characterShapes';
 /**
  * How much larger the viewer's own character is drawn than everybody else —
  * standing on the board (CursorManView), pinned on a list's card
- * (CardCursorMan): the one person you are always looking for, and at the
+ * (the free cursor, useFreeCursorNav): the one person you are always looking for, and at the
  * others' size a photo of a face was too small to make out. Everybody else
  * stays as they are.
  */

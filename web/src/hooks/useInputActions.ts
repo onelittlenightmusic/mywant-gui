@@ -1362,6 +1362,25 @@ function _pollLeftStick(gi: number, gp: Gamepad): void {
   // unaffected. CanvasDPad's fireKey already does this for the same reason.
   const fireDir = (d: StickDir) =>
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW_KEY[d], shiftKey: aHeld, bubbles: true, cancelable: true }));
+  /**
+   * A diagonal is one step to the card across the corner — taken as its two
+   * arrows, the second after the list has moved for the first. Fired in the
+   * same instant, a list that keeps its selection in React state read both
+   * from the card it started on, and the step went only across or only down
+   * (2026-12-25, "斜めも入れて欲しい"). Vertical first: a list of one column
+   * takes it as a plain step down.
+   */
+  const fireDirs = (ds: StickDir[]) => {
+    const v = ds.filter(d => d === 'up' || d === 'down');
+    const h = ds.filter(d => d === 'left' || d === 'right');
+    const order = [...v, ...h];
+    if (!order.length) return;
+    fireDir(order[0]);
+    if (order.length > 1) {
+      // Two frames: the list's render of the first step, then its commit.
+      requestAnimationFrame(() => requestAnimationFrame(() => order.slice(1).forEach(fireDir)));
+    }
+  };
 
   if (!_stickStates.has(gi)) _stickStates.set(gi, { dirs: [], startTime: 0, lastMoveTime: 0 });
   const state = _stickStates.get(gi)!;
@@ -1375,14 +1394,16 @@ function _pollLeftStick(gi: number, gp: Gamepad): void {
     state.dirs = dirs;
     state.startTime = now;
     state.lastMoveTime = now;
-    added.forEach(fireDir);
+    // A push straight into a corner fires both together (a diagonal); a
+    // second axis joining a push already held is a turn, one arrow.
+    fireDirs(added);
   } else if (dirs.length) {
     const initialMs = bHeld ? STICK_FAST_INITIAL_MS : STICK_INITIAL_MS;
     const repeatMs  = bHeld ? STICK_FAST_REPEAT_MS  : STICK_REPEAT_MS;
     const heldMs = now - state.startTime;
     if (heldMs >= initialMs && now - state.lastMoveTime >= repeatMs) {
       state.lastMoveTime = now;
-      dirs.forEach(fireDir); // repeat all active directions → sustained diagonal
+      fireDirs(dirs); // repeat all active directions → sustained diagonal
     }
   }
 }

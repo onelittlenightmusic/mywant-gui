@@ -1,4 +1,3 @@
-import { CardCursorMan } from './CardCursorMan';
 import { ListOrderCard } from '@/components/common/ListOrderCard';
 import { ENTITY_CARD_HEIGHT } from './WantCard/hooks/cardStyles';
 import { useListOrderStore } from '@/stores/listOrderStore';
@@ -223,7 +222,6 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
             </div>
           )}
           <ListOrderCard list="thing" focused={orderFocused} sizeClass={ENTITY_CARD_HEIGHT}>
-            <CardCursorMan visible={orderFocused} />
           </ListOrderCard>
           {filtered.map((r, index) => renderCard(r, index))}
         </div>

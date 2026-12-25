@@ -225,7 +225,6 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
       faceNameHidden={nameElsewhere}
       selected={display ? false : selected}
       keepFocus={display || keepFocus}
-      noCursorMan={corner}
       onView={() => { if (!display) onView(record); }}
       actions={display ? [] : actions}
       badgeShape="thing"

@@ -8,7 +8,6 @@ import { useAppHeader } from '@/hooks/useAppHeader';
 import { useAppSidebar } from '@/hooks/useAppSidebar';
 import { CharacterCard } from '@/components/characters/CharacterCard';
 import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
-import { CardCursorMan } from '@/components/dashboard/CardCursorMan';
 import { CursorManSVG } from '@/components/dashboard/CursorManIcon';
 import { Character, CharacterDisplay } from '@/types/character';
 import type { CapabilityResponse } from '@/types/agent';
@@ -330,7 +329,6 @@ export default function CharactersPage() {
           {/* "+ Add" card — the form itself opens in the sidebar */}
           {(
             <div className="relative h-full" style={{ isolation: 'isolate' }}>
-              <CardCursorMan visible={focusedIdx === addCardIdx} />
               <button
                 onClick={() => { setFocusedIdx(addCardIdx); startCreating(); }}
                 data-free-cursor-item

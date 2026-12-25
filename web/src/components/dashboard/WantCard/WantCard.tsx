@@ -44,7 +44,6 @@ import { buildDeleteConfirmConfig } from './parts/DeleteConfirmOverlay';
 import { buildPlanApproveConfig } from './parts/PlanApproveOverlay';
 import { buildOpenUrlConfig } from './parts/OpenUrlOverlay';
 import { WantCardOverlay } from './parts/WantCardOverlay';
-import { CardCursorMan } from '../CardCursorMan';
 import { Slot } from '@/extensions/Slot';
 import { useCardInnerFocusStore, InnerFocusScope, lendCardPageTurner } from '@/stores/cardInnerFocusStore';
 import { playSound } from '@/utils/sounds';
@@ -1096,15 +1095,9 @@ export const WantCard: React.FC<WantCardProps> = ({
   // Navigation cursor: always tied to selectedWant (keyboard focus), independent of checkbox selection.
   const isNavFocused = (selectedWant?.metadata?.id || selectedWant?.id) === (want.metadata?.id || want.id);
 
-  // The cursor stands on ONE card. The panel's copy of this want is not that
-  // card — it is a second drawing of the want the cursor is already standing
-  // on out in the grid, so putting him on this one too puts the same character
-  // on screen twice. The ring stays: that says "this is the one", which is
-  // true of both copies.
-  // Not on a card an app frames (a corner card, a card in its chat), nor on
-  // the board's own corner card (canvasMode): the character is shown by the
-  // board, standing on the tile, not stamped on its cards.
-  const showCursorMan = isNavFocused && innerFocusScope !== 'sidebar' && !nativeHost && !canvasMode;
+  // The character and its dot are not the card's to draw: the free cursor
+  // puts them on whichever stop the keys are on (useFreeCursorNav). The ring
+  // below says "this is the one".
 
   // フォーカス枠は他カードと同じくカード全体に出し、色は自分のキャラクター色に合わせる。
   const focusColor = useMyCursorColor();
@@ -1113,7 +1106,6 @@ export const WantCard: React.FC<WantCardProps> = ({
   return (
     <CardEmbeddedContext.Provider value={embedded}>
     <div className="relative h-full" style={{ isolation: 'isolate' }}>
-      <CardCursorMan visible={showCursorMan} />
       {/* What it says, over its top edge — a card in the list only, not one
           standing in for a tile (canvasMode) or put inside something else. */}
       {!canvasMode && !embedded && <Slot name="wantCardSpeech" want={want} standing={isNavFocused} />}
@@ -1201,21 +1193,6 @@ export const WantCard: React.FC<WantCardProps> = ({
           ...cardInkVars(typeIconStyle.color as string, isDarkMode),
         } as React.CSSProperties}
       >
-        {/* His shadow on the card, so it goes wherever he does. */}
-        {showCursorMan && (
-          <div
-            className="absolute z-5 pointer-events-none"
-            style={{
-              top: '30px',
-              left: '6px',
-              width: '44px',
-              height: '12px',
-              borderRadius: '50%',
-              background: isDarkMode ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.16)',
-              filter: 'blur(8px)',
-            }}
-          />
-        )}
         {/* Card surface — the white/gray base the shell used to carry. It sits
             inside the same opacity treatment as the gradient above it, so
             lowering card_opacity makes the card genuinely transparent instead

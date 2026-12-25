@@ -115,8 +115,21 @@ function clickTarget(el: Element): void {
  * it survives focus being on a child; DOM focus otherwise, for the surfaces
  * with no selection of their own.
  */
+/**
+ * The focus look a card puts on itself when its own walk is on it — the one
+ * thing every walk already does, whether or not it moves DOM focus (a panel's
+ * walk keeps an index; a grid moves focus). Read as where the keys are, so
+ * whatever is lit gets the character and the dot, drawn here and nowhere else
+ * (2026-12-25: "共通化できないの？").
+ */
+const FOCUS_LOOK = '.mw-card-focus, .mw-walked';
+
 function currentlyOn(): HTMLElement | null {
   const active = document.activeElement as HTMLElement | null;
+  // What the keys' panel has lit, before what has DOM focus there.
+  const panel = active?.closest<HTMLElement>('[data-sidebar="true"]');
+  const lit = (panel ?? document).querySelector<HTMLElement>(FOCUS_LOOK);
+  if (lit && (panel || !document.querySelector('[data-keyboard-nav-selected="true"]'))) return lit;
   // A card grid in a panel holds the focus itself and marks its card
   // (useCardGridNavigation) — and the keys being in a panel, the list's
   // selection behind it is not where they are.
@@ -448,7 +461,15 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     let marker: HTMLElement | null = null;
     let markerHost: HTMLElement | null = null;
     let hostPositioned = false;
+    /**
+     * The dot on the stop's top-left corner. Every stop the cursor is on
+     * wears both — the dot at the corner and the character in the middle —
+     * and only this draws them: a card's focus class gives its lift and wash,
+     * no mark of its own (2026-12-25, "左上のドットがないので表示したい").
+     */
+    let dot: HTMLElement | null = null;
     const clearMarker = () => {
+      dot?.remove(); dot = null;
       marker?.remove();
       if (markerHost && hostPositioned) markerHost.style.position = '';
       marker = null; markerHost = null; hostPositioned = false;
@@ -458,15 +479,6 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     const placeMarker = (el: HTMLElement) => {
       const dom = cursorRef.current;
       if (!dom) return;
-      // A card that draws its own CursorMan when chosen (CardCursorMan — a want
-      // card, a thing card, the list's add card) is not given a second: one
-      // cursor, the card's (2026-12-24, "カーソルが２つある").
-      const card = el.closest<HTMLElement>('[data-want-id]') ?? el;
-      if (card.querySelector('[data-card-cursorman]') || el.querySelector('[data-card-cursorman]')) {
-        if (marker) clearMarker();
-        dom.style.opacity = '0';
-        return;
-      }
       if (markerHost !== el || !marker?.isConnected) {
         clearMarker();
         const m = document.createElement('div');
@@ -477,6 +489,17 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; hostPositioned = true; }
         el.appendChild(m);
         marker = m; markerHost = el;
+      }
+      if (!dot?.isConnected) {
+        const d = document.createElement('div');
+        d.setAttribute('aria-hidden', 'true');
+        d.className = 'mw-free-dot';
+        // Inside the corner where the stop clips what is outside it.
+        if (getComputedStyle(el).overflow !== 'visible') d.classList.add('mw-free-dot-in');
+        // In the character's colour where no surface around says one (a panel does).
+        if (!getComputedStyle(el).getPropertyValue('--mw-focus-color').trim()) d.style.setProperty('--mw-focus-color', colorRef.current);
+        el.appendChild(d);
+        dot = d;
       }
       dom.style.opacity = '0';
     };
@@ -510,6 +533,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         const item = on?.closest<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR)
           ?? (on?.getAttribute('data-keyboard-nav-selected') === 'true'
             ? on.querySelector<HTMLElement>(FREE_CURSOR_ITEM_SELECTOR) : null)
+          // A card its walk has lit is a stop, tagged or not.
+          ?? (on?.matches(FOCUS_LOOK) ? on : null)
           ?? null;
         const scope = keyHoldingSurface();
         if (item && item !== parkedElRef.current && (!scope || scope.contains(item))) {
@@ -521,6 +546,12 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           const dom = cursorRef.current;
           if (dom) dom.style.transition = '';
           if (!visibleRef.current) { setVisible(true); visibleRef.current = true; }
+        } else if (!item && parkedElRef.current && on && !isSameSpot(parkedElRef.current, on)) {
+          // The keys went somewhere that is no stop (a panel's heading, the
+          // panel itself): the cursor does not stay behind on the last one.
+          parkedElRef.current = null;
+          clearMarker();
+          setVisible(false); visibleRef.current = false;
         }
       }
       if (!visibleRef.current) return;

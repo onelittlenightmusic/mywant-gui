@@ -735,6 +735,9 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
           // The keys on the card: it comes up (half the lift — a big
           // surface), its wash and dot on the layer over it (below).
           className={classNames('relative h-full rounded-xl outline-hidden', cardFocused && 'mw-card-lift-half')}
+          // A stop of the free cursor like the cards below it: stood on, the
+          // character is drawn on it (useFreeCursorNav), beside its dot.
+          data-free-cursor-item
         >
           {/* In a phone app's sheet the card is the app's native card frame,
               put over the room left here for it (useHostCardSlot). A Mac's
