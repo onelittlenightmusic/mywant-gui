@@ -158,6 +158,16 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
    * applies as before.
    */
   const lastAckedSidebarWantRef = useRef<string | null>(null);
+  /**
+   * The panel the server said was open when this page first read it, left
+   * shut: a page opening (the app launched, a tab loaded) is not a request to
+   * see what was open when it was last closed — the app came up with a want's
+   * drawer out, on a want the character was nowhere near, and blank while its
+   * page loaded (2026-12-25). Kept as `<want>` until the server says anything
+   * else (another tab, `mywant gui show want`), which is applied as before.
+   * undefined: not read yet; null: read, nothing held back.
+   */
+  const panelLeftShutRef = useRef<string | null | undefined>(undefined);
   /** The selection as this tab knows it, readable from the poll's async body. */
   const selectedWantIdRef = useRef<string>('');
   /**
@@ -398,6 +408,8 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
         const ackedSidebarWant = lastAckedSidebarWantRef.current;
         const sidebarLocallyDirty =
           ackedSidebarWant !== null && selectedWantIdRef.current !== ackedSidebarWant;
+        const firstRead = panelLeftShutRef.current === undefined;
+        if (firstRead) panelLeftShutRef.current = null;
         if (standingOnWant) {
           // nothing: the tile underfoot is what the panel is for
         } else if (justChosenHere) {
@@ -405,7 +417,15 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
           // snapshot the server can hand back was read after that
         } else if (sidebarLocallyDirty) {
           // nothing: the panel is already on the want this tab chose
+        } else if (sidebarOpen && sidebarWantId && firstRead) {
+          // The first read: left shut (see panelLeftShutRef), and agreed as
+          // shut, so the first local choice still counts as ahead.
+          panelLeftShutRef.current = sidebarWantId;
+          lastAckedSidebarWantRef.current = '';
+        } else if (sidebarOpen && sidebarWantId && panelLeftShutRef.current === sidebarWantId && cur['source'] !== 'cli') {
+          // still what it was at load: nothing new to show
         } else if (sidebarOpen && sidebarWantId && !a.suppressWantRestoreRef.current) {
+          panelLeftShutRef.current = null;
           const target = a.wants.find(w => (w.metadata?.id === sidebarWantId) || (w.id === sidebarWantId));
           // Known even when it cannot be shown yet: the want may not be in this
           // tab's list, but the server's answer has been read either way.
