@@ -126,9 +126,38 @@ export interface WorkspaceSidebarApi {
   deleteThingRecord: (r: ThingRecord) => Promise<void> | void;
 }
 
+/** How long the selection rests on a want before the open sidebar turns to it. */
+const SIDEBAR_SETTLE_MS = 220;
+const idOf = (w: Want | null | undefined) => (w ? (w.metadata?.id || w.id || null) : null);
+
+/**
+ * The want the sidebar shows: the selected one, except that while the sidebar
+ * is already showing a want and the selection keeps moving, it turns to the
+ * new one only once the selection has rested (SIDEBAR_SETTLE_MS). Opening,
+ * closing, and fresh data for the want it shows pass at once.
+ * Measured 2026-12-25 in Chrome on the want list: each step re-made the
+ * sidebar for the want stepped on — its details, results and ~11 requests
+ * whose answers re-rendered the page (746 ms of script over 4 steps, 304 ms
+ * of it forced layout); a step took ~300 ms from key to paint against
+ * ~80 ms on the thing list, which opens no sidebar. The same idea as the
+ * native drawer's useHostSheet (nativeHost.ts).
+ */
+function useSettledWant(want: Want | null): Want | null {
+  const [shown, setShown] = React.useState<Want | null>(want);
+  const id = idOf(want), shownId = idOf(shown);
+  React.useEffect(() => {
+    if (!want || !shown) { setShown(want); return; }
+    if (id === shownId) return;
+    const t = setTimeout(() => setShown(want), SIDEBAR_SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [want, id, shown, shownId]);
+  if (!want) return null;
+  return !shown || id === shownId ? want : shown;
+}
+
 export function useWorkspaceSidebar(api: WorkspaceSidebarApi) {
   const {
-    sidebar, selectedWant, cursorThingRecord, cursorGroup, characterPanel, addingThing, setAddingThing,
+    sidebar, selectedWant: selectedWantNow, cursorThingRecord, cursorGroup, characterPanel, addingThing, setAddingThing,
     editingThing, consumeThingEdit, detailPanelOpen, isMobileCanvas, isDarkMode,
     expandedChain, setExpandedChain, headerState,
     sidebarWantTypes, setDetailsRequestedFor, setDetailsDismissed,
@@ -141,6 +170,7 @@ export function useWorkspaceSidebar(api: WorkspaceSidebarApi) {
     cursorManPosRef, onArranged, canvasCenterX, canvasCenterY,
     onAddWantFromThing, deleteThingRecord,
   } = api;
+  const selectedWant = useSettledWant(selectedWantNow);
 
   // The selected want's own card colours and icon, echoed onto the frame that
   // holds it — so the panel reads as an extension of the card, not a
