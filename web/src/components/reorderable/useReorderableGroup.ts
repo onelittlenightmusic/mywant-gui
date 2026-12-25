@@ -520,39 +520,46 @@ export function useReorderableGroup<T>({
   // ReorderableGhostState.kbPos.
 
   // ---- Sibling FLIP animation ----
-  // Only a change in the *order/membership* of ids should replay the slide —
-  // NOT every store update. Adding one want triggers a burst of updates while
-  // it reconciles (optimistic insert → fetchWants → SSE/250ms-poll picking up
-  // each status transition), and each transition changes the card's height,
-  // reflowing the cards below. If we animated on every `items` reference change
-  // the grid would visibly re-shuffle several times per add. So we still
-  // measure every render (keeping prevRects fresh, no stale vertical drift) but
-  // only animate the FLIP when the id sequence actually changed.
-  const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  // Only a change in the *order/membership* of ids replays the slide — NOT
+  // every store update (adding one want sends a burst of them, each reflowing
+  // the cards below, and the grid re-shuffled several times per add).
+  //
+  // The cards' places before (First) are read in the render whose order
+  // differs — the page still shows the old layout then — and after (Last) in
+  // the layout effect, only then. Nothing is measured on any other render: it
+  // used to measure every card on every render, to keep the places fresh — a
+  // forced layout and some 70 rects on each step of the list's selection,
+  // which re-renders it (2026-12-25: 564 of 1,221 rect reads over 8 steps,
+  // long tasks of 51–426 ms on each step, in Chrome and the Mac app alike).
   const prevOrderRef = useRef<string>('');
+  const firstRectsRef = useRef<Map<string, DOMRect> | null>(null);
+  const order = items.map(getId).join(' ');
+  if (order !== prevOrderRef.current && firstRectsRef.current === null && containerRef.current && prevOrderRef.current !== '') {
+    const first = new Map<string, DOMRect>();
+    containerRef.current.querySelectorAll<HTMLElement>(`[${REORDER_ID_ATTR}]`).forEach(el => {
+      const id = el.getAttribute(REORDER_ID_ATTR);
+      if (id) first.set(id, el.getBoundingClientRect());
+    });
+    firstRectsRef.current = first;
+  }
   // useLayoutEffect (not useEffect): FLIP must measure the new layout and invert
   // it *before* the browser paints. A post-paint useEffect lets the browser
   // paint every card at its final position first, so a full-list re-sort
   // (switching sort mode, or returning to the manual "default" order) snaps
   // instead of sliding — the single-card drag case just happened to hide it.
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const order = items.map(getId).join(' ');
-    const orderChanged = order !== prevOrderRef.current;
+    if (order === prevOrderRef.current) return;
     prevOrderRef.current = order;
-
-    const nodes = container.querySelectorAll<HTMLElement>(`[${REORDER_ID_ATTR}]`);
-    const prevRects = prevRectsRef.current;
-    const nextRects = new Map<string, DOMRect>();
-    nodes.forEach(el => {
+    const first = firstRectsRef.current;
+    firstRectsRef.current = null;
+    const container = containerRef.current;
+    if (!container || !first) return;
+    container.querySelectorAll<HTMLElement>(`[${REORDER_ID_ATTR}]`).forEach(el => {
       const id = el.getAttribute(REORDER_ID_ATTR);
       if (!id) return;
-      const rect = el.getBoundingClientRect();
-      nextRects.set(id, rect);
-      if (!orderChanged) return;
-      const prev = prevRects.get(id);
+      const prev = first.get(id);
       if (!prev) return;
+      const rect = el.getBoundingClientRect();
       const dx = prev.left - rect.left;
       const dy = prev.top - rect.top;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
@@ -562,8 +569,7 @@ export function useReorderableGroup<T>({
       el.style.transition = 'transform 220ms cubic-bezier(.4,0,.2,1)';
       el.style.transform = '';
     });
-    prevRectsRef.current = nextRects;
-  }, [items, containerRef, getId]);
+  }, [order, containerRef]);
 
   // ---- Destination indicator + kb ghost-anchor position ----
   const [indicator, setIndicator] = useState<ReorderIndicator | null>(null);

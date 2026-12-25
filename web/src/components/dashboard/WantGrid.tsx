@@ -2,7 +2,6 @@ import type { ReorderIndicator } from '@/components/reorderable/useReorderableGr
 import { classNames } from '@/utils/helpers';
 import React, { useCallback, useMemo, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Plus, Heart, Archive, ArchiveRestore } from 'lucide-react';
-import { CardCursorMan } from './CardCursorMan';
 import { Want, WantExecutionStatus, SelectModeProps } from '@/types/want';
 import { WantCard } from './WantCard';
 import { WantGridItem } from './WantGridItem';
@@ -11,6 +10,27 @@ import { WantChildrenBubble } from './WantChildrenBubble';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { CountBadge } from '@/components/common/CountBadge';
 import { computeGridColumns, GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
+
+/** The defaults, one each: a fresh `new Set()` / `new Map()` per render was a new prop for every card. */
+const NO_IDS: Set<string> = new Set();
+const NO_RATES: Map<string, number> = new Map();
+
+/**
+ * One function for the grid's life that calls the latest `fn` — what a card
+ * is handed, so its memo holds. The page makes its handlers afresh on every
+ * render (inline arrows, plain functions in useWorkspace); handed on as they
+ * are, every card re-rendered on every render of the page — on each step of
+ * the selection some 18 commits, each re-rendering all ~70 cards
+ * (2026-12-25: onSelectWant, onToggleExpand, onOpenBalloonWant and
+ * onCloseBalloon changed on 1,887 of 1,887 card renders over 4 steps).
+ * Absent stays absent: a card tells by it whether it may (onOpenBalloon).
+ */
+function useStable<A extends unknown[], R>(fn: ((...a: A) => R) | undefined): ((...a: A) => R) | undefined {
+  const ref = useRef(fn);
+  ref.current = fn;
+  const stable = useCallback((...a: A) => ref.current!(...a), []);
+  return fn ? stable : undefined;
+}
 import { isWantArchived, wantsInListOrder } from '@/utils/wantUtils';
 import { ListOrderCard } from '@/components/common/ListOrderCard';
 import { useDisplaySettings } from '@/hooks/useDisplaySettings';
@@ -106,9 +126,9 @@ export const WantGrid: React.FC<WantGridProps> = ({
   onWantDropped,
   onShowReactionConfirmation,
   isSelectMode = false,
-  selectedWantIds = new Set(),
+  selectedWantIds = NO_IDS,
   onSelectWant,
-  correlationHighlights = new Map(),
+  correlationHighlights = NO_RATES,
   expandedChain = [],
   allWants = [],
   onBubbleChildClick,
@@ -131,6 +151,28 @@ export const WantGrid: React.FC<WantGridProps> = ({
   reorderEndDrag,
   getIsKbReorderSource,
 }) => {
+  // What every card is handed, kept the same function across renders (useStable).
+  const sViewWant = useStable(onViewWant)!;
+  const sSelectWant = useStable(onSelectWant);
+  const sViewAgents = useStable(onViewAgentsWant);
+  const sViewResults = useStable(onViewResultsWant);
+  const sViewChat = useStable(onViewChatWant);
+  const sEdit = useStable(onEditWant);
+  const sDelete = useStable(onDeleteWant);
+  const sSuspend = useStable(onSuspendWant);
+  const sResume = useStable(onResumeWant);
+  const sArchive = useStable(onArchiveWant);
+  const sUnarchive = useStable(onUnarchiveWant);
+  const sToggleExpand = useStable(onToggleExpand);
+  const sMaximizeChange = useStable(onMaximizeChange);
+  const sLabelDropped = useStable(onLabelDropped);
+  const sWantDropped = useStable(onWantDropped);
+  const sShowReaction = useStable(onShowReactionConfirmation);
+  const sCreateWant = useStable(onCreateWant);
+  const sOpenBalloon = useStable(onOpenBalloon);
+  const sCloseBalloon = useStable(onCloseBalloon);
+  const sReorderStart = useStable(reorderStartDrag);
+  const sReorderEnd = useStable(reorderEndDrag);
   // Wrap the generic gap-reporting primitive so WantCard's extra "drop
   // onto a target want to connect them" state ('inside') is treated the
   // same as "not over a reorder gap" (null) — matches the pre-extraction
@@ -383,7 +425,6 @@ export const WantGrid: React.FC<WantGridProps> = ({
         </div>
       )}
       <ListOrderCard list="want" focused={focusedSlotId === '__list-order__'} sizeClass={GRID_CARD_HEIGHT[cardHeight]}>
-        <CardCursorMan visible={focusedSlotId === '__list-order__'} />
       </ListOrderCard>
       {(() => {
         return filteredWants.map((want, index) => {
@@ -393,22 +434,26 @@ const isSelected = isSelectMode ? (wantId && selectedWantIds.has(wantId)) : sele
           return (
             <React.Fragment key={wantId || `want-${index}`}>
               <WantGridItem
-                wantId={wantId} want={want} childWants={want.children} selected={!!isSelected} selectedWant={selectedWant}
+                // selectedWant only to the card it is: to the rest, always null —
+                // it changing on every step re-rendered every card (a card only
+                // asks whether it is the one).
+                wantId={wantId} want={want} childWants={want.children} selected={!!isSelected}
+                selectedWant={selectedWant?.metadata?.id === want.metadata?.id ? selectedWant : null}
                 isKeyboardNavSelected={selectedWant?.metadata?.id === want.metadata?.id}
-                onViewWant={onViewWant} onSelectWant={onSelectWant}
-                onViewAgents={onViewAgentsWant} onViewResults={onViewResultsWant} onViewChat={onViewChatWant} onEdit={onEditWant} onDelete={onDeleteWant}
-                onSuspend={onSuspendWant} onResume={onResumeWant} onArchive={onArchiveWant} onUnarchive={onUnarchiveWant} expandedParents={expandedParents} onToggleExpand={onToggleExpand} maximizedWantId={maximizedWantId} onMaximizeChange={onMaximizeChange}
-                onLabelDropped={onLabelDropped} onWantDropped={onWantDropped} onShowReactionConfirmation={onShowReactionConfirmation}
+                onViewWant={sViewWant} onSelectWant={sSelectWant}
+                onViewAgents={sViewAgents} onViewResults={sViewResults} onViewChat={sViewChat} onEdit={sEdit} onDelete={sDelete}
+                onSuspend={sSuspend} onResume={sResume} onArchive={sArchive} onUnarchive={sUnarchive} expandedParents={expandedParents} onToggleExpand={sToggleExpand} maximizedWantId={maximizedWantId} onMaximizeChange={sMaximizeChange}
+                onLabelDropped={sLabelDropped} onWantDropped={sWantDropped} onShowReactionConfirmation={sShowReaction}
                 onReorderDragOver={handleReorderDragOver} onReorderDrop={handleReorderDrop}
-                onReorderDragStart={reorderStartDrag} onReorderDragEnd={reorderEndDrag} index={index}
+                onReorderDragStart={sReorderStart} onReorderDragEnd={sReorderEnd} index={index}
                 isSelectMode={isSelectMode} selectedWantIds={selectedWantIds} isBeingProcessed={want.status === 'deleting' || want.status === 'initializing'}
-                onCreateWant={onCreateWant}
+                onCreateWant={sCreateWant}
                 correlationRate={correlationHighlights.get(want.metadata?.id || want.id || '')}
-                correlationHighlights={correlationHighlights}
+                // Not correlationHighlights: a card reads only its own rate (correlationRate).
                 stackCount={Math.min((want.metadata?.version ?? 1) - 1, 3)}
                 isBubbleOpen={bubbleParentIndex >= 0 && (want.metadata?.id || want.id) === (bubbleParentWant?.metadata?.id || bubbleParentWant?.id)}
-                onOpenBalloonWant={onOpenBalloon}
-                onCloseBalloon={onCloseBalloon}
+                onOpenBalloonWant={sOpenBalloon}
+                onCloseBalloon={sCloseBalloon}
                 isKbReorderSource={!!wantId && !!getIsKbReorderSource?.(wantId)}
               />
 
@@ -513,7 +558,6 @@ const isSelected = isSelectMode ? (wantId && selectedWantIds.has(wantId)) : sele
           }}
           className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-colors group h-full min-h-24 sm:min-h-40"
         >
-          <CardCursorMan visible={focusedSlotId === '__add-want__'} />
           <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 dark:bg-gray-800 group-hover:bg-blue-50 dark:group-hover:bg-blue-900/20 rounded-full flex items-center justify-center transition-colors mb-2 sm:mb-3">
             <span className="relative inline-flex shrink-0">
               <Heart className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" />
@@ -561,7 +605,6 @@ const isSelected = isSelectMode ? (wantId && selectedWantIds.has(wantId)) : sele
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }}
         className="relative flex flex-col items-center justify-center p-3 sm:p-8 rounded-lg border-2 border-dashed border-amber-300 dark:border-amber-700 hover:border-amber-500 dark:hover:border-amber-500 transition-colors group h-full min-h-24 sm:min-h-40"
       >
-        <CardCursorMan visible={focusedSlotId === '__open-archive__'} />
         <div className="w-12 h-12 sm:w-16 sm:h-16 bg-amber-50 dark:bg-amber-900/20 group-hover:bg-amber-100 dark:group-hover:bg-amber-800/30 rounded-full flex items-center justify-center transition-colors mb-2 sm:mb-3 relative">
           {archiveOpen
             ? <ArchiveRestore className="w-6 h-6 sm:w-8 sm:h-8 text-amber-500 dark:text-amber-400 transition-colors" />

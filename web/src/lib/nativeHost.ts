@@ -490,6 +490,9 @@ export const useHostSheetStore = create<HostSheetState>((set, get) => ({
  * (null: no sheet), and be told when the person closes it there. Whoever
  * calls this draws nothing for the panel itself while it is the app's.
  */
+/** How long the keys rest before a Mac's open drawer follows them to the next card (ms). */
+const SIDE_SHEET_SETTLE_MS = 220;
+
 export function useHostSheet(route: string | null, title: string, icon: string, close: () => void,
   edge: 'bottom' | 'right' = 'bottom'): void {
   const owner = useRef(`sheet-${Math.random().toString(36).slice(2)}`).current;
@@ -499,7 +502,18 @@ export function useHostSheet(route: string | null, title: string, icon: string, 
   const from = useHostSideSheets() ? 'right' : edge;
   useEffect(() => {
     if (!route) { useHostSheetStore.getState().clear(owner); return; }
-    useHostSheetStore.getState().set(owner, { route, title, icon, edge: from }, () => closeRef.current());
+    const put = () => useHostSheetStore.getState().set(owner, { route, title, icon, edge: from }, () => closeRef.current());
+    // A Mac's drawer already out, moved on to the next card's panel: once
+    // the keys have stopped a moment, not at every step. Moved at every card,
+    // walking a list waited for the drawer at each one (2026-12-25, in the
+    // Mac app); now four quick steps land at once and the drawer follows.
+    // The first open and a close are at once.
+    const st = useHostSheetStore.getState();
+    if (from === 'right' && st.owner === owner && st.sheet && st.sheet.route !== route) {
+      const t = setTimeout(put, SIDE_SHEET_SETTLE_MS);
+      return () => clearTimeout(t);
+    }
+    put();
   }, [owner, route, title, icon, from]);
   useEffect(() => () => useHostSheetStore.getState().clear(owner), [owner]);
 }
@@ -555,6 +569,7 @@ const DRAWER_SETTLE_MS = 700;
  */
 const DRAWER_OMEGA = 8;
 const drawerWidth: number = Number(window.__mywantHost?.sideSheetWidth) || 420;
+if (nativeHost && typeof document !== 'undefined') document.documentElement.style.setProperty('--host-drawer-w', `${drawerWidth}px`);
 /** Where the cover is going, and where it is: a spring, with its speed. A
  *  drawer turned back mid-way turns the slide round from the speed it had,
  *  rather than stopping dead and setting off again. */
@@ -803,20 +818,63 @@ export function useHostCardButtons(kind: HostFloatCard['kind'], id: string): Ref
 export function useHostFocusedCard(enabled: boolean): void {
   useEffect(() => {
     if (!enabled || !nativeHost) return;
+    // Looked at only while something may have moved it — a key, a scroll, a
+    // resize, the selection changing — until it has stood still a few frames,
+    // not every frame for ever (it was: a rect read 60 times a second on an
+    // idle list). While it keeps moving (the list scrolling it into view) the
+    // app is told it is in no one place (null: its buttons go), and where it
+    // came to rest once it has; a jump (a step along a row) is told at once.
+    // Told every frame of a scroll, the app drew its buttons and the drawer
+    // over again at every one — a step up or down, which scrolls, cost the
+    // app's main thread that much more than one along (2026-12-25).
     let last = '';
+    let prev = '';
+    let still = 0;
+    let moving = false;
     let raf = 0;
-    const look = () => {
+    const read = () => {
       const el = document.querySelector<HTMLElement>('[data-keyboard-nav-selected="true"][data-want-id]');
       const r = el?.getBoundingClientRect();
-      const card = el && r && r.width > 0
+      return el && r && r.width > 0
         ? { kind: 'want' as const, id: el.dataset.wantId ?? '', x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }
         : null;
+    };
+    const send = (card: ReturnType<typeof read>) => {
       const key = JSON.stringify(card);
       if (key !== last) { last = key; postToHost({ type: 'focus-card', card }); }
+    };
+    const look = () => {
+      raf = 0;
+      const card = read();
+      const key = JSON.stringify(card);
+      if (key !== prev) {
+        // Moved since the frame before: once is a jump, twice running is a scroll.
+        if (still > 0 && !moving) send(card);
+        else { moving = true; send(null); }
+        prev = key; still = 0;
+      } else if (++still >= 3) {
+        moving = false;
+        send(card);
+        return;
+      }
       raf = requestAnimationFrame(look);
     };
-    raf = requestAnimationFrame(look);
-    return () => { cancelAnimationFrame(raf); postToHost({ type: 'focus-card', card: null }); };
+    const wake = () => { if (!raf) { still = Math.min(still, 1); raf = requestAnimationFrame(look); } };
+    // The first look: whatever it is now, told as it is.
+    prev = JSON.stringify(read()); still = 1; send(read());
+    const selected = new MutationObserver(wake);
+    selected.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-keyboard-nav-selected'] });
+    window.addEventListener('keydown', wake, true);
+    window.addEventListener('scroll', wake, { capture: true, passive: true });
+    window.addEventListener('resize', wake);
+    return () => {
+      cancelAnimationFrame(raf);
+      selected.disconnect();
+      window.removeEventListener('keydown', wake, true);
+      window.removeEventListener('scroll', wake, { capture: true });
+      window.removeEventListener('resize', wake);
+      postToHost({ type: 'focus-card', card: null });
+    };
   }, [enabled]);
 }
 

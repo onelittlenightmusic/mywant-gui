@@ -421,11 +421,12 @@
   background: #a8a8a8;
 }
 
-/* Framed by an app that draws the panels as drawers of its own, from the side
-   (a Mac's, hostSideSheets): no page keeps a column for them on a wide screen,
-   where the drawer comes in over the page instead. */
-html.host-side-sheets .lg\:mr-\[480px\] { margin-right: 0; }
-html.host-side-sheets .lg\:pr-\[480px\] { padding-right: 0; }
+/* A Mac app's panel is its own drawer, over the page's right edge: the room
+   kept for it is the drawer's width (nativeHost sets --host-drawer-w), as a
+   browser keeps room for its panel — not none, which spread the list a
+   column wider for the drawer to cover (2026-12-25). */
+html.host-side-sheets .lg\:mr-\[480px\] { margin-right: var(--host-drawer-w, 420px); }
+html.host-side-sheets .lg\:pr-\[480px\] { padding-right: var(--host-drawer-w, 420px); }
 
 /* Framed by an app: no scrollbars. A phone's WebKit draws none whatever this
    file says, but the same app on a Mac (Catalyst) drew the styled ones above —
@@ -1000,13 +1001,11 @@ body::-webkit-scrollbar,
   background: color-mix(in srgb, var(--mw-focus-color, #38bdf8) calc(var(--mw-focus-wash) * 100%), transparent);
   animation: mw-focus-wash var(--mw-focus-beat) ease-in-out infinite;
 }
-/* The character's dot: a lit bead on the top-left corner, its glow around it. */
-.mw-card-focus::before,
-.mw-card-focus-strong::before,
-.mw-hover-ring.mw-ring-on::before,
-.inventory-slot-focus:focus::before,
-.inventory-slot-focus:focus-visible::before {
-  content: '';
+/* The character's dot: a lit bead on the top-left corner of where the keys
+   are, its glow around it — put there by the free cursor (useFreeCursorNav)
+   with the character, and by nothing else. Inside the corner on a stop that
+   clips what is outside it. */
+.mw-free-dot {
   position: absolute;
   top: -6px;
   left: -6px;
@@ -1014,7 +1013,7 @@ body::-webkit-scrollbar,
   height: 16px;
   border-radius: 9999px;
   pointer-events: none;
-  z-index: 21;
+  z-index: 61;
   background: radial-gradient(circle at 35% 35%,
     color-mix(in srgb, var(--mw-focus-color, #38bdf8), white 45%) 0%,
     var(--mw-focus-color, #38bdf8) 55%,
@@ -1024,10 +1023,7 @@ body::-webkit-scrollbar,
               0 0 22px 6px color-mix(in srgb, var(--mw-focus-color, #38bdf8) 40%, transparent);
   animation: mw-focus-dot var(--mw-focus-beat) ease-in-out infinite;
 }
-/* A card that clips what is outside it would cut the dot in four: it sits
-   just inside the corner there. */
-.overflow-hidden.mw-card-focus::before,
-.overflow-hidden.mw-hover-ring.mw-ring-on::before { top: 4px; left: 4px; }
+.mw-free-dot.mw-free-dot-in { top: 4px; left: 4px; }
 @keyframes mw-focus-wash { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes mw-focus-dot {
   0%, 100% { opacity: 1; filter: blur(0px); }
@@ -1036,8 +1032,7 @@ body::-webkit-scrollbar,
 @media (prefers-reduced-motion: reduce) {
   .mw-card-focus::after, .mw-card-focus-strong::after, .mw-hover-ring.mw-ring-on::after,
   .inventory-slot-focus:focus::after, .inventory-slot-focus:focus-visible::after,
-  .mw-card-focus::before, .mw-card-focus-strong::before, .mw-hover-ring.mw-ring-on::before,
-  .inventory-slot-focus:focus::before, .inventory-slot-focus:focus-visible::before { animation: none; }
+  .mw-free-dot { animation: none; }
   .mw-card-focus, .mw-card-lift, .mw-card-lift-half, .mw-hover-ring.mw-ring-on { transition: none; }
 }
 
