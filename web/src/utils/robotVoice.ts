@@ -1,6 +1,7 @@
 import { useWantStore } from '@/stores/wantStore';
 import { canSpeak, hostSpeak } from '@/lib/nativeHost';
 import type { CCResponse } from '@/components/common/ChatThread';
+import { ROBOT_CHARACTER_ID } from '@/types/character';
 
 /**
  * The robot's answer to a question asked here, said aloud — in a browser by
@@ -12,14 +13,13 @@ import type { CCResponse } from '@/components/common/ChatThread';
  * here: the robot answering someone else, or speaking up on its own, is not
  * read out in this room. Given up after ANSWER_WAIT_MS.
  */
-const ROBOT = 'robot';
 const ANSWER_WAIT_MS = 120_000;
 
 let awaiting: { since: number; count: number; at: number } | null = null;
 let watching = false;
 
 function robotResponses(): CCResponse[] {
-  const robot = useWantStore.getState().wants.find(w => (w.metadata?.id || w.id) === ROBOT);
+  const robot = useWantStore.getState().wants.find(w => (w.metadata?.id || w.id) === ROBOT_CHARACTER_ID);
   const current = robot?.state?.current as Record<string, unknown> | undefined;
   return (current?.cc_responses as CCResponse[] | undefined) ?? [];
 }
@@ -43,6 +43,6 @@ export function expectRobotAnswer(): void {
     const answer = fresh.find(r => r.subtype !== 'trace' && (r.text ?? '').trim());
     if (!answer) return;
     awaiting = null;
-    hostSpeak(answer.text.trim(), { voice: ROBOT });
+    hostSpeak(answer.text.trim(), { voice: ROBOT_CHARACTER_ID });
   });
 }

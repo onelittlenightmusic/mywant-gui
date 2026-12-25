@@ -2,14 +2,13 @@ import { apiClient } from '@/api/client';
 import { askBrowserFM, getBrowserFMStatus } from '@/lib/extensionContext';
 import { useCharacterStore } from '@/stores/characterStore';
 import { expectRobotAnswer } from '@/utils/robotVoice';
+import { ROBOT_CHARACTER_ID } from '@/types/character';
 
 /** The character this page plays: who asks, so the turn is theirs (story.go). */
 function asker(): string | null {
   return useCharacterStore.getState().myCharacterId;
 }
 
-/** The robot want's name: its id too. */
-const ROBOT = 'robot';
 
 /**
  * Whether this browser answers for the robot itself.
@@ -57,7 +56,7 @@ export function askRobotHere(text: string): void {
   void askBrowserFM(text, asker()).then((reply) => {
     if (!reply || reply.error) {
       console.warn('[robot] this browser could not answer; asking the server', reply?.error ?? 'no reply');
-      void apiClient.sendWebhookMessage(ROBOT, text, 'user', asker());
+      void apiClient.sendWebhookMessage(ROBOT_CHARACTER_ID, text, 'user', asker());
     }
   });
 }
@@ -65,11 +64,11 @@ export function askRobotHere(text: string): void {
 /** Say something to a chat want — to the robot, answered here when this
  *  browser has its own model (hasLocalLLM). */
 export async function sayToWant(wantName: string, text: string): Promise<void> {
-  if (wantName === ROBOT && (await hasLocalLLM())) {
+  if (wantName === ROBOT_CHARACTER_ID && (await hasLocalLLM())) {
     askRobotHere(text);
     return;
   }
-  if (wantName === ROBOT) expectRobotAnswer();
+  if (wantName === ROBOT_CHARACTER_ID) expectRobotAnswer();
   // Who typed it (my character): a mind's chat shows their face beside it.
   await apiClient.sendWebhookMessage(wantName, text, 'user', asker());
 }

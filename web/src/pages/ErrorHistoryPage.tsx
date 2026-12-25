@@ -9,7 +9,7 @@ import { extensionLogTabs } from '@/extensions/registry';
 import { ThingEventHistory } from '@/components/logs/ThingEventHistory';
 import { NotificationHistory } from '@/components/logs/NotificationHistory';
 import { useLogStore } from '@/stores/logStore';
-import { useErrorHistoryStore } from '@/stores/errorHistoryStore';
+import { useErrorHistory } from '@/hooks/useErrorHistory';
 import { useUIStore } from '@/stores/uiStore';
 import { classNames } from '@/utils/helpers';
 import { SidebarTabBar } from '@/components/common/SidebarTabBar';
@@ -42,7 +42,7 @@ export const LogsPage: React.FC = () => {
   const [showSummary, setShowSummary] = useState(false);
 
   const { logs } = useLogStore();
-  const { errors } = useErrorHistoryStore();
+  const errors = useErrorHistory().data ?? [];
 
   // Calculate statistics
   const logSuccessCount = logs.filter(l => l.status === 'success').length;

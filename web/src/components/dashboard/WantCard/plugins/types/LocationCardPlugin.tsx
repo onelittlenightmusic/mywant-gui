@@ -12,6 +12,7 @@ import { useDarkMode } from '@/hooks/useDarkMode';
 import { useNavigate } from 'react-router-dom';
 import { Smartphone } from 'lucide-react';
 import { CardActionButton } from '../../CardActionButton';
+import { ensureLeafletCSS } from '@/utils/leafletCss';
 
 /** Place names come from user input, so they are escaped before going into the
  *  divIcon's HTML — Leaflet takes a raw string, not React nodes. */
@@ -22,15 +23,6 @@ function escapeHtml(s: string): string {
 }
 
 // Lazily import leaflet to avoid SSR issues
-let leafletLoaded = false;
-function ensureLeafletCSS() {
-  if (leafletLoaded) return;
-  leafletLoaded = true;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  document.head.appendChild(link);
-}
 
 export const LocationContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
   const tr = useWords(cardWords);

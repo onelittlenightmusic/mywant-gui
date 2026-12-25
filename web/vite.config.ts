@@ -41,7 +41,7 @@ export default defineConfig({
           if (id.includes('react-router')) return 'router';
           if (id.includes('@headlessui/react') || id.includes('@heroicons/react') || id.includes('lucide-react')) return 'ui';
           if (id.includes('codemirror') || id.includes('@codemirror/')) return 'editor';
-          if (id.includes('axios') || id.includes('zustand') || id.includes('zod') || id.includes('js-yaml')) return 'utils';
+          if (id.includes('axios') || id.includes('zustand') || id.includes('js-yaml')) return 'utils';
         },
       },
     },

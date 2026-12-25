@@ -18,6 +18,7 @@ import { resolveLucideIcon } from '@/utils/subtypeIcons';
 import { useGridMotion } from '@/hooks/useGridMotion';
 import { usePickStore, pickTakesThing, choosePick } from '@/stores/pickStore';
 import { useDataTypes } from '@/hooks/useDataTypes';
+import { CARD_GRID_CLASS } from '@/design/cards';
 
 /**
  * When a thing last changed: the later of when a want last named it and when
@@ -48,7 +49,6 @@ interface MemoGridProps {
   orderFocused?: boolean;
 }
 
-const GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start';
 
 export const ThingGrid: React.FC<MemoGridProps> = ({
   records,
@@ -203,7 +203,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
       ) : (
         <div
           ref={containerRef}
-          className={`relative ${GRID_CLASS}`}
+          className={`relative ${CARD_GRID_CLASS}`}
           onDragOver={reorderEnabled ? reorder.containerProps.onDragOver : undefined}
           onDragLeave={reorderEnabled ? reorder.containerProps.onDragLeave : undefined}
         >

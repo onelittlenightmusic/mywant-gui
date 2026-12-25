@@ -5,9 +5,9 @@ import type { Want, WantDetails } from '@/types/want';
 import { useWantStore } from '@/stores/wantStore';
 import { apiClient } from '@/api/client';
 import { ChatTab } from './want-details/ChatTab';
+import { ROBOT_CHARACTER_ID } from '@/types/character';
 
 /** The robot's character id — its chat is the robot want itself. */
-const ROBOT_CHARACTER_ID = 'robot';
 
 /**
  * A character's chat want: what was said to them, kept as a want.

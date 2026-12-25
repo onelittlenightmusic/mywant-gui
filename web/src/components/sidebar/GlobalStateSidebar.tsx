@@ -15,6 +15,7 @@ import { StateFieldCard, JsonFieldCard } from '@/components/sidebar/WantDetailsS
 import { isPlainObject } from '@/components/common/ObjectResultDisplay';
 import { NumberSliderInput } from '@/components/common/NumberSliderInput';
 import { ParameterDef } from '@/types/wantType';
+import { SECTION_CONTAINER_CLASS } from './want-details/shared';
 
 // --- Shared state renderers (mirrors WantDetailsSidebar) ---
 
@@ -619,7 +620,6 @@ const SettingsTab: React.FC<SettingsTabProps> = ({
 
 // --- GlobalStateSidebar component ---
 
-const SECTION_CONTAINER_CLASS = 'border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-100 dark:bg-gray-900 overflow-hidden p-2 sm:p-4';
 
 const TABS = [
   { id: 'results', label: 'Global', icon: Globe },

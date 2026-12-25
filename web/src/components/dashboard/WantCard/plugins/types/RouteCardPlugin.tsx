@@ -7,6 +7,7 @@ import { WantCardPluginProps, registerWantCardPlugin, TileFaceContext } from '..
 import { StaticMap } from '@/components/common/ThingMap';
 import { WantCardLayout } from '../../WantCardLayout';
 import { useConfigStore } from '@/stores/configStore';
+import { ensureLeafletCSS } from '@/utils/leafletCss';
 
 /**
  * The way from one place to another, drawn on a map.
@@ -36,15 +37,6 @@ const MODE_ORDER: ModeKey[] = ['walking', 'cycling', 'driving'];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const VALHALLA  = 'https://valhalla1.openstreetmap.de/route';
 
-let leafletCssLoaded = false;
-function ensureLeafletCSS() {
-  if (leafletCssLoaded) return;
-  leafletCssLoaded = true;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-  document.head.appendChild(link);
-}
 
 /**
  * Valhalla returns its shape as a polyline with six decimal places rather than

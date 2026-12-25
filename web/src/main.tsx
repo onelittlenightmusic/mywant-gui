@@ -11,6 +11,8 @@ import { loadRuntimeExtensions } from './extensions/runtime'
 import { startPageMeter } from './lib/pageMeter'
 import { registerOverlayDesign } from './components/overlay/design'
 import { useCardActions, CardActionsOutlet } from './components/dashboard/WantCard/cardActions'
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '@/lib/queryClient';
 
 // Expose globals for dynamically loaded external plugins
 window.React = React
@@ -74,7 +76,9 @@ window.name = 'mywant-gui';
 void loadRuntimeExtensions().finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <App />
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
     </React.StrictMode>,
   )
 

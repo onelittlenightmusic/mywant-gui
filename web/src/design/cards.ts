@@ -15,5 +15,8 @@ export const FIELD_CARD_SURFACE =
 /** Pointed at: lifted a little further. */
 export const FIELD_CARD_HOVER = 'hover:shadow-[3px_4px_10px_rgba(15,23,42,0.14)]';
 
+/** A page's grid of cards: one column on a phone, up to three. */
+export const CARD_GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start';
+
 /** The name over a card's value. */
 export const FIELD_CARD_LABEL = 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none';

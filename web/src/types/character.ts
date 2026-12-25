@@ -1,6 +1,12 @@
 import type { ThingDefinition } from './thing';
 import type { CharacterShapeId } from '@/shared/characterShapes';
 
+/**
+ * The robot's id — as a character, and as its want's id and name (see
+ * ensureDefaultCharacters and the `robot` entry in bundled/system_wants.yaml).
+ */
+export const ROBOT_CHARACTER_ID = 'robot';
+
 export interface Character {
   id: string;
   name: string;

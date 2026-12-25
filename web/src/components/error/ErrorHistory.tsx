@@ -13,7 +13,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { ErrorHistoryEntry } from '@/types/api';
-import { useErrorHistoryStore } from '@/stores/errorHistoryStore';
+import { useErrorHistory, useErrorHistoryActions } from '@/hooks/useErrorHistory';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { formatDate, classNames } from '@/utils/helpers';
 
@@ -22,25 +22,19 @@ interface ErrorHistoryProps {
 }
 
 export const ErrorHistory: React.FC<ErrorHistoryProps> = ({ className = '' }) => {
-  const {
-    errors,
-    selectedError,
-    loading,
-    error,
-    fetchErrorHistory,
-    selectError,
-    markAsResolved,
-    deleteErrorEntry,
-    addNotes,
-    clearError
-  } = useErrorHistoryStore();
+  const history = useErrorHistory();
+  const errors = history.data ?? [];
+  const loading = history.isFetching;
+  const fetchErrorHistory = () => { void history.refetch(); };
+  const actions = useErrorHistoryActions();
+  const { markAsResolved, deleteErrorEntry, addNotes } = actions;
+  const failed = history.error ?? actions.error;
+  const error = failed ? (failed instanceof Error ? failed.message : String(failed)) : null;
+  const clearError = actions.reset;
+  const [selectedError, selectError] = useState<ErrorHistoryEntry | null>(null);
 
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const [notesValue, setNotesValue] = useState('');
-
-  useEffect(() => {
-    fetchErrorHistory();
-  }, [fetchErrorHistory]);
 
   const getErrorIcon = (errorEntry: ErrorHistoryEntry) => {
     if (errorEntry.resolved) return CheckCircle;

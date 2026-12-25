@@ -18,6 +18,7 @@ import {
   InfoRow,
   EmptyState,
 } from './DetailsSidebar';
+import * as yaml from 'js-yaml';
 
 interface RecipeDetailsSidebarProps {
   recipe: GenericRecipe | null;
@@ -467,55 +468,11 @@ const ExamplesTab: React.FC<ExamplesTabProps> = ({
 };
 
 /**
- * Convert object to YAML string
- */
-function convertToYAML(obj: any, indent = 0): string {
-  const spaces = ' '.repeat(indent);
-  let result = '';
-
-  if (Array.isArray(obj)) {
-    obj.forEach((item) => {
-      if (typeof item === 'object' && item !== null) {
-        // For array items that are objects, format as YAML list items
-        const itemYaml = convertToYAML(item, indent + 2);
-        result += `${spaces}- ${itemYaml.substring(indent + 2)}`;
-      } else {
-        result += `${spaces}- ${item}\n`;
-      }
-    });
-  } else if (typeof obj === 'object' && obj !== null) {
-    // Filter out null, undefined, and empty values
-    const entries = Object.entries(obj).filter(([, value]) => {
-      if (value === null || value === undefined) return false;
-      if (typeof value === 'object' && Object.keys(value).length === 0 && !Array.isArray(value)) return false;
-      return true;
-    });
-
-    entries.forEach(([key, value]) => {
-      result += `${spaces}${key}`;
-      if (Array.isArray(value)) {
-        result += `:\n${convertToYAML(value, indent + 2)}`;
-      } else if (typeof value === 'object' && value !== null) {
-        result += `:\n${convertToYAML(value, indent + 2)}`;
-      } else if (typeof value === 'string') {
-        result += `: "${value}"\n`;
-      } else if (typeof value === 'boolean' || typeof value === 'number') {
-        result += `: ${value}\n`;
-      } else {
-        result += `: ${JSON.stringify(value)}\n`;
-      }
-    });
-  }
-
-  return result;
-}
-
-/**
  * Download recipe as YAML file
  */
 export function downloadRecipeYAML(recipe: GenericRecipe): void {
   const recipeName = recipe.recipe.metadata.name || 'recipe';
-  const yamlContent = `recipe:\n${convertToYAML(recipe.recipe, 2)}`;
+  const yamlContent = yaml.dump({ recipe: recipe.recipe }, { skipInvalid: true, lineWidth: -1 });
 
   const element = document.createElement('a');
   element.setAttribute(

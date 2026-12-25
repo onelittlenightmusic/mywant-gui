@@ -3,9 +3,9 @@ import { Achievement } from '@/types/achievement';
 import { AchievementCard } from './AchievementCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { useGridMotion } from '@/hooks/useGridMotion';
+import { CARD_GRID_CLASS } from '@/design/cards';
 
 /** The house grid: three columns at most, responsive gaps, top-aligned rows. */
-const GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start';
 
 interface AchievementGridProps {
   achievements: Achievement[];
@@ -58,7 +58,7 @@ export const AchievementGrid: React.FC<AchievementGridProps> = ({
   }
 
   return (
-    <div ref={containerRef} className={GRID_CLASS}>
+    <div ref={containerRef} className={CARD_GRID_CLASS}>
       {achievements.map((a) => (
         <div key={a.id} data-flip-key={a.id} data-keyboard-nav-selected={selectedId === a.id}>
           <AchievementCard

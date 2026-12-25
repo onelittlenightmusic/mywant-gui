@@ -32,6 +32,7 @@ import {
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { useValueBounce } from '@/hooks/useValueBounce';
 import { useTouchLongPress, longPressStyle } from '@/hooks/useTouchLongPress';
+import { coordOf, metersBetween, PLACE_MATCH_RADIUS_M } from '@/utils/thingMatch';
 
 
 
@@ -57,25 +58,6 @@ export const sortStateEntries = (
   return entries;
 };
 
-// A {lat,lng} pair if the value is coordinate-shaped, else null.
-function coordOf(v: unknown): { lat: number; lng: number } | null {
-  if (v && typeof v === 'object') {
-    const o = v as Record<string, unknown>;
-    if (typeof o.lat === 'number' && typeof o.lng === 'number') return { lat: o.lat, lng: o.lng };
-  }
-  return null;
-}
-
-// Great-circle distance in metres — for matching a named place by proximity
-// rather than exact value (GPS jitter means the live reading never equals the
-// one captured at name time).
-function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const R = 6371000, rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
-  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
-}
-const PLACE_MATCH_RADIUS_M = 150;
 
 /** Exported so the Global sidebar can render global state with the very same
  *  field cards the want's own state uses. */
