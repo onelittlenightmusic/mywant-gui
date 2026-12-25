@@ -79,7 +79,7 @@ export const useHierarchicalKeyboardNavigation = <T extends HierarchicalItem>({
           setTimeout(() => {
             const el = document.querySelector(`[data-keyboard-nav-id="${fallbackId}"]`);
             if (el instanceof HTMLElement) {
-              el.focus();
+              el.focus({ preventScroll: true });
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
           }, 0);
@@ -217,7 +217,7 @@ export const useHierarchicalKeyboardNavigation = <T extends HierarchicalItem>({
             setTimeout(() => {
               const el = document.querySelector(`[data-keyboard-nav-id="${refId}"]`);
               if (el instanceof HTMLElement) {
-                el.focus();
+                el.focus({ preventScroll: true });
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }
             }, 0);
@@ -232,7 +232,9 @@ export const useHierarchicalKeyboardNavigation = <T extends HierarchicalItem>({
         setTimeout(() => {
           const el = document.querySelector(`[data-keyboard-nav-id="${targetId}"]`);
           if (el instanceof HTMLElement) {
-            el.focus();
+            // Focused without the browser's own scroll: the one scroll is this
+            // smooth one (a focus() scroll cut into it and jumped the list).
+            el.focus({ preventScroll: true });
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         }, 0);

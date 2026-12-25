@@ -765,7 +765,10 @@ export const WantCard: React.FC<WantCardProps> = ({
         !!target?.closest('.right-sidebar');
 
       if (!isFocusInInput && !isFocusInSidebar) {
-        cardRef.current?.focus();
+        // Focus without scrolling: bringing the card into view is the
+        // navigation's (one smooth scroll); the browser's own scroll on focus
+        // cut into it and jumped the list (2026-12-25).
+        cardRef.current?.focus({ preventScroll: true });
       }
     }
   }, [selectedWant?.metadata?.id, selectedWant?.id, want.metadata?.id, want.id]);

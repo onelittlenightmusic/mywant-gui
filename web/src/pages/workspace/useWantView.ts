@@ -137,7 +137,13 @@ export function useWantView(api: WantViewApi) {
       const wantId = wantToView.metadata?.id || wantToView.id;
       if (wantId) {
         a.setLastSelectedWantId(wantId);
-        a.focusWantInDashboard(wantId);
+        // A step of the keys is brought into view by the navigation itself
+        // (useHierarchicalKeyboardNavigation, once the step is laid out).
+        // Scrolling here too gave each step three scrolls — a smooth one to
+        // the centre, the card's focus() jumping to the nearest edge mid-way,
+        // and the navigation's smooth one again — which read as the list
+        // springing back (2026-12-25).
+        if (opts?.via !== 'navigate') a.focusWantInDashboard(wantId);
       }
       // List mode: track canvas position so CursorMan is ready when switching to canvas,
       // and persist to backend so other tabs (canvas mode) can follow via ETag polling.
