@@ -13,7 +13,7 @@ import { classNames } from '@/utils/helpers';
 import { useConfigStore } from '@/stores/configStore';
 import { useAppBackgroundStyle } from '@/hooks/useAppBackgroundStyle';
 import { useSheetSwipeDismiss } from '@/hooks/useSheetSwipeDismiss';
-import { MENU_COLORS } from '@/utils/menuColors';
+import { ROUTE_MENU_COLOR } from '@/utils/menuColors';
 import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
 import { useCardInnerFocusStore } from '@/stores/cardInnerFocusStore';
 import { useInputHandedOver, handBackToGrid, handOverToSidebar, handOverToSidebarWhenReady } from '@/stores/focusOwner';
@@ -23,23 +23,6 @@ import { useCharacterStore } from '@/stores/characterStore';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { characterFrameColor } from '@/design/characterColor';
 import { setCanvasActor, runCanvasAction, CANVAS_ACTIONS } from '@/stores/canvasActorStack';
-
-/** Menu accent colour per route, so a page's detail sidebar is tinted to match
- *  its hamburger-menu section. */
-const ROUTE_MENU_COLOR: Record<string, string> = {
-  '/dashboard': MENU_COLORS.wants,
-  '/thing': MENU_COLORS.thing,
-  '/want-types': MENU_COLORS.wantTypes,
-  '/worlds': MENU_COLORS.worlds,
-  '/agents': MENU_COLORS.agents,
-  '/web-wants': MENU_COLORS.webWants,
-  '/recipes': MENU_COLORS.recipes,
-  '/achievements': MENU_COLORS.achievements,
-  '/devices': MENU_COLORS.devices,
-  '/extension': MENU_COLORS.extension,
-  '/servers': MENU_COLORS.extension,
-  '/characters': MENU_COLORS.characters,
-};
 
 interface RightSidebarProps {
   isOpen: boolean;

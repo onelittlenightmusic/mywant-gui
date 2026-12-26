@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pencil, Trash2, MousePointer2, User } from 'lucide-react';
 import { Character } from '@/types/character';
-import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
+import { EntityCard, EntityCardAction, CornerPill } from '@/components/common/EntityCard';
 import { entityCardId } from '@/stores/cardOverlayStore';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 
@@ -76,8 +76,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           devices this character is assigned to — the latter used to live in the
           bar that only appeared on focus. */}
       {(isMyCursor || character.assignedDeviceIds.length > 0) && (
-        <div
-          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none"
+        <CornerPill
           title={isMyCursor ? 'My CursorMan' : undefined}
         >
           {isMyCursor && <MousePointer2 className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />}
@@ -86,7 +85,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
               {character.assignedDeviceIds.length}📱
             </span>
           )}
-        </div>
+        </CornerPill>
       )}
     </EntityCard>
   );

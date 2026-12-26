@@ -7,14 +7,13 @@ import { WorldSummary } from '@/types/world';
 import { apiClient } from '@/api/client';
 import { useAppHeader } from '@/hooks/useAppHeader';
 import { useAppSidebar } from '@/hooks/useAppSidebar';
-import { useDashboardNav } from '@/hooks/useDashboardNav';
-import { useGridCols } from '@/hooks/useGridCols';
+import { useCardGridPage } from '@/hooks/useCardGridPage';
 import { useRightSidebarExclusivity } from '@/hooks/useRightSidebarExclusivity';
 import { WorldGrid } from '@/components/dashboard/WorldGrid';
 import { WorldDetailsSidebar } from '@/components/sidebar/WorldDetailsSidebar';
 import { AddWorldSidebar } from '@/components/sidebar/AddWorldSidebar';
 import { ErrorBanner } from '@/components/common/ErrorBanner';
-import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
+import { useCardOverlayStore } from '@/stores/cardOverlayStore';
 import { useGuiStateFlushStore } from '@/stores/guiStateFlushStore';
 
 export default function WorldsPage() {
@@ -31,8 +30,6 @@ export default function WorldsPage() {
 
   // UI State — mirrors the want dashboard: grid focus drives the details sidebar
   const sidebar = useRightSidebarExclusivity<WorldSummary>();
-  const gridRef = useRef<HTMLDivElement>(null);
-  const cols = useGridCols(gridRef);
 
   useEffect(() => {
     fetchWorlds();
@@ -135,25 +132,13 @@ export default function WorldsPage() {
     ? worlds.find(w => w.name === sidebar.selectedItem?.name) ?? sidebar.selectedItem
     : null;
 
-  // Keyboard / gamepad (CursorMan) navigation — same hook the want dashboard uses
-  const currentIndex = selectedWorld
-    ? worlds.findIndex(w => w.name === selectedWorld.name)
-    : -1;
-
-  useDashboardNav({
-    itemCount: worlds.length,
-    currentIndex,
-    onNavigate: (index) => {
-      if (worlds[index]) sidebar.selectItem(worlds[index]);
-    },
-    onClose: selectedWorld ? () => sidebar.clearSelection() : undefined,
-    // Shift+Enter / gamepad Start opens the focused card's action overlay —
-    // Open and Refresh live there rather than in the sidebar.
-    onContextMenu: () => {
-      if (selectedWorld) toggleCardOverlay(entityCardId('world', selectedWorld.name));
-    },
-    enabled: worlds.length > 0,
-    cols,
+  const { gridRef, cursorId } = useCardGridPage({
+    items: worlds,
+    idOf: w => w.name,
+    selectedId: selectedWorld?.name,
+    onSelect: w => sidebar.selectItem(w),
+    onClose: () => sidebar.clearSelection(),
+    kind: 'world',
   });
 
   const panelRoute = useHostPanel(adding ? '__add' : selectedWorld?.name, (name) => {
@@ -214,7 +199,7 @@ export default function WorldsPage() {
 
           <WorldGrid
             worlds={worlds}
-            selectedWorld={selectedWorld}
+            selectedWorld={worlds.find(w => w.name === cursorId) ?? null}
             onViewWorld={(w) => { setAdding(false); sidebar.selectItem(w); }}
             onOpenWorld={handleOpen}
             onRefresh={fetchWorlds}

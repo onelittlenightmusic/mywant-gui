@@ -12,6 +12,7 @@ import RecipePage from '@/pages/RecipePage';
 import WantTypePage from '@/pages/WantTypePage';
 import WorldsPage from '@/pages/WorldsPage';
 import { AchievementsPage } from '@/pages/AchievementsPage';
+import { AchievementRulesPage } from '@/pages/AchievementRulesPage';
 import DevicesPage from '@/pages/DevicesPage';
 import CharactersPage from '@/pages/CharactersPage';
 import { ThingPage } from '@/pages/ThingPage';
@@ -259,6 +260,7 @@ function App() {
               <Route path="/memo" element={<Navigate to="/thing" replace />} />
               <Route path="/logs" element={<LogsPage />} />
               <Route path="/achievements" element={<AchievementsPage />} />
+              <Route path="/achievement-rules" element={<AchievementRulesPage />} />
               {extensionRoutes().map(r => <Route key={r.path} path={r.path} element={r.element} />)}
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>

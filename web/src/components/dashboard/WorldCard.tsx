@@ -3,7 +3,7 @@ import { Layers, Check, LogIn, RefreshCw, Download } from 'lucide-react';
 import { WorldSummary } from '@/types/world';
 import { apiClient } from '@/api/client';
 import { classNames } from '@/utils/helpers';
-import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
+import { EntityCard, EntityCardAction, CornerPill } from '@/components/common/EntityCard';
 import { entityCardId } from '@/stores/cardOverlayStore';
 
 interface WorldCardProps {
@@ -104,12 +104,11 @@ export const WorldCard: React.FC<WorldCardProps> = ({
     >
       {/* "Current world" badge — bottom-right pill, same style as thing/device. */}
       {world.current && (
-        <div
-          className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none"
+        <CornerPill
           title="Current world"
         >
           <Check className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400" strokeWidth={3} />
-        </div>
+        </CornerPill>
       )}
     </EntityCard>
   );

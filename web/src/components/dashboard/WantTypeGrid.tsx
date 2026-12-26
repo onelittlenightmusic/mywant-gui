@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { WantTypeCard } from './WantTypeCard';
 import { WantTypeListItem } from '@/types/wantType';
+import { CardGrid, EmptyCards } from '@/components/common/CardGrid';
+import { useStable } from '@/hooks/useStable';
 
 interface WantTypeGridProps {
   wantTypes: WantTypeListItem[];
@@ -31,46 +33,24 @@ export const WantTypeGrid: React.FC<WantTypeGridProps> = ({
   useEffect(() => {
     onGetFilteredWantTypes?.(wantTypes);
   }, [wantTypes, onGetFilteredWantTypes]);
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading want types...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (wantTypes.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
-        <div className="text-center">
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">No want types found</p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try adjusting your filters</p>
-        </div>
-      </div>
-    );
-  }
-
+  // Stable, so each card keeps its memo (CardGrid deps).
+  const s_onDeploy = useStable(onDeploy);
+  const s_onDownload = useStable(onDownload);
+  const s_onViewDetails = useStable(onViewDetails);
   return (
-    <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
-      {wantTypes.map((wantType, index) => (
-        <div
-          key={wantType.name}
-          data-keyboard-nav-selected={selectedWantType?.name === wantType.name}
-          data-want-type-name={wantType.name}
-          data-nav-index={index}
-        >
-          <WantTypeCard
-            wantType={wantType}
-            selected={selectedWantType?.name === wantType.name}
-            onView={onViewDetails}
-            onDeploy={onDeploy}
-            onDownload={onDownload}
-          />
-        </div>
-      ))}
-    </div>
+    <CardGrid
+      items={wantTypes}
+      idOf={t => t.name}
+      selectedId={selectedWantType?.name ?? null}
+      gridRef={gridRef}
+      loading={loading}
+      loadingText="Loading want types..."
+      empty={<EmptyCards kind="nomatch" title="No want types found" hint="Try adjusting your filters" />}
+      itemProps={t => ({ 'data-want-type-name': t.name })}
+      render={(wantType, selected) => (
+        <WantTypeCard wantType={wantType} selected={selected} onView={s_onViewDetails} onDeploy={s_onDeploy} onDownload={s_onDownload} />
+      )}
+      deps={[]}
+    />
   );
 };

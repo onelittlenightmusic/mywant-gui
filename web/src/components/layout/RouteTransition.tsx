@@ -15,6 +15,7 @@ const ROUTE_ORDER = [
   '/web-wants',
   '/recipes',
   '/achievements',
+  '/achievement-rules',
   '/logs',
   '/devices',
   '/extension',

@@ -25,6 +25,8 @@ interface UseDashboardNavOptions {
    * Intended for opening a context menu on the focused card.
    */
   onContextMenu?: () => void;
+  /** Called on Enter / A with the index, before the keys go to the detail panel. */
+  onConfirm?: (index: number) => void;
   /** Set false to disable all input handling. Default: true */
   enabled?: boolean;
   /**
@@ -86,6 +88,7 @@ export function useDashboardNav({
   onNavigate,
   onClose,
   onContextMenu,
+  onConfirm,
   enabled = true,
   cols = 1,
 }: UseDashboardNavOptions): void {
@@ -168,6 +171,7 @@ export function useDashboardNav({
       // on the pages where selecting IS opening, this is a no-op re-select, and
       // it is what opens the panel on the ones where the press is the first ask.
       onNavigate(currentIndex);
+      onConfirm?.(currentIndex);
       // Then go in. Deferred so a panel that this very press opened exists to
       // be entered; focusSidebarPanel retries for the same reason, but the flag
       // has to see a panel on screen to be set at all.

@@ -36,6 +36,7 @@ export const ROUTE_MENU_COLOR: Record<string, string> = {
   '/web-wants': MENU_COLORS.webWants,
   '/recipes': MENU_COLORS.recipes,
   '/achievements': MENU_COLORS.achievements,
+  '/achievement-rules': MENU_COLORS.achievements,
   '/kata': MENU_COLORS.kata,
   '/devices': MENU_COLORS.devices,
   '/extension': MENU_COLORS.extension,

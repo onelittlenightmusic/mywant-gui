@@ -18,7 +18,7 @@ import { resolveLucideIcon } from '@/utils/subtypeIcons';
 import { useGridMotion } from '@/hooks/useGridMotion';
 import { usePickStore, pickTakesThing, choosePick } from '@/stores/pickStore';
 import { useDataTypes } from '@/hooks/useDataTypes';
-import { CARD_GRID_CLASS } from '@/design/cards';
+import { CARD_GRID_CLASS, CARD_GRID_STYLE } from '@/design/cards';
 
 /**
  * When a thing last changed: the later of when a want last named it and when
@@ -204,6 +204,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
         <div
           ref={containerRef}
           className={`relative ${CARD_GRID_CLASS}`}
+          style={CARD_GRID_STYLE}
           onDragOver={reorderEnabled ? reorder.containerProps.onDragOver : undefined}
           onDragLeave={reorderEnabled ? reorder.containerProps.onDragLeave : undefined}
         >

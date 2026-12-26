@@ -1,7 +1,8 @@
 import React from 'react';
 import { WorldSummary } from '@/types/world';
 import { WorldCard } from './WorldCard';
-import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
+import { CardGrid, EmptyCards } from '@/components/common/CardGrid';
+import { useStable } from '@/hooks/useStable';
 
 interface WorldGridProps {
   worlds: WorldSummary[];
@@ -33,57 +34,35 @@ export const WorldGrid: React.FC<WorldGridProps> = ({
   exportingName = null,
   gridRef,
 }) => {
-  if (loading && worlds.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading worlds...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (worlds.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
-        <div className="text-center">
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">No worlds yet</p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Place a <code>world</code> want on the canvas to create one.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+  // Stable, so each card keeps its memo (CardGrid deps).
+  const s_onExportWorld = useStable(onExportWorld);
+  const s_onOpenWorld = useStable(onOpenWorld);
+  const s_onRefresh = useStable(onRefresh);
+  const s_onViewWorld = useStable(onViewWorld);
   return (
-    <div
-      ref={gridRef}
-      className="grid gap-4 sm:gap-[26px] lg:gap-[34px]"
-      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${GRID_COLUMN_WIDTH}px, 100%), 1fr))` }}
-    >
-      {worlds.map((world, index) => (
-        <div
-          key={world.name}
-          data-keyboard-nav-selected={selectedWorld?.name === world.name}
-          data-world-name={world.name}
-          data-nav-index={index}
-          className="h-full"
-        >
-          <WorldCard
-            world={world}
-            selected={selectedWorld?.name === world.name}
-            onView={onViewWorld}
-            onOpen={onOpenWorld}
-            onRefresh={onRefresh}
-            onExport={onExportWorld}
-            opening={openingName === world.name}
-            busy={openingName !== null}
-            exporting={exportingName === world.name}
-          />
-        </div>
-      ))}
-    </div>
+    <CardGrid
+      items={worlds}
+      idOf={w => w.name}
+      selectedId={selectedWorld?.name ?? null}
+      gridRef={gridRef}
+      loading={loading}
+      loadingText="Loading worlds..."
+      empty={<EmptyCards title="No worlds yet" hint={<>Place a <code>world</code> want on the canvas to create one.</>} />}
+      itemProps={w => ({ 'data-world-name': w.name })}
+      render={(world, selected) => (
+        <WorldCard
+          world={world}
+          selected={selected}
+          onView={s_onViewWorld}
+          onOpen={s_onOpenWorld}
+          onRefresh={s_onRefresh}
+          onExport={s_onExportWorld}
+          opening={openingName === world.name}
+          busy={openingName !== null}
+          exporting={exportingName === world.name}
+        />
+      )}
+      deps={[openingName, exportingName]}
+    />
   );
 };

@@ -6,7 +6,7 @@ import { getBrowserSwapAB, setBrowserSwapAB, onBrowserSwapAB } from '@/lib/contr
 import { BrowserDevice } from '@/types/device';
 import { Character } from '@/types/character';
 import { classNames } from '@/utils/helpers';
-import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
+import { EntityCard, EntityCardAction, CornerPill } from '@/components/common/EntityCard';
 import { entityCardId, useCardOverlayStore } from '@/stores/cardOverlayStore';
 import {
   listExtensionContexts,
@@ -226,7 +226,7 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
     >
       {/* Status pill, sitting over the icon badge at the top-left: location
           sending state, home browser, and a "this device" marker. */}
-      <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none">
+      <CornerPill>
         <span title={isActive ? 'Sending location' : 'Location stopped'} className="inline-flex">
           {isActive
             ? <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 animate-pulse" />
@@ -256,7 +256,7 @@ export const DeviceCard: React.FC<DeviceCardProps> = ({
             <CharacterFace character={assignedCharacter} />
           </span>
         )}
-      </div>
+      </CornerPill>
     </EntityCard>
   );
 };

@@ -1,11 +1,8 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Achievement } from '@/types/achievement';
 import { AchievementCard } from './AchievementCard';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { useGridMotion } from '@/hooks/useGridMotion';
-import { CARD_GRID_CLASS } from '@/design/cards';
-
-/** The house grid: three columns at most, responsive gaps, top-aligned rows. */
+import { CardGrid } from '@/components/common/CardGrid';
+import { useStable } from '@/hooks/useStable';
 
 interface AchievementGridProps {
   achievements: Achievement[];
@@ -39,38 +36,26 @@ export const AchievementGrid: React.FC<AchievementGridProps> = ({
   onGetFiltered,
   gridRef,
 }) => {
-  const localRef = useRef<HTMLDivElement>(null);
-  const containerRef = gridRef ?? localRef;
-
   useEffect(() => {
     onGetFiltered?.(achievements);
   }, [achievements, onGetFiltered]);
 
-  const signature = useMemo(() => achievements.map(a => a.id).join('|'), [achievements]);
-  useGridMotion(containerRef, signature);
-
-  if (loading && achievements.length === 0) {
-    return (
-      <div className="flex justify-center items-center py-16">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
+  // Stable, so each card keeps its memo (CardGrid deps).
+  const s_onDelete = useStable(onDelete);
+  const s_onLock = useStable(onLock);
+  const s_onUnlock = useStable(onUnlock);
+  const s_onView = useStable(onView);
   return (
-    <div ref={containerRef} className={CARD_GRID_CLASS}>
-      {achievements.map((a) => (
-        <div key={a.id} data-flip-key={a.id} data-keyboard-nav-selected={selectedId === a.id}>
-          <AchievementCard
-            achievement={a}
-            selected={selectedId === a.id}
-            onView={onView}
-            onDelete={onDelete}
-            onUnlock={onUnlock}
-            onLock={onLock}
-          />
-        </div>
-      ))}
-    </div>
+    <CardGrid
+      items={achievements}
+      idOf={a => a.id}
+      selectedId={selectedId}
+      gridRef={gridRef}
+      loading={loading}
+      render={(a, selected) => (
+        <AchievementCard achievement={a} selected={selected} onView={s_onView} onDelete={s_onDelete} onUnlock={s_onUnlock} onLock={s_onLock} />
+      )}
+      deps={[]}
+    />
   );
 };

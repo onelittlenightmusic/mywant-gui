@@ -9,28 +9,12 @@ import { DraftWantCard } from './DraftWantCard';
 import { WantChildrenBubble } from './WantChildrenBubble';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { CountBadge } from '@/components/common/CountBadge';
-import { computeGridColumns, GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
+import { computeGridColumns } from '@/utils/gridUtils';
 
 /** The defaults, one each: a fresh `new Set()` / `new Map()` per render was a new prop for every card. */
 const NO_IDS: Set<string> = new Set();
 const NO_RATES: Map<string, number> = new Map();
 
-/**
- * One function for the grid's life that calls the latest `fn` — what a card
- * is handed, so its memo holds. The page makes its handlers afresh on every
- * render (inline arrows, plain functions in useWorkspace); handed on as they
- * are, every card re-rendered on every render of the page — on each step of
- * the selection some 18 commits, each re-rendering all ~70 cards
- * (2026-12-25: onSelectWant, onToggleExpand, onOpenBalloonWant and
- * onCloseBalloon changed on 1,887 of 1,887 card renders over 4 steps).
- * Absent stays absent: a card tells by it whether it may (onOpenBalloon).
- */
-function useStable<A extends unknown[], R>(fn: ((...a: A) => R) | undefined): ((...a: A) => R) | undefined {
-  const ref = useRef(fn);
-  ref.current = fn;
-  const stable = useCallback((...a: A) => ref.current!(...a), []);
-  return fn ? stable : undefined;
-}
 import { isWantArchived, wantsInListOrder } from '@/utils/wantUtils';
 import { ListOrderCard } from '@/components/common/ListOrderCard';
 import { useDisplaySettings } from '@/hooks/useDisplaySettings';
@@ -38,7 +22,9 @@ import { GRID_CARD_HEIGHT } from './WantCard/hooks/cardStyles';
 import { useListOrderStore } from '@/stores/listOrderStore';
 import type { ReorderPosition } from '@/components/reorderable/useReorderableGroup';
 import { useGridMotion } from '@/hooks/useGridMotion';
+import { useStable } from '@/hooks/useStable';
 import { useWantStore } from '@/stores/wantStore';
+import { CARD_GRID_CLASS, CARD_GRID_STYLE } from '@/design/cards';
 
 interface WantWithChildren extends Want {
   children?: Want[];
@@ -399,8 +385,8 @@ export const WantGrid: React.FC<WantGridProps> = ({
   return (
     <div
       ref={attachGrid}
-      className="grid gap-4 sm:gap-[26px] lg:gap-[34px] relative"
-      style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${GRID_COLUMN_WIDTH}px, 100%), 1fr))` }}
+      className={`${CARD_GRID_CLASS} relative`}
+      style={CARD_GRID_STYLE}
       id="want-grid-container"
       onDragOver={reorderContainerProps?.onDragOver}
       onDragLeave={reorderContainerProps?.onDragLeave}

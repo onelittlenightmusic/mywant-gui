@@ -17,8 +17,12 @@ import React, { useLayoutEffect, useRef } from 'react';
  * rendered `data-flip-key` children changes. Without it this ran on every
  * render — a querySelectorAll over the whole grid on each of the many renders
  * a drag produces — even though only list membership can affect the outcome.
+ *
+ * @param firstCount How many of the first cards pop in when the grid first
+ * shows (0: none, the page simply appears). Capped so a grid of hundreds does
+ * not animate cards far below the fold.
  */
-export function useGridMotion(containerRef: React.RefObject<HTMLElement | null>, childrenSignature: string) {
+export function useGridMotion(containerRef: React.RefObject<HTMLElement | null>, childrenSignature: string, firstCount = 0) {
   const prevKeysRef = useRef<Set<string>>(new Set());
   const firstRunRef = useRef(true);
 
@@ -27,10 +31,12 @@ export function useGridMotion(containerRef: React.RefObject<HTMLElement | null>,
     if (!container) return;
     const els = Array.from(container.querySelectorAll<HTMLElement>('[data-flip-key]'));
     const nextKeys = new Set<string>();
+    let index = 0;
     for (const el of els) {
       const key = el.dataset.flipKey as string;
       nextKeys.add(key);
-      if (firstRunRef.current || prevKeysRef.current.has(key)) continue;
+      const i = index++;
+      if (firstRunRef.current ? i >= firstCount : prevKeysRef.current.has(key)) continue;
       const target = (el.firstElementChild as HTMLElement | null) ?? el;
       target.classList.remove('animate-card-enter');
       void target.offsetWidth;
@@ -38,7 +44,7 @@ export function useGridMotion(containerRef: React.RefObject<HTMLElement | null>,
     }
     firstRunRef.current = false;
     prevKeysRef.current = nextKeys;
-  }, [containerRef, childrenSignature]);
+  }, [containerRef, childrenSignature, firstCount]);
 }
 
 /*

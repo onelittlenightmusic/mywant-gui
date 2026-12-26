@@ -9,8 +9,7 @@ import { notify } from '@/stores/noticeStore';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
 import { useUIStore } from '@/stores/uiStore';
 import { WantTypeListItem, ExampleDef, WantConfiguration } from '@/types/wantType';
-import { useDashboardNav } from '@/hooks/useDashboardNav';
-import { useGridCols } from '@/hooks/useGridCols';
+import { useCardGridPage } from '@/hooks/useCardGridPage';
 import { useRightSidebarExclusivity } from '@/hooks/useRightSidebarExclusivity';
 import { WantTypeGrid } from '@/components/dashboard/WantTypeGrid';
 import { WantTypeDetailsSidebar } from '@/components/sidebar/WantTypeDetailsSidebar';
@@ -19,7 +18,7 @@ import { useAppHeader } from '@/hooks/useAppHeader';
 import { ErrorBanner } from '@/components/common/ErrorBanner';
 import { downloadJSON } from '@/utils/helpers';
 import { apiClient } from '@/api/client';
-import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
+import { useCardOverlayStore } from '@/stores/cardOverlayStore';
 import { useNavigate } from 'react-router-dom';
 import { useAddWantTypeStore } from '@/stores/addWantTypeStore';
 
@@ -51,8 +50,6 @@ export default function WantTypePage() {
   const iconFont = useIconFont() as IconFamily;
   const [filteredWantTypes, setFilteredWantTypes] = useState<WantTypeListItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const gridRef = useRef<HTMLDivElement>(null);
-  const cols = useGridCols(gridRef);
 
   // Notices speak through the robot's bubble (the app-wide RobotCursor), so this
   // page holds no notification state and renders no toast of its own. The wrapper
@@ -148,32 +145,13 @@ export default function WantTypePage() {
     setFilteredWantTypes(allFilteredWantTypes);
   }, [allFilteredWantTypes]);
 
-  // Keyboard / gamepad navigation — replaces useKeyboardNavigation + useEscapeKey
-  const currentWantTypeIndex = selectedWantType
-    ? filteredWantTypes.findIndex(wt => wt.name === selectedWantType.metadata.name)
-    : -1;
-
-  useDashboardNav({
-    itemCount: filteredWantTypes.length,
-    currentIndex: currentWantTypeIndex,
-    onNavigate: (index) => {
-      if (index >= 0 && index < filteredWantTypes.length) {
-        handleViewDetails(filteredWantTypes[index]);
-      }
-    },
-    onClose: sidebar.selectedItem
-      ? () => {
-          sidebar.clearSelection();
-          setSelectedWantType(null);
-        }
-      : undefined,
-    // Shift+Enter / gamepad Start opens the focused card's action overlay.
-    onContextMenu: () => {
-      const current = filteredWantTypes[currentWantTypeIndex];
-      if (current) toggleCardOverlay(entityCardId('want-type', current.name));
-    },
-    enabled: filteredWantTypes.length > 0,
-    cols,
+  const { gridRef, cursorId } = useCardGridPage({
+    items: filteredWantTypes,
+    idOf: t => t.name,
+    selectedId: selectedWantType?.metadata.name,
+    onSelect: handleViewDetails,
+    onClose: () => { sidebar.clearSelection(); setSelectedWantType(null); },
+    kind: 'want-type',
   });
 
   const panelRoute = useHostPanel(selectedWantType?.metadata.name, (name) => {
@@ -245,7 +223,7 @@ export default function WantTypePage() {
             {/* Want Types Grid */}
             <WantTypeGrid
               wantTypes={filteredWantTypes}
-              selectedWantType={filteredWantTypes.find(wt => wt.name === selectedWantType?.metadata.name) || null}
+              selectedWantType={filteredWantTypes.find(wt => wt.name === cursorId) || null}
               onViewDetails={handleViewDetails}
               onDeploy={handleAddWantFromCard}
               onDownload={handleDownloadFromCard}

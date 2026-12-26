@@ -2,7 +2,7 @@ import { onPage } from '@/utils/pagePath';
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useHeaderAtBottom, useDisplaySettings } from '@/hooks/useDisplaySettings';
-import { Plus, Heart, ListChecks, Map, Bot, Globe, Menu, X, Zap, BookOpen, Activity, Settings, Trophy, HelpCircle, Smartphone, Circle, Layers, Upload, Gamepad2, Users } from 'lucide-react';
+import { Plus, Heart, ListChecks, ScrollText, Map, Bot, Globe, Menu, X, Zap, BookOpen, Activity, Settings, Trophy, HelpCircle, Smartphone, Circle, Layers, Upload, Gamepad2, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { HEADER_TRAY, HEADER_CELL, HEADER_CELL_UNLIT, HEADER_LABEL } from '@/design/header';
@@ -171,6 +171,7 @@ const BASE_NAV_ENTRIES: NavEntry[] = [
   { id: 'agents',       label: 'Agents',        icon: Bot,        href: '/agents',      color: '#3b82f6' },
   { id: 'recipes',      label: 'Recipes',       icon: BookOpen,   href: '/recipes',     color: '#10b981' },
   { id: 'achievements', label: 'Achievements',  icon: Trophy,     href: '/achievements',color: '#eab308' },
+  { id: 'achievementRules', label: 'Rules',     icon: ScrollText, href: '/achievement-rules', color: '#eab308' },
   { id: 'logs',         label: 'Logs',          icon: Activity,   href: '/logs',        color: '#64748b' },
   { id: 'devices',      label: 'Devices',       icon: Smartphone, href: '/devices',     color: '#14b8a6' },
   { id: 'characters',   label: 'Characters',    icon: Users,      href: '/characters',  color: '#8b5cf6' },

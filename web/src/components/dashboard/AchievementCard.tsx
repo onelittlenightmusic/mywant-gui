@@ -1,7 +1,7 @@
 import React from 'react';
 import { Trash2, Unlock, Lock, Medal } from 'lucide-react';
 import { Achievement, LEVEL_HEX, LEVEL_LABELS } from '@/types/achievement';
-import { EntityCard, EntityCardAction } from '@/components/common/EntityCard';
+import { EntityCard, EntityCardAction, CornerPill } from '@/components/common/EntityCard';
 import { entityCardId } from '@/stores/cardOverlayStore';
 import { iconEmbossFilter } from './WantCardFace';
 import { useDarkMode } from '@/hooks/useDarkMode';
@@ -70,28 +70,23 @@ export const AchievementCard: React.FC<AchievementCardProps> = ({
       onView={() => onView(achievement)}
       actions={actions}
       iconBadgeColor={ink}
-      icon={
-        <div className="flex flex-col items-center justify-center gap-0.5 w-full [&_svg]:w-1/2! [&_svg]:h-1/2!">
-          <Medal style={{ color: ink, filter: iconEmbossFilter(!isDark) }} strokeWidth={1.75} />
-          <span
-            className="text-[8px] sm:text-[10px] font-semibold leading-none text-center max-w-full truncate"
-            style={{ color: ink }}
-          >
-            {levelLabel}
-          </span>
-        </div>
+      icon={<Medal style={{ color: ink, filter: iconEmbossFilter(!isDark) }} strokeWidth={1.75} />}
+      faceBadges={
+        <span className="px-1.5 py-0.5 rounded-full text-[8px] sm:text-[10px] font-semibold" style={{ color: ink, background: `${ink}22` }}>
+          {levelLabel}
+        </span>
       }
     >
       {/* One pill for the card's own state, matching ThingCard's count pill. */}
       {achievement.unlocksCapability && (
-        <div className="absolute top-1.5 left-1.5 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none">
+        <CornerPill>
           {achievement.unlocked
-            ? <Unlock className="w-2.5 h-2.5 text-emerald-500" />
-            : <Lock className="w-2.5 h-2.5 text-gray-500 dark:text-gray-400" />}
-          <span className="text-[9px] sm:text-[10px] font-semibold leading-none text-gray-700 dark:text-gray-200 truncate max-w-28">
+            ? <Unlock className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500" />
+            : <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />}
+          <span className="text-[10px] sm:text-xs font-semibold text-gray-700 dark:text-gray-200 truncate max-w-28">
             {achievement.unlocksCapability}
           </span>
-        </div>
+        </CornerPill>
       )}
     </EntityCard>
   );

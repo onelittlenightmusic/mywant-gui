@@ -4,7 +4,7 @@ import { Check, Layers } from 'lucide-react';
 import { WorldSummary } from '@/types/world';
 import { CardStatusRow, CardStatusItem } from './CardStatusRow';
 import { apiClient } from '@/api/client';
-import { TabContent, TabSection, InfoRow } from './DetailsSidebar';
+import { TabContent, TabSection, InfoRow, EmptyState, DetailsSidebar, InfoGrid } from './DetailsSidebar';
 
 interface WorldDetailsSidebarProps {
   world: WorldSummary | null;
@@ -29,12 +29,7 @@ export const WorldDetailsSidebar: React.FC<WorldDetailsSidebarProps> = ({
   world, onRefresh, onOpen, onExport, opening = false, exporting = false, busy = false,
 }) => {
   if (!world) {
-    return (
-      <div className="text-center py-12">
-        <Layers className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select a world to view details</p>
-      </div>
-    );
+    return <EmptyState icon={Layers} message="Select a world to view details" />;
   }
 
   const thumbnailUrl = apiClient.worldThumbnailUrl(world.name, world.thumbnail_at);
@@ -44,28 +39,23 @@ export const WorldDetailsSidebar: React.FC<WorldDetailsSidebarProps> = ({
     : [];
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex-1 overflow-y-auto">
-        <TabContent>
-            {/* The card itself, first. On a phone the detail sheet covers the
-                page behind it, so the card that would normally be tapped is out
-                of reach; embedding it keeps its actions (long-press overlay
-                included) reachable from inside the sheet. `selected` matters:
-                EntityCard closes an overlay opened on an unselected card. */}
-            <div className="mb-3 h-32 sm:h-36">
-              <WorldCard
-                world={world}
-                selected
-                keepFocus
-                onRefresh={onRefresh}
-                onView={() => {}}
-                onOpen={(w) => onOpen?.(w)}
-                onExport={onExport}
-                opening={opening}
-                exporting={exporting}
-                busy={busy}
-              />
-            </div>
+    <DetailsSidebar
+      card={
+        <WorldCard
+          world={world}
+          selected
+          keepFocus
+          onRefresh={onRefresh}
+          onView={() => {}}
+          onOpen={(w) => onOpen?.(w)}
+          onExport={onExport}
+          opening={opening}
+          exporting={exporting}
+          busy={busy}
+        />
+      }
+    >
+      <TabContent>
           {pillItems.length > 0 && <div className="mb-3"><CardStatusRow items={pillItems} /></div>}
           {thumbnailUrl && (
             <img
@@ -76,7 +66,7 @@ export const WorldDetailsSidebar: React.FC<WorldDetailsSidebarProps> = ({
           )}
 
           <TabSection title="World">
-            <div className="space-y-2 sm:space-y-3">
+            <InfoGrid>
               <InfoRow label="Name" value={<span className="font-mono">{world.name}</span>} />
               <InfoRow label="Wants" value={world.want_count} />
               <InfoRow
@@ -89,7 +79,7 @@ export const WorldDetailsSidebar: React.FC<WorldDetailsSidebarProps> = ({
                 label="Modified"
                 value={world.modified_at ? new Date(world.modified_at).toLocaleString() : '—'}
               />
-            </div>
+            </InfoGrid>
           </TabSection>
 
           <TabSection title="Storage">
@@ -105,7 +95,6 @@ export const WorldDetailsSidebar: React.FC<WorldDetailsSidebarProps> = ({
             </p>
           </TabSection>
         </TabContent>
-      </div>
-    </div>
+    </DetailsSidebar>
   );
 };

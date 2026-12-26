@@ -2,7 +2,7 @@ import { useWords } from '@/lib/i18n';
 import { appWords } from '@/lib/app.i18n';
 import { useHostPanel } from '@/lib/nativeHost';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Plus, Users, MousePointer2, User } from 'lucide-react';
+import { Users, MousePointer2, User } from 'lucide-react';
 import { PanelFloatButton } from '@/components/common/PanelFloatButton';
 import { useAppHeader } from '@/hooks/useAppHeader';
 import { useAppSidebar } from '@/hooks/useAppSidebar';
@@ -17,13 +17,13 @@ import { classNames } from '@/utils/helpers';
 import { useGridFocus } from '@/hooks/useGridFocus';
 import { useInputActions } from '@/hooks/useInputActions';
 import { useGridCols } from '@/hooks/useGridCols';
-import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
 import { useCharacterStore } from '@/stores/characterStore';
 import { AVATAR_PRESETS, COLOR_PRESETS } from '@/components/characters/characterPresets';
 import { AvatarImagePicker } from '@/components/characters/AvatarImagePicker';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 import { CharacterDetailsSidebar } from '@/components/sidebar/CharacterDetailsSidebar';
 import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
+import { AddCard, CardGrid } from '@/components/common/CardGrid';
 
 interface NewCharForm {
   name: string;
@@ -286,66 +286,46 @@ export default function CharactersPage() {
           had just chosen one. */}
       <main className="flex-1 overflow-y-auto p-3 sm:p-6 pb-24 lg:mr-[480px]">
         {/* Grid — always shown (Default card is always first) */}
-        <div
-          ref={gridRef}
-          className="grid gap-3 sm:gap-[26px] lg:gap-[34px]"
-          style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${GRID_COLUMN_WIDTH}px, 100%), 1fr))` }}
-        >
-          {/* Default CursorMan card */}
-          <DefaultCursorCard
-            isFocused={focusedIdx === DEFAULT_IDX}
-            isSelected={myCharacterId === null}
-            currentColor={myDefaultColor}
-            onFocus={() => setFocusedIdx(DEFAULT_IDX)}
-            onSetAsCursor={() => { setFocusedIdx(DEFAULT_IDX); setMyCharacter(null); }}
-            onColorChange={setMyDefaultCursorColor}
-          />
-
-          {/* Character cards */}
-          {characters.map((c, idx) => (
-            <div key={c.id} className="group">
-              <CharacterCard
-                character={c}
-                isFocused={focusedIdx === idx + charIdxOffset}
-                isMyCursor={myCharacterId === c.id}
-                onDelete={handleDelete}
-                onClick={() => { setFocusedIdx(idx + charIdxOffset); setEditingId(null); }}
-                onEdit={() => { setFocusedIdx(idx + charIdxOffset); setEditingId(c.id); }}
-                onSetAsMyCursor={() => setMyCharacter(c.id)}
-              />
-            </div>
-          ))}
-
-          {/* Empty hint (no characters yet) inside grid */}
-          {characters.length === 0 && !creating && (
-            <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
-              <Users className="w-10 h-10 text-gray-300 dark:text-gray-600 mb-3" />
-              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mb-4">
-                Create characters and assign them to devices.
-              </p>
-            </div>
+        <CardGrid
+          items={characters}
+          idOf={c => c.id}
+          selectedId={characters[focusedIdx - charIdxOffset]?.id ?? null}
+          gridRef={gridRef}
+          before={
+            <DefaultCursorCard
+              isFocused={focusedIdx === DEFAULT_IDX}
+              isSelected={myCharacterId === null}
+              currentColor={myDefaultColor}
+              onFocus={() => setFocusedIdx(DEFAULT_IDX)}
+              onSetAsCursor={() => { setFocusedIdx(DEFAULT_IDX); setMyCharacter(null); }}
+              onColorChange={setMyDefaultCursorColor}
+            />
+          }
+          itemProps={() => ({ className: 'group' })}
+          render={(c, selected, idx) => (
+            <CharacterCard
+              character={c}
+              isFocused={selected}
+              isMyCursor={myCharacterId === c.id}
+              onDelete={handleDelete}
+              onClick={() => { setFocusedIdx(idx + charIdxOffset); setEditingId(null); }}
+              onEdit={() => { setFocusedIdx(idx + charIdxOffset); setEditingId(c.id); }}
+              onSetAsMyCursor={() => setMyCharacter(c.id)}
+            />
           )}
-
-          {/* "+ Add" card — the form itself opens in the sidebar */}
-          {(
-            <div className="relative h-full" style={{ isolation: 'isolate' }}>
-              <button
-                onClick={() => { setFocusedIdx(addCardIdx); startCreating(); }}
-                data-free-cursor-item
-                className={classNames(
-                  'w-full flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 transition-all duration-200',
-                  focusedIdx === addCardIdx
-                    ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 ring-2 ring-cyan-400/60'
-                    : 'border-gray-300 dark:border-gray-600 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/10',
-                  'text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400',
-                )}
-              >
-                <Plus className="w-6 h-6" />
-                <span className="text-sm font-semibold">Add Character</span>
-              </button>
-            </div>
-          )}
-        </div>
+          after={<>
+            {characters.length === 0 && !creating && (
+              <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
+                <Users className="w-10 h-10 text-gray-300 dark:text-gray-600 mb-3" />
+                <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mb-4">
+                  Create characters and assign them to devices.
+                </p>
+              </div>
+            )}
+            {/* "+ Add" card — the form itself opens in the sidebar */}
+            <AddCard label="Add Character" focused={focusedIdx === addCardIdx} onClick={() => { setFocusedIdx(addCardIdx); startCreating(); }} />
+          </>}
+        />
       </main>
     </div>
   );

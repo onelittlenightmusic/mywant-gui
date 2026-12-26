@@ -1,3 +1,5 @@
+import type React from 'react';
+import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
 /**
  * A field card's face — the quiet sheet's card, for the values a panel shows.
  *
@@ -15,8 +17,14 @@ export const FIELD_CARD_SURFACE =
 /** Pointed at: lifted a little further. */
 export const FIELD_CARD_HOVER = 'hover:shadow-[3px_4px_10px_rgba(15,23,42,0.14)]';
 
-/** A page's grid of cards: one column on a phone, up to three. */
-export const CARD_GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start';
+/**
+ * A page's grid of cards — the want list's: as many columns of at least
+ * GRID_COLUMN_WIDTH (384px) as fit, one on a phone.
+ */
+export const CARD_GRID_CLASS = 'grid gap-4 sm:gap-[26px] lg:gap-[34px]';
+export const CARD_GRID_STYLE: React.CSSProperties = {
+  gridTemplateColumns: `repeat(auto-fill, minmax(min(${GRID_COLUMN_WIDTH}px, 100%), 1fr))`,
+};
 
 /** The name over a card's value. */
 export const FIELD_CARD_LABEL = 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-none';

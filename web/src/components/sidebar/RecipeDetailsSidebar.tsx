@@ -1,12 +1,8 @@
 import { useWords } from '@/lib/i18n';
 import { sideWords } from './sidebar.i18n';
 import React, { useState } from 'react';
-import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { RecipeCard } from '@/components/dashboard/RecipeCard';
 import { BookOpen, Settings, List, FileText, Play, Lightbulb } from 'lucide-react';
-import { SidebarTabBar } from '@/components/common/SidebarTabBar';
-import { useSidebarTabNav } from '@/hooks/useSidebarTabNav';
-import { useConfigStore } from '@/stores/configStore';
 import { RecipeExampleDef } from '@/types/recipe';
 import { GenericRecipe } from '@/types/recipe';
 import { classNames, truncateText } from '@/utils/helpers';
@@ -16,8 +12,7 @@ import {
   TabSection,
   TabGrid,
   InfoRow,
-  EmptyState,
-} from './DetailsSidebar';
+  EmptyState, DetailsSidebar, InfoGrid } from './DetailsSidebar';
 import * as yaml from 'js-yaml';
 
 interface RecipeDetailsSidebarProps {
@@ -52,10 +47,7 @@ export const RecipeDetailsSidebar: React.FC<RecipeDetailsSidebarProps> = ({
   onDeployError,
   loading = false
 }) => {
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [deploying, setDeploying] = useState(false);
-  const config = useConfigStore(s => s.config);
-  const isBottom = usePanelAtBottom();
 
   const tabs = React.useMemo(() => {
     const baseTabs = [
@@ -70,36 +62,15 @@ export const RecipeDetailsSidebar: React.FC<RecipeDetailsSidebarProps> = ({
     return baseTabs;
   }, [recipe?.recipe.examples]);
 
-  // Keyboard Tab + Gamepad L/R bumpers cycle through tabs
-  useSidebarTabNav({
-    tabs,
-    activeTab,
-    onTabChange: (id) => setActiveTab(id as TabType),
-    enabled: !!recipe,
-  });
 
   if (!recipe) {
-    return (
-      <div className="text-center py-12">
-        <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select a recipe to view details</p>
-      </div>
-    );
+    return <EmptyState icon={BookOpen} message="Select a recipe to view details" />;
   }
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Deploy / Example / Edit / Download / Delete live on the recipe card's
-          overlay grid, so they are reachable the same way on every page — and
-          the card is embedded right here, above the tabs, so that grid is
-          reachable even on a phone, where the sheet covers the page behind it.
-          `selected` matters: EntityCard shuts an overlay opened on a card it
-          does not consider selected. */}
-      {/* order-first alongside the tab body: when the sheet docks to the
-          bottom the content is re-ordered above the tab bar, and a card left at
-          DOM order would sink below it. Both being order-first keeps DOM order
-          between them, so the card stays first. */}
-      <div className={classNames('shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
+    // Deploy / Example / Edit / Download / Delete live on the card's overlay.
+    <DetailsSidebar
+      card={
         <RecipeCard
           recipe={recipe}
           selected
@@ -111,18 +82,11 @@ export const RecipeDetailsSidebar: React.FC<RecipeDetailsSidebarProps> = ({
           onDeployExample={onDeployExample}
           onDownload={onDownload}
         />
-      </div>
-
-      {/* Tab Navigation */}
-      <SidebarTabBar
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={(id) => setActiveTab(id as TabType)}
-        isBottom={isBottom}
-      />
-
-      {/* Content */}
-      <div className={classNames('flex-1 overflow-y-auto', isBottom ? 'order-first' : '')}>
+      }
+      tabs={tabs}
+      defaultTab="overview"
+    >
+      {activeTab => <>
         {activeTab === 'overview' && <OverviewTab recipe={recipe} />}
         {activeTab === 'parameters' && <ParametersTab recipe={recipe} />}
         {activeTab === 'wants' && <WantsTab recipe={recipe} />}
@@ -137,8 +101,8 @@ export const RecipeDetailsSidebar: React.FC<RecipeDetailsSidebarProps> = ({
             onDeployError={onDeployError}
           />
         )}
-      </div>
-    </div>
+      </>}
+    </DetailsSidebar>
   );
 };
 
@@ -161,7 +125,7 @@ const formatWantParams = (params: any) => {
 const OverviewTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
   <TabContent>
     <TabSection title="Metadata">
-      <div className="space-y-3">
+      <InfoGrid>
         <InfoRow label="Name" value={recipe.recipe.metadata.name} />
         {recipe.recipe.metadata.version && (
           <InfoRow label="Version" value={<span className="font-mono">{recipe.recipe.metadata.version}</span>} />
@@ -169,17 +133,17 @@ const OverviewTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
         {recipe.recipe.metadata.custom_type && (
           <InfoRow label="Custom Type" value={recipe.recipe.metadata.custom_type} />
         )}
-        {recipe.recipe.metadata.description && (
-          <div>
-            <dt className="text-sm text-gray-600 mb-1">Description:</dt>
-            <dd className="text-sm font-medium text-gray-900">{recipe.recipe.metadata.description}</dd>
-          </div>
-        )}
-      </div>
+      </InfoGrid>
     </TabSection>
 
+    {recipe.recipe.metadata.description && (
+      <TabSection title="Description">
+        <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{recipe.recipe.metadata.description}</p>
+      </TabSection>
+    )}
+
     <TabSection title="Summary">
-      <div className="space-y-3">
+      <InfoGrid>
         <InfoRow
           label="Parameters"
           value={recipe.recipe.parameters?.length ?? 0}
@@ -189,7 +153,7 @@ const OverviewTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
           label="Results"
           value={recipe.recipe.result ? recipe.recipe.result.length : 0}
         />
-      </div>
+      </InfoGrid>
     </TabSection>
   </TabContent>
 );
@@ -362,7 +326,7 @@ const ResultsTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
       <div className="space-y-4">
         {recipe.recipe.result.map((result, index) => (
           <TabSection key={index} title={`Result ${index + 1}`}>
-            <div className="space-y-3">
+            <InfoGrid>
               <InfoRow label="Want Name" value={<span className="font-mono">{result.want_name}</span>} />
               <InfoRow label="Stat Name" value={<span className="font-mono">{result.stat_name}</span>} />
               {result.description && (
@@ -371,7 +335,7 @@ const ResultsTab: React.FC<{ recipe: GenericRecipe }> = ({ recipe }) => (
                   <dd className="text-sm font-medium text-gray-900">{result.description}</dd>
                 </div>
               )}
-            </div>
+            </InfoGrid>
           </TabSection>
         ))}
       </div>

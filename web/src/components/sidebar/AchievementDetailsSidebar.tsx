@@ -1,9 +1,9 @@
 import React from 'react';
 import { AchievementCard } from '@/components/dashboard/AchievementCard';
 import { Trophy, Unlock, Lock } from 'lucide-react';
-import { Achievement, LEVEL_COLORS, LEVEL_EMOJI, LEVEL_LABELS } from '@/types/achievement';
+import { Achievement } from '@/types/achievement';
 import { classNames } from '@/utils/helpers';
-import { TabContent, TabSection, InfoRow } from './DetailsSidebar';
+import { TabContent, TabSection, InfoRow, EmptyState, DetailsSidebar, InfoGrid } from './DetailsSidebar';
 
 interface AchievementDetailsSidebarProps {
   achievement: Achievement | null;
@@ -21,51 +21,26 @@ interface AchievementDetailsSidebarProps {
  */
 export const AchievementDetailsSidebar: React.FC<AchievementDetailsSidebarProps> = ({ achievement, onUnlock, onLock, onDelete }) => {
   if (!achievement) {
-    return (
-      <div className="text-center py-12">
-        <Trophy className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select an achievement to view details</p>
-      </div>
-    );
+    return <EmptyState icon={Trophy} message="Select an achievement to view details" />;
   }
 
-  const level = achievement.level ?? 1;
-  const colors = LEVEL_COLORS[level] ?? LEVEL_COLORS[1];
-  const emoji = LEVEL_EMOJI[level] ?? '🏅';
-  const levelLabel = LEVEL_LABELS[level] ?? 'Bronze';
   const earnedDate = achievement.earnedAt ? new Date(achievement.earnedAt).toLocaleString() : '—';
 
   return (
-    <div className="h-full overflow-y-auto">
+    <DetailsSidebar
+      card={
+        <AchievementCard
+          achievement={achievement}
+          selected
+          keepFocus
+          onUnlock={onUnlock}
+          onLock={onLock}
+          onDelete={onDelete}
+          onView={() => {}}
+        />
+      }
+    >
       <TabContent>
-          {/* The card itself, first. On a phone the detail sheet covers the
-              page behind it, so the card that would normally be tapped is out
-              of reach; embedding it keeps its actions (long-press overlay
-              included) reachable from inside the sheet. `selected` matters:
-              EntityCard closes an overlay opened on an unselected card. */}
-          <div className="mb-3 h-32 sm:h-36">
-            <AchievementCard
-              achievement={achievement}
-              selected
-              keepFocus
-              onUnlock={onUnlock}
-              onLock={onLock}
-              onDelete={onDelete}
-              onView={() => {}}
-            />
-          </div>
-        <div className={classNames('flex items-center gap-3 rounded-lg border-2 p-4', colors.border, colors.bg)}>
-          <span className="text-4xl leading-none">{emoji}</span>
-          <div className="min-w-0">
-            <h3 className={classNames('font-semibold text-base leading-tight', colors.text)}>
-              {achievement.title}
-            </h3>
-            <span className={classNames('inline-block mt-1 text-xs px-2 py-0.5 rounded-full font-medium', colors.badge)}>
-              {levelLabel}
-            </span>
-          </div>
-        </div>
-
         {achievement.description && (
           <TabSection title="Description">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
@@ -75,13 +50,13 @@ export const AchievementDetailsSidebar: React.FC<AchievementDetailsSidebarProps>
         )}
 
         <TabSection title="Awarded">
-          <div className="space-y-2 sm:space-y-3">
+          <InfoGrid>
             <InfoRow label="Agent" value={<span className="font-mono">{achievement.agentName}</span>} />
             {achievement.wantName && <InfoRow label="Want" value={achievement.wantName} />}
             {achievement.category && <InfoRow label="Category" value={achievement.category} />}
             {achievement.awardedBy && <InfoRow label="Awarded by" value={achievement.awardedBy} />}
             <InfoRow label="Earned" value={earnedDate} />
-          </div>
+          </InfoGrid>
         </TabSection>
 
         {achievement.unlocksCapability && (
@@ -105,6 +80,6 @@ export const AchievementDetailsSidebar: React.FC<AchievementDetailsSidebarProps>
           <p className="text-xs text-gray-500 dark:text-gray-500 font-mono break-all">{achievement.id}</p>
         </TabSection>
       </TabContent>
-    </div>
+    </DetailsSidebar>
   );
 };

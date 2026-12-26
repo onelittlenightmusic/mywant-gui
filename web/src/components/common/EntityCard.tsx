@@ -594,6 +594,9 @@ export const EntityCard: React.FC<EntityCardProps> = ({
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical' as const,
+                // A name with no spaces (a snake_case id) breaks where it must
+                // rather than running off the card.
+                overflowWrap: 'anywhere',
                 textShadow: '0 1px 3px rgba(255,255,255,0.7), 0 0 2px rgba(0,0,0,0.2)',
               }}
             >
@@ -739,3 +742,17 @@ export const EntityCard: React.FC<EntityCardProps> = ({
     </div>
   );
 };
+
+/**
+ * The small glass pill at a card's top-left, over its icon badge: the card's
+ * own state at a glance — a device's location and home, a world being the
+ * current one, a character's devices, an achievement's capability.
+ */
+export const CornerPill: React.FC<{ title?: string; children: React.ReactNode }> = ({ title, children }) => (
+  <div
+    className="absolute top-1.5 left-1.5 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/30 dark:bg-black/30 backdrop-blur-xs border border-white/20 dark:border-white/10 pointer-events-none"
+    title={title}
+  >
+    {children}
+  </div>
+);

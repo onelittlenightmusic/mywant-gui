@@ -6,12 +6,11 @@ import { useRecipeStore } from '@/stores/recipeStore';
 import { useWantStore } from '@/stores/wantStore';
 import { useUIStore } from '@/stores/uiStore';
 import { GenericRecipe } from '@/types/recipe';
-import { useDashboardNav } from '@/hooks/useDashboardNav';
-import { useGridCols } from '@/hooks/useGridCols';
+import { useCardGridPage } from '@/hooks/useCardGridPage';
 import { useRightSidebarExclusivity } from '@/hooks/useRightSidebarExclusivity';
 import RecipeModal from '@/components/modals/RecipeModal';
 import { RecipeDetailsSidebar, downloadRecipeYAML } from '@/components/sidebar/RecipeDetailsSidebar';
-import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
+import { useCardOverlayStore } from '@/stores/cardOverlayStore';
 import { useAppSidebar } from '@/hooks/useAppSidebar';
 import { useAppHeader } from '@/hooks/useAppHeader';
 import { ErrorBanner } from '@/components/common/ErrorBanner';
@@ -45,8 +44,6 @@ export default function RecipePage() {
     notify(n.type === 'error' ? `✗ ${n.message}` : n.message);
   }, []);
   const [filteredRecipes, setFilteredRecipes] = useState<GenericRecipe[]>([]);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const cols = useGridCols(gridRef);
 
   // Map hook state to modal visibility
   const showCreateModal = sidebar.showForm && !editingRecipe;
@@ -205,30 +202,15 @@ export default function RecipePage() {
     }
   };
 
-  // Keyboard / gamepad navigation — replaces useKeyboardNavigation + useEscapeKey
-  const currentRecipeIndex = selectedRecipe
-    ? filteredRecipes.findIndex(r => r.recipe.metadata.name === selectedRecipe.recipe.metadata.name)
-    : -1;
-
-  useDashboardNav({
-    itemCount: filteredRecipes.length,
-    currentIndex: currentRecipeIndex,
-    onNavigate: (index) => {
-      if (index >= 0 && index < filteredRecipes.length) {
-        handleViewRecipe(filteredRecipes[index]);
-      }
-    },
-    onClose: selectedRecipe
-      ? () => sidebar.clearSelection()
-      : undefined,
-    // Shift+Enter / gamepad Start opens the focused card's action overlay.
-    onContextMenu: () => {
-      if (selectedRecipe) {
-        toggleCardOverlay(entityCardId('recipe', selectedRecipe.recipe.metadata.name || 'Unnamed Recipe'));
-      }
-    },
-    enabled: !sidebar.showForm && filteredRecipes.length > 0,
-    cols,
+  const recipeName = (r: GenericRecipe) => r.recipe.metadata.name || 'Unnamed Recipe';
+  const { gridRef, cursorId } = useCardGridPage({
+    items: filteredRecipes,
+    idOf: recipeName,
+    selectedId: selectedRecipe ? recipeName(selectedRecipe) : null,
+    onSelect: handleViewRecipe,
+    onClose: () => sidebar.clearSelection(),
+    kind: 'recipe',
+    enabled: !sidebar.showForm,
   });
 
   const panelRoute = useHostPanel(selectedRecipe?.recipe.metadata.name, (name) => {
@@ -293,7 +275,7 @@ export default function RecipePage() {
             <RecipeGrid
               recipes={recipes}
               loading={loading}
-              selectedRecipe={selectedRecipe}
+              selectedRecipe={filteredRecipes.find(r => recipeName(r) === cursorId) ?? null}
               onViewRecipe={handleViewRecipe}
               onEditRecipe={handleEditRecipe}
               onDeleteRecipe={handleDeleteRecipe}

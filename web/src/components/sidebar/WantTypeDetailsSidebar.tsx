@@ -1,24 +1,19 @@
 import { useWords } from '@/lib/i18n';
 import { sideWords } from './sidebar.i18n';
 import React, { useState } from 'react';
-import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { WantTypeCard } from '@/components/dashboard/WantTypeCard';
 import { Zap, Settings, Database, Share2, BookOpen, FileText, List, Play, BellRing, Ear, MessageCircle, BellOff } from 'lucide-react';
 import { TimingCube } from '@/components/common/TimingCube';
 import { solidTypeColor } from '@/components/dashboard/WantCardFace';
-import { SidebarTabBar } from '@/components/common/SidebarTabBar';
-import { useSidebarTabNav } from '@/hooks/useSidebarTabNav';
 import { WantTypeDefinition, ExampleDef, WantTypeListItem } from '@/types/wantType';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { classNames } from '@/utils/helpers';
 import { getBackgroundStyle, getBackgroundOverlayClass } from '@/utils/backgroundStyles';
-import { useConfigStore } from '@/stores/configStore';
 import {
   TabContent,
   TabSection,
   InfoRow,
-  EmptyState,
-} from './DetailsSidebar';
+  EmptyState, DetailsSidebar, InfoGrid } from './DetailsSidebar';
 
 interface WantTypeDetailsSidebarProps {
   wantType: WantTypeDefinition | null;
@@ -37,10 +32,7 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
   wantType,
   onDeployExample, onDeploy, onDownload 
 }) => {
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [deployingExample, setDeployingExample] = useState<string | null>(null);
-  const config = useConfigStore(s => s.config);
-  const isBottom = usePanelAtBottom();
 
   const tabs = React.useMemo(() => [
     { id: 'overview' as TabType, label: 'Overview', icon: FileText },
@@ -53,21 +45,9 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
     { id: 'constraints' as TabType, label: 'Constraints', icon: List }
   ], []);
 
-  // Keyboard Tab + Gamepad L/R bumpers cycle through tabs
-  useSidebarTabNav({
-    tabs,
-    activeTab,
-    onTabChange: (id) => setActiveTab(id as TabType),
-    enabled: !!wantType,
-  });
 
   if (!wantType) {
-    return (
-      <div className="text-center py-12">
-        <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select a want type to view details</p>
-      </div>
-    );
+    return <EmptyState icon={BookOpen} message="Select a want type to view details" />;
   }
 
   const handleDeployExample = async (example: ExampleDef) => {
@@ -87,50 +67,32 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
   const sidebarBackgroundStyle = getBackgroundStyle(wantType.metadata.name, true);
 
   return (
-    <div className="h-full flex flex-col" style={sidebarBackgroundStyle.style}>
-      {/* Overlay - semi-transparent background */}
-      {sidebarBackgroundStyle.hasBackgroundImage && (
-        <div className={getBackgroundOverlayClass()}></div>
-      )}
-
-      {/* Sidebar content */}
-      <div className="h-full flex flex-col relative z-10">
-        {/* The want type's own card, above the tabs. On a phone the sheet
-            covers the page, so the card that would be tapped there is out of
-            reach; embedding it keeps its actions available. `selected` is
-            required or EntityCard closes the long-press overlay at once. */}
-        {/* order-first for the same reason as the tab body below it. */}
-        <div className={classNames('shrink-0 px-3 pt-3 h-32 sm:h-36', isBottom ? 'order-first' : '')}>
-          {/* The card takes the list shape; the sidebar holds the full
-              definition, so the few fields it needs are read off it. */}
-          <WantTypeCard
-            wantType={{
-              name: wantType.metadata.name,
-              title: wantType.metadata.title ?? wantType.metadata.name,
-              category: wantType.metadata.category ?? '',
-              pattern: wantType.metadata.pattern ?? '',
-              version: wantType.metadata.version ?? '',
-              labels: wantType.metadata.labels,
-            }}
-            selected
-            keepFocus
-            onDeploy={onDeploy}
-            onDownload={onDownload}
-            onView={() => {}}
-          />
-        </div>
-      {/* Deploy / Download live on the want-type card's overlay grid. */}
-
-      {/* Tab Navigation */}
-      <SidebarTabBar
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={(id) => setActiveTab(id as TabType)}
-        isBottom={isBottom}
-      />
-
-      {/* Content */}
-      <div className={classNames('flex-1 overflow-y-auto', isBottom ? 'order-first' : '')}>
+    // Deploy / Download live on the want-type card's overlay grid.
+    <DetailsSidebar
+      style={sidebarBackgroundStyle.style}
+      background={sidebarBackgroundStyle.hasBackgroundImage ? <div className={getBackgroundOverlayClass()} /> : null}
+      card={
+        // The card takes the list shape; the panel holds the full definition.
+        <WantTypeCard
+          wantType={{
+            name: wantType.metadata.name,
+            title: wantType.metadata.title ?? wantType.metadata.name,
+            category: wantType.metadata.category ?? '',
+            pattern: wantType.metadata.pattern ?? '',
+            version: wantType.metadata.version ?? '',
+            labels: wantType.metadata.labels,
+          }}
+          selected
+          keepFocus
+          onDeploy={onDeploy}
+          onDownload={onDownload}
+          onView={() => {}}
+        />
+      }
+      tabs={tabs}
+      defaultTab="overview"
+    >
+      {activeTab => <>
         {activeTab === 'overview' && <OverviewTab wantType={wantType} />}
         {activeTab === 'parameters' && <ParametersTab wantType={wantType} />}
         {activeTab === 'state' && <StateTab wantType={wantType} />}
@@ -145,9 +107,8 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
           />
         )}
         {activeTab === 'constraints' && <ConstraintsTab wantType={wantType} />}
-      </div>
-      </div>
-    </div>
+      </>}
+    </DetailsSidebar>
   );
 };
 
@@ -155,13 +116,13 @@ export const WantTypeDetailsSidebar: React.FC<WantTypeDetailsSidebarProps> = ({
 const OverviewTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) => (
   <TabContent>
     <TabSection title="Metadata">
-      <div className="space-y-2 sm:space-y-3">
+      <InfoGrid>
         <InfoRow label="Name" value={wantType.metadata.name} />
         <InfoRow label="Title" value={wantType.metadata.title} />
         <InfoRow label="Version" value={<span className="font-mono">{wantType.metadata.version}</span>} />
         <InfoRow label="Category" value={<span className="capitalize">{wantType.metadata.category}</span>} />
         <InfoRow label="Pattern" value={<span className="capitalize">{wantType.metadata.pattern}</span>} />
-      </div>
+      </InfoGrid>
     </TabSection>
 
     <TabSection title="Description">
@@ -169,13 +130,13 @@ const OverviewTab: React.FC<{ wantType: WantTypeDefinition }> = ({ wantType }) =
     </TabSection>
 
     <TabSection title="Summary">
-      <div className="space-y-2 sm:space-y-3">
+      <InfoGrid>
         <InfoRow label="Parameters" value={wantType.parameters?.length || 0} />
         <InfoRow label="State Keys" value={wantType.state?.length || 0} />
         <InfoRow label="Require Type" value={wantType.require?.type || 'none'} />
         <InfoRow label="Agents" value={wantType.agents?.length || 0} />
         <InfoRow label="Examples" value={wantType.examples?.length || 0} />
-      </div>
+      </InfoGrid>
     </TabSection>
 
     {wantType.relatedTypes && wantType.relatedTypes.length > 0 && (

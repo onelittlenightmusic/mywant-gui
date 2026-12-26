@@ -1,7 +1,8 @@
 import React, { useMemo, useEffect } from 'react';
 import { AgentResponse } from '@/types/agent';
 import { AgentCard } from './AgentCard';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { CardGrid, EmptyCards } from '@/components/common/CardGrid';
+import { useStable } from '@/hooks/useStable';
 
 interface AgentGridProps {
   agents: AgentResponse[];
@@ -67,84 +68,25 @@ export const AgentGrid: React.FC<AgentGridProps> = ({
     onGetFilteredAgents?.(filteredAgents);
   }, [filteredAgents, onGetFilteredAgents]);
 
-  if (loading && agents.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <LoadingSpinner size="lg" />
-        <span className="ml-3 text-gray-600 dark:text-gray-400">Loading agents...</span>
-      </div>
-    );
-  }
-
-  if (agents.length === 0) {
-    return (
-      <div className="text-center py-16">
-        <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
-          <svg
-            className="w-12 h-12 text-gray-400 dark:text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No agents yet</h3>
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
-          Get started by creating your first agent.
-        </p>
-      </div>
-    );
-  }
-
-  if (filteredAgents.length === 0) {
-    return (
-      <div className="text-center py-16">
-        <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
-          <svg
-            className="w-12 h-12 text-gray-400 dark:text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No matches found</h3>
-        <p className="text-gray-600 dark:text-gray-400">
-          No agents match your current search and filter criteria.
-        </p>
-      </div>
-    );
-  }
-
+  // Stable, so each card keeps its memo (CardGrid deps).
+  const s_onDeleteAgent = useStable(onDeleteAgent);
+  const s_onEditAgent = useStable(onEditAgent);
+  const s_onViewAgent = useStable(onViewAgent);
   return (
-    <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start">
-      {filteredAgents.map((agent, index) => (
-        <div
-          key={agent.name || `agent-${index}`}
-          data-keyboard-nav-selected={selectedAgent?.name === agent.name}
-          data-nav-index={index}
-        >
-          <AgentCard
-            agent={agent}
-            selected={selectedAgent?.name === agent.name}
-            onView={onViewAgent}
-            onEdit={onEditAgent}
-            onDelete={onDeleteAgent}
-          />
-        </div>
-      ))}
-    </div>
+    <CardGrid
+      items={filteredAgents}
+      idOf={a => a.name}
+      selectedId={selectedAgent?.name ?? null}
+      gridRef={gridRef}
+      loading={loading}
+      loadingText="Loading agents..."
+      empty={agents.length === 0
+        ? <EmptyCards title="No agents yet" hint="Get started by creating your first agent." />
+        : <EmptyCards kind="nomatch" title="No matches found" hint="No agents match your current search and filter criteria." />}
+      render={(agent, selected) => (
+        <AgentCard agent={agent} selected={selected} onView={s_onViewAgent} onEdit={s_onEditAgent} onDelete={s_onDeleteAgent} />
+      )}
+      deps={[]}
+    />
   );
 };

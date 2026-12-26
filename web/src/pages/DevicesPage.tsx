@@ -5,16 +5,15 @@ import { useAppHeader } from '@/hooks/useAppHeader';
 import { useAppSidebar } from '@/hooks/useAppSidebar';
 import { DeviceCard } from '@/components/devices/DeviceCard';
 import { DeviceDetailsSidebar } from '@/components/sidebar/DeviceDetailsSidebar';
-import { classNames } from '@/utils/helpers';
 import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
 import { useGridFocus } from '@/hooks/useGridFocus';
-import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
 import { useGridCols } from '@/hooks/useGridCols';
 import { apiClient } from '@/api/client';
 import { BrowserDevice } from '@/types/device';
 import { Character } from '@/types/character';
 import { myDeviceId } from '@/hooks/useDeviceSession';
 import { useSSEEvent } from '@/hooks/useSSEEvent';
+import { CardGrid } from '@/components/common/CardGrid';
 
 const STALE_MS = 90_000;
 const STALE_PRUNE_MS = STALE_MS * 3; // 4.5 min — matches useDeviceSession
@@ -273,16 +272,15 @@ export default function DevicesPage() {
 
           {/* Device grid */}
           {devices.length > 0 && (
-            <div
-              ref={gridRef}
-              className="grid gap-3 sm:gap-[26px] lg:gap-[34px]"
-              style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${GRID_COLUMN_WIDTH}px, 100%), 1fr))` }}
-            >
-              {visibleDevices.map((device, idx) => (
+            <CardGrid
+              items={visibleDevices}
+              idOf={d => d.id}
+              selectedId={visibleDevices[focusedIdx]?.id ?? null}
+              gridRef={gridRef}
+              render={(device, selected, idx) => (
                 <DeviceCard
-                  key={device.id}
                   device={device}
-                  isFocused={focusedIdx === idx}
+                  isFocused={selected}
                   isActive={activeDevice === device.id}
                   isHome={browserDevices.includes(device.id)}
                   isMe={device.id === myDeviceId}
@@ -294,8 +292,8 @@ export default function DevicesPage() {
                   onToggleNotices={() => handleToggleNotices(device.id)}
                   assignedCharacter={characters.find(c => c.id === deviceCharacterMap.get(device.id))}
                 />
-              ))}
-            </div>
+              )}
+            />
           )}
         </div>
 

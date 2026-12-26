@@ -5,15 +5,12 @@ import { Type, Clock, Zap, Tag, CreditCard, Bot, Hash, Settings, Folder } from '
 import { ThingRecord, ThingEvent, MEMO_SOURCE_LABELS } from '@/types/thing';
 import { useThingStore } from '@/stores/thingStore';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
-import { useConfigStore } from '@/stores/configStore';
 import { ThingCard } from '@/components/dashboard/ThingCard';
-import { TabContent, InfoRow } from './DetailsSidebar';
-import { SidebarTabBar } from '@/components/common/SidebarTabBar';
+import { TabContent, InfoRow, DetailsSidebar } from './DetailsSidebar';
 import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
 import { usePanelTabs } from '@/hooks/usePanelTabs';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { handBackToGrid } from '@/stores/focusOwner';
-import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { classNames } from '@/utils/helpers';
 import { FIELD_CARD_SURFACE, FIELD_CARD_LABEL } from '@/design/cards';
 import { CardStatusRow, CardStatusItem } from './CardStatusRow';
@@ -184,9 +181,6 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
       takeFocus: () => setSidebarFocused(true),
     },
   });
-  // Where the tab bar goes, and therefore which way the panel is stacked —
-  // the same question the want panel asks (see useHeaderAtBottom).
-  const isBottom = usePanelAtBottom();
   const constellations = useConstellationStore((s) => s.constellations);
   const constellationsByMember = React.useMemo(() => membersById(constellations, 'thing'), [constellations]);
   const eventsByRecord = useThingStore((s) => s.eventsByRecord);
@@ -264,69 +258,33 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
   };
 
   return (
-    <div className="h-full flex flex-col" ref={panelRef} onFocus={() => setSidebarFocused(true)}>
-      {/* The thing's own card, and it stays.
-          The rows below spell out what the card already shows at a glance — its
-          type, its colour, its glyph — so leading with the card means the panel
-          opens on the same object the user just clicked, rather than on a table
-          about it. That only holds while it is on screen: a history long enough
-          to scroll used to carry the card away, and what was left was a table
-          about nothing in particular. It is also where focus lands when the
-          panel is handed the keys, and a scrolled-off landing spot is not one.
-          Pinned the way the want panel pins its card — a fixed block above a
-          body that scrolls under it.
-
-          order-first, in the pair with the tab body below: when the sheet docks
-          to the bottom the body is re-ordered above the tab bar, and a card
-          left in plain DOM order would sink beneath it. See WantDetailsSidebar,
-          which arranges its three rows the same way. */}
-      {/* No top padding: the identity row above (supplied by the host) already
-          carries it, exactly as it does in the want panel where the two sit in
-          one block. */}
-      <div className={classNames('shrink-0 px-3', isBottom ? 'order-first' : '')}>
-        <div className="h-32 sm:h-36" data-sidebar-primary="true" data-free-cursor-item tabIndex={-1}>
-          {/* selected: EntityCard closes any overlay opened on a card that is
-              not selected (see its effect on `selected && showActions`), so an
-              unselected embed would open on long-press and shut again in the
-              same frame. This card IS the subject of the sidebar, so saying so
-              is also accurate. */}
-          <ThingCard
-            record={record}
-            selected
-            keepFocus
-            onView={() => {}}
-            onAddWant={onAddWant}
-            onDelete={onDelete}
-            className="h-full w-full"
-          />
-        </div>
-      </div>
-
-      {/* Three things to know about a thing, and they are not one page.
-          What it is, who it belongs with, and what it has been used for were a
-          single scroll, so reading the history meant scrolling past the themes
-          and the themes' own cards could not be reached without passing the
-          details. The want panel next door has always been tabbed; this is the
-          same panel about a different object. */}
-      <SidebarTabBar
-        tabs={THING_TABS.map(t => (
-          t.id === 'settings' ? { id: t.id, label: 'Settings', icon: Settings }
-          : t.id === 'labels' ? { id: t.id, label: 'Labels', icon: TagSideways, badge: Object.keys(ownLabels).length || null }
-          : t.id === 'constellation' ? { id: t.id, label: 'Constellations', icon: Folder, badge: recordGroups.length || null }
-          : { id: t.id, label: 'History', icon: Clock, badge: events?.length ?? null }
-        ))}
-        activeTab={activeTab}
-        onTabChange={(id) => setActiveTab(id as ThingTab)}
-        isBottom={isBottom}
-      />
-
-      {/* Everything the card is not. min-h-0 so this can actually shrink: a
-          flex child's floor is its content, and without it the body grows to
-          fit the history and pushes the pinned card off the top instead of
-          scrolling. scroll-pt so a programmatic scroll-into-view (the History
-          grid taking focus) stops short of the top edge and never tucks its
-          first card under the pinned card above. */}
-      <div ref={bodyRef} className={classNames('flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-pt-6', isBottom ? 'order-first' : '')}>
+    <div className="h-full" ref={panelRef} onFocus={() => setSidebarFocused(true)}>
+    <DetailsSidebar
+      // selected: EntityCard closes an overlay opened on a card that is not.
+      card={
+        <ThingCard
+          record={record}
+          selected
+          keepFocus
+          onView={() => {}}
+          onAddWant={onAddWant}
+          onDelete={onDelete}
+          className="h-full w-full"
+        />
+      }
+      // What it is, who it belongs with, what it has been used for — not one page.
+      tabs={[
+        { id: 'settings', label: 'Settings', icon: Settings },
+        { id: 'labels', label: 'Labels', icon: TagSideways, badge: Object.keys(ownLabels).length || null },
+        { id: 'constellation', label: 'Constellations', icon: Folder, badge: recordGroups.length || null },
+        { id: 'history', label: 'History', icon: Clock, badge: events?.length ?? null },
+      ]}
+      activeTab={activeTab}
+      onTabChange={(id) => setActiveTab(id as ThingTab)}
+      // scroll-pt: the History grid scrolled into view stops short of the card.
+      bodyRef={bodyRef}
+      bodyClassName="scroll-pt-6"
+    >
       <TabContent>
         {activeTab === 'settings' && (
           <>
@@ -406,7 +364,7 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
           )
         )}
       </TabContent>
-      </div>
+    </DetailsSidebar>
     </div>
   );
 };

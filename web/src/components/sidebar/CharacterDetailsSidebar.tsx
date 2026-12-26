@@ -7,14 +7,12 @@ import { Character } from '@/types/character';
 import { classNames } from '@/utils/helpers';
 import { AVATAR_PRESETS, COLOR_PRESETS } from '@/components/characters/characterPresets';
 import { CharacterCard } from '@/components/characters/CharacterCard';
-import { TabContent, TabSection } from '@/components/sidebar/DetailsSidebar';
+import { TabContent, TabSection, DetailsSidebar } from '@/components/sidebar/DetailsSidebar';
 import { CharacterDisplaySettings } from './CharacterDisplaySettings';
 import { CharacterStoryStats } from './CharacterStoryStats';
 import { CharacterNotices } from './CharacterNotices';
-import { SubTabBar } from '@/components/sidebar/SubTabBar';
 import { useInputActions } from '@/hooks/useInputActions';
 import { useSpatialFocusNav } from '@/hooks/useSpatialFocusNav';
-import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { Slot } from '@/extensions/Slot';
 import { extensionSlot } from '@/extensions/registry';
 import type { CharacterDisplay } from '@/types/character';
@@ -28,6 +26,7 @@ import { CharacterChatTab } from './CharacterChatTab';
 import { CharacterConfigTab } from './CharacterConfigTab';
 import { CharacterMemoryTab } from './CharacterMemoryTab';
 import { CharacterWiringTab } from './CharacterWiringTab';
+import { EmptyState } from './DetailsSidebar';
 
 interface CharacterDetailsSidebarProps {
   character: Character | null;
@@ -120,7 +119,6 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
   usePanelTab('character', characterId, tab, t => setTab(t as SheetTab), CHARACTER_SHEET_TABS);
   // The 技能 tab only where an extension gives the board skills (characterSkills).
   const hasSkills = extensionSlot('characterSkills').length > 0;
-  const isBottom = usePanelAtBottom();
 
   // L1/R1 walk the tabs, the same bumpers that walk the want sheet's. A sheet
   // that can only be tabbed with a finger is a sheet the gamepad has to be put
@@ -167,12 +165,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
   }, [editing]);
 
   if (!character) {
-    return (
-      <div className="text-center py-12">
-        <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select a character to view details</p>
-      </div>
-    );
+    return <EmptyState icon={Users} message="Select a character to view details" />;
   }
 
   // A pill is a decision, not a draft: picking a colour or a shape applies on
@@ -214,29 +207,39 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
     ];
 
     return (
-      // flex-col, so the bar can be re-ordered under the body when the sheet
-      // docks to the bottom. isBottom was already reaching SubTabBar — which
-      // flipped its border and its indicator — while the bar itself stayed at
-      // the top, so the sheet disagreed with itself about which way was up.
-      // Same shape every other detail sheet uses; see WantDetailsSidebar.
-      <div ref={sheetRef} className="h-full flex flex-col overflow-hidden">
-        <SubTabBar<SheetTab>
-          tabs={[
-            { id: 'about',   label: w.tabCharacter, icon: UserRound, hasData: true },
-            { id: 'chat',    label: w.tabChat, icon: MessageSquare, hasData: true },
-            { id: 'config',  label: w.tabConfig, icon: Brain,     hasData: true },
-            { id: 'seen',    label: w.tabSeen, icon: Eye,       hasData: true },
-            { id: 'wiring',  label: w.tabWiring, icon: Cable,     hasData: true },
-            { id: 'display', label: w.tabDisplay, icon: Palette,   hasData: true },
-            { id: 'story',   label: w.tabStory, icon: BarChart3, hasData: true },
-            { id: 'notices', label: w.tabNotices, icon: Bell,      hasData: true },
-            ...(hasSkills ? [{ id: 'skills' as const, label: w.tabSkills, icon: Sparkles, hasData: true }] : []),
-          ]}
-          active={tab}
-          onChange={setTab}
-          isBottom={isBottom}
-        />
-        <div className={classNames('flex-1 min-h-0 overflow-y-auto', isBottom && 'order-first')}>
+      // One panel shape: the card pinned, the tabs under it, the body below
+      // (DetailsSidebar). The tab is the sheet's own (usePanelTab, the pad's
+      // bumpers above).
+      <DetailsSidebar
+        rootRef={sheetRef}
+        card={
+          <CharacterCard
+            character={character}
+            // Focused = EntityCard's `selected`; without it the long-press
+            // overlay closes itself the moment it opens.
+            isFocused
+            keepFocus
+            isMyCursor={isMyCursor}
+            onClick={() => {}}
+            onEdit={() => onEditingChange(true)}
+            onDelete={(id) => onDelete?.(id)}
+            onSetAsMyCursor={onSetAsMyCursor}
+          />
+        }
+        tabs={[
+          { id: 'about',   label: w.tabCharacter, icon: UserRound },
+          { id: 'chat',    label: w.tabChat, icon: MessageSquare },
+          { id: 'config',  label: w.tabConfig, icon: Brain },
+          { id: 'seen',    label: w.tabSeen, icon: Eye },
+          { id: 'wiring',  label: w.tabWiring, icon: Cable },
+          { id: 'display', label: w.tabDisplay, icon: Palette },
+          { id: 'story',   label: w.tabStory, icon: BarChart3 },
+          { id: 'notices', label: w.tabNotices, icon: Bell },
+          ...(hasSkills ? [{ id: 'skills' as const, label: w.tabSkills, icon: Sparkles }] : []),
+        ]}
+        activeTab={tab}
+        onTabChange={(id) => setTab(id as SheetTab)}
+      >
         {tab === 'chat' ? (
           <CharacterChatTab character={character} />
         ) : tab === 'config' ? (
@@ -259,24 +262,6 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
             : null
         ) : (
         <TabContent>
-          {/* The character's own card, at the top. On a phone the sheet covers
-              the page behind it, so the card that would normally be tapped is
-              out of reach — putting it here keeps every action it offers,
-              "use as my cursor" above all, available from inside the sheet. */}
-          <div className="mb-3 h-32 sm:h-36">
-            <CharacterCard
-              character={character}
-              // Focused = EntityCard's `selected`; without it the long-press
-              // overlay closes itself the moment it opens.
-              isFocused
-              keepFocus
-              isMyCursor={isMyCursor}
-              onClick={() => {}}
-              onEdit={() => onEditingChange(true)}
-              onDelete={(id) => onDelete?.(id)}
-              onSetAsMyCursor={onSetAsMyCursor}
-            />
-          </div>
           {/* Whose cursor this is, and how to make it yours.
               Taking a character used to be an action on the card's overlay, so
               the sheet could tell you this character was not yours and give you
@@ -367,8 +352,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
           </TabSection>
         </TabContent>
         )}
-        </div>
-      </div>
+      </DetailsSidebar>
     );
   }
 

@@ -1,13 +1,12 @@
 import { useHostPanel } from '@/lib/nativeHost';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Bot } from 'lucide-react';
 import { AgentResponse } from '@/types/agent';
 import { useAgentStore } from '@/stores/agentStore';
 import { useUIStore } from '@/stores/uiStore';
 
 import { classNames } from '@/utils/helpers';
-import { useDashboardNav } from '@/hooks/useDashboardNav';
-import { useGridCols } from '@/hooks/useGridCols';
+import { useCardGridPage } from '@/hooks/useCardGridPage';
 import { useRightSidebarExclusivity } from '@/hooks/useRightSidebarExclusivity';
 
 // Components
@@ -17,7 +16,7 @@ import { ErrorBanner } from '@/components/common/ErrorBanner';
 import { AgentGrid } from '@/components/dashboard/AgentGrid';
 import { AgentDetailsSidebar } from '@/components/sidebar/AgentDetailsSidebar';
 import { ConfirmDeleteModal } from '@/components/modals/ConfirmDeleteModal';
-import { useCardOverlayStore, entityCardId } from '@/stores/cardOverlayStore';
+import { useCardOverlayStore } from '@/stores/cardOverlayStore';
 
 export const AgentsPage: React.FC = () => {
   const toggleCardOverlay = useCardOverlayStore(s => s.toggleCardOverlay);
@@ -35,8 +34,6 @@ export const AgentsPage: React.FC = () => {
   const [editingAgent, setEditingAgent] = useState<AgentResponse | null>(null);
   const [deleteAgentState, setDeleteAgentState] = useState<AgentResponse | null>(null);
   const [filteredAgents, setFilteredAgents] = useState<AgentResponse[]>([]);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const cols = useGridCols(gridRef);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -89,29 +86,14 @@ export const AgentsPage: React.FC = () => {
     setDeleteAgentState(null);
   };
 
-  // Keyboard / gamepad navigation — sound + ESC integrated
-  const currentAgentIndex = sidebar.selectedItem
-    ? filteredAgents.findIndex(agent => agent.name === sidebar.selectedItem?.name)
-    : -1;
-
-  useDashboardNav({
-    itemCount: filteredAgents.length,
-    currentIndex: currentAgentIndex,
-    onNavigate: (index) => {
-      if (filteredAgents[index]) {
-        sidebar.selectItem(filteredAgents[index]);
-      }
-    },
-    onClose: sidebar.selectedItem
-      ? () => sidebar.clearSelection()
-      : undefined,
-    // Shift+Enter / gamepad Start opens the focused card's action overlay.
-    onContextMenu: () => {
-      const current = sidebar.selectedItem;
-      if (current) toggleCardOverlay(entityCardId('agent', current.name || 'Unnamed Agent'));
-    },
-    enabled: !sidebar.showForm && filteredAgents.length > 0,
-    cols,
+  const { gridRef, cursorId } = useCardGridPage({
+    items: filteredAgents,
+    idOf: a => a.name || 'Unnamed Agent',
+    selectedId: sidebar.selectedItem ? (sidebar.selectedItem.name || 'Unnamed Agent') : null,
+    onSelect: a => sidebar.selectItem(a),
+    onClose: () => sidebar.clearSelection(),
+    kind: 'agent',
+    enabled: !sidebar.showForm,
   });
 
   // Stats calculation
@@ -172,7 +154,7 @@ export const AgentsPage: React.FC = () => {
               loading={loading}
               searchQuery={searchQuery}
               typeFilters={typeFilters}
-              selectedAgent={sidebar.selectedItem}
+              selectedAgent={filteredAgents.find(a => (a.name || 'Unnamed Agent') === cursorId) ?? null}
               onViewAgent={handleViewAgent}
               onEditAgent={handleEditAgent}
               onDeleteAgent={setDeleteAgentState}

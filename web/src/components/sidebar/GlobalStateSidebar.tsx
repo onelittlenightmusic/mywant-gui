@@ -767,7 +767,6 @@ export const GlobalStateSidebar: React.FC<GlobalStateSidebarProps> = ({ summaryP
 
   return (
     <DetailsSidebar
-        title="Global"
         headerOverlay={
           <ConfirmationBubble
             isVisible={showClearConfirmation}

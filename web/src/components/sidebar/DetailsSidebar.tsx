@@ -3,98 +3,85 @@ import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { LucideIcon } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
 import { FIELD_CARD_SURFACE, FIELD_CARD_LABEL } from '@/design/cards';
-import { useConfigStore } from '@/stores/configStore';
-import { SidebarTabBar } from '@/components/common/SidebarTabBar';
+import { SidebarTabBar, type SidebarTab } from '@/components/common/SidebarTabBar';
 import { useSidebarTabNav } from '@/hooks/useSidebarTabNav';
 
-export interface TabConfig {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-}
+/** A tab of a detail panel (SidebarTabBar's). */
+export type TabConfig = SidebarTab;
 
 interface DetailsSidebarProps {
-  title: string;
-  subtitle?: string;
-  badge?: React.ReactNode;
-  tabs: TabConfig[];
+  /** The panel's own card, pinned above the tabs (and above the body when there are none). */
+  card?: React.ReactNode;
+  /** Two or more draw the tab bar; one or none draw no bar. */
+  tabs?: SidebarTab[];
   defaultTab?: string;
-  children: React.ReactNode;
-  headerContent?: React.ReactNode;
-  headerOverlay?: React.ReactNode;
+  /**
+   * Given, the panel's tab is the caller's (its own state, its own keys —
+   * usePanelTabs, the pad's bumpers); left out, the panel keeps it and walks it
+   * with Tab and L1/R1 (useSidebarTabNav).
+   */
+  activeTab?: string;
   onTabChange?: (tabId: string) => void;
+  /** The body, or a function of the open tab. */
+  children: React.ReactNode | ((activeTab: string) => React.ReactNode);
+  /** Drawn first, under everything (a background picture, its dimming). */
+  background?: React.ReactNode;
+  /** Over the panel (a confirmation bubble). */
+  headerOverlay?: React.ReactNode;
+  style?: React.CSSProperties;
+  rootRef?: React.Ref<HTMLDivElement>;
+  bodyRef?: React.Ref<HTMLDivElement>;
+  bodyClassName?: string;
 }
 
+/**
+ * Every detail panel, one shape: the subject's card pinned at the top, the tabs
+ * under it when there are two or more, the body scrolling beneath. Pinned, so a
+ * long body never carries the card away — it is what the panel is about, and
+ * where focus lands when the panel is handed the keys. When the sheet docks to
+ * the bottom the body is re-ordered above the tab bar (order-first), the card
+ * staying first because it carries the same order.
+ */
 export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
-  title,
-  subtitle,
-  badge,
-  tabs,
-  defaultTab,
-  children,
-  headerContent,
-  headerOverlay,
-  onTabChange,
+  card, tabs = [], defaultTab, activeTab: controlledTab, onTabChange, children,
+  background, headerOverlay, style, rootRef, bodyRef, bodyClassName,
 }) => {
-  const config = useConfigStore(state => state.config);
   const isBottom = usePanelAtBottom();
-  const [activeTab, setActiveTab] = useState(defaultTab || tabs[0]?.id || '');
-
-  useEffect(() => {
-    if (defaultTab) {
-      setActiveTab(defaultTab);
-    }
-  }, [defaultTab]);
-
+  const [ownTab, setOwnTab] = useState(defaultTab || tabs[0]?.id || '');
+  useEffect(() => { if (defaultTab) setOwnTab(defaultTab); }, [defaultTab]);
+  const controlled = controlledTab !== undefined;
+  const activeTab = controlled ? controlledTab : ownTab;
   const handleTabChange = (tabId: string) => {
-    setActiveTab(tabId);
+    if (!controlled) setOwnTab(tabId);
     onTabChange?.(tabId);
   };
-
-  // Keyboard Tab / Gamepad L-R bumpers cycle through tabs
-  useSidebarTabNav({
-    tabs,
-    activeTab,
-    onTabChange: handleTabChange,
-    enabled: tabs.length > 0,
-  });
+  const showTabs = tabs.length > 1;
+  useSidebarTabNav({ tabs, activeTab, onTabChange: handleTabChange, enabled: showTabs && !controlled });
 
   return (
-    <div className="h-full flex flex-col relative overflow-hidden">
-      {/* Header overlay (e.g. ConfirmationBubble) */}
+    <div ref={rootRef} className="h-full flex flex-col relative overflow-hidden" style={style}>
+      {background}
       {headerOverlay}
-
-      {/* The entity's own card, above the tabs. Declared before the tab bar and
-          carrying the same order-first as the content below, so that when the
-          sheet docks to the bottom (and the content is re-ordered above the
-          tabs) the card still leads. `headerContent` existed as a prop but was
-          never rendered — this is where it belongs. */}
-      {headerContent && (
-        <div className={classNames('shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
-          {headerContent}
+      {card && (
+        <div className={classNames('shrink-0 px-3 pt-2 relative z-10', isBottom ? 'order-first' : '')}>
+          <div className="h-32 sm:h-36" data-sidebar-primary="true" data-free-cursor-item tabIndex={-1}>
+            {card}
+          </div>
         </div>
       )}
-
-      {/* Tab navigation — shared SidebarTabBar */}
-      <SidebarTabBar
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        isBottom={isBottom}
-      />
-
-      {/* Content */}
-      <div className={classNames(
-        "flex-1 overflow-y-auto overflow-x-hidden relative",
-        isBottom ? "order-first" : ""
-      )}>
-        {children}
+      {showTabs && (
+        <SidebarTabBar tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} isBottom={isBottom} />
+      )}
+      <div
+        ref={bodyRef}
+        className={classNames('flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative z-10', isBottom ? 'order-first' : '', bodyClassName)}
+      >
+        {typeof children === 'function' ? children(activeTab) : children}
       </div>
     </div>
   );
 };
 
-// Common layout components for tabs
 /**
  * A titled block of detail, and a place the roaming cursor can stop.
  *
@@ -126,18 +113,16 @@ export const TabSection: React.FC<{
   </div>
 );
 
+/**
+ * Sections, one under another — every panel stacks them in one column (a
+ * panel is too narrow for two, and side by side they read as one block).
+ * `columns` is kept for the callers that still pass it; it no longer splits.
+ */
 export const TabGrid: React.FC<{
   children: React.ReactNode;
   columns?: number;
-}> = ({ children, columns = 1 }) => (
-  <div className={classNames(
-    'space-y-2 sm:space-y-3',
-    columns > 1 && 'md:grid md:gap-4 sm:gap-6 md:space-y-0',
-    columns === 2 && 'md:grid-cols-2',
-    columns === 3 && 'lg:grid-cols-3'
-  )}>
-    {children}
-  </div>
+}> = ({ children }) => (
+  <div className="space-y-2 sm:space-y-3">{children}</div>
 );
 
 export const TabContent: React.FC<{
@@ -157,6 +142,12 @@ export const EmptyState: React.FC<{
     <p className="text-sm text-gray-500 dark:text-gray-400">{message}</p>
   </div>
 );
+
+/** The values of a section, two to a row — every panel lays its rows out so. */
+export const InfoGrid: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <dl className="grid grid-cols-2 gap-2">{children}</dl>
+);
+
 
 export const InfoRow: React.FC<{
   label: string;

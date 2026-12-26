@@ -1,7 +1,8 @@
 import React, { useMemo, useEffect } from 'react';
 import { GenericRecipe } from '@/types/recipe';
 import { RecipeCard } from './RecipeCard';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { CardGrid, EmptyCards } from '@/components/common/CardGrid';
+import { useStable } from '@/hooks/useStable';
 
 interface RecipeGridProps {
   recipes: GenericRecipe[];
@@ -65,88 +66,39 @@ export const RecipeGrid: React.FC<RecipeGridProps> = ({
     onGetFilteredRecipes?.(filteredRecipes);
   }, [filteredRecipes, onGetFilteredRecipes]);
 
-  if (loading && recipes.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <LoadingSpinner size="lg" />
-        <span className="ml-3 text-gray-600 dark:text-gray-400">Loading recipes...</span>
-      </div>
-    );
-  }
-
-  if (recipes.length === 0) {
-    return (
-      <div className="text-center py-16">
-        <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
-          <svg
-            className="w-12 h-12 text-gray-400 dark:text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-            />
-          </svg>
-        </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No recipes yet</h3>
-        <p className="text-gray-600 dark:text-gray-400 mb-4">
-          Get started by creating your first recipe template.
-        </p>
-      </div>
-    );
-  }
-
-  if (filteredRecipes.length === 0) {
-    return (
-      <div className="text-center py-16">
-        <div className="mx-auto w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
-          <svg
-            className="w-12 h-12 text-gray-400 dark:text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No matches found</h3>
-        <p className="text-gray-600 dark:text-gray-400">
-          No recipes match your current search criteria.
-        </p>
-      </div>
-    );
-  }
-
+  const name = (r: GenericRecipe) => r.recipe.metadata.name || 'Unnamed Recipe';
+  // Stable, so each card keeps its memo (CardGrid deps).
+  const s_onDeleteRecipe = useStable(onDeleteRecipe);
+  const s_onDeployRecipe = useStable(onDeployRecipe);
+  const s_onDeployRecipeExample = useStable(onDeployRecipeExample);
+  const s_onDownloadRecipe = useStable(onDownloadRecipe);
+  const s_onEditRecipe = useStable(onEditRecipe);
+  const s_onViewRecipe = useStable(onViewRecipe);
   return (
-    <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6 items-start">
-      {filteredRecipes.map((recipe, index) => (
-        <div
-          key={recipe.recipe.metadata.name || `recipe-${index}`}
-          data-keyboard-nav-selected={selectedRecipe?.recipe.metadata.name === recipe.recipe.metadata.name}
-          data-recipe-custom-type={recipe.recipe.metadata.custom_type}
-          data-nav-index={index}
-        >
-          <RecipeCard
-            recipe={recipe}
-            selected={selectedRecipe?.recipe.metadata.name === recipe.recipe.metadata.name}
-            onView={onViewRecipe}
-            onEdit={onEditRecipe}
-            onDelete={onDeleteRecipe}
-            onDeploy={onDeployRecipe}
-            onDeployExample={onDeployRecipeExample}
-            onDownload={onDownloadRecipe}
-          />
-        </div>
-      ))}
-    </div>
+    <CardGrid
+      items={filteredRecipes}
+      idOf={name}
+      selectedId={selectedRecipe ? name(selectedRecipe) : null}
+      gridRef={gridRef}
+      loading={loading}
+      loadingText="Loading recipes..."
+      empty={recipes.length === 0
+        ? <EmptyCards title="No recipes yet" hint="Get started by creating your first recipe." />
+        : <EmptyCards kind="nomatch" title="No matches found" hint="No recipes match your current search criteria." />}
+      itemProps={r => ({ 'data-recipe-custom-type': r.recipe.metadata.custom_type })}
+      render={(recipe, selected) => (
+        <RecipeCard
+          recipe={recipe}
+          selected={selected}
+          onView={s_onViewRecipe}
+          onEdit={s_onEditRecipe}
+          onDelete={s_onDeleteRecipe}
+          onDeploy={s_onDeployRecipe}
+          onDeployExample={s_onDeployRecipeExample}
+          onDownload={s_onDownloadRecipe}
+        />
+      )}
+      deps={[]}
+    />
   );
 };

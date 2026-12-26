@@ -7,9 +7,8 @@ import { Smartphone, Wifi, WifiOff, MapPin, MapPinOff, Home, UserRound } from 'l
 import { CardStatusRow, CardStatusItem } from './CardStatusRow';
 import { BrowserDevice } from '@/types/device';
 import { Character } from '@/types/character';
-import { classNames } from '@/utils/helpers';
 import { CharacterSelect } from '@/components/characters/CharacterSelect';
-import { TabContent, TabSection, InfoRow } from './DetailsSidebar';
+import { TabContent, TabSection, InfoRow, EmptyState, DetailsSidebar, InfoGrid } from './DetailsSidebar';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 
 /**
@@ -78,12 +77,7 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
   onToggleLocation, onToggleHome, notices = true, onToggleNotices,
 }) => {
   if (!device) {
-    return (
-      <div className="text-center py-12">
-        <Smartphone className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-500">Select a device to view details</p>
-      </div>
-    );
+    return <EmptyState icon={Smartphone} message="Select a device to view details" />;
   }
 
   const assigned = characters.find(c => c.id === assignedCharacterId);
@@ -115,33 +109,29 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
   ];
 
   return (
-    <div className="h-full overflow-y-auto">
+    <DetailsSidebar
+      card={
+        <DeviceCard
+          device={device}
+          isFocused
+          keepFocus
+          isActive={isActive}
+          isMe={isMe}
+          isOnline={isOnline}
+          isHome={isHome}
+          assignedCharacter={characters.find(c => c.id === assignedCharacterId)}
+          onClick={() => {}}
+          onToggleLocation={onToggleLocation}
+          onToggleHome={onToggleHome}
+          notices={notices}
+          onToggleNotices={onToggleNotices}
+        />
+      }
+    >
       <TabContent>
-        {/* The card itself, first. On a phone the sheet covers the page, so
-            the card that would be tapped there is out of reach; embedding it keeps
-            its actions (long-press overlay included) available. `selected` keeps
-            EntityCard from closing that overlay; `keepFocus` stops it stealing DOM
-            focus, which would silence the canvas arrow keys. */}
-        <div className="mb-3 h-32 sm:h-36">
-          <DeviceCard
-            device={device}
-            isFocused
-            keepFocus
-            isActive={isActive}
-            isMe={isMe}
-            isOnline={isOnline}
-            isHome={isHome}
-            assignedCharacter={characters.find(c => c.id === assignedCharacterId)}
-            onClick={() => {}}
-            onToggleLocation={onToggleLocation}
-            onToggleHome={onToggleHome}
-            notices={notices}
-            onToggleNotices={onToggleNotices}
-          />
-        </div>
         <div className="mb-3"><CardStatusRow items={pillItems} /></div>
         <TabSection title="Status">
-          <div className="space-y-2 sm:space-y-3">
+          <InfoGrid>
             <InfoRow
               label="Connection"
               value={
@@ -155,7 +145,7 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
             />
             <InfoRow label="Last seen" value={timeAgo(device.lastSeen)} />
             <InfoRow label="Location" value={isActive ? 'Sending' : 'Not sending'} />
-          </div>
+          </InfoGrid>
         </TabSection>
 
         {onCharacterChange && (
@@ -174,6 +164,6 @@ export const DeviceDetailsSidebar: React.FC<DeviceDetailsSidebarProps> = ({
           <p className="text-xs text-gray-500 dark:text-gray-500 font-mono break-all">{device.id}</p>
         </TabSection>
       </TabContent>
-    </div>
+    </DetailsSidebar>
   );
 };

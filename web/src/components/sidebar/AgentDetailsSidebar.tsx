@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { AgentCard } from '@/components/dashboard/AgentCard';
 import { Bot, Monitor, Zap, Settings, Eye, Code, Brain } from 'lucide-react';
 import { AgentResponse } from '@/types/agent';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ErrorDisplay } from '@/components/common/ErrorDisplay';
 import { useAgentStore } from '@/stores/agentStore';
-import { classNames } from '@/utils/helpers';
 import {
   DetailsSidebar,
   TabContent,
@@ -13,8 +12,7 @@ import {
   TabGrid,
   EmptyState,
   InfoRow,
-  TabConfig
-} from './DetailsSidebar';
+  TabConfig, InfoGrid } from './DetailsSidebar';
 
 interface AgentDetailsSidebarProps {
   agent: AgentResponse | null;
@@ -30,7 +28,6 @@ export const AgentDetailsSidebar: React.FC<AgentDetailsSidebarProps> = ({
   agent, onEdit, onDelete
 }) => {
   const { loading, error } = useAgentStore();
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
 
   const tabs: TabConfig[] = [
     { id: 'overview', label: 'Overview', icon: Eye },
@@ -39,71 +36,26 @@ export const AgentDetailsSidebar: React.FC<AgentDetailsSidebarProps> = ({
     { id: 'config', label: 'Config', icon: Code }
   ];
 
-  // Tab switching is now handled by useSidebarTabNav inside DetailsSidebar.
-
-  const getTypeIcon = () => {
-    if (!agent) return <Bot className="h-5 w-5" />;
-    switch (agent.type) {
-      case 'do':
-        return <Zap className="h-4 w-4" />;
-      case 'monitor':
-        return <Monitor className="h-4 w-4" />;
-      case 'think':
-        return <Brain className="h-4 w-4" />;
-      default:
-        return <Bot className="h-4 w-4" />;
-    }
-  };
-
-  const getTypeColor = () => {
-    if (!agent) return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
-    switch (agent.type) {
-      case 'do':
-        return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800/50';
-      case 'monitor':
-        return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800/50';
-      case 'think':
-        return 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800/50';
-      default:
-        return 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
-    }
-  };
-
   if (!agent) {
     return <EmptyState icon={Bot} message="Select an agent to view details" />;
   }
 
-  const badge = (
-    <div className={classNames(
-      'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border',
-      getTypeColor()
-    )}>
-      {getTypeIcon()}
-      <span className="ml-2 capitalize">{agent.type} Agent</span>
-    </div>
-  );
-
   return (
     <DetailsSidebar
-      headerContent={
-        <div className="h-32 sm:h-36">
-          <AgentCard
-            agent={agent}
-            selected
-            keepFocus
-            onView={() => {}}
-            onEdit={(a) => onEdit?.(a)}
-            onDelete={(a) => onDelete?.(a)}
-          />
-        </div>
+      card={
+        <AgentCard
+          agent={agent}
+          selected
+          keepFocus
+          onView={() => {}}
+          onEdit={(a) => onEdit?.(a)}
+          onDelete={(a) => onDelete?.(a)}
+        />
       }
-      title={agent.name}
-      badge={badge}
       tabs={tabs}
       defaultTab="overview"
-      onTabChange={(tabId) => setActiveTab(tabId as TabType)}
     >
-      {loading ? (
+      {activeTab => loading ? (
         <div className="flex items-center justify-center py-12">
           <LoadingSpinner size="lg" />
         </div>
@@ -130,7 +82,7 @@ const OverviewTab: React.FC<{ agent: AgentResponse }> = ({ agent }) => (
   <TabContent>
     <TabGrid columns={2}>
       <TabSection title="Basic Information">
-        <dl className="space-y-2">
+        <InfoGrid>
           <InfoRow label="Name" value={agent.name} />
           <InfoRow label="Type" value={<span className="capitalize">{agent.type}</span>} />
           <InfoRow
@@ -142,14 +94,14 @@ const OverviewTab: React.FC<{ agent: AgentResponse }> = ({ agent }) => (
               </div>
             }
           />
-        </dl>
+        </InfoGrid>
       </TabSection>
 
       <TabSection title="Statistics">
-        <dl className="space-y-2">
+        <InfoGrid>
           <InfoRow label="Capabilities" value={agent.capabilities?.length || 0} />
           <InfoRow label="Dependencies" value={agent.uses?.length || 0} />
-        </dl>
+        </InfoGrid>
       </TabSection>
     </TabGrid>
   </TabContent>
