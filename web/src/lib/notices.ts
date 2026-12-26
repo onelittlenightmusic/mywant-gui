@@ -6,6 +6,7 @@
  * to: which wants notify is their spec.voice, and a device asks nothing but
  * the permission.
  */
+import { apiClient } from '@/api/client';
 import { subscribeSSE } from '@/api/sseClient';
 import { nativeHost, postToHost } from '@/lib/nativeHost';
 import { myDeviceId } from '@/hooks/useDeviceSession';
@@ -76,6 +77,7 @@ function showInBrowser(notice: WantNotice): void {
   const icon = notice.character ? characterIcon(notice.avatar, notice.color) : undefined;
   const n = new Notification(notice.title, { body: notice.body, tag: notice.id, ...(icon ? { icon } : {}) });
   shownHere.set(notice.id, n);
+  n.onshow = () => void apiClient.noticesShown('device', { ids: [notice.id] }).catch(() => undefined);
   n.onclose = () => { if (shownHere.get(notice.id) === n) shownHere.delete(notice.id); };
   n.onclick = () => {
     window.focus();

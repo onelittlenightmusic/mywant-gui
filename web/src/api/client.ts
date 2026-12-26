@@ -1582,6 +1582,13 @@ class MyWantApiClient {
     return response.data.read;
   }
 
+  /** Murmurs shown: on the board (the wants whose mark was in view: their
+   *  unread ones) or as this device's notification (by id). Kept once a place,
+   *  to tell what is seen and passed by from what is never seen. */
+  async noticesShown(where: 'board' | 'device', of: { wants?: string[]; ids?: string[] }): Promise<void> {
+    await this.client.post('/api/v1/notices/shown', { where, ...of });
+  }
+
   // ── Web Push ───────────────────────────────────────────────────────────────
 
   async getVapidPublicKey(): Promise<{ key: string; enabled: boolean }> {
