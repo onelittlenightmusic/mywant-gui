@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { LucideIcon } from 'lucide-react';
 import { classNames } from '@/utils/helpers';
 import { FIELD_CARD_SURFACE, FIELD_CARD_LABEL } from '@/design/cards';
 import { SidebarTabBar, type SidebarTab } from '@/components/common/SidebarTabBar';
-import { useSidebarTabNav } from '@/hooks/useSidebarTabNav';
+import { usePanelTabs } from '@/hooks/usePanelTabs';
+import { useSpatialFocusNav } from '@/hooks/useSpatialFocusNav';
+import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
 
 /** A tab of a detail panel (SidebarTabBar's). */
 export type TabConfig = SidebarTab;
@@ -12,14 +14,12 @@ export type TabConfig = SidebarTab;
 interface DetailsSidebarProps {
   /** The panel's own card, pinned above the tabs (and above the body when there are none). */
   card?: React.ReactNode;
+  /** In place of `card`'s box: a head of the panel's own making (the want panel's name row over its card). */
+  header?: React.ReactNode;
   /** Two or more draw the tab bar; one or none draw no bar. */
   tabs?: SidebarTab[];
   defaultTab?: string;
-  /**
-   * Given, the panel's tab is the caller's (its own state, its own keys —
-   * usePanelTabs, the pad's bumpers); left out, the panel keeps it and walks it
-   * with Tab and L1/R1 (useSidebarTabNav).
-   */
+  /** Given, the panel's tab is the caller's state; left out, the panel keeps it. */
   activeTab?: string;
   onTabChange?: (tabId: string) => void;
   /** The body, or a function of the open tab. */
@@ -29,9 +29,22 @@ interface DetailsSidebarProps {
   /** Over the panel (a confirmation bubble). */
   headerOverlay?: React.ReactNode;
   style?: React.CSSProperties;
-  rootRef?: React.Ref<HTMLDivElement>;
+  rootRef?: React.MutableRefObject<HTMLDivElement | null>;
+  /**
+   * The panel's keys, as the want panel has them: being in the panel is held in
+   * the sidebar focus store (a focus inside says so); L1/R1 and Tab walk the
+   * tabs, the first bumper from outside only coming in (usePanelTabs); the
+   * arrows and the stick step between what is in it by where it is
+   * (useSpatialFocusNav). False for a panel that wires its own (the want panel).
+   */
+  keys?: boolean;
+  /** The arrows inside off (a form whose arrows belong to its text box). */
+  spatial?: boolean;
   bodyRef?: React.Ref<HTMLDivElement>;
   bodyClassName?: string;
+  /** False: the body does not scroll — its tabs do, each in its own layer. */
+  bodyScroll?: boolean;
+  bodyOnKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
 }
 
 /**
@@ -43,9 +56,13 @@ interface DetailsSidebarProps {
  * staying first because it carries the same order.
  */
 export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
-  card, tabs = [], defaultTab, activeTab: controlledTab, onTabChange, children,
-  background, headerOverlay, style, rootRef, bodyRef, bodyClassName,
+  card, header, tabs = [], defaultTab, activeTab: controlledTab, onTabChange, children,
+  background, headerOverlay, style, rootRef, bodyRef, bodyClassName, bodyScroll = true, bodyOnKeyDown, keys = true, spatial = true,
 }) => {
+  const ownRoot = useRef<HTMLDivElement | null>(null);
+  const root = rootRef ?? ownRoot;
+  const focused = useSidebarFocusStore(st => st.focused);
+  const setFocused = useSidebarFocusStore(st => st.setFocused);
   const isBottom = usePanelAtBottom();
   const [ownTab, setOwnTab] = useState(defaultTab || tabs[0]?.id || '');
   useEffect(() => { if (defaultTab) setOwnTab(defaultTab); }, [defaultTab]);
@@ -56,17 +73,33 @@ export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
     onTabChange?.(tabId);
   };
   const showTabs = tabs.length > 1;
-  useSidebarTabNav({ tabs, activeTab, onTabChange: handleTabChange, enabled: showTabs && !controlled });
+  usePanelTabs({
+    tabs,
+    activeTab,
+    onTabChange: handleTabChange,
+    enabled: keys && showTabs,
+    scope: () => root.current,
+    focus: { hasFocus: () => focused, takeFocus: () => setFocused(true) },
+  });
+  useSpatialFocusNav(root, keys && spatial && focused);
 
   return (
-    <div ref={rootRef} className="h-full flex flex-col relative overflow-hidden" style={style}>
+    <div
+      ref={root}
+      className="h-full flex flex-col relative overflow-hidden"
+      style={style}
+      // A focus anywhere inside is being in the panel (Tab in, a click on a field).
+      onFocus={() => setFocused(true)}
+    >
       {background}
       {headerOverlay}
-      {card && (
+      {(card || header) && (
         <div className={classNames('shrink-0 px-3 pt-2 relative z-10', isBottom ? 'order-first' : '')}>
-          <div className="h-32 sm:h-36" data-sidebar-primary="true" data-free-cursor-item tabIndex={-1}>
-            {card}
-          </div>
+          {header ?? (
+            <div className="h-40" data-sidebar-primary="true" data-free-cursor-item tabIndex={-1}>
+              {card}
+            </div>
+          )}
         </div>
       )}
       {showTabs && (
@@ -74,7 +107,8 @@ export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
       )}
       <div
         ref={bodyRef}
-        className={classNames('flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative z-10', isBottom ? 'order-first' : '', bodyClassName)}
+        className={classNames('flex-1 min-h-0 relative z-10', bodyScroll ? 'overflow-y-auto overflow-x-hidden' : 'overflow-hidden', isBottom ? 'order-first' : '', bodyClassName)}
+        onKeyDown={bodyOnKeyDown}
       >
         {typeof children === 'function' ? children(activeTab) : children}
       </div>

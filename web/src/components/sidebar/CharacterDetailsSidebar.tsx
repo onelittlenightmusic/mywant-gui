@@ -12,7 +12,6 @@ import { CharacterDisplaySettings } from './CharacterDisplaySettings';
 import { CharacterStoryStats } from './CharacterStoryStats';
 import { CharacterNotices } from './CharacterNotices';
 import { useInputActions } from '@/hooks/useInputActions';
-import { useSpatialFocusNav } from '@/hooks/useSpatialFocusNav';
 import { Slot } from '@/extensions/Slot';
 import { extensionSlot } from '@/extensions/registry';
 import type { CharacterDisplay } from '@/types/character';
@@ -120,27 +119,7 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
   // The 技能 tab only where an extension gives the board skills (characterSkills).
   const hasSkills = extensionSlot('characterSkills').length > 0;
 
-  // L1/R1 walk the tabs, the same bumpers that walk the want sheet's. A sheet
-  // that can only be tabbed with a finger is a sheet the gamepad has to be put
-  // down for, and the two sheets are read the same way.
-  const cycleTab = (dir: 1 | -1) => {
-    const order: SheetTab[] = hasSkills ? ['about', 'chat', 'config', 'wiring', 'display', 'story', 'notices', 'skills'] : ['about', 'chat', 'config', 'wiring', 'display', 'story', 'notices'];
-    setTab(prev => order[(order.indexOf(prev) + dir + order.length) % order.length]);
-  };
-  useInputActions({
-    gamepadOnly: true,
-    ignoreWhenInputFocused: false,
-    ignoreWhenInSidebar: false,
-    enabled: !!character && !editing,
-    onTabForward:  () => cycleTab(1),
-    onTabBackward: () => cycleTab(-1),
-  });
   const nameRef = useRef<HTMLInputElement>(null);
-  // The arrows step between this sheet's controls, by where they are — the same
-  // stops the stick lands on. Off while the edit form is up, where the arrows
-  // belong to the name box. See useSpatialFocusNav.
-  const sheetRef = useRef<HTMLDivElement>(null);
-  useSpatialFocusNav(sheetRef, !editing);
 
   // Seed from the character, whether or not the form is open.
   //
@@ -211,7 +190,6 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
       // (DetailsSidebar). The tab is the sheet's own (usePanelTab, the pad's
       // bumpers above).
       <DetailsSidebar
-        rootRef={sheetRef}
         card={
           <CharacterCard
             character={character}

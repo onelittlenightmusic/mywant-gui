@@ -3,7 +3,6 @@ import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useR
 import { useBoardChanged } from '@/api/boardSync';
 import { useOutputFocusStore } from '@/stores/outputFocusStore';
 import { HostMaximizesCard, hostSideSheetsNow, nativePanelPage, postToHost, useHostCardButtons, useHostCardSlot } from '@/lib/nativeHost';
-import { usePanelAtBottom } from '@/hooks/useDisplaySettings';
 import { useCardsEnter } from '@/hooks/useCardsEnter';
 import { Settings, Eye, CheckCircle, Check, History, MessageSquare, ArrowDownUp } from 'lucide-react';
 import { Want, WantExecutionStatus } from '@/types/want';
@@ -34,7 +33,6 @@ import {
 import { useInputActions } from '@/hooks/useInputActions';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { FormTab, FORM_TABS, SETTINGS_FORM_TABS } from '@/components/forms/FormTabBar';
-import { SidebarTabBar } from '@/components/common/SidebarTabBar';
 import { usePanelTabs } from '@/hooks/usePanelTabs';
 import { playSound } from '@/utils/sounds';
 
@@ -503,7 +501,6 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
 
   // Must be before early return to keep hook order consistent
   const config = useConfigStore(state => state.config);
-  const isBottom = usePanelAtBottom();
 
   // Ref used by the gamepad hook below to access tabs/index defined after the
   // early return, without violating Rules of Hooks.
@@ -641,211 +638,186 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
   const heroHead = !appCardHead && hasIdentityMark();
 
   return (
-    <>
-    {/* onFocus bubbles up from any child: Tab-navigating into the sidebar (or
-        clicking any focusable element inside it) enters detail-focus mode —
-        same behaviour as gamepad L1/R1 or B+L1/R1. */}
-    <div className="h-full flex flex-col relative overflow-hidden" ref={panelRootRef} onFocus={() => setSidebarDetailFocused(true)}>
-      {/* Content container */}
-      <div className="h-full flex flex-col relative z-10">
-      {/**
-        * The want's own card, above the tabs and standing on every one of them.
-        *
-        * It used to live inside the Results tab, scrolling with that tab's
-        * fields and disappearing entirely on the other six — which made the
-        * panel about a different thing depending on which tab you were on, and
-        * left the walk with no top rung anywhere but Results. Every other
-        * detail panel in the app already puts its card here (see
-        * DetailsSidebar, and WantTypeDetailsSidebar / RecipeDetailsSidebar
-        * which spell out the same three rows); this one was the exception.
-        *
-        * order-first alongside the tab body below: when the sheet docks to the
-        * bottom the body is re-ordered above the tab bar, and a card left in
-        * plain DOM order would sink beneath it. Both being order-first keeps
-        * their relative order while lifting the pair over the bar.
-        */}
-      <div className={classNames('shrink-0 px-3 pt-3', isBottom ? 'order-first' : '')}>
-        {/* Who this is, on the card that is already showing it — see
-            PanelIdentityRow, which the thing panel wears too. In an app's
-            sheet the card below wears it (the corner card itself: its tile
-            and what it is saying over it), so it is not said twice. */}
-        {/* The want, big, over its card: its name beside it, what it is
-            saying under the name, the way out at the end. */}
-        {wantDetails && heroHead && (
-          <PanelIdentityHero
-            title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
-            subject={{ kind: 'want', want: wantDetails }}
-            onClose={onClose}
-          />
-        )}
-        {wantDetails && !appCardHead && !heroHead && (
-          <PanelIdentityRow
-            title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
-            subject={{ kind: 'want', want: wantDetails }}
-            onClose={onClose}
-          />
-        )}
-        {/* In an app's sheet: the corner card's own shape (420×316 — its head
-            row over the card), so the one card page moves between the corner
-            and here as it is, only scaled (useHostCardSlot). */}
-        <div className={appCardHead ? undefined : 'h-40 sm:h-44'} style={appCardHead ? { aspectRatio: `420 / ${316}` } : undefined}>
-        {/* Where focus lands when the sidebar is handed the keys, and the step
-            the arrows leave from. tabIndex -1 so it can be focused
-            programmatically without joining the Tab order. The ring is the
-            same sky ring every other focused surface uses, so "you are here"
-            reads the same in the sidebar as on the board. */}
-        <div
-          data-sidebar-primary="true"
-          tabIndex={-1}
-          onKeyDown={(e) => {
-            // Left and right, while the card is lit, turn its answers — back
-            // in time to the left, forward again to the right — as they do
-            // once inside it (WantCardContent), without going in first. The
-            // pad's D-pad comes here too, as the arrow keys it stands for.
-            if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && answerPages.pages.length > 1) {
-              e.preventDefault();
-              e.stopPropagation();
-              answerPages.turn(e.key === 'ArrowLeft' ? 1 : -1);
-              return;
-            }
-            // Down (and Right, with no answers to turn) steps into whatever
-            // tab is showing. Up is left alone: the card is the top of the
-            // walk, so there is nowhere above it.
-            // Up reaches the bubble over the card, when there is one — its
-            // choices are answered there.
-            if (e.key === 'ArrowUp' && usePanelSpeechFocus.getState().present) {
-              e.preventDefault();
-              e.stopPropagation();
-              playSound('gridMove');
-              setDetailRegion('speech');
-              return;
-            }
-            if (!['ArrowDown', 'ArrowRight'].includes(e.key)) return;
-            // Hand the arrows down. The grids activate on the region change
-            // and focus their first card themselves, so this only has to say
-            // where the keys go next.
-            e.preventDefault();
-            e.stopPropagation();
-            // A step like any other — this one just happens to cross from the
-            // panel's card into its body. It was the last silent rung.
-            playSound('gridMove');
-            setDetailRegion('fields');
-            setSidebarFocusRequest();
-          }}
-          // The keys on the card: it comes up (half the lift — a big
-          // surface), its wash and dot on the layer over it (below).
-          className={classNames('relative h-full rounded-xl outline-hidden', cardFocused && 'mw-card-lift-half')}
-          // A stop of the free cursor like the cards below it: stood on, the
-          // character is drawn on it (useFreeCursorNav), beside its dot.
-          data-free-cursor-item
-        >
-          {/* In a phone app's sheet the card is the app's native card frame,
-              put over the room left here for it (useHostCardSlot). A Mac's
-              drawer has the card here, as a browser does — its keys are this
-              page's, so the card's own Enter/A, double press and all, are what
-              answer them; only its maximized self is the app's (below). */}
-          {appCardHead ? (
-            <HostCardSlot id={wantDetails.metadata?.id || wantDetails.id || ''} />
-          ) : (
-          <HostMaximizesCard.Provider value={nativePanelPage}>
-          <HostCardButtonsAt id={nativePanelPage ? (wantDetails.metadata?.id || wantDetails.id || '') : ''}>
-          <WantCard
-            want={wantDetails}
-            // NOT selected: the quick-action overlay opens on right-click (or
-            // long-press) regardless — it keys off the want id, not the
-            // selection — while `selected` would switch on this card's
-            // keyboard handlers and have it fight the board's card for the
-            // same keys. The handlers below are the sidebar's own, so an
-            // action taken here does what the sidebar's buttons would.
-            selected={false}
-            // The board has no grid card, and in the list Enter only ever
-            // hands the keys over to here — so this copy is the only place the
-            // want's controls are ever reached.
-            innerFocusScope="sidebar"
-            // The second Enter. The first one brought focus into the panel and
-            // onto this card; pressing again goes further in, to the slider or
-            // the agent's box. The card itself decides whether it has anything
-            // to go into.
-            confirmEntersInnerFocus={cardFocused}
-            // In a Mac's drawer, maximized is the app's: the card comes to
-            // the front of the whole window, which this page is not.
-            maximizedWantId={!nativePanelPage && cardMaximized ? (wantDetails.metadata?.id || wantDetails.id) : null}
-            onMaximizeChange={(id) => {
-              if (nativePanelPage) {
-                if (id) postToHost({ type: 'card-act', act: 'maximize', kind: 'want', id });
+    // One panel shape (DetailsSidebar), its head this panel's own — the name
+    // row over the card — and its keys its own (usePanelTabs above, with the
+    // card/fields regions). The body does not scroll: each tab is a layer that
+    // slides in and scrolls itself. Up that nothing in a tab took goes back to
+    // the card, so the card is always one press away.
+    <DetailsSidebar
+      keys={false}
+      rootRef={panelRootRef}
+      header={<>
+          {/* Who this is, on the card that is already showing it — see
+              PanelIdentityRow, which the thing panel wears too. In an app's
+              sheet the card below wears it (the corner card itself: its tile
+              and what it is saying over it), so it is not said twice. */}
+          {/* The want, big, over its card: its name beside it, what it is
+              saying under the name, the way out at the end. */}
+          {wantDetails && heroHead && (
+            <PanelIdentityHero
+              title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
+              subject={{ kind: 'want', want: wantDetails }}
+              onClose={onClose}
+            />
+          )}
+          {wantDetails && !appCardHead && !heroHead && (
+            <PanelIdentityRow
+              title={wantDetails.metadata?.name || wantDetails.metadata?.id || ''}
+              subject={{ kind: 'want', want: wantDetails }}
+              onClose={onClose}
+            />
+          )}
+          {/* In an app's sheet: the corner card's own shape (420×316 — its head
+              row over the card), so the one card page moves between the corner
+              and here as it is, only scaled (useHostCardSlot). */}
+          <div className={appCardHead ? undefined : 'h-40 sm:h-44'} style={appCardHead ? { aspectRatio: `420 / ${316}` } : undefined}>
+          {/* Where focus lands when the sidebar is handed the keys, and the step
+              the arrows leave from. tabIndex -1 so it can be focused
+              programmatically without joining the Tab order. The ring is the
+              same sky ring every other focused surface uses, so "you are here"
+              reads the same in the sidebar as on the board. */}
+          <div
+            data-sidebar-primary="true"
+            tabIndex={-1}
+            onKeyDown={(e) => {
+              // Left and right, while the card is lit, turn its answers — back
+              // in time to the left, forward again to the right — as they do
+              // once inside it (WantCardContent), without going in first. The
+              // pad's D-pad comes here too, as the arrow keys it stands for.
+              if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && answerPages.pages.length > 1) {
+                e.preventDefault();
+                e.stopPropagation();
+                answerPages.turn(e.key === 'ArrowLeft' ? 1 : -1);
                 return;
               }
-              setCardMaximized(!!id);
+              // Down (and Right, with no answers to turn) steps into whatever
+              // tab is showing. Up is left alone: the card is the top of the
+              // walk, so there is nowhere above it.
+              // Up reaches the bubble over the card, when there is one — its
+              // choices are answered there.
+              if (e.key === 'ArrowUp' && usePanelSpeechFocus.getState().present) {
+                e.preventDefault();
+                e.stopPropagation();
+                playSound('gridMove');
+                setDetailRegion('speech');
+                return;
+              }
+              if (!['ArrowDown', 'ArrowRight'].includes(e.key)) return;
+              // Hand the arrows down. The grids activate on the region change
+              // and focus their first card themselves, so this only has to say
+              // where the keys go next.
+              e.preventDefault();
+              e.stopPropagation();
+              // A step like any other — this one just happens to cross from the
+              // panel's card into its body. It was the last silent rung.
+              playSound('gridMove');
+              setDetailRegion('fields');
+              setSidebarFocusRequest();
             }}
-            onView={() => {}}
-            onEdit={() => {}}
-            onDelete={() => onDelete?.(wantDetails)}
-            onSuspend={() => onSuspend?.(wantDetails)}
-            onResume={() => onResume?.(wantDetails)}
-            // Straight to the store: putting a want away needs nobody's say
-            // but the engine's, which stops its cycle on the label.
-            onArchive={(w) => { void archiveWant(w.metadata?.id || w.id || '').catch(() => {}); }}
-            onUnarchive={(w) => { void unarchiveWant(w.metadata?.id || w.id || '').catch(() => {}); }}
-            index={0}
-            className="h-full w-full"
-          />
-          </HostCardButtonsAt>
-          </HostMaximizesCard.Provider>
-          )}
+            // The keys on the card: it comes up (half the lift — a big
+            // surface), its wash and dot on the layer over it (below).
+            className={classNames('relative h-full rounded-xl outline-hidden', cardFocused && 'mw-card-lift-half')}
+            // A stop of the free cursor like the cards below it: stood on, the
+            // character is drawn on it (useFreeCursorNav), beside its dot.
+            data-free-cursor-item
+          >
+            {/* In a phone app's sheet the card is the app's native card frame,
+                put over the room left here for it (useHostCardSlot). A Mac's
+                drawer has the card here, as a browser does — its keys are this
+                page's, so the card's own Enter/A, double press and all, are what
+                answer them; only its maximized self is the app's (below). */}
+            {appCardHead ? (
+              <HostCardSlot id={wantDetails.metadata?.id || wantDetails.id || ''} />
+            ) : (
+            <HostMaximizesCard.Provider value={nativePanelPage}>
+            <HostCardButtonsAt id={nativePanelPage ? (wantDetails.metadata?.id || wantDetails.id || '') : ''}>
+            <WantCard
+              want={wantDetails}
+              // NOT selected: the quick-action overlay opens on right-click (or
+              // long-press) regardless — it keys off the want id, not the
+              // selection — while `selected` would switch on this card's
+              // keyboard handlers and have it fight the board's card for the
+              // same keys. The handlers below are the sidebar's own, so an
+              // action taken here does what the sidebar's buttons would.
+              selected={false}
+              // The board has no grid card, and in the list Enter only ever
+              // hands the keys over to here — so this copy is the only place the
+              // want's controls are ever reached.
+              innerFocusScope="sidebar"
+              // The second Enter. The first one brought focus into the panel and
+              // onto this card; pressing again goes further in, to the slider or
+              // the agent's box. The card itself decides whether it has anything
+              // to go into.
+              confirmEntersInnerFocus={cardFocused}
+              // In a Mac's drawer, maximized is the app's: the card comes to
+              // the front of the whole window, which this page is not.
+              maximizedWantId={!nativePanelPage && cardMaximized ? (wantDetails.metadata?.id || wantDetails.id) : null}
+              onMaximizeChange={(id) => {
+                if (nativePanelPage) {
+                  if (id) postToHost({ type: 'card-act', act: 'maximize', kind: 'want', id });
+                  return;
+                }
+                setCardMaximized(!!id);
+              }}
+              onView={() => {}}
+              onEdit={() => {}}
+              onDelete={() => onDelete?.(wantDetails)}
+              onSuspend={() => onSuspend?.(wantDetails)}
+              onResume={() => onResume?.(wantDetails)}
+              // Straight to the store: putting a want away needs nobody's say
+              // but the engine's, which stops its cycle on the label.
+              onArchive={(w) => { void archiveWant(w.metadata?.id || w.id || '').catch(() => {}); }}
+              onUnarchive={(w) => { void unarchiveWant(w.metadata?.id || w.id || '').catch(() => {}); }}
+              index={0}
+              className="h-full w-full"
+            />
+            </HostCardButtonsAt>
+            </HostMaximizesCard.Provider>
+            )}
 
-          {/* The highlight, on its own layer over the card.
-              As a box-shadow on the wrapper it was invisible: the card fills
-              the wrapper and paints its own background above the wrapper's
-              decoration, and an outward shadow is clipped by the scrolling
-              section around it. Drawn here as an inset ring it sits above the
-              card and cannot be clipped — the same fix the sidebar's own frame
-              needed, for the same reason.
+            {/* The highlight, on its own layer over the card.
+                As a box-shadow on the wrapper it was invisible: the card fills
+                the wrapper and paints its own background above the wrapper's
+                decoration, and an outward shadow is clipped by the scrolling
+                section around it. Drawn here as an inset ring it sits above the
+                card and cannot be clipped — the same fix the sidebar's own frame
+                needed, for the same reason.
 
-              The glow the rest of the app uses, not a hard band: the keys being
-              here is the same statement a pointer makes by hovering a card and
-              a character makes by standing on one, and it should not be a third
-              picture. See .mw-card-focus-strong. */}
-          {cardFocused && (
-            <div className="absolute inset-0 pointer-events-none rounded-xl mw-card-focus-strong" />
-          )}
-        </div>
-        </div>
-      </div>
-
-      {/* Tab navigation */}
-      <SidebarTabBar
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        isBottom={isBottom}
-      />
-
-      {/* Clear State confirmation overlay */}
-      <ConfirmationBubble
-        isVisible={showClearStateConfirmation}
-        onConfirm={handleClearState}
-        onCancel={() => setShowClearStateConfirmation(false)}
-        onDismiss={() => setShowClearStateConfirmation(false)}
-        title="Clear State"
-        message="Clear all state data? This cannot be undone."
-        layout="header-overlay"
-      />
-
-      {/* Tab content. Up that nothing in it took — a list's top row, a tab
-          with no walk of its own — goes back to the card above, so the card
-          is always one press away from wherever the arrows have gone. */}
-      <div
-        ref={tabsBodyRef}
-        className={classNames('flex-1 min-h-0 overflow-hidden relative', isBottom ? 'order-first' : '')}
-        onKeyDown={(e) => {
-          if (e.key !== 'ArrowUp' || e.defaultPrevented || detailRegion !== 'fields') return;
-          const t = e.target as HTMLElement;
-          if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return;
-          e.preventDefault();
-          setDetailRegion('card');
-          focusSidebarCard();
-        }}
-      >
+                The glow the rest of the app uses, not a hard band: the keys being
+                here is the same statement a pointer makes by hovering a card and
+                a character makes by standing on one, and it should not be a third
+                picture. See .mw-card-focus-strong. */}
+            {cardFocused && (
+              <div className="absolute inset-0 pointer-events-none rounded-xl mw-card-focus-strong" />
+            )}
+          </div>
+          </div>
+      </>}
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={handleTabChange}
+      headerOverlay={
+        <ConfirmationBubble
+          isVisible={showClearStateConfirmation}
+          onConfirm={handleClearState}
+          onCancel={() => setShowClearStateConfirmation(false)}
+          onDismiss={() => setShowClearStateConfirmation(false)}
+          title="Clear State"
+          message="Clear all state data? This cannot be undone."
+          layout="header-overlay"
+        />
+      }
+      bodyRef={tabsBodyRef}
+      bodyScroll={false}
+      bodyOnKeyDown={(e) => {
+        if (e.key !== 'ArrowUp' || e.defaultPrevented || detailRegion !== 'fields') return;
+        const t = e.target as HTMLElement;
+        if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) return;
+        e.preventDefault();
+        setDetailRegion('card');
+        focusSidebarCard();
+      }}
+    >
         {!tabsReady ? null : loading && !selectedWantDetails ? (
           <div className="flex items-center justify-center py-12">
             <LoadingSpinner size="lg" />
@@ -1012,11 +984,7 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
             )}
           </>
         )}
-      </div>
-      </div>
-    </div>
-
-    </>
+    </DetailsSidebar>
   );
 };
 

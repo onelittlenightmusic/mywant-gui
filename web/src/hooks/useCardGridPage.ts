@@ -23,6 +23,13 @@ export interface UseCardGridPageOptions<T> {
   onClose?: () => void;
   /** The card kind, for Shift+Enter / Start to open the selected card's overlay. */
   kind?: string;
+  /**
+   * A cell before the cards that is not one of them (the list-order card): the
+   * arrows land on it as on any card. `focused` says it holds the cursor; it is
+   * stepped onto with `onFocus` (the page drops its selection) and Enter on it
+   * is `onConfirm`.
+   */
+  lead?: { focused: boolean; onFocus: () => void; onConfirm?: () => void };
   /** Enter / A on a card, besides going into its panel. */
   onConfirm?: (item: T) => void;
   enabled?: boolean;
@@ -39,7 +46,7 @@ export interface UseCardGridPageOptions<T> {
  * Opening (nothing selected yet), Enter and a click are not held back.
  */
 export function useCardGridPage<T>({
-  items, idOf, selectedId, onSelect, onClose, kind, onConfirm, enabled = true,
+  items, idOf, selectedId, onSelect, onClose, kind, lead, onConfirm, enabled = true,
 }: UseCardGridPageOptions<T>) {
   const gridRef = useRef<HTMLDivElement>(null);
   const cols = useGridCols(gridRef);
@@ -56,13 +63,17 @@ export function useCardGridPage<T>({
   useEffect(() => cancel, []);
 
   const index = cursorId ? items.findIndex(item => idOf(item) === cursorId) : -1;
+  // With a lead cell, place 0 is it and a card's place is its index + 1, so up
+  // and down land in the column they look like they should.
+  const off = lead ? 1 : 0;
   useDashboardNav({
-    itemCount: items.length,
-    currentIndex: index,
+    itemCount: items.length + off,
+    currentIndex: index >= 0 ? index + off : lead?.focused ? 0 : -1,
     cols,
     enabled: enabled && items.length > 0,
-    onNavigate: (i) => {
-      const item = items[i];
+    onNavigate: (p) => {
+      if (lead && p === 0) { cancel(); setCursorId(null); lead.onFocus(); return; }
+      const item = items[p - off];
       if (!item) return;
       setCursorId(idOf(item));
       cancel();
@@ -70,9 +81,10 @@ export function useCardGridPage<T>({
       timer.current = setTimeout(() => { timer.current = null; onSelectRef.current(item); }, SETTLE_MS);
     },
     // Into the panel: it has to show this card first, not the one it rested on.
-    onConfirm: (i) => {
+    onConfirm: (p) => {
       cancel();
-      const item = items[i];
+      if (lead && p === 0) { lead.onConfirm?.(); return; }
+      const item = items[p - off];
       if (!item) return;
       if (idOf(item) !== selectedId) onSelectRef.current(item);
       onConfirm?.(item);

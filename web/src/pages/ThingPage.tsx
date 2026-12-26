@@ -9,7 +9,7 @@ import { isThingArchived } from '@/stores/thingTileStore';
 import { ItemMinimap, usePageMinimap, type MinimapItem } from '@/components/dashboard/ItemMinimap';
 import { thingMinimapItem } from '@/components/dashboard/thingMinimapItem';
 import { useColorMode } from '@/hooks/useColorMode';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Circle } from 'lucide-react';
 import { useThingStore } from '@/stores/thingStore';
@@ -28,10 +28,8 @@ import { HeaderOverlay } from '@/components/layout/HeaderOverlay';
 import { BatchActionBar } from '@/components/dashboard/BatchActionBar';
 import { ThingRecord } from '@/types/thing';
 import { Constellation } from '@/types/constellation';
-import { useDashboardNav } from '@/hooks/useDashboardNav';
-import { useInputActions } from '@/hooks/useInputActions';
+import { useCardGridPage } from '@/hooks/useCardGridPage';
 import { useListOrderStore } from '@/stores/listOrderStore';
-import { useGridCols } from '@/hooks/useGridCols';
 
 export const ThingPage: React.FC = () => {
   const tr = useWords(appWords);
@@ -92,8 +90,6 @@ export const ThingPage: React.FC = () => {
   /** Add Thing form open in the sidebar. */
   const [adding, setAdding] = useState(false);
   const [filtered, setFiltered] = useState<ThingRecord[]>([]);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const cols = useGridCols(gridRef);
 
   // Multi-select mode (mirrors the want dashboard's select mode). When
   // editingConstellationId is set, the same mode is editing an existing group: the
@@ -116,6 +112,7 @@ export const ThingPage: React.FC = () => {
   }, [error, clearError]);
 
   const selected = records.find((r) => r.id === selectedId) ?? null;
+  /** The open thing's place, for the panel's directional swap. */
   const currentIndex = selectedId ? filtered.findIndex((r) => r.id === selectedId) : -1;
   const handleGetFiltered = useCallback((list: ThingRecord[]) => setFiltered(list), []);
 
@@ -169,24 +166,20 @@ export const ThingPage: React.FC = () => {
     setSelectMode(false);
   }, [selectedIds, createConstellation]);
 
-  // The order card leads the grid: place 0 is the card, a thing's place is its
-  // index + 1, so up and down land in the column they look like they should.
+  // The order card leads the grid (useCardGridPage's lead cell).
   const [orderFocused, setOrderFocused] = useState(false);
   const toggleOrder = useListOrderStore((s) => s.toggle);
   useEffect(() => { if (selectedId) setOrderFocused(false); }, [selectedId]);
-  useDashboardNav({
-    itemCount: filtered.length + 1,
-    currentIndex: currentIndex >= 0 ? currentIndex + 1 : orderFocused ? 0 : -1,
-    onNavigate: (index) => {
-      if (index === 0) { setSelectedId(null); setOrderFocused(true); return; }
-      setOrderFocused(false);
-      if (filtered[index - 1]) setSelectedId(filtered[index - 1].id);
-    },
-    onClose: selected ? () => setSelectedId(null) : undefined,
-    enabled: !selectMode && filtered.length > 0,
-    cols,
+  const { gridRef, cursorId } = useCardGridPage({
+    items: filtered,
+    idOf: r => r.id,
+    selectedId,
+    onSelect: r => { setOrderFocused(false); setSelectedId(r.id); },
+    onClose: () => setSelectedId(null),
+    kind: 'thing',
+    lead: { focused: orderFocused, onFocus: () => { setSelectedId(null); setOrderFocused(true); }, onConfirm: () => toggleOrder('thing') },
+    enabled: !selectMode,
   });
-  useInputActions({ enabled: orderFocused && !selectMode, onConfirm: () => toggleOrder('thing') });
 
   useAppHeader({
     // Add Thing mirrors the dashboard's Add Want: the header button opens a form
@@ -349,7 +342,7 @@ export const ThingPage: React.FC = () => {
             <ThingGrid
               records={listed}
               loading={loading}
-              selectedId={selectedId}
+              selectedId={cursorId}
               selectMode={selectMode}
               selectedIds={selectedIds}
               onToggleSelected={handleToggleSelected}

@@ -8,7 +8,6 @@ import { useWantTypeStore } from '@/stores/wantTypeStore';
 import { ThingCard } from '@/components/dashboard/ThingCard';
 import { TabContent, InfoRow, DetailsSidebar } from './DetailsSidebar';
 import { useSidebarFocusStore } from '@/stores/sidebarFocusStore';
-import { usePanelTabs } from '@/hooks/usePanelTabs';
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 import { handBackToGrid } from '@/stores/focusOwner';
 import { classNames } from '@/utils/helpers';
@@ -20,7 +19,6 @@ import { LogCard } from '@/components/common/LogCard';
 import { useThingNames } from '@/hooks/useThingNames';
 import { ThemeOrderSection } from './ThemeOrderSection';
 import { ArtMaker } from './ArtMaker';
-import { useSpatialFocusNav } from '@/hooks/useSpatialFocusNav';
 import { artOf } from '@/lib/art';
 import { kindBackgroundSrc } from '@/utils/thingBackground';
 import { LabelsSection } from '@/components/forms/sections/LabelsSection';
@@ -147,40 +145,6 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
    * the answer. One flag, both panels.
    */
   const sidebarFocused = useSidebarFocusStore(s => s.focused);
-  const setSidebarFocused = useSidebarFocusStore(s => s.setFocused);
-  /**
-   * The tab bar, and the two ways to walk it that are not a click.
-   *
-   * Declared here rather than beside the bar itself because the panel returns
-   * early when nothing is selected, and hooks cannot be called after that. The
-   * badges belong to the bar and are added where it is drawn.
-   */
-  const THING_TABS: ReadonlyArray<{ id: ThingTab }> = [
-    { id: 'settings' }, { id: 'labels' }, { id: 'constellation' }, { id: 'history' },
-  ];
-  // Same L1/R1 and Tab as the want panel, from the same hook — a detail panel
-  // is walked the same way whatever it is about. No `focus` half: this panel
-  // has no card grid to hand the keys to yet, so every press switches.
-  const panelRef = useRef<HTMLDivElement>(null);
-  // The arrows walk everything in the panel by where it is — the card, the
-  // rows, the picture's buttons — as the want panel's walk its card and its
-  // fields (useSpatialFocusNav; a grid of its own, History's, answers first).
-  useSpatialFocusNav(panelRef, sidebarFocused);
-  usePanelTabs({
-    tabs: THING_TABS,
-    activeTab,
-    onTabChange: (id) => setActiveTab(id as ThingTab),
-    enabled: !!record,
-    // Tab belongs to this panel while the focus is anywhere in it — including
-    // the Themes tab's own card grid, which holds it once that tab is open.
-    scope: () => panelRef.current,
-    // And the first bumper press from outside spends itself coming in, exactly
-    // as it does next door.
-    focus: {
-      hasFocus: () => sidebarFocused,
-      takeFocus: () => setSidebarFocused(true),
-    },
-  });
   const constellations = useConstellationStore((s) => s.constellations);
   const constellationsByMember = React.useMemo(() => membersById(constellations, 'thing'), [constellations]);
   const eventsByRecord = useThingStore((s) => s.eventsByRecord);
@@ -258,7 +222,6 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
   };
 
   return (
-    <div className="h-full" ref={panelRef} onFocus={() => setSidebarFocused(true)}>
     <DetailsSidebar
       // selected: EntityCard closes an overlay opened on a card that is not.
       card={
@@ -365,7 +328,6 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
         )}
       </TabContent>
     </DetailsSidebar>
-    </div>
   );
 };
 
