@@ -1139,7 +1139,8 @@ function _fallBackToClick(): void {
  * same contract _tabActionConsumed already uses for L1/R1.
  *
  * Sent to the focused element rather than to document.body (where the stick's
- * synthesis goes, and must stay: it is aimed at window-level listeners). A real
+ * synthesis goes first: it is aimed at window-level listeners — and comes here
+ * too when none of them took it, see _pollLeftStick's fireDir). A real
  * arrow key is delivered to whatever has focus and bubbles up from there, and
  * the handlers this exists to reach sit BELOW the window — they only see an
  * event that starts inside them. Falls back to body when nothing is focused, so
@@ -1360,8 +1361,15 @@ function _pollLeftStick(gi: number, gp: Gamepad): void {
   // _listeners.forEach — silently killing input for every listener after it.
   // document.body still bubbles to window, so window-level listeners are
   // unaffected. CanvasDPad's fireKey already does this for the same reason.
-  const fireDir = (d: StickDir) =>
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW_KEY[d], shiftKey: aHeld, bubbles: true, cancelable: true }));
+  //
+  // A panel's card answers its arrows itself, below the window (the step from
+  // the card down into its fields), so an arrow sent to body never reached it:
+  // the stick was dead there while the D-pad and the keys stepped down. One
+  // nobody took goes on to what has the focus in the panel, as the D-pad's does.
+  const fireDir = (d: StickDir) => {
+    const untaken = document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW_KEY[d], shiftKey: aHeld, bubbles: true, cancelable: true }));
+    if (untaken && !aHeld && document.activeElement?.closest('[data-sidebar="true"][data-sidebar-open="true"]')) _fallBackToArrowKey(d);
+  };
   /**
    * A diagonal is one step to the card across the corner — taken as its two
    * arrows, the second after the list has moved for the first. Fired in the
@@ -1647,6 +1655,8 @@ function _maskHeldSinceReturn(frame: { buttons: boolean[]; axes: number[] }): { 
   };
 }
 
+let _pollFailing = false;   // said once a run of failures, not sixty times a second
+
 function _pollGamepads(): boolean {
   // Processing is wrapped so a throw can never skip the re-schedule below.
   // This loop is self-perpetuating: the requestAnimationFrame at the end is
@@ -1665,6 +1675,7 @@ function _pollGamepads(): boolean {
     // one synthetic gamepad at index 0.
     const state = getControllerState();
     if (state) _processGamepad(0, _syntheticGamepad(_maskHeldSinceReturn(state)));
+    _pollFailing = false;
     // Frames while a pad is there (the Gamepad API tells no press, so it is
     // read each frame) or a held button still repeats; none without one.
     // A held button's repeats run on their own timers; frames are wanted
@@ -1673,8 +1684,12 @@ function _pollGamepads(): boolean {
     // after the first press — or the app's first frame of a pad at rest.
     return controllerNeedsFrames(state) || [..._trackStates.values()].some(t => t.pressed);
   } catch (err) {
-    console.error('[useInputActions] gamepad poll failed', err);
-    return false;
+    if (!_pollFailing) console.error('[useInputActions] gamepad poll failed (further failures silenced until it works)', err);
+    _pollFailing = true;
+    // Frames still: whether a pad is there is what could not be read. Saying
+    // none were wanted let the loop go idle, and nothing a pad does wakes it —
+    // the pad stayed dead until a key or a touch.
+    return true;
   }
 }
 
