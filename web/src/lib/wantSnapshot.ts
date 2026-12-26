@@ -54,7 +54,10 @@ export async function loadWantSnapshot(): Promise<Want[] | null> {
       // object — wantHashCache before 2026-12-07) kept them so, and the
       // poll reads again only what changed — drawn without their state for
       // ever (an app's cards, "検索中…"). One already in that shape is left.
-      req.onsuccess = () => resolve(Array.isArray(req.result) ? wantsFromWire(req.result as Want[]) : null);
+      // Without an id it is no want: the server's "created" answers were kept
+      // among them until 2026-12-26 (wantStore's createWant).
+      req.onsuccess = () => resolve(Array.isArray(req.result)
+        ? wantsFromWire((req.result as Want[]).filter(w => w?.metadata?.id)) : null);
       req.onerror = () => resolve(null);
     } catch {
       resolve(null);

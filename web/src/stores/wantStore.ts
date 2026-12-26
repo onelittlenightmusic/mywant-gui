@@ -406,10 +406,16 @@ export const useWantStore = create<WantStore>()(
           request = { ...request, spec: { ...request.spec, resetOnRestart: false } };
         }
         const want = await apiClient.createWant(request);
+        // The server answers that it took it ({status, want_ids}), not with the
+        // want. Put in the list as one, that was a card with no metadata, which
+        // no poll ever removed (it has no id to be missing) — and stepping onto
+        // it took the whole page down. The want itself is read from the server.
+        const isWant = !!want?.metadata?.id;
         set(state => ({
-          wants: [...state.wants, want],
+          wants: isWant ? [...state.wants, want] : state.wants,
           loading: false
         }));
+        if (!isWant) void get().fetchWants();
         return want;
       } catch (error) {
         set({
