@@ -329,7 +329,12 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   // race the rAF that is about to grant it.
   const lastFocusAskRef = useRef(0);
   useEffect(() => {
-    if (!isOpen || focusRequest === handledRequestRef.current) return;
+    // Asked while this one is closed, it was asked of another panel (two are
+    // always mounted: the Add form's and the details'). Kept, it was served
+    // when this one next opened: after any use of the form, a tile stepped on
+    // or clicked opened a panel that took the keys off the board.
+    if (!isOpen) { handledRequestRef.current = focusRequest; return; }
+    if (focusRequest === handledRequestRef.current) return;
     handledRequestRef.current = focusRequest;
     lastFocusAskRef.current = Date.now();
     const id = requestAnimationFrame(() => {
