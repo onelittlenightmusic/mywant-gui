@@ -1,7 +1,7 @@
 import { createContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { RefCallback, RefObject } from 'react';
 import { create } from 'zustand';
-import { wakeFrames, setPowerSource } from './frameLoop';
+import { onFrame, wakeFrames, setPowerSource } from './frameLoop';
 
 /**
  * The GUI framed by a native app — an iPhone app showing it in a web view.
@@ -949,22 +949,35 @@ export function useHostPanel(
 // No outline on either side. The app's frame takes no touches, so the buttons
 // inside are pressed as ever.
 
-const hostBubbles = new Map<string, { el: HTMLElement; tail: boolean }>();
-let bubbleLoop = 0;
+// Looked at on the one frame loop (frameLoop, kind 'follow'): every frame
+// while the board moves — a zoom, a scroll, a walk, a moment after an input —
+// or while a bubble is found moving (an arrival, a tile it follows); otherwise
+// a look now and then. Read every frame for as long as a bubble was up (any
+// character's line), the box and its fill forced a style pass sixty times a
+// second on a board standing still (2026-12-27).
 
-function lookAtBubbles() {
-  for (const [id, { el, tail }] of hostBubbles) {
-    const r = el.getBoundingClientRect();
-    if (r.width > 0) {
-      setHostControl(id, {
-        id, kind: 'frame', items: [], tail, color: getComputedStyle(el).backgroundColor,
-        at: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
-      });
-    } else {
-      removeHostControl(id);
+interface HostBubble { el: HTMLElement; tail: boolean; last: string }
+const hostBubbles = new Map<string, HostBubble>();
+let bubblesOff: (() => void) | null = null;
+
+/** Each bubble's box, sent when it changed; true when one moved (frames go on). */
+function lookAtBubbles(): boolean {
+  let moved = false;
+  for (const [id, b] of hostBubbles) {
+    const r = b.el.getBoundingClientRect();
+    if (r.width <= 0) {
+      if (b.last !== 'gone') { removeHostControl(id); b.last = 'gone'; }
+      continue;
     }
+    const at = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+    const color = getComputedStyle(b.el).backgroundColor;
+    const key = `${at.x},${at.y},${at.w},${at.h},${color}`;
+    if (key === b.last) continue;
+    b.last = key;
+    moved = true;
+    setHostControl(id, { id, kind: 'frame', items: [], tail: b.tail, color, at });
   }
-  bubbleLoop = hostBubbles.size ? requestAnimationFrame(lookAtBubbles) : 0;
+  return moved;
 }
 
 /** A bubble's box, for the app to frame while it is on screen (OverlayBubble). */
@@ -972,12 +985,16 @@ export function useHostBubble(el: HTMLElement | null, tail: boolean): void {
   const id = useRef(`bubble-${Math.random().toString(36).slice(2)}`).current;
   useEffect(() => {
     if (!nativeHost || !el) return;
-    hostBubbles.set(id, { el, tail });
-    if (!bubbleLoop) bubbleLoop = requestAnimationFrame(lookAtBubbles);
+    hostBubbles.set(id, { el, tail, last: '' });
+    if (!bubblesOff) bubblesOff = onFrame('host-bubbles', lookAtBubbles, 'follow');
+    // Its size changing (words coming in) is looked at at once.
+    const sized = new ResizeObserver(() => wakeFrames(undefined, 'bubble-size'));
+    sized.observe(el);
     return () => {
+      sized.disconnect();
       hostBubbles.delete(id);
       removeHostControl(id);
-      if (!hostBubbles.size) { cancelAnimationFrame(bubbleLoop); bubbleLoop = 0; }
+      if (!hostBubbles.size && bubblesOff) { bubblesOff(); bubblesOff = null; }
     };
   }, [id, el, tail]);
 }
