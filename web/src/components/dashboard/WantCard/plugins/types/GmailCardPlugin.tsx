@@ -5,7 +5,7 @@ import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
 import { apiClient } from '@/api/client';
 import { myDeviceId } from '@/hooks/useDeviceSession';
-import { writeWantState } from '@/api/wantState';
+import { openPage } from '@/lib/openPage';
 import { KeyRound } from 'lucide-react';
 
 /**
@@ -127,12 +127,9 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
     const authorize = () => {
       if (!authUrl || !id) return;
       const u = new URL(authUrl);
-      const redirect = `${window.location.origin}/api/v1/oauth/callback`;
-      u.searchParams.set('redirect_uri', redirect);
       u.searchParams.set('prompt', 'consent');
       u.searchParams.set('include_granted_scopes', 'true');
-      writeWantState(id, { oauth_redirect_uri: redirect });
-      window.open(u.toString(), '_blank', 'noopener,noreferrer');
+      openPage(u.toString(), id);
     };
     return (
       <WantCardLayout centerContent content={

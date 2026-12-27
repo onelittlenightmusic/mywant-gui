@@ -33,6 +33,9 @@ const ICONS = {
   talk: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  // A phone's shrunk pill: what opens it, and what folds it again.
+  open: '<path d="m9 18 6-6-6-6"/>',
+  fold: '<path d="m15 18-6-6 6-6"/>',
 } as const;
 
 export type ControlPillIcon = keyof typeof ICONS;
@@ -164,7 +167,6 @@ export function controlPillCss(): string {
     // Something needs a person: the sign itself turns, so a folded or shrunk
     // pill still says so — and green keeps meaning "nothing needs you".
     '.mwp-status.is-called:not(.is-paused):not(.is-unknown) { color:var(--mwp-caution, #d97706); }',
-    '.mwp-status:not(.is-paused):not(.is-unknown) .mwp-icon svg { animation:mwp-pulse 2s cubic-bezier(.4,0,.6,1) infinite; }',
     // A pill that breathes by its host's own pacing (the GUI's ambient layer:
     // an infinite animation kept the browser drawing every frame), not by CSS.
     // On a layer of its own, so its opacity is the compositor's to change.
@@ -192,7 +194,6 @@ export function controlPillCss(): string {
     '.mwp-talk { display:flex; align-items:center; gap:6px; padding:0 8px; border-radius:var(--mwp-cell-radius, 0px); background:var(--mwp-cell-fill, transparent); box-shadow:var(--mwp-cell-shadow, none); }',
     // Where the keys or the controller's cursor are.
     '.mwp-focus { box-shadow:inset 0 0 0 3px #38bdf8 !important; }',
-    '@keyframes mwp-pulse { 50% { opacity:.5; } }',
     '@keyframes mwp-blink { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0); opacity:1; } 50% { box-shadow:0 0 0 6px rgba(56,189,248,.35); opacity:.75; } }',
     '@media (prefers-reduced-motion: reduce) { .mwp-icon svg { animation:none !important; } }',
     // A phone: narrower cells, icons only.

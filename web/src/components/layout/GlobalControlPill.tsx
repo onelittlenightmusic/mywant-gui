@@ -15,7 +15,6 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { useSystemPauseStore } from '@/stores/systemPauseStore';
 import { usePrefersReducedMotion } from '@/components/ui/originReveal';
 import { playSound } from '@/utils/sounds';
-import { useAmbientTick } from '@/lib/ambientLayer';
 
 /**
  * The global control pill: the controls that mean the same thing on every tab.
@@ -52,8 +51,6 @@ import { useAmbientTick } from '@/lib/ambientLayer';
 // The shared pill's stylesheet, once, before the first paint of the header.
 if (typeof document !== 'undefined') ensureControlPillCss(document);
 
-/** The running sign's breath, ms (the shared pill's mwp-pulse). */
-const PULSE_MS = 2000;
 
 export interface GlobalControlPillProps {
   isBottom: boolean;
@@ -175,29 +172,11 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
     ? 'opacity 180ms ease 70ms'
     : 'opacity 100ms ease';
 
-  const statusSign = (
-    <>
-      {icon(paused ? 'paused' : 'activity')}
-      <span className="mwp-label">{!known ? CONTROL_PILL_LABELS.unknown : paused ? CONTROL_PILL_LABELS.paused : CONTROL_PILL_LABELS.running}</span>
-    </>
-  );
   const called = attentionItems.length > 0;
-  // Running, the sign breathes — its opacity down to a half and back in 2s —
-  // on the ambient layer (lib/ambientLayer), not by a CSS animation of its own
-  // (mwp-paced turns the shared pill's off).
-  const breathing = known && !paused && !reduceMotion;
-  useAmbientTick(breathing ? (now) => {
-    const sign = rowRef.current?.querySelector<SVGElement>('.mwp-status .mwp-icon svg');
-    if (!sign) return;
-    const p = (now % PULSE_MS) / PULSE_MS;
-    const tri = p < 0.5 ? p * 2 : (1 - p) * 2;
-    sign.style.opacity = (1 - 0.5 * tri * tri * (3 - 2 * tri)).toFixed(3);
-  } : null);
-  useEffect(() => {
-    if (breathing) return;
-    rowRef.current?.querySelector<SVGElement>('.mwp-status .mwp-icon svg')?.style.removeProperty('opacity');
-  }, [breathing]);
-  const statusClass = classNames('mwp-cell mwp-status mwp-start', !known && 'is-unknown', paused && 'is-paused', called && 'is-called');
+  // No running / paused sign: the Pause button says which it is (Pause / Play).
+  // The sign breathed for as long as everything ran — thirty times a second
+  // in the apps, where the header is hidden and nobody saw it (2026-12-27).
+  const statusClass = classNames('mwp-cell mwp-status mwp-start', called && 'is-called');
 
   const pill = (
     <div
@@ -213,26 +192,21 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
       style={{ ...designVars, ...(compact ? { width: open && fullW ? fullW : shrunkW, transition: motion } : {}) }}
     >
       <div ref={rowRef} className="mwp-row">
-        {/* Status — a sign. On a phone it is also what opens and shrinks the
-            pill, so there it is a button. */}
-        {compact ? (
+        {/* On a phone: what opens and shrinks the pill (wider, the pill is open). */}
+        {compact && (
           <button
             type="button"
             onClick={() => setOpen(o => !o)}
             // No tap click here: the air of the pill opening or shrinking is
             // this button's sound, and the two together land as one thud.
             aria-expanded={open}
-            aria-label={`Global control: ${!known ? 'unknown' : paused ? 'paused' : 'running'}${called ? ', needs you' : ''}${attention ? ', something new' : ''}`}
+            aria-label={`${open ? 'Shrink' : 'Open'} the global control${called ? ', needs you' : ''}${attention ? ', something new' : ''}`}
             className={classNames(statusClass, 'aspect-square min-w-0! px-0!', shrunk && 'mwp-end')}
           >
-            {statusSign}
+            {icon(open ? 'fold' : 'open')}
             {/* Inside the circle's curve — the pill clips its corners now. */}
             {shrunk && dot({ top: '18%', right: '18%' })}
           </button>
-        ) : (
-          <div role="status" aria-live="polite" className={statusClass}>
-            {statusSign}
-          </div>
         )}
 
         <div
@@ -249,7 +223,7 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
               tabIndex={hiddenTab}
               aria-label={paused ? 'Resume all wants' : 'Pause all wants'}
               data-header-btn-id="global-pause"
-              className={classNames('mwp-cell mwp-toggle mwp-divided', paused && 'is-paused', focus('pill-pause'))}
+              className={classNames('mwp-cell mwp-toggle', compact ? 'mwp-divided' : 'mwp-start', paused && 'is-paused', focus('pill-pause'))}
             >
               {icon(paused ? 'play' : 'pause')}
               <span className="mwp-label">{paused ? CONTROL_PILL_LABELS.play : CONTROL_PILL_LABELS.pause}</span>

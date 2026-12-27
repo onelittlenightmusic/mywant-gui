@@ -6,6 +6,7 @@ import { GlassLens } from '@liquid-glass';
 import { FIELD_CARD_SURFACE, FIELD_CARD_HOVER } from '@/design/cards';
 import { hostDrawsChoices, useHostChoices, type HostControlItem } from '@/lib/nativeHost';
 import { classNames } from '@/utils/helpers';
+import { openPage } from '@/lib/openPage';
 
 /**
  * A want's question as the robot puts it to the person (the engine's
@@ -18,12 +19,15 @@ export interface AskQuestion {
   id: string;
   topic?: string;
   want: string;
+  /** The asking want's id (a choice's page may need to tell it, openPage). */
+  want_id?: string;
   question: string;
   /** 1-based; 0 is the set as a whole. */
   step: number;
   total: number;
   multi?: boolean;
-  choices?: { label: string; recommended?: boolean }[];
+  /** `open`: a page this screen opens when it is chosen (Google's consent screen). */
+  choices?: { label: string; recommended?: boolean; open?: string }[];
   /** The set's own replies: お任せ, ひとつずつ決める, あとはお任せ, 決定. */
   replies?: string[];
   picked?: string[];
@@ -151,6 +155,9 @@ export const AskPicker: React.FC<{
 
   const say = (words: string) => { if (onChoose) onChoose(words); };
   const pick = (label: string) => {
+    // Opened here, in the press itself — a browser lets a page open only so.
+    const page = live && ask.choices?.find(c => c.label === label)?.open;
+    if (page) openPage(page, ask.want_id);
     if (!ask.multi) { say(label); return; }
     setPicked(p => (p.includes(label) ? p.filter(x => x !== label) : [...p, label]));
   };
