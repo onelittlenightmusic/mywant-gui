@@ -281,7 +281,7 @@ func (c *Client) GetCurrentGUIState() (map[string]any, error) {
 // record (id/name/avatar/color/device assignment), not the live canvas
 // position — see ListCharacterCursors for that.
 
-// Character is one entry from GET /api/v1/characters.
+// Character is one character of GET /api/v1/characters, the parts read here.
 type Character struct {
 	ID                string   `json:"id"`
 	Name              string   `json:"name"`
@@ -291,15 +291,47 @@ type Character struct {
 	AuraCardWantID    string   `json:"auraCardWantId,omitempty"`
 }
 
+// UnmarshalJSON reads a Character document (want-spec: metadata, spec,
+// status), or the flat form from before it.
+func (c *Character) UnmarshalJSON(data []byte) error {
+	type flat Character
+	var doc struct {
+		Metadata *struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		} `json:"metadata"`
+		Spec struct {
+			Avatar string `json:"avatar"`
+			Color  string `json:"color"`
+		} `json:"spec"`
+		Status struct {
+			AssignedDeviceIDs []string `json:"assignedDeviceIds"`
+			AuraCardWantID    string   `json:"auraCardWantId"`
+		} `json:"status"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return err
+	}
+	if doc.Metadata == nil {
+		return json.Unmarshal(data, (*flat)(c))
+	}
+	*c = Character{
+		ID: doc.Metadata.ID, Name: doc.Metadata.Name, Avatar: doc.Spec.Avatar, Color: doc.Spec.Color,
+		AssignedDeviceIDs: doc.Status.AssignedDeviceIDs, AuraCardWantID: doc.Status.AuraCardWantID,
+	}
+	return nil
+}
+
 // ListCharacters returns all persistent character records.
 func (c *Client) ListCharacters() ([]Character, error) {
 	var result struct {
-		Characters []Character `json:"characters"`
+		Items      []Character `json:"items"`      // a CharacterList
+		Characters []Character `json:"characters"` // the form from before
 	}
 	if err := c.request("GET", "/api/v1/characters", nil, &result); err != nil {
 		return nil, fmt.Errorf("list characters: %w", err)
 	}
-	return result.Characters, nil
+	return append(result.Items, result.Characters...), nil
 }
 
 // ── Character cursors ────────────────────────────────────────────────────────

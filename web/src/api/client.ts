@@ -175,7 +175,8 @@ import {
   Achievement, AchievementListResponse, CreateAchievementRequest,
   AchievementRule, AchievementRuleListResponse, CreateRuleRequest,
 } from '@/types/achievement';
-import { Character, CharacterContext, CharacterDisplay, CharacterListResponse, RemoteCursor } from '@/types/character';
+import { Character, CharacterContext, CharacterDisplay, RemoteCursor } from '@/types/character';
+import { characterOf, charactersOf } from '@/shared/characterDocument';
 import { KataListResponse, KataRecord, LiveKataResponse } from '@/types/kata';
 import { CANVAS_LABEL_X, CANVAS_LABEL_Y, isSystemWant } from '@/utils/wantPlacement';
 import { Cell, knownCursorManCell } from '@/utils/cursorManCell';
@@ -1764,12 +1765,11 @@ class MyWantApiClient {
   // ── Characters ──────────────────────────────────────────────────────────────
 
   async listCharacters(): Promise<Character[]> {
-    const data = await this.deduplicatedGet<CharacterListResponse>('/api/v1/characters');
-    return data.characters;
+    return charactersOf(await this.deduplicatedGet<unknown>('/api/v1/characters'));
   }
 
   async getCharacter(id: string): Promise<Character> {
-    return this.deduplicatedGet<Character>(`/api/v1/characters/${id}`);
+    return characterOf(await this.deduplicatedGet<unknown>(`/api/v1/characters/${id}`));
   }
 
   /** The notices told (GET /api/v1/notices), newest first, each with its
@@ -1816,14 +1816,14 @@ class MyWantApiClient {
 
   /** Sets one of a character's labels (POST /api/v1/characters/{id}/labels). */
   async setCharacterLabel(id: string, key: string, value: string): Promise<Character> {
-    const response = await this.client.post<Character>(`/api/v1/characters/${encodeURIComponent(id)}/labels`, { key, value });
-    return response.data;
+    const response = await this.client.post<unknown>(`/api/v1/characters/${encodeURIComponent(id)}/labels`, { key, value });
+    return characterOf(response.data);
   }
 
   /** Removes one of a character's labels. */
   async deleteCharacterLabel(id: string, key: string): Promise<Character> {
-    const response = await this.client.delete<Character>(`/api/v1/characters/${encodeURIComponent(id)}/labels/${encodeURIComponent(key)}`);
-    return response.data;
+    const response = await this.client.delete<unknown>(`/api/v1/characters/${encodeURIComponent(id)}/labels/${encodeURIComponent(key)}`);
+    return characterOf(response.data);
   }
 
   /** What a character's mind can be: the capabilities labelled mind. */
@@ -1831,18 +1831,23 @@ class MyWantApiClient {
     return (await this.listCapabilities()).filter(c => !!c.labels?.mind);
   }
 
-  async createCharacter(req: Pick<Character, 'name' | 'avatar' | 'color'> & Pick<Partial<Character>, 'mind' | 'labels'>): Promise<Character> {
-    const response = await this.client.post<Character>('/api/v1/characters', req);
-    return response.data;
+  /** Made from a document (want-spec's Character). */
+  async createCharacter({ name, labels, ...spec }: Pick<Character, 'name' | 'avatar' | 'color'> & Pick<Partial<Character>, 'mind' | 'labels'>): Promise<Character> {
+    const response = await this.client.post<unknown>('/api/v1/characters', {
+      apiVersion: 'mywant.io/v1', kind: 'Character', metadata: { name, labels }, spec,
+    });
+    return characterOf(response.data);
   }
 
-  /** Identity: what this person looks like to everyone. `shape` travels with
-   *  name/avatar/colour because it is the same kind of fact and the same
-   *  endpoint replaces the lot — omitting it here would clear the shape on the
-   *  next rename. */
+  /** Identity: what this person looks like to everyone — laid on their document
+   *  (POST /characters/apply), the rest of it left as it is. No `shape` is the
+   *  circle: omitting it here clears the shape. */
   async updateCharacter(id: string, req: Pick<Character, 'name' | 'avatar' | 'color'> & Partial<Pick<Character, 'shape'>>): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${id}`, req);
-    return response.data;
+    const response = await this.client.post<unknown>('/api/v1/characters/apply', {
+      apiVersion: 'mywant.io/v1', kind: 'Character', metadata: { id, name: req.name },
+      spec: { avatar: req.avatar, color: req.color, shape: req.shape || null },
+    });
+    return characterOf(response.data);
   }
 
   /** The character's picture (a data: URL, see shared/avatarImage), or '' to
@@ -1857,8 +1862,8 @@ class MyWantApiClient {
 
   /** Changes the model that answers for a character; its contexts go on. */
   async setCharacterMind(id: string, agent: string, params?: Record<string, unknown>): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${encodeURIComponent(id)}/mind`, { agent, params });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${encodeURIComponent(id)}/mind`, { agent, params });
+    return characterOf(response.data);
   }
 
   /** A character's contexts (its memories), and the one in use. */
@@ -1883,13 +1888,13 @@ class MyWantApiClient {
   }
 
   async setCharacterAbout(id: string, about: string): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${id}/about`, { about });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${id}/about`, { about });
+    return characterOf(response.data);
   }
 
   async setCharacterAvatarImage(id: string, image: string): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${id}/avatar-image`, { image });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${id}/avatar-image`, { image });
+    return characterOf(response.data);
   }
 
   async deleteCharacter(id: string): Promise<void> {
@@ -1897,8 +1902,8 @@ class MyWantApiClient {
   }
 
   async assignDevicesToCharacter(characterId: string, deviceIds: string[]): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/devices`, { deviceIds });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/devices`, { deviceIds });
+    return characterOf(response.data);
   }
 
   /** Which devices take browser work (any of them the next errand; [] any
@@ -1917,8 +1922,8 @@ class MyWantApiClient {
    *  names the want being marked; the server stores the mark against that
    *  want's *type* so it stays valid across redeploys and in other installs. */
   async setCharacterAuraDefault(characterId: string, wantId: string, section: string, key: string, value: string, mode?: 'set' | 'endorse'): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/aura-defaults`, { wantId, section, key, value, mode });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/aura-defaults`, { wantId, section, key, value, mode });
+    return characterOf(response.data);
   }
 
   /** Defines a catalog entry (kind, name) = value, signed by this character. An
@@ -1926,7 +1931,7 @@ class MyWantApiClient {
   async setCharacterAuraDefinition(
     characterId: string, kind: string, name: string, value: unknown, wantId?: string,
   ): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/aura-defaults`, {
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/aura-defaults`, {
       target: { kind, name, path: '' },
       value: name ? value : '',
       // Which want's value this name was given to. The server records it on the
@@ -1935,13 +1940,13 @@ class MyWantApiClient {
       // every want's state at read time.
       wantId: wantId ?? '',
     });
-    return response.data;
+    return characterOf(response.data);
   }
 
   /** Sets (or, with an empty wantId, clears) the want a character has bookmarked as their aura card. */
   async setCharacterAuraCard(characterId: string, wantId: string): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/aura-card`, { wantId });
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/aura-card`, { wantId });
+    return characterOf(response.data);
   }
 
   /** Names a want's final-result value into its catalog (X on a card). The
@@ -1966,17 +1971,17 @@ class MyWantApiClient {
   async setCharacterDesign(
     characterId: string, tileDesign: string, auraDesign: string, moveSpeed = 1, speed = 0,
   ): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/design`, {
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/design`, {
       tile_design: tileDesign, aura_design: auraDesign, move_speed: moveSpeed, speed,
     });
-    return response.data;
+    return characterOf(response.data);
   }
 
   /** Replaces a character's look-and-feel choices. The whole set is sent: an
    *  omitted field means "the built-in default", not "leave what was there". */
   async setCharacterDisplay(characterId: string, display: CharacterDisplay): Promise<Character> {
-    const response = await this.client.put<Character>(`/api/v1/characters/${characterId}/display`, display);
-    return response.data;
+    const response = await this.client.put<unknown>(`/api/v1/characters/${characterId}/display`, display);
+    return characterOf(response.data);
   }
 
   // ── Multi-cursor ─────────────────────────────────────────────────────────────

@@ -56,7 +56,8 @@ async function characterIcon(data) {
   try {
     const res = await fetch('/api/v1/characters/' + encodeURIComponent(data.character), { credentials: 'include' });
     if (res.ok) {
-      const c = await res.json();
+      const doc = await res.json();
+      const c = doc.spec || doc; // a Character document, or the form from before
       photo = c.avatarImage || '';
       avatar = avatar || c.avatar || '';
     }

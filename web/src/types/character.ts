@@ -229,11 +229,6 @@ export function auraMarkFor(
   return character.auraDefaults?.[auraTargetKey(wantType, section, key)];
 }
 
-export interface CharacterListResponse {
-  characters: Character[];
-  count: number;
-}
-
 /** A remote character's current canvas cursor position, returned by GET /api/v1/cursors */
 export interface RemoteCursor {
   /** Whether somebody is publishing for this character right now. False means
