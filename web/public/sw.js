@@ -28,8 +28,9 @@ self.addEventListener('push', (event) => {
         body: data.body || '',
         icon: data.icon || '/want-icons/default-192.png',
         badge: '/want-icons/default-192.png',
-        tag: data.wantId || undefined,
-        renotify: Boolean(data.wantId),
+        // One notification a slot (the engine's notice_slots.go), else a want.
+        tag: data.slot || data.wantId || undefined,
+        renotify: Boolean(data.slot || data.wantId),
         data: { url },
       });
       if (typeof data.badgeCount === 'number' && self.navigator.setAppBadge) {

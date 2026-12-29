@@ -255,8 +255,8 @@ export function postToHost(message: HostMessage | HostChoice | HostSheetDone | H
   | HostScrollMove
   | { type: 'drag-shape'; shape: 'circle'; x: number; y: number; w: number; h: number }
   | { type: 'card-buttons'; list: { id: string; label: string; icon: string }[] }
-  | { type: 'notice'; id: string; wantId: string; title: string; body: string; character?: string; avatar?: string; color?: string; labels?: Record<string, string> }
-  | { type: 'notice_read'; ids: string[] }
+  | { type: 'notice'; id: string; wantId: string; title: string; body: string; character?: string; avatar?: string; color?: string; labels?: Record<string, string>; slot?: string; ask?: string; choices?: string[]; quiet?: boolean }
+  | { type: 'notice_read'; ids: string[]; slots?: string[] }
   | { type: 'open-guide'; url: string; title: string; steps: unknown[]; elements: unknown[]; then: unknown[] }
   | { type: 'typing'; on: boolean; composing: boolean }
   | { type: 'speak'; text: string; voice?: string; variant?: string; toggle?: boolean }

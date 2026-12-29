@@ -101,7 +101,10 @@ export function useDeviceSession() {
     // poll can identify itself and the server can give browser work only to
     // the browsers named for it (see browserDevices). bridge.js relays it; a browser without
     // the extension simply has nobody listening.
-    window.postMessage({ source: 'mywant-gui', type: 'MYWANT_DEVICE_ID', deviceId: myDeviceId }, window.location.origin);
+    // Its character too: the extension shows only that character's heard
+    // notices (a notice's for), as the page does.
+    const characterId = (typeof localStorage !== 'undefined' && localStorage.getItem('mywant_my_character_id')) || '';
+    window.postMessage({ source: 'mywant-gui', type: 'MYWANT_DEVICE_ID', deviceId: myDeviceId, characterId }, window.location.origin);
   }, []);
 
   useEffect(() => {

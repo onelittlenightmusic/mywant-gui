@@ -1,10 +1,11 @@
 /*
- * A want's answer it notifies of (spec.voice.notify; engine
- * handlers_want_output.go's "notice" event), shown as the device's own
- * notification while a page is open — in the app (its iOS / Mac notification,
- * handed over), or in a browser (the Notification API). Nothing to sign up
- * to: which wants notify is their spec.voice, and a device asks nothing but
- * the permission.
+ * What the devices show (engine notice_slots.go's "notice" event): one
+ * notification a slot — what a character last said, the robot's question,
+ * what this page's character heard on the wants it stood on or carries —
+ * shown under the slot's name, so a new one replaces the last instead of
+ * piling up. In the app (its iOS / Mac notification, handed over), or in a
+ * browser (the Notification API). Nothing to sign up to: a device asks
+ * nothing but the permission.
  */
 import { apiClient } from '@/api/client';
 import { subscribeSSE } from '@/api/sseClient';
@@ -29,6 +30,23 @@ export interface WantNotice {
    *  (reason visitor-offer: offer, offer_kind, character), which the app
    *  answers with はい / いいえ. */
   labels?: Record<string, string>;
+  /** The notification it is shown as: the same slot replaces the last. */
+  slot?: string;
+  /** Whose heard slot it is — only that character's devices show it. */
+  for?: string;
+  /** What the slot holds, newest first (body, joined). */
+  lines?: string[];
+  /** A question's id and the choices the notification can answer with
+   *  (POST /api/v1/asks/answer). */
+  ask?: string;
+  choices?: string[];
+  /** Shown without a sound: what was done, a slot's words only rewritten. */
+  quiet?: boolean;
+}
+
+/** This page's character: whose heard notices it shows. */
+function myCharacterId(): string {
+  try { return localStorage.getItem('mywant_my_character_id') || ''; } catch { return ''; }
 }
 
 let started = false;
@@ -41,6 +59,8 @@ export function startNotices(): void {
     if (!notice?.id) return;
     // This device's notices are turned off (the Devices page).
     if (notice.off?.includes(myDeviceId)) return;
+    // What another character heard: theirs to show.
+    if (notice.for && notice.for !== myCharacterId()) return;
     if (nativeHost) {
       // The app shows it — once, though each of its tabs hands it over.
       postToHost({ type: 'notice', ...notice });
@@ -53,12 +73,12 @@ export function startNotices(): void {
   });
   // Read somewhere — the board, a device's notification — gone everywhere:
   // the board's "♪" (the unread counts again), the app's notification.
-  subscribeSSE<{ wantId?: string; ids?: string[] }>('notice_read', read => {
-    if (!read?.ids?.length) return;
+  subscribeSSE<{ wantId?: string; ids?: string[]; slots?: string[] }>('notice_read', read => {
+    if (!read?.ids?.length && !read?.slots?.length) return;
     void useNotificationStore.getState().fetch();
-    if (nativeHost) postToHost({ type: 'notice_read', ids: read.ids });
+    if (nativeHost) postToHost({ type: 'notice_read', ids: read.ids ?? [], slots: read.slots });
     // This browser's own, shown with no extension: closed too.
-    for (const id of read.ids) { shownHere.get(id)?.close(); shownHere.delete(id); }
+    for (const key of [...(read.ids ?? []), ...(read.slots ?? [])]) { shownHere.get(key)?.close(); shownHere.delete(key); }
   });
   if (!nativeHost && !extensionShowsNotices()) askOnFirstTouch();
 }
@@ -68,17 +88,22 @@ function extensionShowsNotices(): boolean {
   return document.documentElement.dataset.mywantExtension === 'true';
 }
 
-/** The notifications this page showed itself, by notice id — closed when read anywhere. */
+/** The notifications this page showed itself, by slot (else notice id) — closed when read anywhere. */
 const shownHere = new Map<string, Notification>();
 
 function showInBrowser(notice: WantNotice): void {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  // The tag makes a second tab's the same notification, not another.
+  // The tag is the slot: a second tab's is the same notification, and the
+  // slot's next words replace it — with a sound again unless quiet.
+  const key = notice.slot || notice.id;
   const icon = notice.character ? characterIcon(notice.avatar, notice.color) : undefined;
-  const n = new Notification(notice.title, { body: notice.body, tag: notice.id, ...(icon ? { icon } : {}) });
-  shownHere.set(notice.id, n);
+  const n = new Notification(notice.title, {
+    body: notice.body, tag: key, silent: !!notice.quiet,
+    ...({ renotify: !notice.quiet } as NotificationOptions), ...(icon ? { icon } : {}),
+  });
+  shownHere.set(key, n); // the one before it under the tag is replaced, not closed here
   n.onshow = () => void apiClient.noticesShown('device', { ids: [notice.id] }).catch(() => undefined);
-  n.onclose = () => { if (shownHere.get(notice.id) === n) shownHere.delete(notice.id); };
+  n.onclose = () => { if (shownHere.get(key) === n) shownHere.delete(key); };
   n.onclick = () => {
     window.focus();
     window.location.assign(`/w/${encodeURIComponent(notice.wantId)}`);
