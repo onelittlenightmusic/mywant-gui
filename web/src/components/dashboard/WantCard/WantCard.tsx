@@ -1172,9 +1172,7 @@ export const WantCard: React.FC<WantCardProps> = ({
           // here — see .mw-ring-on. It used to be an inset shadow on this root
           // element, which the card's own fill layer paints over, so walking
           // onto a card in the list lit nothing at all.
-          // Not in an app's card frame (the corner card's page passes `selected`):
-          // the app's frame says what is picked there.
-          showFocusRing && !nativeHost && 'mw-ring-on',
+          showFocusRing && 'mw-ring-on',
           (isDragOverWant || isDragOver) && !isBeingProcessed && 'border-blue-600 border-2 bg-blue-100 dark:bg-blue-900/30',
           isHighlighted && styles.highlighted,
           isBeingProcessed && 'opacity-50 pointer-events-none cursor-not-allowed',
