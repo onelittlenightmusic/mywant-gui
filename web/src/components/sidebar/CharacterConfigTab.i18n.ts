@@ -20,6 +20,10 @@ export const words = defineWords({
     make: '作る',
     entries: (n: number) => `${n}件`,
     failed: 'できませんでした',
+    ride: '乗せ方',
+    changeRide: '乗せ方を替える',
+    rideSub: '人を連れて行くときの乗り物',
+    vehicles: { piggyback: '肩車', sled: 'ソリ', car: '車', golf_cart: 'ゴルフカート' } as Record<string, string>,
   },
   en: {
     mind: 'Mind',
@@ -40,5 +44,9 @@ export const words = defineWords({
     make: 'Make',
     entries: (n: number) => `${n}`,
     failed: 'Could not do it',
+    ride: 'Ride',
+    changeRide: 'Change how it carries',
+    rideSub: 'what it takes people in',
+    vehicles: { piggyback: 'Piggyback', sled: 'Sled', car: 'Car', golf_cart: 'Golf cart' } as Record<string, string>,
   },
 });

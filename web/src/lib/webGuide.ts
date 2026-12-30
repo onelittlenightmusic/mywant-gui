@@ -106,11 +106,14 @@ async function withLines(wantId: string, goto: WebGuide): Promise<Required<Omit<
   };
 }
 
-/** Opens `url` brought to the place `goto` describes, as said above. */
-export function openWithGuide(wantId: string, url: string, goto?: WebGuide | null): void {
+/** Opens `url` brought to the place `goto` describes, as said above.
+ *  `guideBy`: the character who guides there (one the person rode with, a
+ *  capability's auto.guideBy); left out, the robot. */
+export function openWithGuide(wantId: string, url: string, goto?: WebGuide | null, guideBy?: string): void {
   const plain = () => { window.open(url, '_blank', 'noopener,noreferrer'); };
+  const by = guideBy ? { guide_by: guideBy } : {};
   if (goto && nativeHost) {
-    withLines(wantId, goto).then(way => postToHost({ type: 'open-guide', url, ...way }));
+    withLines(wantId, goto).then(way => postToHost({ type: 'open-guide', url, ...way, ...by }));
     return;
   }
   if (!goto || document.documentElement.dataset.mywantExtension !== 'true') { plain(); return; }
@@ -118,7 +121,7 @@ export function openWithGuide(wantId: string, url: string, goto?: WebGuide | nul
     .then(way => fetch('/api/v1/web-wants/open', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url, device: myDeviceId, ...way }),
+      body: JSON.stringify({ url, device: myDeviceId, ...way, ...by }),
     }))
     .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); })
     .catch(plain);

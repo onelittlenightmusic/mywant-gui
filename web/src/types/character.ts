@@ -7,6 +7,10 @@ import type { CharacterShapeId } from '@/shared/characterShapes';
  */
 export const ROBOT_CHARACTER_ID = 'robot';
 
+/** The vehicles a person rides with a character in (want-spec RideVehicle*). */
+export type RideVehicle = 'piggyback' | 'sled' | 'car' | 'golf_cart';
+export const RIDE_VEHICLES: RideVehicle[] = ['piggyback', 'sled', 'car', 'golf_cart'];
+
 export interface Character {
   id: string;
   name: string;
@@ -33,6 +37,11 @@ export interface Character {
    * them in the shape they chose.
    */
   shape?: CharacterShapeId;
+  /**
+   * How a person rides with them (want-spec CharacterRide): the vehicle drawn
+   * under them both. Unset — on their shoulders (piggyback).
+   */
+  ride?: { vehicle?: RideVehicle };
   createdAt: number;     // Unix ms
   assignedDeviceIds: string[];
   /** Maps an AuraTarget key (see auraTargetKey) to the aura-default mark this

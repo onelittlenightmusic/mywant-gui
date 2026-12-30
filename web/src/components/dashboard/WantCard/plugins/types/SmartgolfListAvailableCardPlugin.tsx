@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
 import { gotoOf, openWithGuide, type WebGuide } from '@/lib/webGuide';
+import { useAutoHighlight, isLitItem } from '@/lib/autoHighlight';
 
 /**
  * The open slots of every store watched, on one line of time running down:
@@ -83,6 +84,10 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
   const raw = cur.smartgolf_all_available_times ?? want.state?.final_result;
   const slots: Slot[] = Array.isArray(raw) ? raw : [];
   const days = timeline(slots);
+  // The slot a character told of and brought me to (lib/autoHighlight).
+  const lit = useAutoHighlight(want.metadata?.id);
+  const litRef = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => { if (lit) litRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [lit]);
 
   // The same store, the same colour, on every row.
   const stores = [...new Set(slots.map(storeOf))].sort();
@@ -120,6 +125,7 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
               </div>
               <div className="flex-1 min-w-0 flex flex-wrap gap-1 py-0.5 pb-1.5">
                 {row.stores.map(s => {
+                  const isLit = isLitItem(lit, s.slot as Record<string, unknown>);
                   const label = (
                     <>
                       {s.store}
@@ -127,10 +133,11 @@ const SmartgolfListAvailableContent: React.FC<WantCardPluginProps> = ({ want, is
                       {s.url && <ExternalLink className="w-3 h-3 opacity-50" />}
                     </>
                   );
-                  const cls = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ${tone(s.store)}`;
+                  const cls = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ${tone(s.store)}${isLit ? ' ring-2 ring-amber-400 ring-offset-1 motion-safe:animate-pulse' : ''}`;
                   return s.url ? (
                     <button
                       key={s.store}
+                      ref={isLit ? el => { litRef.current = el; } : undefined}
                       type="button"
                       data-inner-focus
                       title={tr.openStoreReservations(s.store)}

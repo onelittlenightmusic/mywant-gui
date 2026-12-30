@@ -1866,6 +1866,12 @@ class MyWantApiClient {
     return characterOf(response.data);
   }
 
+  /** Changes the vehicle a person rides with a character in (piggyback: on its shoulders). */
+  async setCharacterRide(id: string, vehicle: string): Promise<Character> {
+    const response = await this.client.put<unknown>(`/api/v1/characters/${encodeURIComponent(id)}/ride`, { vehicle });
+    return characterOf(response.data);
+  }
+
   /** A character's contexts (its memories), and the one in use. */
   async listCharacterContexts(id: string): Promise<{ current: string; contexts: CharacterContext[] }> {
     const response = await this.client.get<{ current: string; contexts: CharacterContext[] }>(`/api/v1/characters/${encodeURIComponent(id)}/contexts`);

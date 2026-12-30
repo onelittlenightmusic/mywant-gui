@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Brain, BookOpen, ArrowLeftRight, Play, MessageCircleOff, Trash2 } from 'lucide-react';
+import { Brain, BookOpen, Car, ArrowLeftRight, Play, MessageCircleOff, Trash2 } from 'lucide-react';
 import { useWords } from '@/lib/i18n';
 import { words } from './CharacterConfigTab.i18n';
-import type { Character, CharacterContext, MindChoice } from '@/types/character';
+import { RIDE_VEHICLES, type Character, type CharacterContext, type MindChoice, type RideVehicle } from '@/types/character';
 import { apiClient } from '@/api/client';
 import { useCharacterStore } from '@/stores/characterStore';
 import { classNames } from '@/utils/helpers';
@@ -38,6 +38,9 @@ function mindLook(name: string, character: Character): { icon: string; label: st
 }
 
 const MIND_INK = '#db2777';
+const RIDE_INK = '#0b7a4b';
+/** Each vehicle's icon (a lucide name). */
+const RIDE_ICON: Record<RideVehicle, string> = { piggyback: 'person-standing', sled: 'snowflake', car: 'car', golf_cart: 'flag' };
 const MEMORY_INK = '#059669';
 const NONE = '';
 
@@ -91,6 +94,13 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
     setError('');
     apiClient.setCharacterMind(character.id, agent)
       .then(() => { loadMind(); return fetchCharacters(); })
+      .catch(() => setError(w.failed));
+  };
+  const vehicle: RideVehicle = character.ride?.vehicle || 'piggyback';
+  const changeRide = (v: string) => {
+    setError('');
+    apiClient.setCharacterRide(character.id, v)
+      .then(() => fetchCharacters())
       .catch(() => setError(w.failed));
   };
   const useContext = (name: string) => {
@@ -217,6 +227,20 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
         </SettingCard>
         {error && <span className="text-xs text-red-500" role="alert">{error}</span>}
       </div>
+
+      {/* How it takes a person somewhere (Ride): the vehicle they ride in. */}
+      <SectionHeading icon={Car} label={w.ride} tone="emerald" className="mb-0" />
+      <SettingCard tone="none" tail="none" className="py-1.5 pl-1.5">
+        <PillTile<string> icon={RIDE_ICON[vehicle]} color={RIDE_INK}
+          badge={<WayBadge Icon={ArrowLeftRight} tone="dark" />}
+          label={w.changeRide} groupLabel={w.changeRide}
+          choices={RIDE_VEHICLES.map(v => ({ telling: v, label: w.vehicles[v] ?? v, Icon: timingIcon(RIDE_ICON[v]) }))}
+          at={vehicle} onChoose={changeRide} sparks={false} />
+        <span className="min-w-0 pl-2 grid">
+          <span className="text-[15px] font-bold truncate">{w.vehicles[vehicle] ?? vehicle}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{w.rideSub}</span>
+        </span>
+      </SettingCard>
     </div>
   );
 };
