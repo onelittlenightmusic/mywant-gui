@@ -221,7 +221,41 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
         {tab === 'chat' ? (
           <CharacterChatTab character={character} />
         ) : tab === 'config' ? (
-          <CharacterConfigTab character={character} />
+          // Its colour and its shape here, under the preview of it carrying
+          // a person, so each is judged as it will be seen.
+          <CharacterConfigTab character={character} picked={{ color: color || character.color, shape }}
+            appearance={<div className="space-y-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider"><Droplet className="w-3 h-3" />Colour</p>
+                <div className="flex gap-1.5 flex-wrap">
+                  {COLOR_PRESETS.map(col => (
+                    <button
+                      key={col}
+                      data-free-cursor-item
+                      onClick={() => applyIdentity({ color: col })}
+                      title={col}
+                      className={classNames(
+                        'w-6 h-6 rounded-full transition-all',
+                        (color || character.color) === col
+                          ? 'ring-2 ring-offset-2 dark:ring-offset-gray-800 ring-indigo-500 scale-110'
+                          : 'hover:scale-110',
+                      )}
+                      style={{ backgroundColor: col }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* What outline they stand in. A row of the shapes themselves,
+                  drawn in this character's own colour — a list of the words
+                  "star", "ship", "airplane" would make the one question this
+                  answers (which do I want to be) unanswerable without trying
+                  each. */}
+              <div>
+                <p className="flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider"><Shapes className="w-3 h-3" />Shape</p>
+                <ShapeRow color={color || character.color} value={shape} onPick={sh => applyIdentity({ shape: sh })} />
+              </div>
+            </div>} />
         ) : tab === 'seen' ? (
           <CharacterMemoryTab character={character} />
         ) : tab === 'wiring' ? (
@@ -278,36 +312,6 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
                   image={avatarImage}
                   onPick={img => { setAvatarImage(img); void apiClient.setCharacterAvatarImage(character.id, img); }}
                 />
-              </div>
-              <div>
-                <p className="flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider"><Droplet className="w-3 h-3" />Colour</p>
-                <div className="flex gap-1.5 flex-wrap">
-                  {COLOR_PRESETS.map(col => (
-                    <button
-                      key={col}
-                      data-free-cursor-item
-                      onClick={() => applyIdentity({ color: col })}
-                      title={col}
-                      className={classNames(
-                        'w-6 h-6 rounded-full transition-all',
-                        (color || character.color) === col
-                          ? 'ring-2 ring-offset-2 dark:ring-offset-gray-800 ring-indigo-500 scale-110'
-                          : 'hover:scale-110',
-                      )}
-                      style={{ backgroundColor: col }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* What outline they stand in. A row of the shapes themselves,
-                  drawn in this character's own colour — a list of the words
-                  "star", "ship", "airplane" would make the one question this
-                  answers (which do I want to be) unanswerable without trying
-                  each. */}
-              <div>
-                <p className="flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400 mb-1.5 font-semibold uppercase tracking-wider"><Shapes className="w-3 h-3" />Shape</p>
-                <ShapeRow color={color || character.color} value={shape} onPick={sh => applyIdentity({ shape: sh })} />
               </div>
 
               {/* A robot: answered by the robot's model with its tools, and

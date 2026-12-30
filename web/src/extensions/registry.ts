@@ -81,6 +81,10 @@ export interface ExtensionSlots {
   /** In a character's sheet, after the colour and the shape — how they appear
    *  on a board the extension draws (the canvas: tile, aura, speeds). */
   characterDetails: ComponentType<{ character: Character }>;
+  /** A character drawn as the extension's board draws it (the canvas's figure,
+   *  a face under its icon), `size` px, facing `facing` — where the public
+   *  edition draws its badge (the ride preview, RideVehiclePreview). */
+  characterFigure: ComponentType<{ character: Character; size: number; facing?: 'up' | 'down' | 'left' | 'right' }>;
   /**
    * A character's sheet's 技能 tab, whole: the Y skills an extension gives the
    * board (the canvas's skill slot), each with its picture. Filled, the sheet

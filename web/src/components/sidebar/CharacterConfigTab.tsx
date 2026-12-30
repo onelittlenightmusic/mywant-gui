@@ -7,7 +7,7 @@ import { apiClient } from '@/api/client';
 import { useCharacterStore } from '@/stores/characterStore';
 import { classNames } from '@/utils/helpers';
 import { TimingCube, timingIcon } from '@/components/common/TimingCube';
-import { CharacterBadge } from '@/components/dashboard/CharacterBadge';
+import { RideVehiclePreview } from './RideVehiclePreview';
 import { SectionHeading } from './want-details/SectionHeading';
 import { SettingCard, PillTile, WayBadge } from './want-details/SectionLead';
 
@@ -44,7 +44,13 @@ const RIDE_ICON: Record<RideVehicle, string> = { piggyback: 'person-standing', s
 const MEMORY_INK = '#059669';
 const NONE = '';
 
-export const CharacterConfigTab: React.FC<{ character: Character }> = ({ character }) => {
+export const CharacterConfigTab: React.FC<{
+  character: Character;
+  /** Its colour and shape as just picked (the sidebar's), for the preview. */
+  picked?: Pick<Character, 'color' | 'shape'>;
+  /** The controls for them, drawn under the preview. */
+  appearance?: React.ReactNode;
+}> = ({ character, picked, appearance }) => {
   const w = useWords(words);
   const fetchCharacters = useCharacterStore(s => s.fetchCharacters);
   const [minds, setMinds] = useState<MindChoice[]>([]);
@@ -156,10 +162,11 @@ export const CharacterConfigTab: React.FC<{ character: Character }> = ({ charact
       {/* The character, between its mind and its memories. */}
       <div className="flex flex-col items-center gap-1 py-1">
         {/* One made without a picture or a colour (from the CLI): its first letter, on grey. */}
-        <CharacterBadge avatar={character.avatar || character.name.slice(0, 1).toUpperCase()} image={character.avatarImage || undefined} color={character.color || '#64748b'}
-          shape={character.shape} size={64} strokeWidth={2.5} fontSize={34} />
+        {/* As it carries a person: in the vehicle chosen below (乗せ方), me riding with it. */}
+        <RideVehiclePreview character={picked ? { ...character, ...picked } : character} vehicle={vehicle} />
         <span className="text-[15px] font-bold">{character.name}</span>
       </div>
+      {appearance && <div className="px-1">{appearance}</div>}
 
       {/* Its memories, below it, under their heading: the one in use ▶; another pressed asks in its card. */}
       <div className="flex flex-col gap-2.5">

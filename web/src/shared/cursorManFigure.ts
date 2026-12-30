@@ -33,29 +33,40 @@ export function cursorManStickFigureInnerSvgMarkup(color: string): string {
  * another module (see webext/build-shared-visuals.js).
  */
 /**
- * A character as the board draws them (CharacterBadge): their outline (a path in
- * the shape catalogue's 100x100 box, shared/characterShapes) filled flat in
- * their colour, with their picture inside it — the same outline drawn in a
- * little, so a rim of the colour shows — or their emoji over the middle. For
- * the overlays, which have no React to draw the badge with; self-contained for
- * the same reason as the circle below.
+ * A character as the board draws them (the canvas's figure look,
+ * characterLooks/figure.tsx), standing still and facing you: a round face,
+ * its upper 60% their colour with their icon on it like a hat — their emoji,
+ * or their picture — and the shape they chose (a star, a plane…) behind it;
+ * two eyes in the white below, two round feet under it. For the overlays
+ * (the extension's CursorMan, the page guide, the app's browser), which have
+ * no React to draw it with; self-contained, so it can be spliced into them
+ * as its own source text (webext/build-shared-visuals.js).
  */
 export function cursorManBadgeMarkup(avatar: string, color: string, size: number, shapePath: string, image?: string): string {
   const okImage = !!image && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image);
-  const okPath = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(shapePath) ? shapePath : 'M4 50 A46 46 0 1 0 96 50 A46 46 0 1 0 4 50 Z';
-  const clip = 'mwc-shape-' + Math.random().toString(36).slice(2, 10);
+  const circle = 'M4 50 A46 46 0 1 0 96 50 A46 46 0 1 0 4 50 Z';
+  const mark = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(shapePath) && shapePath !== circle ? shapePath : '';
+  const id = 'mwf' + Math.random().toString(36).slice(2, 10);
   const stroke = (2.5 * 100) / size;
-  const glyph = Math.round(size * 0.56);
-  return `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px ${color}99)">`
+  const BROW = 60;
+  const MARK = 'translate(22 2) scale(0.56)';
+  const icon = okImage
+    ? (mark
+      ? `<clipPath id="${id}m"><path d="${mark}" transform="${MARK}"/></clipPath><image href="${image}" x="22" y="2" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}m)"/>`
+      : `<image href="${image}" x="0" y="0" width="100" height="${BROW}" preserveAspectRatio="xMidYMid slice"/>`)
+    : (mark ? `<path d="${mark}" transform="${MARK}" fill="#fff" fill-opacity="0.45"/>` : '')
+      + `<text x="50" y="${BROW * 0.56}" text-anchor="middle" dominant-baseline="central" font-size="58">${avatar}</text>`;
+  return `<div style="position:relative;width:${size}px;height:${size}px;filter:drop-shadow(0 0 6px ${color}99)">`
+    + `<svg width="${size}" height="${size * 0.3}" viewBox="0 0 100 30" style="position:absolute;left:0;top:${size * 0.8}px;overflow:visible;pointer-events:none" aria-hidden="true">`
+    + `<ellipse cx="32" cy="15" rx="14" ry="9" fill="${color}" stroke="#fff" stroke-width="3"/><ellipse cx="68" cy="15" rx="14" ry="9" fill="${color}" stroke="#fff" stroke-width="3"/></svg>`
     + `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="position:absolute;inset:0;overflow:visible;pointer-events:none" aria-hidden="true">`
-    + `<path d="${okPath}" fill="${color}" stroke="${color}" stroke-width="${stroke}" stroke-linejoin="round"/>`
-    + (okImage
-      ? `<clipPath id="${clip}"><path d="${okPath}" transform="translate(9 9) scale(0.82)"/></clipPath>`
-        + `<image href="${image}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`
-      : '')
-    + `</svg>`
-    + (okImage ? '' : `<span style="position:relative;font-size:${glyph}px;line-height:1;pointer-events:none">${avatar}</span>`)
-    + `</div>`;
+    + `<defs><clipPath id="${id}f"><path d="${circle}"/></clipPath><clipPath id="${id}b"><rect x="-10" y="-10" width="120" height="${BROW + 10}"/></clipPath></defs>`
+    + `<path d="${circle}" fill="#fff"/>`
+    + `<g clip-path="url(#${id}f)"><g clip-path="url(#${id}b)"><rect x="0" y="0" width="100" height="${BROW}" fill="${color}"/>${icon}</g>`
+    + `<line x1="0" y1="${BROW}" x2="100" y2="${BROW}" stroke="#1f2937" stroke-opacity="0.22" stroke-width="2"/></g>`
+    + `<ellipse cx="39" cy="78" rx="6" ry="8.5" fill="#1f2937"/><ellipse cx="61" cy="78" rx="6" ry="8.5" fill="#1f2937"/>`
+    + `<path d="${circle}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linejoin="round"/>`
+    + `</svg></div>`;
 }
 
 export function cursorManAvatarCircleMarkup(avatar: string, color: string, size: number, image?: string): string {
