@@ -15,12 +15,16 @@ export interface SpeechWho {
   off?: string;
   /** Their line right after another of theirs (a chat): the column kept, empty. */
   continued?: boolean;
+  /** A face of another kind in place of the character's badge — a want's
+   *  (its type's icon on its colour, WantSpeechFace), drawn at `faceSize`. */
+  face?: (faceSize: number) => React.ReactNode;
 }
 
 /**
  * What a character says, framed the same wherever it is said — over their
  * head on the board (CanvasSpeechBubble) and as their line in a chat
- * (ChatThread): on the left a column, set off by a rule, with their face and
+ * (ChatThread) — and what a want says, the same (its tile's bubble, its
+ * card's, its panel's; the want's face in the column, who.face): on the left a column, set off by a rule, with their face and
  * name; on the right their words and, under them, what the words ask
  * (AskPicker) or what can be done (止める). Washed in their colour; the column
  * a little deeper. Who says what reads once, left to right.
@@ -64,8 +68,10 @@ export const SpeechFrame: React.FC<{
         >
           {!who.continued && (
             <>
-              <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
-                size={px(38)} strokeWidth={Math.max(1.5, px(2))} />
+              {who.face ? who.face(px(38)) : (
+                <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
+                  size={px(38)} strokeWidth={Math.max(1.5, px(2))} />
+              )}
               <span className="text-center font-bold leading-tight break-all opacity-80" style={{ fontSize: px(10.5) }}>{who.name}</span>
             </>
           )}

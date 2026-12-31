@@ -260,3 +260,18 @@ export interface WantTypeFilters {
   pattern?: string;
   searchTerm?: string;
 }
+
+/**
+ * The kinds of value that name nothing (a time, a date, a number): not
+ * remembered as things unless a parameter says recordThing: true — as
+ * want-spec's ValueSubType.
+ */
+const VALUE_SUBTYPES = new Set(['time', 'date', 'datetime', 'date_and_time', 'duration', 'timer',
+  'number', 'int', 'float', 'percent', 'percentage', 'location_coordinate']);
+
+/** Whether what is put in a parameter is remembered as a thing (want-spec ShouldRecordThing). */
+export function recordsThing(p: { subType?: string; recordThing?: boolean; recordMemo?: boolean }): boolean {
+  if (!p.subType) return false;
+  const said = p.recordThing ?? p.recordMemo;
+  return said ?? !VALUE_SUBTYPES.has(p.subType);
+}

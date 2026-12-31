@@ -7,7 +7,7 @@ import { Type, Hash, ToggleLeft, Link, Plus, X, Zap, List, LucideIcon, Globe, Ro
 import { startPick, usePickStore, type PickChoice } from '@/stores/pickStore';
 import { OverlayActionGrid, OverlayItem } from '@/components/overlay';
 import { resolveLucideIcon } from '@/utils/subtypeIcons';
-import { ParameterDef, StateDef } from '@/types/wantType';
+import { ParameterDef, StateDef, recordsThing } from '@/types/wantType';
 import { SelectInput, SelectInputHandle } from '@/components/common/SelectInput';
 import { CommitInput, CommitInputHandle } from '@/components/common/CommitInput';
 import { EnumToggleGroup, EnumToggleGroupHandle } from '@/components/common/EnumToggleGroup';
@@ -317,7 +317,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   // records stations and also takes named places, and offering only stations
   // would hide the very values the widening was for.
   const wantedSubTypes = (parameterDefinitions ?? [])
-    .filter(pd => !pd.validation?.enum && (pd.recordThing ?? pd.recordMemo) !== false && pd.subType)
+    .filter(pd => !pd.validation?.enum && recordsThing(pd))
     .flatMap(pd => acceptedSubTypes(pd));
   const wantedSubTypesKey = [...new Set(wantedSubTypes)].sort().join(',');
   useEffect(() => {
@@ -989,7 +989,7 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
               .map(([, v]) => String(v)));
             const recs = (recommendations[param.name] ?? []).filter(r => !otherValues.has(String(r.value)));
             const recValues = new Set(recs.map(r => String(r.value)));
-            const takesThings = !!param.subType && (param.recordThing ?? param.recordMemo) !== false;
+            const takesThings = recordsThing(param);
             const things = takesThings
               ? [...new Set(acceptedSubTypes(param).flatMap(st => thingSuggestions[st] ?? []))]
                   .filter(t => !recValues.has(t) && !otherValues.has(t))
