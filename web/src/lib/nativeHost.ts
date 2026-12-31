@@ -1217,8 +1217,17 @@ export interface HostControlItem {
   badge?: boolean;
   /** A tab with nothing in it yet, drawn faint (still pressable). */
   dim?: boolean;
-  /** Its own colour (a CSS colour): a pick's want tile, its parameter card. */
+  /** Its own colour (a CSS colour): a pick's want tile, its parameter card;
+   *  a question's answer to take (look go): the speaker's, white reading on it. */
   color?: string;
+  /** A question's answer as AskPicker draws it (choices): go filled in its
+   *  colour, quiet words only, stop red-lined, plain, on (taken), chosen
+   *  (answered, kept ticked), faded (not answered). `tone` says the old way. */
+  look?: 'go' | 'quiet' | 'stop' | 'plain' | 'on' | 'chosen' | 'faded';
+  /** Its mark when it has no icon: its number. */
+  mark?: string;
+  /** A tag on its shoulder (おすすめ). */
+  tag?: string;
   /** A card's colours, as the page computed them (rgb()): a pick's parameter
    *  card, drawn by the app as the page draws it. */
   colors?: { fill: string; badge: string; ink: string; icon: string; value: string };

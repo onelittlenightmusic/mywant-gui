@@ -271,7 +271,9 @@ export const AskPicker: React.FC<{
     c.icon ?? (ask.multi ? undefined : isLater(c.label) ? 'Clock' : isNo(c.label) ? 'X' : c.open ? 'KeyRound'
       : isYes(c.label) || toneOf(c) === 'go' ? 'Check' : toneOf(c) === 'quiet' ? 'X' : undefined);
   const replyChoice = (r: string): AskChoice =>
-    LEAVE.has(r) ? { label: r, icon: 'Sparkles', tone: 'go' } : r === DONE ? { label: r, icon: 'Check', tone: 'go' } : { label: r, icon: 'List' };
+    // Filled only when there is no answer of the question's own to take (the
+    // set as a whole): beside the answers it is a way out, not the one to take.
+    LEAVE.has(r) ? { label: r, icon: 'Sparkles', tone: choices.length ? undefined : 'go' } : r === DONE ? { label: r, icon: 'Check', tone: 'go' } : { label: r, icon: 'List' };
   const goes = choices.filter(c => toneOf(c) === 'go').length;
   // Two answers, one to take: the one to take a little wider.
   const colsOf = (n: number) => Math.min(Math.max(n, 1), compact ? 2 : 3);
@@ -279,6 +281,9 @@ export const AskPicker: React.FC<{
     list.length === 2 && tones(list[0]) === 'quiet' && tones(list[1]) === 'go'
       ? { gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)' }
       : { gridTemplateColumns: `repeat(${colsOf(list.length)}, minmax(0, 1fr))` };
+  const record = !live && !!answered;
+  const optionTone = (c: AskChoice, taken: boolean): React.ComponentProps<typeof Option>['tone'] =>
+    record ? (c.label === answered ? 'chosen' : 'faded') : taken ? 'on' : toneOf(c);
   // Not A / B: which answer the keys are on is the lens; only a key of its
   // own (Esc) is written on it.
   const padKeyOf = (c: AskChoice): string | undefined => c.key;
@@ -287,20 +292,24 @@ export const AskPicker: React.FC<{
     const t = toneOf(c);
     return t === 'go' ? 'yes' : t === 'quiet' ? 'no' : t === 'stop' ? 'no' : LEAVE.has(c.label) ? 'leave' : c.label === DONE ? 'done' : 'choice';
   };
-  const nativeChoices: HostControlItem[] = choices.map(c => ({
-    id: c.label, label: c.label, tone: nativeTone(c),
-    icon: picked.includes(c.label) ? 'Check' : iconOf(c),
+  const goInk = inkForWhite(accent);
+  const nativeLook = (c: AskChoice, taken: boolean): HostControlItem['look'] => {
+    const t = optionTone(c, taken);
+    return t === 'plain' || t === 'go' || t === 'quiet' || t === 'stop' || t === 'on' || t === 'chosen' || t === 'faded' ? t : 'plain';
+  };
+  const nativeChoices: HostControlItem[] = choices.map((c, i) => ({
+    id: c.label, label: c.label, tone: nativeTone(c), look: nativeLook(c, picked.includes(c.label)), color: goInk,
+    icon: picked.includes(c.label) || (record && c.label === answered) ? 'Check' : iconOf(c),
+    mark: iconOf(c) || picked.includes(c.label) ? undefined : String(i + 1),
+    tag: c.recommended && !record ? tr.recommended : undefined,
     active: keys ? c.label === (keys.pointed ?? resting) : picked.includes(c.label) || (!!c.recommended && !picked.length),
     detail: [padKeyOf(c), c.hint, c.recommended ? tr.recommended : undefined].filter(Boolean).join(' · ') || undefined, disabled: !live,
   }));
   const nativeReplies: HostControlItem[] = replies.map(r => {
     const c = replyChoice(r);
-    return { id: r, label: r === DONE && picked.length ? `${r}（${picked.length}）` : r, tone: nativeTone(c), icon: c.icon, disabled: !live || (r === DONE && !picked.length) };
+    return { id: r, label: r === DONE && picked.length ? `${r}（${picked.length}）` : r, tone: nativeTone(c), icon: c.icon,
+      look: record ? 'faded' : (c.tone ?? 'plain'), color: goInk, disabled: !live || (r === DONE && !picked.length) };
   });
-
-  const record = !live && !!answered;
-  const optionTone = (c: AskChoice, taken: boolean): React.ComponentProps<typeof Option>['tone'] =>
-    record ? (c.label === answered ? 'chosen' : 'faded') : taken ? 'on' : toneOf(c);
   const done = replies.includes(DONE);
   const others = replies.filter(r => r !== DONE);
 

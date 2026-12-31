@@ -477,8 +477,10 @@ export function holdQuestion(holder: string, pointed: string | null): void {
 
 /** The question answered, or gone: popped, and the keys back where they were. */
 export function releaseQuestion(holder: string): void {
-  if (useQuestionFocusStore.getState().holder !== holder) return;
-  useQuestionFocusStore.getState().release(holder);
+  const q = useQuestionFocusStore.getState();
+  if (q.holder !== holder) { q.release(holder); return; } // under another: only taken out
+  q.release(holder);
+  if (useQuestionFocusStore.getState().holder) return; // the one under it holds them now
   postToHost({ type: 'question-focus', on: false });
   const back = underQuestion;
   underQuestion = null;

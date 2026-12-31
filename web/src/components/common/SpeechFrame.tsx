@@ -51,7 +51,9 @@ export const SpeechFrame: React.FC<{
   const px = (n: number) => n * scale;
   const wash = `linear-gradient(135deg, ${color}${tint ? '59' : '2e'} 0%, ${color}${tint ? '1f' : '0f'} 100%)`;
   return (
-    <div className={classNames('flex text-slate-800 dark:text-slate-100', className)} style={{ background: wash, ...style }}>
+    <div // The ink is the bubble's (its design's: dark on a light one, light on a
+    // dark one), not chosen here.
+    className={classNames('flex', className)} style={{ background: wash, ...style }}>
       {who && (
         <div
           className="flex shrink-0 flex-col items-center"
@@ -64,7 +66,7 @@ export const SpeechFrame: React.FC<{
             <>
               <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
                 size={px(38)} strokeWidth={Math.max(1.5, px(2))} />
-              <span className="text-center font-bold leading-tight break-all text-slate-700 dark:text-slate-200" style={{ fontSize: px(10.5) }}>{who.name}</span>
+              <span className="text-center font-bold leading-tight break-all opacity-80" style={{ fontSize: px(10.5) }}>{who.name}</span>
             </>
           )}
           {who.off && (
