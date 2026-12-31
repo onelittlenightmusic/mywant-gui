@@ -25,6 +25,7 @@ import { ChatWantCard, type ChatCardRef } from '@/components/common/ChatWantCard
 import { ChatEmbeddedWantCard } from '@/components/common/ChatEmbeddedWantCard';
 import { ChoiceTiles } from '@/components/common/ChoiceTiles';
 import { AskPicker, askFromChoices, type AskQuestion } from '@/components/common/AskPicker';
+import { SpeechFrame } from '@/components/common/SpeechFrame';
 import { MindAsk } from '@/components/common/MindAsk';
 import { CharacterFace } from '@/components/characters/CharacterFace';
 import { useCharacterStore } from '@/stores/characterStore';
@@ -534,54 +535,90 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
           <span aria-hidden>⚙</span>
           <span className="break-all">{entry.text}</span>
         </div>
-      ) : (
-        <div key={i} className={classNames('flex items-end gap-1.5', entry.role === 'user' ? 'justify-end' : 'justify-start')}>
-          {entry.role === 'assistant' && faceOf(entry.by)}
-          <div className={bubble(entry.role)}>
-            {/* A reply that carries markdown renders as markdown. Plain ones
-                stay pre-wrapped so their line breaks survive. */}
-            {entry.role === 'assistant' && looksLikeMarkdown(entry.text) ? (
-              <MarkdownContent fontScale="text-[1em]">{entry.text}</MarkdownContent>
-            ) : (
-              <p className="whitespace-pre-wrap wrap-break-word">{entry.text}</p>
-            )}
-            {entry.role === 'assistant' && entry.about && (
-              <AnswerFeedback about={entry.about} compact={compact} />
-            )}
-            {entry.role === 'assistant' && entry.cards?.filter(c => !isChoice(c)).map(card => (
+      ) : (() => {
+        // What the line says, and what comes with it (cards, a question).
+        const words = entry.role === 'assistant' && looksLikeMarkdown(entry.text) ? (
+          <MarkdownContent fontScale="text-[1em]">{entry.text}</MarkdownContent>
+        ) : (
+          <p className="whitespace-pre-wrap wrap-break-word">{entry.text}</p>
+        );
+        const speaker = entry.role === 'assistant' && entry.by ? characters.find(ch => ch.id === entry.by) : undefined;
+        // Answered: the next thing I said, if it is one of the answers.
+        const answer = (() => {
+          const next = items.slice(i + 1).find(x => x.kind === 'message' && x.role === 'user');
+          return next && next.kind === 'message' ? next.text.trim() : undefined;
+        })();
+        const extras = entry.role === 'assistant' ? (
+          <>
+            {entry.about && <AnswerFeedback about={entry.about} compact={compact} />}
+            {entry.cards?.filter(c => !isChoice(c)).map(card => (
               // The browser's chat has room for the want's own card, live;
               // a compact thread (inside a card) keeps the small one.
               compact
                 ? <ChatWantCard key={card.id} card={card} compact />
                 : <ChatEmbeddedWantCard key={card.id} card={card} />
             ))}
-            {entry.role === 'assistant' && entry.cards?.some(isChoice) && (
+            {entry.cards?.some(isChoice) && (
               <ChoiceTiles
                 tiles={entry.cards.filter(isChoice)}
                 compact={compact}
                 onChoose={onChoose && i === lastChoiceAt && entry.cards.filter(isChoice).every(c => waiting.includes(c.name)) ? onChoose : undefined}
               />
             )}
-            {entry.role === 'assistant' && (entry.question || (entry.choices?.length && !entry.cards?.some(isChoice))) && (
-              <AskPicker
-                ask={entry.question ?? askFromChoices(`chat-${i}`, entry.choices!)}
-                hideQuestion
-                compact={compact}
-                onChoose={onChoose && i === lastAskAt && waiting.length > 0 ? onChoose : undefined}
-              />
-            )}
-            {!compact && entry.timestamp && (
-              <p className={classNames(
-                'text-xs mt-1',
-                entry.role === 'user' ? 'text-blue-200' : 'text-gray-400 dark:text-gray-500',
-              )}>
-                {formatRelativeTime(entry.timestamp)}
-              </p>
-            )}
+            {(entry.question || (entry.choices?.length && !entry.cards?.some(isChoice))) && (() => {
+              const ask = entry.question ?? askFromChoices(`chat-${i}`, entry.choices!);
+              const live = !!onChoose && i === lastAskAt && waiting.length > 0;
+              return (
+                <AskPicker
+                  ask={ask}
+                  hideQuestion
+                  compact={compact}
+                  accent={speaker?.color}
+                  answered={!live && answer && ask.choices?.some(c => c.label === answer) ? answer : undefined}
+                  onChoose={live ? onChoose : undefined}
+                />
+              );
+            })()}
+          </>
+        ) : null;
+        const when = !compact && entry.timestamp ? (
+          <p className={classNames('text-xs mt-1', entry.role === 'user' ? 'text-blue-200' : 'text-gray-400 dark:text-gray-500')}>
+            {formatRelativeTime(entry.timestamp)}
+          </p>
+        ) : null;
+        if (speaker) {
+          // A character's line: framed as their words are on the board
+          // (SpeechFrame) — their face and name in its column, their colour.
+          return (
+            <div key={i} className="flex justify-start">
+              <SpeechFrame
+                color={speaker.color}
+                who={{ name: speaker.name, avatar: speaker.avatar, image: speaker.avatarImage, shape: speaker.shape,
+                  // Right after their own line: who it is was just said.
+                  continued: (() => { const prev = items[i - 1]; return !!prev && prev.kind === 'message' && prev.role === 'assistant' && prev.by === entry.by; })() }}
+                scale={compact ? 0.8 : 1}
+                className={classNames('overflow-hidden rounded-2xl border wrap-break-word', compact ? 'max-w-[94%]' : 'max-w-[88%] text-sm')}
+                style={{ borderColor: `${speaker.color}66` }}
+                below={<>{extras}{when}</>}
+              >
+                {words}
+              </SpeechFrame>
+            </div>
+          );
+        }
+        return (
+          <div key={i} className={classNames('flex items-end gap-1.5', entry.role === 'user' ? 'justify-end' : 'justify-start')}>
+            {entry.role === 'assistant' && faceOf(entry.by)}
+            <div className={bubble(entry.role)}>
+              {words}
+              {extras}
+              {when}
+            </div>
+            {entry.role === 'user' && faceOf(entry.by)}
           </div>
-          {entry.role === 'user' && faceOf(entry.by)}
-        </div>
-      ))}
+        );
+      })()
+      )}
       {streaming && (
         <div className="flex justify-start">
           {/* Deliberately not markdown: a stream is re-rendered on every chunk

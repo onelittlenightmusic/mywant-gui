@@ -17,6 +17,7 @@ export const commonWords = defineWords({
     approval: '承認', cancel: 'やめる',
     notEntered: '未入力', choose: (label: string) => `「${label}」を選ぶ`, pleaseChoose: '選んでください', bToCancel: 'B / Esc でやめる',
     refreshSuggestions: 'おすすめを更新',
+    answeredWith: (label: string) => `${label} と答えました`, nPicked: (n: number) => `${n} つ選んでいます`, pickSome: '選んでください（いくつでも）',
   },
   en: {
     commit: 'Set', commitHint: 'Set with Enter or A (or press here)',
@@ -33,5 +34,6 @@ export const commonWords = defineWords({
     approval: 'Approval', cancel: 'Cancel',
     notEntered: 'Not set', choose: (label: string) => `Choose "${label}"`, pleaseChoose: 'Choose one', bToCancel: 'B / Esc to cancel',
     refreshSuggestions: 'Refresh suggestions',
+    answeredWith: (label: string) => `Answered: ${label}`, nPicked: (n: number) => `${n} chosen`, pickSome: 'Choose any',
   },
 });

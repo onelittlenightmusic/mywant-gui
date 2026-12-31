@@ -1,0 +1,83 @@
+import React from 'react';
+import { ExternalLink } from 'lucide-react';
+import { CharacterBadge } from '@/components/dashboard/CharacterBadge';
+import type { Character } from '@/types/character';
+import { inkForWhite } from '@/design/accentInk';
+import { classNames } from '@/utils/helpers';
+
+/** Who speaks: their face (CharacterBadge) and name in the frame's column. */
+export interface SpeechWho {
+  name: string;
+  avatar?: string;
+  image?: string;
+  shape?: Character['shape'];
+  /** Off the view: which way they are (「右の方」), under the name. */
+  off?: string;
+  /** Their line right after another of theirs (a chat): the column kept, empty. */
+  continued?: boolean;
+}
+
+/**
+ * What a character says, framed the same wherever it is said — over their
+ * head on the board (CanvasSpeechBubble) and as their line in a chat
+ * (ChatThread): on the left a column, set off by a rule, with their face and
+ * name; on the right their words and, under them, what the words ask
+ * (AskPicker) or what can be done (止める). Washed in their colour; the column
+ * a little deeper. Who says what reads once, left to right.
+ *
+ * Without `who` it is the words alone, as before there was a column.
+ * `scale` sizes it all (the board reads it at one size whatever its zoom);
+ * the chat's is 1.
+ */
+export const SpeechFrame: React.FC<{
+  color: string;
+  who?: SpeechWho;
+  /** The whole frame in the colour, not only its wash: a colour that says how
+   *  the words feel (a want's mood). */
+  tint?: boolean;
+  scale?: number;
+  /** The words. */
+  children: React.ReactNode;
+  /** Under the words: the answers, or what can be done. */
+  below?: React.ReactNode;
+  /** The words' own box (a bubble measures it). */
+  textRef?: React.Ref<HTMLDivElement>;
+  textStyle?: React.CSSProperties;
+  /** The words centred (a remark over a head) or from the left (a chat line, a question). */
+  align?: 'center' | 'start';
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({ color, who, tint, scale = 1, children, below, textRef, textStyle, align = 'start', className, style }) => {
+  const px = (n: number) => n * scale;
+  const wash = `linear-gradient(135deg, ${color}${tint ? '59' : '2e'} 0%, ${color}${tint ? '1f' : '0f'} 100%)`;
+  return (
+    <div className={classNames('flex text-slate-800 dark:text-slate-100', className)} style={{ background: wash, ...style }}>
+      {who && (
+        <div
+          className="flex shrink-0 flex-col items-center"
+          style={{
+            width: px(64), gap: px(4), padding: `${px(10)}px ${px(5)}px`,
+            background: `${color}26`, borderRight: `${Math.max(1, px(1))}px solid ${color}66`,
+          }}
+        >
+          {!who.continued && (
+            <>
+              <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
+                size={px(38)} strokeWidth={Math.max(1.5, px(2))} />
+              <span className="text-center font-bold leading-tight break-all text-slate-700 dark:text-slate-200" style={{ fontSize: px(10.5) }}>{who.name}</span>
+            </>
+          )}
+          {who.off && (
+            <span className="flex items-center font-bold" style={{ fontSize: px(9.5), gap: px(2), color: inkForWhite(color) }}>
+              {who.off}<ExternalLink style={{ width: px(9), height: px(9) }} aria-hidden />
+            </span>
+          )}
+        </div>
+      )}
+      <div className="min-w-0 flex-1" style={{ padding: `${px(8)}px ${px(12)}px ${px(below ? 10 : 8)}px` }}>
+        <div ref={textRef} style={{ textAlign: who ? 'left' : align === 'center' ? 'center' : 'left', ...textStyle }}>{children}</div>
+        {below}
+      </div>
+    </div>
+  );
+};
