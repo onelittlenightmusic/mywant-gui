@@ -1,12 +1,12 @@
 import { useWords } from '@/lib/i18n';
 import { cardWords } from '../cards.i18n';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { WantCardPluginProps, registerWantCardPlugin } from '../registry';
 import { WantCardLayout } from '../../WantCardLayout';
 import { apiClient } from '@/api/client';
 import { myDeviceId } from '@/hooks/useDeviceSession';
 import { openPage } from '@/lib/openPage';
-import { KeyRound } from 'lucide-react';
+import { AlertCircle, Check, KeyRound } from 'lucide-react';
 
 /**
  * Gmail (the engine's gmail type: its API, the server's one Google token) —
@@ -110,10 +110,27 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
   const piled = count >= PILED_UP;
 
 
-  const run = async (name: string, question = '') => {
+  // What a press did (「…を既読にしました」) or why it was not done (Google's
+  // consent wanted, which mail it was), laid over the mail it was pressed on
+  // (key: its id; 'all' for 全部既読, shown by that button) — a press that
+  // seemed to do nothing was the trouble. The mail itself goes when the want
+  // looks again, a few seconds on, its word with it.
+  const [note, setNote] = useState<{ key: string; text: string; bad: boolean } | null>(null);
+  useEffect(() => {
+    if (!note) return;
+    const t = window.setTimeout(() => setNote(null), note.bad ? 12000 : 6000);
+    return () => window.clearTimeout(t);
+  }, [note]);
+  const run = async (name: string, question = '', key = 'all') => {
     if (busy) return;
     setBusy(name + question);
-    try { await apiClient.runWantCapability(id, name, question); } catch { /* shown by the next look */ }
+    try {
+      const said = await apiClient.runWantCapability(id, name, question);
+      setNote(said ? { key, text: said, bad: false } : null);
+    } catch (e) {
+      const data = (e as { response?: { data?: { details?: string; message?: string } } }).response?.data;
+      setNote({ key, text: data?.details || data?.message || String((e as Error)?.message ?? e), bad: true });
+    }
     setBusy('');
   };
   const stop = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); e.preventDefault(); fn(); };
@@ -195,10 +212,10 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
   const btn: React.CSSProperties = { font: 'inherit', fontSize: '0.75em', fontWeight: 600, border: 'none', borderRadius: 999, padding: '0.25em 0.7em', cursor: 'pointer', background: '#fff', color: '#1f2a33' };
   return (
     <WantCardLayout content={
-      <div style={{ display: 'grid', gap: '0.4em', padding: '0.5em 0.7em', overflowY: 'auto' }} onMouseDown={e => e.stopPropagation()}>
+      <div style={{ height: '100%', boxSizing: 'border-box', display: 'grid', alignContent: 'start', gap: '0.4em', padding: '0.5em 0.7em', overflowY: 'auto', overscrollBehavior: 'contain' }} onMouseDown={e => e.stopPropagation()}>
         {glance}
         {mails.map(m => (
-          <div key={m.id} style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: '0.6em', alignItems: 'center', background: 'rgba(255,255,255,0.55)', borderRadius: 10, padding: '0.45em 0.6em', color: '#1f2a33' }}>
+          <div key={m.id} style={{ position: 'relative', display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: '0.6em', alignItems: 'center', background: 'rgba(255,255,255,0.55)', borderRadius: 10, padding: '0.45em 0.6em', color: '#1f2a33' }}>
             <Avatar name={m.sender} />
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: '0.8em' }}>{m.sender} <span style={{ fontWeight: 400, opacity: 0.6, fontVariantNumeric: 'tabular-nums' }}>{m.date}</span></div>
@@ -206,13 +223,15 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
             </div>
             <div style={{ display: 'flex', gap: '0.3em' }}>
               <button type="button" style={btn} onClick={stop(() => void openInBrowser(m.url))}>{tr.openMail}</button>
-              <button type="button" style={btn} disabled={!!busy} onClick={stop(() => void run('mark_read', String(m.no)))}>{tr.markRead}</button>
-              <button type="button" style={btn} disabled={!!busy} onClick={stop(() => void run('memo', String(m.no)))}>{tr.memo}</button>
+              <button type="button" style={{ ...btn, opacity: busy && busy !== 'mark_read' + m.no ? 0.5 : 1 }} disabled={!!busy} onClick={stop(() => void run('mark_read', String(m.no), m.id))}>{busy === 'mark_read' + m.no ? '…' : tr.markRead}</button>
+              <button type="button" style={btn} disabled={!!busy} onClick={stop(() => void run('memo', String(m.no), m.id))}>{tr.memo}</button>
             </div>
+            {note?.key === m.id && noteOver(note)}
           </div>
         ))}
         {count > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end', minHeight: '2em' }}>
+            {note?.key === 'all' && noteOver(note)}
             <button type="button" style={{ ...btn, background: '#1f2a33', color: '#fff' }} disabled={!!busy} onClick={stop(() => void run('mark_all_read'))}>{tr.markAllRead}</button>
           </div>
         )}
@@ -220,6 +239,18 @@ const GmailContentSection: React.FC<WantCardPluginProps> = ({ want, isExpanded }
     } />
   );
 };
+
+/** A press's word, over the row it was pressed on. */
+function noteOver(note: { text: string; bad: boolean }) {
+  return (
+    <div role="status" style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      gap: '0.4em', borderRadius: 10, padding: '0.3em 0.8em', fontSize: '0.8em', fontWeight: 700, textAlign: 'center', lineHeight: 1.35,
+      background: note.bad ? 'rgba(253,226,221,0.96)' : 'rgba(220,243,227,0.96)', color: note.bad ? '#8a2a12' : '#14532d' }}>
+      {note.bad ? <AlertCircle style={{ width: '1.1em', height: '1.1em', flex: 'none' }} /> : <Check style={{ width: '1.1em', height: '1.1em', flex: 'none' }} />}
+      <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{note.text}</span>
+    </div>
+  );
+}
 
 registerWantCardPlugin({
   types: ['gmail'],
