@@ -5,7 +5,8 @@ import type { Character } from '@/types/character';
 import { inkForWhite } from '@/design/accentInk';
 import { classNames } from '@/utils/helpers';
 
-/** Who speaks: their face (CharacterBadge) and name in the frame's column. */
+/** Who speaks: their face (CharacterBadge) in the frame's column — the name
+ *  is not drawn (the face says who), only given to a screen reader. */
 export interface SpeechWho {
   name: string;
   avatar?: string;
@@ -24,8 +25,7 @@ export interface SpeechWho {
  * What a character says, framed the same wherever it is said — over their
  * head on the board (CanvasSpeechBubble) and as their line in a chat
  * (ChatThread) — and what a want says, the same (its tile's bubble, its
- * card's, its panel's; the want's face in the column, who.face): on the left a column, set off by a rule, with their face and
- * name; on the right their words and, under them, what the words ask
+ * card's, its panel's; the want's face in the column, who.face): on the left a column, set off by a rule, with their face; on the right their words and, under them, what the words ask
  * (AskPicker) or what can be done (止める). Washed in their colour; the column
  * a little deeper. Who says what reads once, left to right.
  *
@@ -60,29 +60,30 @@ export const SpeechFrame: React.FC<{
     className={classNames('flex', className)} style={{ background: wash, ...style }}>
       {who && (
         <div
+          // Their name is not drawn: it is said to a screen reader.
+          aria-label={who.name || undefined}
           className="flex shrink-0 flex-col items-center"
           style={{
-            width: px(64), gap: px(4), padding: `${px(10)}px ${px(5)}px`,
+            // The face alone, small and at the top, no name under it: who
+            // speaks is plain from the face (and the bubble comes out of
+            // them) — a narrow band, so a line of words stays a line high.
+            width: px(30), padding: `${px(5)}px 0`,
             background: `${color}26`, borderRight: `${Math.max(1, px(1))}px solid ${color}66`,
           }}
         >
-          {!who.continued && (
-            <>
-              {who.face ? who.face(px(38)) : (
-                <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
-                  size={px(38)} strokeWidth={Math.max(1.5, px(2))} />
-              )}
-              <span className="text-center font-bold leading-tight break-all opacity-80" style={{ fontSize: px(10.5) }}>{who.name}</span>
-            </>
-          )}
-          {who.off && (
-            <span className="flex items-center font-bold" style={{ fontSize: px(9.5), gap: px(2), color: inkForWhite(color) }}>
-              {who.off}<ExternalLink style={{ width: px(9), height: px(9) }} aria-hidden />
-            </span>
-          )}
+          {!who.continued && (who.face ? who.face(px(20)) : (
+            <CharacterBadge avatar={who.avatar ?? ''} image={who.image} color={color} shape={who.shape}
+              size={px(20)} strokeWidth={Math.max(1, px(1.5))} />
+          ))}
         </div>
       )}
-      <div className="min-w-0 flex-1" style={{ padding: `${px(8)}px ${px(12)}px ${px(below ? 10 : 8)}px` }}>
+      <div className="min-w-0 flex-1" style={{ padding: `${px(5)}px ${px(10)}px ${px(below ? 7 : 5)}px` }}>
+        {/* Off the view: which way they are, over the words (the band is too narrow for it). */}
+        {who?.off && (
+          <div className="flex items-center font-bold" style={{ fontSize: px(9.5), gap: px(2), color: inkForWhite(color), marginBottom: px(1) }}>
+            {who.off}<ExternalLink style={{ width: px(9), height: px(9) }} aria-hidden />
+          </div>
+        )}
         <div ref={textRef} style={{ textAlign: who ? 'left' : align === 'center' ? 'center' : 'left', ...textStyle }}>{children}</div>
         {below}
       </div>
