@@ -640,6 +640,21 @@ class MyWantApiClient {
 
   // What the robot would offer now, as pills for its chat just opened
   // (engine robot_suggest.go); a pill pressed is said in the chat as typed.
+  /** A character's chat pills (GET /api/v1/characters/{id}/suggestions): the
+   *  robot's kind, worded by that character's mind; none when it has no mind. */
+  async characterSuggestions(id: string, fresh = false): Promise<{ suggestions: RobotSuggestion[]; by?: string }> {
+    const response = await this.client.get<{ suggestions: RobotSuggestion[]; by?: string }>(
+      `/api/v1/characters/${encodeURIComponent(id)}/suggestions`, fresh ? { params: { fresh: 1 } } : undefined);
+    return response.data;
+  }
+
+  /** A character's pill pressed, noted (POST /api/v1/characters/{id}/suggestions/{sid}). */
+  async takeCharacterSuggestion(id: string, sid: string): Promise<{ pill: string }> {
+    const response = await this.client.post<{ pill: string }>(
+      `/api/v1/characters/${encodeURIComponent(id)}/suggestions/${encodeURIComponent(sid)}`);
+    return response.data;
+  }
+
   async robotSuggestions(fresh = false): Promise<{ suggestions: RobotSuggestion[]; by?: string }> {
     const response = await this.client.get<{ suggestions: RobotSuggestion[]; by?: string }>(
       '/api/v1/robot/suggestions', fresh ? { params: { fresh: 1 } } : undefined);

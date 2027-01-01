@@ -40,6 +40,8 @@ export interface ServerConfig {
   ext?: Record<string, unknown>;
   /** Manual weather effect override for the canvas ('rain'|'storm'|'cloudy'|'snow'|'fog'|'sunny'|''). Empty = auto-detect from want. */
   canvas_weather_effect?: string;
+  /** The board's neighborhood radius in cells (engine neighborhood.go; 5 when not set). */
+  near_cells?: number;
   /** This machine's LAN-reachable address (host only, no scheme/port) — user-confirmed, persisted. "localhost" only works for a browser on the same machine as the mywant server, not a phone on the same Wi-Fi. */
   web_inspector_lan_host?: string;
   /** Server-computed suggestion for web_inspector_lan_host (not persisted — recomputed on every GET). May be wrong if the machine has multiple network interfaces; always let the user confirm/override. */

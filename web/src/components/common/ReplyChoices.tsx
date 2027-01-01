@@ -19,8 +19,8 @@ const pillClass = 'rounded-full border px-2.5 py-1 text-xs font-medium disabled:
  * anything has been said since. The phone's chat offers the same, from the
  * same answer (the turn's choices).
  *
- * The robot's chat, opened with no such answer waiting, offers instead what
- * the robot would do now — up to three pills (engine robot_suggest.go: the way
+ * The robot's chat — and any character's with a mind (its words its mind's)
+ * — opened with no such answer waiting, offers instead what it would do now — up to three pills (engine robot_suggest.go: the way
  * to where its person goes at this time, the wants it would bring up to date).
  * Pressed, one is done and said in the chat; asked once each time the chat is
  * opened, put away once anything is said; ↻ asks again now.
@@ -38,6 +38,10 @@ export const ReplyChoices: React.FC<{
   const asking = !!lastResponseAsks(want);
   const choices = typed.trim() || asking ? [] : replyChoices(want);
   const isRobot = want.metadata?.type === 'robot';
+  // A character's own chat offers its own pills (engine suggestionsNow).
+  const character = want.metadata?.type === 'character_chat'
+    ? String(want.spec?.params?.character_id ?? '') : '';
+  const offers = isRobot || !!character;
   const [suggestions, setSuggestions] = useState<RobotSuggestion[]>([]);
   const [taking, setTaking] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -50,19 +54,19 @@ export const ReplyChoices: React.FC<{
   const [saidAtOffer, setSaidAtOffer] = useState<number | null>(null);
   const ask = (fresh: boolean) => {
     setRefreshing(fresh);
-    return apiClient.robotSuggestions(fresh)
+    return (character ? apiClient.characterSuggestions(character, fresh) : apiClient.robotSuggestions(fresh))
       .then(r => { setSuggestions(r.suggestions ?? []); setSaidAtOffer(null); })
       .catch(e => console.warn('[ReplyChoices] no suggestions:', e))
       .finally(() => setRefreshing(false));
   };
   useEffect(() => {
-    if (!isRobot) return;
+    if (!offers) return;
     void ask(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRobot]);
+  }, [offers, character]);
   useEffect(() => { if (suggestions.length && saidAtOffer === null) setSaidAtOffer(said); }, [suggestions.length, said, saidAtOffer]);
   // The robot's chat, asked nothing and nothing typed: its pills, and ↻.
-  const idle = isRobot && !asking && !choices.length && !typed.trim();
+  const idle = offers && !asking && !choices.length && !typed.trim();
   const offering = idle && suggestions.length > 0 && (saidAtOffer === null || said === saidAtOffer);
 
   // A pill pressed is its words said in the chat, as if typed (onChoose, as
@@ -72,7 +76,7 @@ export const ReplyChoices: React.FC<{
   const take = (s: RobotSuggestion) => {
     setTaking(true);
     setSuggestions([]);
-    apiClient.takeRobotSuggestion(s.id)
+    (character ? apiClient.takeCharacterSuggestion(character, s.id) : apiClient.takeRobotSuggestion(s.id))
       .catch(e => console.error('[ReplyChoices] the pill was not noted:', e))
       .finally(() => setTaking(false));
     onChoose(s.pill);
