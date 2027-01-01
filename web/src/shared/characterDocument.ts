@@ -29,6 +29,7 @@ export function characterOf(given: unknown): Character {
     about: spec.about,
     color: spec.color || '',
     shape: spec.shape,
+    ride: spec.ride,
     mind: spec.mind,
     move_speed: spec.moveSpeed,
     speed: spec.speed,

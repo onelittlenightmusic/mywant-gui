@@ -1,4 +1,5 @@
 import { createContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { isPlainVoice } from '@/shared/plainVoice';
 import type { RefCallback, RefObject } from 'react';
 import { create } from 'zustand';
 import { onFrame, wakeFrames, setPowerSource } from './frameLoop';
@@ -1080,16 +1081,12 @@ function pageSpeechReady(): boolean {
 export type SpeakLang = 'ja' | 'en';
 
 /**
- * The browser's voices in a language that read plainly: a Mac also lists its
- * novelty voices (Grandma, Bubbles, Zarvox …), and one of them read a route's
- * times as a cartoon would (2026-12-04). The ordinary ones when there are any
- * — Kyoko, Otoya, Hattori, O-ren; Samantha, Alex, Daniel, Karen, Moira;
- * Google's, Microsoft's, Siri — else every voice in that language.
+ * The browser's voices in a language that read plainly (isPlainVoice — the
+ * novelty ones left out) when there are any, else every voice in that language.
  */
-const PLAIN_VOICE = /Kyoko|Otoya|Hattori|O-ren|Samantha|Alex|Daniel|Karen|Moira|Tessa|Google|Microsoft|Siri/i;
 function readingVoices(all: SpeechSynthesisVoice[], lang: SpeakLang = 'ja'): SpeechSynthesisVoice[] {
   const inLang = all.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
-  const plain = inLang.filter(v => PLAIN_VOICE.test(v.name));
+  const plain = inLang.filter(v => isPlainVoice(v.name));
   return plain.length ? plain : inLang;
 }
 

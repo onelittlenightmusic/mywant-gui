@@ -264,6 +264,9 @@ export interface RemoteCursor {
   message?: string;
   /** Unix ms the message was first said — drives bubble expiry on the viewer. */
   messageAt?: number;
+  /** Walked by the server a cell at a time (`i go`, a visit, a ride): the ms
+   *  each cell takes — glided over at an even pace, one smooth walk. */
+  pace?: number;
 }
 
 /** A character's mind (Character.mind). */

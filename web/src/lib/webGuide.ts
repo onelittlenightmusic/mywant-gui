@@ -108,10 +108,11 @@ async function withLines(wantId: string, goto: WebGuide): Promise<Required<Omit<
 
 /** Opens `url` brought to the place `goto` describes, as said above.
  *  `guideBy`: the character who guides there (one the person rode with, a
- *  capability's auto.guideBy); left out, the robot. */
-export function openWithGuide(wantId: string, url: string, goto?: WebGuide | null, guideBy?: string): void {
+ *  capability's auto.guideBy); left out, the robot. `rider`: the person who
+ *  rode with it, drawn in its vehicle beside it there. */
+export function openWithGuide(wantId: string, url: string, goto?: WebGuide | null, guideBy?: string, rider?: string): void {
   const plain = () => { window.open(url, '_blank', 'noopener,noreferrer'); };
-  const by = guideBy ? { guide_by: guideBy } : {};
+  const by = guideBy ? { guide_by: guideBy, ...(rider ? { rider } : {}) } : {};
   if (goto && nativeHost) {
     withLines(wantId, goto).then(way => postToHost({ type: 'open-guide', url, ...way, ...by }));
     return;
