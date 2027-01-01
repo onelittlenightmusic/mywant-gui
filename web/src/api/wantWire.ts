@@ -27,6 +27,7 @@ const TOP: Record<string, string> = {
   pollHash: 'poll_hash',
   exposableFields: 'exposable_fields',
   importableFields: 'importable_fields',
+  importsRead: 'imports_read',
 };
 
 function asWas(w: unknown): void {

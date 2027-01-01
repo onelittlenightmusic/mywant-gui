@@ -27,6 +27,9 @@ export interface ExposableFieldInfo {
   name: string;
   type?: string;
   subType?: string;
+  /** What the want puts out (result: true in its type): exposed by default,
+   *  and on the board a box the value is put in. */
+  result?: boolean;
 }
 
 export interface Want {
@@ -53,6 +56,9 @@ export interface Want {
   /** The mirror: slots this want type asks to have filled from elsewhere.
    *  Same shape as exposable_fields, so anything that can draw one draws both. */
   importable_fields?: ExposableFieldInfo[];
+  /** For each global key it imports, whether it has read the value there now
+   *  (the engine's core/import_reads.go) — a road's box shows the value taken. */
+  imports_read?: Record<string, boolean>;
 }
 
 export interface WantConfig {
