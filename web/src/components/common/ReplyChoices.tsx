@@ -39,9 +39,10 @@ export const ReplyChoices: React.FC<{
   const choices = typed.trim() || asking ? [] : replyChoices(want);
   const isRobot = want.metadata?.type === 'robot';
   // A character's own chat offers its own pills (engine suggestionsNow).
-  const character = want.metadata?.type === 'character_chat'
+  // The robot is the character "robot".
+  const character = isRobot ? 'robot' : want.metadata?.type === 'character_chat'
     ? String(want.spec?.params?.character_id ?? '') : '';
-  const offers = isRobot || !!character;
+  const offers = !!character;
   const [suggestions, setSuggestions] = useState<RobotSuggestion[]>([]);
   const [taking, setTaking] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -54,7 +55,7 @@ export const ReplyChoices: React.FC<{
   const [saidAtOffer, setSaidAtOffer] = useState<number | null>(null);
   const ask = (fresh: boolean) => {
     setRefreshing(fresh);
-    return (character ? apiClient.characterSuggestions(character, fresh) : apiClient.robotSuggestions(fresh))
+    return apiClient.characterSuggestions(character, fresh)
       .then(r => { setSuggestions(r.suggestions ?? []); setSaidAtOffer(null); })
       .catch(e => console.warn('[ReplyChoices] no suggestions:', e))
       .finally(() => setRefreshing(false));
@@ -76,7 +77,7 @@ export const ReplyChoices: React.FC<{
   const take = (s: RobotSuggestion) => {
     setTaking(true);
     setSuggestions([]);
-    (character ? apiClient.takeCharacterSuggestion(character, s.id) : apiClient.takeRobotSuggestion(s.id))
+    apiClient.takeCharacterSuggestion(character, s.id)
       .catch(e => console.error('[ReplyChoices] the pill was not noted:', e))
       .finally(() => setTaking(false));
     onChoose(s.pill);

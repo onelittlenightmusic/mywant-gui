@@ -193,7 +193,7 @@ const hostViewOnly = typeof window !== 'undefined' && (
   (!!window.__mywantHost && (
     new URLSearchParams(location.search).has('__panel') || location.pathname.startsWith('/panel/card/'))));
 
-/** One pill the robot offers in its chat (GET /api/v1/robot/suggestions). */
+/** One pill a character (the robot too) offers in its chat (GET /api/v1/characters/{id}/suggestions). */
 export interface RobotSuggestion {
   id: string; pill: string; ask: string; p?: number;
   /** The want it is about (none when it makes one), and its type: drawn with that type's icon. */
@@ -652,19 +652,6 @@ class MyWantApiClient {
   async takeCharacterSuggestion(id: string, sid: string): Promise<{ pill: string }> {
     const response = await this.client.post<{ pill: string }>(
       `/api/v1/characters/${encodeURIComponent(id)}/suggestions/${encodeURIComponent(sid)}`);
-    return response.data;
-  }
-
-  async robotSuggestions(fresh = false): Promise<{ suggestions: RobotSuggestion[]; by?: string }> {
-    const response = await this.client.get<{ suggestions: RobotSuggestion[]; by?: string }>(
-      '/api/v1/robot/suggestions', fresh ? { params: { fresh: 1 } } : undefined);
-    return response.data;
-  }
-
-  // A pill pressed, noted (what the robot learns from); its words are then
-  // said in the chat as any question.
-  async takeRobotSuggestion(id: string): Promise<{ pill: string }> {
-    const response = await this.client.post<{ pill: string }>(`/api/v1/robot/suggestions/${encodeURIComponent(id)}`);
     return response.data;
   }
 
