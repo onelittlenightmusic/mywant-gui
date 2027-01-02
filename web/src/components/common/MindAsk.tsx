@@ -5,13 +5,17 @@ import { ShieldQuestion } from 'lucide-react';
 import type { Want } from '@/types/want';
 import { apiClient } from '@/api/client';
 import { classNames } from '@/utils/helpers';
+import { AskPicker, type AskQuestion } from './AskPicker';
 
-/** What a character's mind asks leave for — its mouth's mind_waiting (engine
- *  types/agent_mind_acp.go): what it wants to do and the answers it takes. */
-interface MindWaiting {
+/** What a character asks — its mouth's mind_waiting (engine types/agent_mind_ask.go): what it wants to do and
+ *  the answers it takes; a want's question put through it (question: its picker) or which of a few wants a
+ *  request was (tiles) answered with the words chosen. */
+export interface MindWaiting {
   title?: string;
   options?: { id: string; name: string; kind: string }[];
   at?: string;
+  question?: AskQuestion;
+  tiles?: { name: string; type?: string; summary?: string }[];
 }
 
 export function mindWaitingOf(want: Want): MindWaiting | null {
@@ -76,6 +80,10 @@ export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, com
         <ShieldQuestion className="h-4 w-4 mt-px shrink-0" />
         <span className="font-mono break-all">{waiting.title}</span>
       </div>
+      {waiting.question ? (
+        <AskPicker ask={waiting.question} hideQuestion compact={compact} className="mt-2"
+          onChoose={done ? undefined : said => void answer(said)} />
+      ) : (
       <div className="mt-2 flex flex-wrap gap-1.5">
         {waiting.options!.map(o => (
           <button
@@ -102,6 +110,7 @@ export const MindAsk: React.FC<{ want: Want; compact?: boolean }> = ({ want, com
           {tr.cancel}
         </button>
       </div>
+      )}
       {error && <div className="mt-1 text-red-600 dark:text-red-400">{error}</div>}
     </div>
   );

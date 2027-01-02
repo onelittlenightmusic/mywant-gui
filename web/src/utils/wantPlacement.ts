@@ -11,17 +11,11 @@
 
 /**
  * True for wants the server manages (IsSystemWant, already filtered by alwaysVisibleSystemWantTypes in
- * handlers_wants.go): no tile, depth face or minimap square, though they still occupy a cell. The robot gets a token
- * (isTokenDrawnWant); a character's chat and motion wants nothing (the character is drawn from the cursor).
+ * handlers_wants.go): no tile, depth face or minimap square, though they still occupy a cell. A character's mouth
+ * (its chat, or a robot's want) and motion wants get nothing: the character is drawn from the cursor.
  */
 export function isSystemWant(want: { metadata?: { type?: string; isSystemWant?: boolean } }): boolean {
   return Boolean(want.metadata?.isSystemWant);
-}
-
-/** True for the one character want that is drawn as a token: the robot, which
- *  has no cursor to be drawn from — see useRemoteCursors. */
-export function isTokenDrawnWant(want: { metadata?: { type?: string } }): boolean {
-  return want.metadata?.type === 'robot';
 }
 
 /**
@@ -35,16 +29,24 @@ export function isTokenDrawnWant(want: { metadata?: { type?: string } }): boolea
  * its cell and shot the robot off to a fixed spot nobody asked for.
  */
 export function isOverlayWant(want: { metadata?: { type?: string } }): boolean {
-  return want.metadata?.type === 'character_chat';
+  return want.metadata?.type === 'character_chat' || want.metadata?.type === 'robot';
+}
+
+/** The character a mouth (isOverlayWant) speaks for: chat-<id>'s, the robot's
+ *  own want the robot's. */
+export function mouthCharacterOf(want: { id?: string; metadata?: { id?: string; type?: string } }): string {
+  const id = want.metadata?.id || want.id || '';
+  if (id.startsWith('chat-')) return id.slice('chat-'.length);
+  return want.metadata?.type === 'robot' ? 'robot' : '';
 }
 
 /**
  * True for a system want with no presence on the board at all — character_motion, which mirrors a character's cell
  * for the engine's bookkeeping. Position builders (WantCanvas, WantMinimap, useWorldThumbnail) skip it first; the robot
- * and chat wants keep theirs (isTokenDrawnWant, isOverlayWant).
+ * and the mouths keep theirs (isOverlayWant).
  */
 export function isUnplacedSystemWant(want: { metadata?: { type?: string; isSystemWant?: boolean } }): boolean {
-  return isSystemWant(want) && !isOverlayWant(want) && !isTokenDrawnWant(want);
+  return isSystemWant(want) && !isOverlayWant(want);
 }
 
 // ── Canvas label keys ─────────────────────────────────────────────────────────
