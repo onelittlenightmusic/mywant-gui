@@ -1,17 +1,8 @@
 import { hostHaptic } from '@/lib/nativeHost';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Reordering cards by touch.
-//
-// The card is draggable="true", which is HTML5 drag and drop and therefore
-// mouse-only: on a phone a long press raised the quick-actions overlay and that
-// was the end of it — the cards could not be rearranged at all. This turns the
-// press that already happened into the start of a drag, so holding a card and
-// moving moves the card, which is what a held card looks like it should do.
-//
-// The drop target is found with elementFromPoint rather than the browser's own
-// hit testing, since no drag events fire; every card tags itself with
-// data-want-card-index for that lookup.
+// Reordering cards by touch: the long press becomes a drag (HTML5 drag is mouse-only), the target found with
+// elementFromPoint via data-want-card-index.
 
 /** Movement past this many px after the hold turns into a drag rather than a tap. */
 const DRAG_START_PX = 8;

@@ -1,15 +1,8 @@
 import React from 'react';
 
 /**
- * A want type as a filled block, the way the board draws a want up close:
- * the type's colour all over (solidTypeColor), its glyph white at the top
- * left, a small white label at the top right, and a white face set into the
- * block below them holding whatever this surface has to say — the Add Want
- * picker its name, the Want Types page its name and description. The board's
- * own (WantTileFace) lays a want's card out the same way.
- *
- * Sized by the block's height (container query units), so the one shape
- * scales from a picker's square to a page's wide card with nothing measured.
+ * A want type as a filled block as the board draws one up close: solidTypeColor all over, glyph white top left, a
+ * small label top right, a white face below with the surface's words (as WantTileFace). Sized by container query units.
  */
 export const SolidTypeFace: React.FC<{
   /** The block's colour (solidTypeColor). */

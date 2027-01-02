@@ -11,22 +11,9 @@ import { useDarkMode } from '@/hooks/useDarkMode';
 import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 
 /**
- * One line of history, wherever the history is.
- *
- * A thing's provenance and a want's own past were two different-looking lists
- * before this — a bordered chip on one side, a `#3 · 2 lines` header strip on
- * the other — saying the same kind of thing: at this time, something happened,
- * and here is what. LogCard is that line, in the field cards' own visual
- * language: the want type it is about wears its icon in a small badge, the
- * headline sits in the card's ink colour, the time is said the way the want
- * log says it ("3分前"), and the body — a source note, a block of log text, an
- * itemised state snapshot — is whatever the caller hands as children.
- *
- * `mark` is where the line points, drawn as the same corner badge the field
- * cards wear and followed by Y while this card is the focused one in its list.
- * A thing's history points at the want that named the value; a want's own
- * history points nowhere — the want is the panel you are already on — so that
- * side passes no mark.
+ * One line of history for a thing's provenance and a want's past alike: the type's icon badge, a headline in the
+ * card's ink, the time as the want log says it ("3分前"), and children for the body. `mark` points where the line
+ * does (followed by Y); a want's own history passes none.
  */
 export interface LogCardProps {
   /** The want type this entry concerns — its icon fills the badge and its

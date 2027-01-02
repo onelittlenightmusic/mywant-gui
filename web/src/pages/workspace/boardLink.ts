@@ -17,18 +17,8 @@ export interface BoardHandle {
 }
 
 /**
- * What the workspace needs to know of a board, when there is one.
- *
- * The workspace — the list and the detail panel, the forms, the selection, the
- * saved GUI state — is the same on both pages, and on the canvas page some of
- * it reaches onto the board: a new want is placed where the character stands,
- * selecting a want walks the character to it, the saved state remembers where
- * the camera was. These are the values it reaches for, and nothing else of the
- * board.
- *
- * The canvas page hands in its own (canvas/useBoardState is a superset); the
- * list page, which has no board, hands in `useNoBoard()`, where every one of
- * them stands still.
+ * What the workspace needs of a board: the values it reaches for (where the character stands, the camera, selecting
+ * walks there). The canvas page hands in its own (canvas/useBoardState); the list page `useNoBoard()`.
  */
 export interface BoardLink {
   cursorManPos: Cell | null;

@@ -4,9 +4,8 @@ import { apiClient } from '@/api/client';
 import { send } from '@/api/outbox';
 import { combinePatches, mergePatch } from '@/utils/ext';
 
-// Dark mode, the canvas ground colour and the sound flag used to be pushed from
-// here. They belong to whoever is using the app rather than to the server, so
-// they are pushed from hooks/useDisplaySettings now, driven by my character.
+// Dark mode, the canvas ground colour and the sound flag are pushed from
+// hooks/useDisplaySettings, driven by my character.
 
 interface ConfigStore {
   config: ServerConfig | null;
@@ -21,10 +20,8 @@ interface ConfigStore {
  * Config changes still owed to the server, keyed so a newer value for the same
  * setting replaces an older one rather than queueing behind it.
  *
- * The keeping-on-trying used to live here, in a copy of the same backoff loop
- * that suspending a want and moving the cursor each had their own version of.
- * It is one module now (api/outbox), and this keeps only what is particular to
- * config: that several settings changed close together go in one PATCH.
+ * The retrying is api/outbox's; this keeps only that several settings
+ * changed close together go in one PATCH.
  */
 const pendingUpdates = new Map<string, unknown>();
 
@@ -76,37 +73,14 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
     const current = get().config;
     if (!current) return;
 
-    // Applied here, before the request, and NOT rolled back if it fails.
-    //
-    // Config drives things people press: the on-screen pad opens from it, the
-    // header lights its button from it. Waiting for a round-trip to the server
-    // before any of that moves means the press is answered at network speed —
-    // on a phone the pad's opening animation began a visible beat after the
-    // finger left the button, which reads as the button having missed rather
-    // than as the pad being slow.
-    //
-    // Nothing here is a value the server computes or corrects, so showing it
-    // immediately cannot show something wrong; the response still lands and
-    // replaces it.
-    // `ext` is a patch, not a value: it merges into what is there (see
-    // utils/ext), here exactly as the server will merge it.
+    // Applied before the request and not rolled back (the pad and header answer at once); the response replaces it.
+    // `ext` is a patch, merged as the server does (utils/ext).
     const merged: Partial<ServerConfig> = updates.ext
       ? { ...updates, ext: mergePatch(current.ext, updates.ext) as ServerConfig['ext'] }
       : updates;
     set({ config: { ...current, ...merged } });
 
-    // A failed request is a delivery problem, not a veto.
-    //
-    // Undoing the change on failure treats the network as the authority on
-    // what the user asked for: the pad closes itself again a second after
-    // being opened, on a train, and the person who pressed the button is told
-    // they did not. They did. The asking is local and already true; getting it
-    // to the server is this function's problem, so it keeps trying.
-    //
-    // Superseded rather than stacked: if the same key is set again while a
-    // retry is pending, the newer value is the one that matters and the older
-    // attempt stops — otherwise a flurry of presses would deliver its own
-    // history, last write winning by luck of arrival.
+    // A failed request keeps trying rather than undoing; setting the same key again supersedes a pending retry.
     for (const key of Object.keys(updates)) {
       const value = updates[key as keyof typeof updates];
       // Two ext patches before a delivery are one patch, not the later one.

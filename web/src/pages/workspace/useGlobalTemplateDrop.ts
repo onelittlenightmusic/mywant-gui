@@ -3,17 +3,9 @@ import type React from 'react';
 import { useWantStore } from '@/stores/wantStore';
 
 /**
- * Dropping onto the page rather than onto anything in particular.
- *
- * Two arrivals end up here. A want type or recipe dragged out of the sidebar
- * is a template, and in list mode dropping one anywhere creates it; on the
- * canvas the board itself takes the drop, so this only paints the drop hint.
- * A want dragged out of its parent is the other, and dropping it on open
- * ground is how it stops being a child.
- *
- * Touch has no drag events, so the same drop is reconstructed from touchend:
- * the element under the finger is asked whether it is the canvas, and if it
- * is, told where the finger was in a CustomEvent WantCanvas listens for.
+ * Dropping onto the page: a sidebar template creates a want in list mode (on the canvas the board takes it, this only
+ * hints); a want dragged out of its parent onto open ground stops being a child. Touch is rebuilt from touchend as a
+ * CustomEvent to WantCanvas.
  */
 export interface GlobalTemplateDropApi {
   canvasMode: boolean;

@@ -22,16 +22,9 @@ export interface SpeechWho {
 }
 
 /**
- * What a character says, framed the same wherever it is said — over their
- * head on the board (CanvasSpeechBubble) and as their line in a chat
- * (ChatThread) — and what a want says, the same (its tile's bubble, its
- * card's, its panel's; the want's face in the column, who.face): on the left a column, set off by a rule, with their face; on the right their words and, under them, what the words ask
- * (AskPicker) or what can be done (止める). Washed in their colour; the column
- * a little deeper. Who says what reads once, left to right.
- *
- * Without `who` it is the words alone, as before there was a column.
- * `scale` sizes it all (the board reads it at one size whatever its zoom);
- * the chat's is 1.
+ * What a character or a want says, framed the same everywhere (CanvasSpeechBubble, ChatThread, a want's bubbles):
+ * a column with their face (who.face) set off by a rule, their words right with what they ask (AskPicker) or 止める
+ * below, washed in their colour. Without `who`, the words alone. `scale` sizes it; the chat's 1.
  */
 export const SpeechFrame: React.FC<{
   color: string;

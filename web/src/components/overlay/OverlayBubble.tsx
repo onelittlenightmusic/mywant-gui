@@ -56,10 +56,7 @@ const TAIL_PX = 9;
  * The box a free-standing overlay is drawn in — a bubble on the board.
  *
  * An overlay over a card borrows the card's own box; one over the board has
- * none, and every one of them used to draw its own: the same dark frame, the
- * same border, the same tail, copied into each. The tail was also drawn INSIDE
- * the frame's overflow-hidden, so it was clipped away and never seen. It is
- * outside the frame here.
+ * none: this one, with the tail outside the frame's overflow-hidden.
  */
 export const OverlayBubble = React.forwardRef<HTMLDivElement, OverlayBubbleProps>(({
   left, top, width, height, anchor = 'above', position = 'fixed', zIndex = BUBBLE_Z,
@@ -71,9 +68,7 @@ export const OverlayBubble = React.forwardRef<HTMLDivElement, OverlayBubbleProps
   // Framed by an app, the tail is the app's (useHostBubble): the box keeps
   // its fill, its contents and its shadow — no outline, as the app's corner
   // cards have none — and the tail and the arrival are drawn natively. The
-  // fill is the design's, as in a browser: the app's used to be slate-900
-  // whatever was chosen, black on the phone beside the sheet's white here,
-  // and the app is told the fill it took so its tail continues it.
+  // fill is the design's, and the app is told it so its tail continues it.
   const [frameEl, setFrameEl] = React.useState<HTMLDivElement | null>(null);
   useHostBubble(frameEl, above);
   const box = (

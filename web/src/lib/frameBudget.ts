@@ -2,24 +2,9 @@ import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 /**
- * What may be given up while something is animating — decided in one place.
- *
- * Work that can wait or be skipped without anything being lost — an overlay
- * redrawn every frame, the board's news from the server, a re-measure of what
- * is in view — is marked as such where it is done (`droppable`, for a call;
- * `useDroppable`, for a drawing; `subscribeSSE(…, { droppable: true })`, for
- * an event) and says nothing more. Whether it runs now is decided here:
- *
- *   - nothing animating: it runs, and what it cost is measured;
- *   - something animating (`setAnimating` — the board moving, a character
- *     walking): it runs only if it cost no more than FRAME_BUDGET_MS last
- *     time — the call and the render it sets off, which is done at once
- *     (flushSync) so that it is measured; a transition inside it is not; dearer than that, it is given up for now and done once the
- *     animation is over (the latest of it, or every one in order — `mode`).
- *
- * So cheap work keeps going through a walk, and only what would drop frames
- * waits — measured, not guessed, and nothing in the animations or in the work
- * knows the rule.
+ * What may be given up while something animates: work marked `droppable` (a call), `useDroppable` (a drawing) or
+ * subscribeSSE(…, { droppable: true }) runs when nothing animates (its cost measured, the render flushSync'd); while
+ * animating (`setAnimating`), only if it last cost ≤ FRAME_BUDGET_MS, else done afterwards (latest or every one: `mode`).
  */
 
 /** Dearer than this, work is given up while something animates. A frame is

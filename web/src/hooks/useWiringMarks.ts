@@ -8,18 +8,8 @@ function exposedAs(e: ExposeEntry): string | undefined {
 }
 
 /**
- * Where a field's value goes, and where it came from.
- *
- * A field that is exposed is not just "exposed" — it is exposed TO somebody,
- * and the somebody is the want that imports the global key it publishes under.
- * Same the other way: an imported field is fed BY the want that exposes that
- * key. The badge on the card says which of the two it is (the arrow) and who is
- * at the other end (the want's own icon), so the wiring can be read and walked
- * from the card rather than from a settings tab.
- *
- * The global key is the fallback rather than the answer: a value published with
- * nobody yet reading it is a real state to be in, and then the mark points at
- * the global card, which is where that value actually is.
+ * Where a field's value goes and comes from: an exposed field to the want importing its global key, an imported one
+ * from the want exposing it — the badge shows the arrow and that want's icon; with nobody at the other end, the global card.
  */
 export function useWiringMarks(
   name: string,

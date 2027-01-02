@@ -8,15 +8,8 @@ import { murmurTime } from '@/hooks/useWantMurmurs';
 import { classNames } from '@/utils/helpers';
 
 /**
- * A want's whole conversation, as the server keeps it (one store: its chat,
- * its murmurs, what it was asked by a capability and what it answered, what
- * came from outside) — read as it is, oldest first, nothing put together
- * here. Each kind drawn its own way:
- *   chat     — the chat's own bubbles: said to it on the left, its answer on
- *              the right, filled;
- *   murmur   — what it said at a timing or heard: a thought cloud;
- *   inquiry  — a question by a capability and its answer, a card with the
- *              capability, the answer under it.
+ * A want's whole conversation as the server keeps it, oldest first: chat (said to it left, its answer right, filled),
+ * murmur (a thought cloud), inquiry (a capability's question and answer in a card).
  */
 const POLL_MS = 4000;
 

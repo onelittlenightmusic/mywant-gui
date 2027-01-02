@@ -93,21 +93,8 @@ interface ThemeOrderSectionProps {
 }
 
 /**
- * The themes this thing belongs to, in the order the user put them in, and what
- * can be done to them from here.
- *
- * A theme is a constellation — a handful of values the user named as one thing
- * — and its order is a second thing they get to say about it: these are the
- * stations of the Chuo line, and this is the order they come in. Both live on
- * the members' own labels (see utils/thingOrder), so the order is knowledge
- * about the things rather than a setting of this panel, and the Thing page can
- * read exactly the same order without being told about it.
- *
- * The members are drawn as cards rather than as a list, in the same idiom as a
- * want's field cards: a grid the arrows walk, a ring saying where you are, and
- * everything a card can do behind its own action overlay. A member of a theme
- * is a thing you operate on, which is what a card is for — and it means the two
- * panels are worked the same way rather than each having its own manners.
+ * The themes this thing belongs to in the user's order (the members' labels, utils/thingOrder), members as cards in
+ * a grid with their action overlays.
  */
 export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wantId, getOrigin, onArranged, isActive = true }) => {
   const tr = useWords(sideWords);
@@ -295,17 +282,8 @@ export const ThemeOrderSection: React.FC<ThemeOrderSectionProps> = ({ record, wa
   }, []);
 
   /**
-   * Write the removal: the marked members lose their membership.
-   *
-   * Stated as who goes rather than who stays. Saying who stays is the same
-   * thing to look at and not the same thing to write — it is a reconcile, and a
-   * reconcile rewrites the survivors, which here means resetting the order of
-   * everyone who was not touched. See thingStore.removeFromTheme.
-   *
-   * The gaps this leaves in the remaining ranks are just gaps; they say the
-   * same order. A theme nobody is left in stops existing, which is the server's
-   * own rule rather than something decided here: a constellation lasts exactly
-   * as long as some member still carries its label.
+   * Write the removal as who goes (thingStore.removeFromTheme), not a reconcile; gaps in ranks stay; a theme with nobody
+   * left stops existing (the server's rule).
    */
   const commitRemoval = useCallback(
     async (theme: string) => {
@@ -544,19 +522,8 @@ const ThemeRow: React.FC<{
    */
   const headCount = removing ? 0 : 2;
   /**
-   * Taking the focus, in the press itself.
-   *
-   * Synchronously, before React re-renders — because the grid releases DOM
-   * focus when its focused card goes to -1, and if that release happens while
-   * the focus is still inside the grid it lands on <body>. <body> is nowhere:
-   * the panel's "I have the keys" flag is a reading of document.activeElement
-   * (see installSidebarFocusTracking), so a single frame there reads as the
-   * user having left the sidebar, and this row is told to stand down — ring
-   * gone, keys handed back to the board, mid-walk.
-   *
-   * Moving the focus first means the grid's release finds the focus already
-   * elsewhere and leaves it alone. The effect below is the retry, for the
-   * button that was not in the DOM yet.
+   * Take focus synchronously in the press, before the grid releases it to <body> (which reads as leaving the sidebar);
+   * the effect retries.
    */
   const focusHeadButton = (i: number) => {
     setHeadBtn(i);
@@ -673,17 +640,8 @@ const ThemeRow: React.FC<{
   });
 
   /**
-   * Mouse drag reorder, on the same engine the want dashboard and the Thing
-   * grid use.
-   *
-   * Its keyboard and gamepad bindings stand down inside a panel of their own
-   * accord (useInputActions ignores presses made in a sidebar unless a handler
-   * asks otherwise), which is what we want: in here the arrows walk the grid,
-   * and moving a card by keyboard is the overlay's two move actions.
+   * Mouse drag reorder on the shared engine; keyboard moves are the overlay's actions; off while marking.
    */
-  // Not while marking: the question on screen is who is in the theme, and a
-  // drag that reorders what you are about to remove is answering a different
-  // one.
   const dragEnabled = !removing && !busy;
 
   const reorderGroup = useReorderableGroup<ThingRecord>({

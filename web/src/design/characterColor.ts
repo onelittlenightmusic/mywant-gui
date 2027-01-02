@@ -1,19 +1,6 @@
 /**
- * Colours DERIVED from a character's own colour.
- *
- * A character's colour is chosen to be a cursor: maximally saturated, so a
- * person finds their own pointer on a shared board instantly. That brief is
- * right for a 20px pointer and wrong for everything else the colour is asked to
- * do — a frame around a whole card, a notification bead, a focus glow — where
- * full saturation reads as neon and pulls the eye off the content. Each of
- * those wants the same HUE (whose mark this is has to stay readable, and hue is
- * what carries that) at a different weight.
- *
- * This is the one place those weights live, so "the character's frame colour"
- * and "the character's badge colour" mean one thing everywhere.
- *
- * NOT applied to the cursor itself, its aura, or its speech bubbles: those ARE
- * the character and stay raw and vivid.
+ * Colours derived from a character's own (fully saturated for a cursor): the same hue at other weights for frames,
+ * beads and glows, in one place. Not for the cursor, its aura or its bubbles, which stay raw.
  */
 
 export type CharacterColorRole =

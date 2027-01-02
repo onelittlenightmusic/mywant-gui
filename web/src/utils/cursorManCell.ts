@@ -1,15 +1,6 @@
 /**
- * Where my character stands on the board, for placing a new want there.
- *
- * Every way of adding a want — the Add Want sidebar, a card overlay's Add, a
- * recipe or example deploy, a Web Want's Launch — should put it where the
- * character is, not wherever auto-placement spirals out from the origin. The
- * position is the dashboard's own state, though, and most of those paths run
- * outside it. So the dashboard publishes it here as it changes, and
- * apiClient.createWant reads it back for any want that names no cell itself.
- *
- * Module state rather than a store: nothing renders from it, and the API client
- * that reads it must not import the stores (they import the client).
+ * Where my character stands, for placing a new want: published by the dashboard, read by apiClient.createWant for a
+ * want naming no cell. Module state (the client must not import the stores).
  */
 export type Cell = { x: number; y: number };
 

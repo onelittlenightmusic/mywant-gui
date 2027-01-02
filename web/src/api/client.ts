@@ -185,9 +185,7 @@ import { useReflectingStore, boardPartsWritten, boardPartRead } from '@/stores/r
 /** This page is a panel or a card inside an app's frame (lib/nativeHost), or
  *  a page opened only to watch (?watch: the board as a character, for a
  *  picture of it — mywant-guiex dev-scripts/boardshot): it shows this
- *  person's GUI, and writes back none of its screen state. Opened as the
- *  phone's character, a reload of the watching page wrote that character's
- *  place as (0, 0) — its own default — and moved the person (2026-12-18). */
+ * person's GUI, and writes back none of its screen state. */
 const hostViewOnly = typeof window !== 'undefined' && (
   new URLSearchParams(location.search).has('watch') ||
   (!!window.__mywantHost && (
@@ -303,21 +301,8 @@ const WANT_TYPE_TTL_MS = 5 * 60_000;
  *  (a panel opening on it); a poll for changes always asks the server. */
 const STORE_FIRST_READ_MS = 30_000;
 /**
- * In an app, every read this client makes of the server goes through the
- * app's store (storeAdapter): the app runs several pages of the GUI at once —
- * the board, its minimap, a panel and a card kept warm — and each read the
- * same things for itself, four times over for every change (2026-12-05).
- * Through the store, a read another page is making or has just made is that
- * read's answer:
- *
- * - what every page reads again as the board changes (the labels, the wants'
- *   hashes, what needs a person, the GUI's state) is kept until the server's
- *   events say it changed (iOS NativeStore.boardWide) — this long at most,
- *   should an event have been missed;
- * - anything else, for a moment: the pages answering one event together.
- *
- * A write from any page (anything but a GET) tells the store, and nothing it
- * kept is given again unasked.
+ * In an app every read goes through its store (storeAdapter), shared by the pages it runs: board-wide reads are kept
+ * until an event says they changed (iOS NativeStore.boardWide, capped), others for a moment; any non-GET tells the store.
  */
 const STORE_BOARD_WIDE_MS = 60_000;
 const STORE_TOGETHER_MS = 1_500;
@@ -558,9 +543,7 @@ class MyWantApiClient {
     }
     if (r?.status === 200 && typeof r.body === 'string') {
       // Read past axios, so past its interceptor: made the shape the board
-      // reads here too (wantsFromWire) — taken as it came, an app's panel
-      // gave its cards a want with no state: no results, "検索中…"
-      // (2026-12-07; a browser never reads through the store).
+      // reads here too (wantsFromWire).
       return { data: wantsFromWire(JSON.parse(r.body) as T), etag: r.etag?.replace(/^"|"$/g, '') };
     }
     // The server's answer was an error: the same as asking it directly.
@@ -1701,9 +1684,7 @@ class MyWantApiClient {
    * Every remembered value, whole — name, type, icon, colour, who named it,
    * usage stats, the wants naming it now, and its canvas labels.
    *
-   * One call. This used to be four (things, datatypes, usage, labels/stats)
-   * with the catalog→type reverse lookup reimplemented at each call site; the
-   * server assembles it now.
+   * One call; the server assembles it.
    */
   async getThings(): Promise<ThingFull[]> {
     const resp = await this.client.get<{ things: ThingFull[] }>('/api/v1/things');
@@ -1944,8 +1925,7 @@ class MyWantApiClient {
       value: name ? value : '',
       // Which want's value this name was given to. The server records it on the
       // thing event, and without it the thing has no way back to the want that
-      // produced the value — the gap that used to be papered over by scanning
-      // every want's state at read time.
+      // produced the value.
       wantId: wantId ?? '',
     });
     return characterOf(response.data);
@@ -1997,15 +1977,8 @@ class MyWantApiClient {
   /**
    * The sequence number each character's next cursor PUT will carry.
    *
-   * Ordering used to be the caller's job, and only the caller that sends the
-   * moves remembered to do it. Every other cursor PUT — the keepalive timer,
-   * a speech bubble, a button's effects — carries a position it read from
-   * somewhere rather than chose, races the moves exactly as the moves race
-   * each other, and applied unconditionally for want of a seq. A keepalive sent
-   * a moment before a step and delivered a moment after it wrote the pre-step
-   * cell back, and the next step wrote the new one again: over a phone's
-   * network, where that reordering is ordinary, the character paced between two
-   * cells on its own. Numbering here means a new call site cannot forget.
+   * Every cursor PUT (the keepalive, a bubble, effects) races the moves, so each
+   * is numbered here and a new call site cannot forget.
    *
    * Seeded from the clock rather than from 0, because the server's high-water
    * mark for a character outlives this page (a remount, a second tab, HMR) and

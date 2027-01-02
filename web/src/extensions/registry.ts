@@ -8,18 +8,9 @@ import type { CharacterSeenTile } from '@/api/client';
 import { registerOverlayDesign, type OverlayDesign } from '@/components/overlay/design';
 
 /**
- * What an extension of this GUI can add, and where.
- *
- * The GUI is built in two editions from one source: mywant-gui, which is the
- * public one, and mywant-guiex, which is the same app with the canvas, kata,
- * the robot and the browser extension added. Nothing public
- * imports those; instead they register here (see extensions/installed), and
- * the public code asks what has been registered at the few places it can be
- * extended — a page, a menu entry, a panel section, a hook run at the root.
- *
- * Registration happens once, at startup, before the first render. The lists
- * never change after that, which is what makes it safe to call registered
- * hooks from a component (see useExtensionHooks).
+ * What an extension can add and where: mywant-guiex registers the canvas, kata, the robot and the extension here
+ * (extensions/installed), and the public code asks at its extension points (a page, a menu entry, a panel section, a
+ * root hook). Registered once before the first render, fixed after (useExtensionHooks).
  */
 
 /** A menu entry, as Header draws it. */

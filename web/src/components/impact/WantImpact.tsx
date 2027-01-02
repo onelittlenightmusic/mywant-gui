@@ -1,14 +1,7 @@
 /**
- * Something landing on a want — an attack's hit, a mend, a freeze, a value
- * handed on — drawn over whatever shows that want (its tile on the board, its
- * card in the list), with its sound.
- *
- * Only the framework: the moments come from impactStore (the acting want's
- * `impact` field, turned round to the want it acted on), and each is drawn by
- * its kind's look (effects/, one file each) over the box this is put in — it
- * fills its positioned parent unless `style` places it — and goes when its
- * motions are over. The sound is the first motion's, made by the first
- * drawing of the moment (claimImpactSound).
+ * Something landing on a want (hit, mend, freeze, feed) drawn over its tile or card with its sound: moments from
+ * impactStore, each drawn by its kind (effects/) over the box it fills, gone when done; the sound by the first
+ * drawing (claimImpactSound).
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { subscribeImpacts, claimImpactSound, type ImpactMoment } from '@/stores/impactStore';

@@ -43,18 +43,7 @@ export const PanelIdentityHero: React.FC<{ title: string; subject: PanelSubject;
 };
 
 /**
- * What this panel is about, and the way out of it.
- *
- * Both detail panels open with a card — the want's own tile, the thing's own
- * badge — and the frame used to repeat the name underneath in a bar of its own.
- * Taking that bar away (RightSidebar's `chromeless`) left each panel to say who
- * it was itself, and they promptly said it differently: one grew a line on its
- * card, the other kept the frame's header, and the two closes were a 44px
- * button in one and a 32px one in the other.
- *
- * So it is one component. A panel that opens on a card puts this above it and
- * gets the same name in the same place with the same way out, and there is no
- * second implementation to drift from the first.
+ * What this panel is about and the way out, one component above a detail panel's card (RightSidebar `chromeless`).
  */
 export const PanelIdentityRow: React.FC<{
   /** The name of the thing this panel is about. Empty for a panel that says it
@@ -80,8 +69,7 @@ export const PanelIdentityRow: React.FC<{
   subject?: PanelSubject;
 }> = ({ title, onClose, actions, subject }) => {
   // A subject with something to say (a want): its tile with its name under
-  // it, and the rest of the row its bubble's — the name no longer takes the
-  // room beside the tile that the line is read in.
+  // it, and the rest of the row its bubble's.
   const says = !!subject && extensionSlot('panelIdentitySpeech').length > 0
     && extensionSlot('panelIdentityMark').length > 0;
   return (
@@ -158,34 +146,9 @@ export const SubjectSays: React.FC<{ subject: PanelSubject; size?: number; inert
 );
 
 /**
- * A detail panel with the identity row above it, and nothing else between it
- * and the frame.
- *
- * The row above is the whole of a detail panel's chrome now (RightSidebar's
- * `chromeless`), and every page that opens one wants exactly the same thing:
- * the name, the way out, then the panel. Doing that here rather than inside
- * each of nine sidebars is what keeps the close in one place across all of
- * them — the drift this file exists to prevent was two panels, and there is no
- * reason to wait for nine.
- *
- * The panels that already carry their own row — the want's and the thing's,
- * where it is glued to a card that moves with the layout — are not wrapped.
- * They render the same component in the same geometry.
- */
-/**
- * Where a panel's primary action is drawn, for whatever is inside it.
- *
- * A form's submit belongs on the same side as the header — the frame's own bar
- * already moves there (RightSidebar's order-last), and a board whose chrome
- * gathers at the bottom should not have one panel's Add button sitting at the
- * top of the screen on its own. The close is the exception and stays in the
- * identity row: a way out that moves is a way out you have to look for.
- *
- * A panel that owns its PanelShell passes `actions` and never touches this. A
- * panel that is CONTENT inside somebody else's shell — the thing form, which
- * the sidebar host wraps — cannot pass a prop up, and lifting its submit to
- * the host would take the form's own state with it. So the shell publishes the
- * slot and the content fills it from where it is (see PanelActions).
+ * A detail panel with the identity row above it, for every page that opens one (the want's and thing's render their
+ * own). Its primary action is drawn at the header's side; the close stays in the row. Content inside another's shell
+ * fills the published slot (PanelActions).
  */
 const PanelActionsSlot = createContext<{ el: HTMLElement | null; placement: PanelActionsPlacement }>({
   el: null,
@@ -198,17 +161,7 @@ const PanelActionsSlot = createContext<{ el: HTMLElement | null; placement: Pane
 export type PanelActionsPlacement = 'row' | 'bar';
 
 /**
- * The shape of a panel's primary action — the Add on both forms.
- *
- * Here rather than in either form, because the two are meant to be one button
- * and were written out twice; the second copy had already drifted into a
- * rounded pill before they were brought back together, and a shape kept in two
- * files is a shape that will drift again.
- *
- * The width is a floor, not a size. Labels differ — ADD, UPDATE, REMEMBER —
- * and a button that is only as wide as its own word makes the same action look
- * like a different one in each panel, and the shorter ones too small to aim
- * at. Everything past the floor is the word's own.
+ * The shape of a panel's primary action (Add on both forms), in one place; its width is a floor.
  */
 export const PANEL_ACTION_BUTTON =
   'sidebar-focus-ring flex flex-col items-center justify-center gap-0.5 '

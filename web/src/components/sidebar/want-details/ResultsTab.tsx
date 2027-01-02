@@ -103,9 +103,7 @@ export const ResultsTab: React.FC<{
   /**
    * Up from the top row of the fields: hand focus back to the panel's card.
    *
-   * The card itself is no longer this tab's to draw — it stands above the tab
-   * bar now — but this tab is still what the arrows walk down into from it, so
-   * the way back up still starts here.
+   * The card stands above the tab bar; the way back up starts here.
    */
   onBackToCard?: () => void;
   /**

@@ -12,19 +12,9 @@ import type { WantFormHandle } from '@/components/forms/WantForm';
 export type FormSituation = 'closed' | 'type-selection' | 'fields' | 'select-mode' | 'batch-action';
 
 /**
- * Confirm, cancel, and "what else can I do with this".
- *
- * The three presses that mean something wherever you are — A/Enter, B/Escape,
- * and Start — and the one rule that decides what they act on: whatever is
- * currently the subject. That is the type picker while the form is choosing a
- * type, the ticked wants in select mode, the tile underfoot on the board, and
- * the selected card otherwise.
- *
- * Escape is the interesting one. It is a stack, unwound in the order things
- * were put on it — the rotation guide, then a carried tile, then a maximised
- * card, then a confirmation, then the batch bar, then an open balloon, then
- * select mode, then the selection, then the form. Each layer returns rather
- * than falling through, so one press undoes exactly one thing.
+ * Confirm, cancel and Start act on the subject: the type picker, the ticked wants, the tile underfoot, else the
+ * selected card. Escape unwinds one layer a press: rotation guide, carried tile, maximised card, confirmation, batch bar,
+ * balloon, select mode, selection, form.
  */
 export interface SelectionInputApi {
   canvasMode: boolean;
@@ -80,17 +70,8 @@ export function useSelectionInput(api: SelectionInputApi) {
   const apiRef = useRef(api);
   apiRef.current = api;
 
-  // ============================================================
-  // Input priority model:
-  //   captureInput — type-selection, header menu, card overlays, canvas drag
-  //     > default broadcast
-  //         keyboard: blocked by ignoreWhenInSidebar when sidebar has focus
-  //         gamepad:  all listeners fire; guards apply
-  //
-  // When formSituation === 'type-selection' this owns ALL directional input
-  // (keyboard capture + gamepad exclusive) so the routing decision is made
-  // here, from the page's own state, not WantForm's render cycle.
-  // ============================================================
+  // Input priority: captureInput (type selection, header menu, card overlays, canvas drag) over the default broadcast
+  // (keyboard blocked in a focused sidebar; gamepad to all, guards applying). In 'type-selection' this owns all directions.
 
   // Type-selection: capture arrow keys from any focus state (including INPUT)
   // and route directly to the inventory picker via WantForm's imperative handle.
@@ -105,40 +86,9 @@ export function useSelectionInput(api: SelectionInputApi) {
     onContextMenu: ()    => { apiRef.current.wantFormRef.current?.showInventoryContextMenu(); },
   });
 
-  // Select-mode: Enter/Space/Gamepad A toggles the checkbox on the tile
-  // underfoot — whichever kind of tile that is.
-  //
-  // The want first, then the thing, because that is the order the rest of the
-  // board resolves them in: a thing loses the panel to a want it shares a cell
-  // with (see useCursorManController's focusedThing), so it should lose the
-  // tick to one too. Standing on a thing alone was simply unanswered before —
-  // the mouse could tick it and Enter could not, which is the sort of gap a
-  // player reads as the thing not being selectable at all.
-  //
-  // List mode: handled via useHierarchicalKeyboardNavigation onConfirm.
-  // Escape/B button is handled by useEscapeKey below.
-  //
-  // Through the actor stack, not as a bare binding. Confirm on the board is
-  // contested — a want under the character answers it by opening its detail,
-  // a thing by opening its own — and the stack is what ranks those ('mode'
-  // above 'want' above 'thing'). Bound plainly, this was one more listener
-  // among them: standing on a thing, Enter went to the thing's own actor and
-  // opened its panel, which is exactly the press select mode needed. Select
-  // mode is a mode, so it says so and outranks them, the way Z and aim do.
-  // useCanvasActor, not setCanvasActor: registering an actor only says where a
-  // press would RANK — it binds nothing, and something else has to dispatch
-  // through the stack for a ranking to matter. On the board that dispatcher is
-  // useBoardNavigation's `onConfirm: runCanvasAction(CONFIRM)`, and it is
-  // `enabled: canvasMode && formSituation === 'closed'` — so in select mode,
-  // whose whole existence is formSituation !== 'closed', NOTHING dispatches.
-  // Written as a bare registration this was therefore a correct ranking with
-  // no press ever arriving to be ranked, and Enter went dead.
-  //
-  // So select mode carries its own binding. No double-fire: the shared
-  // dispatcher is off for exactly the situations this covers. The 'mode' kind
-  // still earns its keep against the other modes — Z, aim, throw — which can
-  // be held while select mode is on, and which the guard below arbitrates
-  // between.
+  // Select mode: Enter / Space / A toggles the tile underfoot, a want before a thing. As a 'mode' actor through
+  // useCanvasActor with its own binding, since the shared dispatcher (useBoardNavigation) is off outside 'closed';
+  // it still ranks against Z, aim and throw. List mode uses useHierarchicalKeyboardNavigation; Escape / B useEscapeKey.
   useCanvasActor(
     'selectMode',
     formSituation === 'select-mode' && canvasMode ? 'mode' : null,

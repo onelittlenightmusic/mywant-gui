@@ -1,16 +1,8 @@
 import type { ThingDefinition } from '@/types/thing';
 
 /**
- * What a thing is a picture of — the one rule every surface that draws a
- * thing's picture follows (its card, and the board up close), so a thing looks
- * like the same object wherever it is.
- *
- *   clock  a time ("6:50") — a clock whose hands point at it
- *   photo  a picture of its own (a shared photo, a cover, an image's URL)
- *   map    a place it was named at — the map around it
- *   glyph  anything else — its kind's icon
- *
- * A number is a glyph too: a meter needs a range, and no kind says one.
+ * What a thing is a picture of, for every surface: clock (a time, "6:50"), photo (its own picture), map (the place it
+ * was named at), glyph (else, numbers too).
  */
 export type ThingPictureKind = 'clock' | 'photo' | 'map' | 'glyph';
 

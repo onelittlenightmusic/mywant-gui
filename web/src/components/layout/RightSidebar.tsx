@@ -169,39 +169,14 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     if (el && el.contains(document.activeElement)) {
       (document.activeElement as HTMLElement)?.blur();
     }
-    // Whether it also closes depends on what kind of panel this is, and the
-    // question is the same one claimsInputOnOpen already answers.
-    //
-    // A panel the user went and opened — a form — is one B cancels out of
-    // outright; there is no state behind it worth going back to. A panel that
-    // is simply showing the selected card is different: the state behind it is
-    // the grid with that card still selected, which is exactly where B is
-    // meant to land. Closing it would throw away the selection as well as the
-    // focus, and the user would have to find the card again to look at it.
-    //
-    // It also used to have to close, because the board refused input while any
-    // panel was on screen — so an open-but-unfocused panel was a dead state
-    // where nothing answered. Ownership is handed over now rather than derived
-    // from what is on screen (see stores/stickOwner), and that dead state no
-    // longer exists.
+    // Whether B also closes depends on the panel (claimsInputOnOpen): a form closes; a panel showing the selected card
+    // does not, so B lands on the grid with it selected (stores/stickOwner).
     if (claimsInputOnOpen) onClose();
   }, [onClose, claimsInputOnOpen]);
 
   /**
-   * The way out. This has to live here, and it has to opt out of the sidebar
-   * guard, because everything else that handles Escape/B opts *in* to it:
-   * once focus is inside an open sidebar, _isInSidebar() makes every
-   * default-guarded handler skip the press — including the page's own Escape.
-   * On a thing there is no selected want, so the page's Escape handler is not
-   * even enabled. Between them that left no key that did anything: the frame
-   * was on screen and the app was inert.
-   *
-   * Not captureInput: an overlay opened inside the sidebar owns the exclusive
-   * slot and stops propagation before this, so Escape still closes the overlay
-   * first, which is the right order.
-   *
-   * ignoreWhenInputFocused stays on (the default) — Escape in a text field
-   * belongs to the field.
+   * The way out: Escape/B handled here, opting out of the sidebar guard (which would skip every handler inside, leaving
+   * nothing to answer). Not captureInput (an overlay inside closes first); ignoreWhenInputFocused on.
    */
   useInputActions({
     // Not while a card inside this panel is being operated. The innermost thing
@@ -247,53 +222,17 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       return false;
     },
     /**
-     * Shift+Enter / gamepad Start on the panel's embedded card — its action
-     * overlay, the same one a right-click or a long-press opens.
-     *
-     * Reached by dispatching a real contextmenu event at the card rather than
-     * by reaching into whichever store holds that card's overlay. The two kinds
-     * of embedded card keep their overlay state in different places (want cards
-     * in wantStore, everything else in cardOverlayStore) and each already binds
-     * onContextMenu for the mouse — so asking the card, instead of telling it,
-     * works for both and for whatever kind comes next. It is the same trick the
-     * roaming cursor uses to land on things (see clickTarget).
-     *
-     * Only fires when nothing deeper has claimed the press: a field card inside
-     * the panel binds Shift+Enter for its own overlay with captureInput, which
-     * takes the exclusive slot ahead of this. So this is the embedded card's
-     * because it is what is left.
+     * Shift+Enter / Start on the embedded card opens its action overlay by dispatching a real contextmenu at it (as
+     * clickTarget), working for every card kind; a field card's captureInput takes it first. Dispatched through the actor
+     * registered below.
      */
-    // Dispatched rather than done here — see showPanelActions and the actor it
-    // is registered as. The press means the same thing whoever heard it, and
-    // the ranking that decides who answers belongs in one table.
     onContextMenu: () => { runCanvasAction(CANVAS_ACTIONS.CONTEXT_MENU); },
   });
 
   /**
-   * The panel's answer to Shift+Enter / Start: its embedded card's own action
-   * overlay, the same one a right-click or a long-press opens.
-   *
-   * Registered as an actor rather than bound to the key here, and while the
-   * panel is merely OPEN rather than only while it holds the keys. That is the
-   * whole fix: an open panel is what the question is about either way, and the
-   * board's own reading of the press (useSelectionInput) now runs only when
-   * this one says it has nothing — 'mode' outranks the tile underfoot for the
-   * same reason a held ring does (see CANVAS_ACTOR_KIND_ORDER).
-   *
-   * Not while a card inside is being operated: that card owns the keys, and its
-   * own grid answers Start with captureInput ahead of everything.
-   *
-   * Reached by dispatching a real contextmenu event at the card rather than by
-   * reaching into whichever store holds that card's overlay. The two kinds of
-   * embedded card keep their overlay state in different places (want cards in
-   * wantStore, everything else in cardOverlayStore) and each already binds
-   * onContextMenu for the mouse — so asking the card, instead of telling it,
-   * works for both and for whatever kind comes next. It is the same trick the
-   * roaming cursor uses to land on things (see clickTarget).
-   *
-   * No sound here: the overlay sounds itself from whichever store it lands in
-   * (see stores/cardOverlaySounds), so this press sounds the same as the same
-   * press on the same card out in the grid.
+   * The panel's answer to Shift+Enter / Start, registered as a 'mode' actor while the panel is open
+   * (CANVAS_ACTOR_KIND_ORDER), so useSelectionInput runs only when it has nothing; not while a card inside is operated.
+   * A real contextmenu at the card; the overlay sounds itself (stores/cardOverlaySounds).
    */
   const showPanelActions = React.useCallback((): boolean => {
     const el = containerRef.current;
@@ -312,18 +251,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     return () => setCanvasActor('detailPanelActions', null);
   }, [isOpen, cardBeingOperated, showPanelActions]);
 
-  // Someone asked for focus (the canvas's "open details", a tab switch). Give
-  // it to the panel itself, but only if nothing inside claimed it first — the
-  // want sidebar moves focus to a parameter card on the same request, and that
-  // is the better landing spot. rAF so this runs after that has had its turn.
-  //
-  // Only a request made WHILE this panel is mounted counts — hence the ref
-  // seeded with whatever the counter already stands at. `request` is global and
-  // only ever climbs, and this effect also re-runs when `isOpen` flips, so
-  // without the seed every reopen re-served a request from minutes ago: the
-  // panel silently took focus with the flag false, which left no ring to
-  // explain it and swallowed the arrow keys (their handler skips any event
-  // whose target sits inside an open sidebar). That is the freeze.
+  // A focus request (details, a tab switch) goes to the panel after a rAF if nothing inside took it; only requests made
+  // while mounted (the ref is seeded with the counter), or a reopen re-served an old one and froze the arrows.
   const handledRequestRef = useRef(focusRequest);
   // When focus was last deliberately asked for, so the self-heal below does not
   // race the rAF that is about to grant it.
@@ -421,27 +350,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     if (!container) return;
     if (isOpen) {
       container.setAttribute('data-sidebar-open', 'true');
-      // A panel you asked for — a form, a picker — is one you meant to be in,
-      // so it arrives holding the input. The detail panel does not set this:
-      // it opens by itself when the character walks onto a want, and taking
-      // the input on an arrival is the thing that used to strand the user
-      // mid-walk (see stores/stickOwner).
-      //
-      // Through the state machine, not by poking one half of it. This used to
-      // call giveStickToPanel() directly, which hands over the stick and
-      // nothing else — so the machine's own owner stayed 'board', and the
-      // panel's way OUT (the onCancel below, enabled only while the panel
-      // holds focus) was never armed. A form you had opened could not be
-      // closed with B: the press had no handler, because as far as the machine
-      // was concerned you had never gone in. See stores/focusOwner, which is
-      // where entering and leaving are defined for every surface — the board,
-      // this panel, the minimap — precisely so that no surface has to
-      // reimplement half of it.
-      //
-      // Tried synchronously first: the attribute this move looks for is set on
-      // the line above, so it almost always lands at once, and the retrying
-      // form is for the case that has to wait a frame (a phone's sheet
-      // animating in).
+      // A panel you asked for (a form, a picker) arrives holding input through focusOwner, so B is armed; the detail panel
+      // does not (stores/stickOwner). Tried synchronously, retried for a phone's sheet.
       if (claimsInputOnOpen && !handOverToSidebar()) handOverToSidebarWhenReady();
     } else {
       container.removeAttribute('data-sidebar-open');
@@ -489,24 +399,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     onDismiss: onClose,
   });
   /**
-   * The sheet's own duration: whatever THIS move needs at the wide panel's speed.
-   *
-   * PANEL_TRAVEL_PX / PANEL_MS is the velocity the wide-screen panel has always
-   * moved at — 480px in --motion-base's 280ms — and the sheet is given the time
-   * its own distance needs to travel at that same rate. A phone sheet is nearly
-   * the whole screen tall, so covering it in the panel's 280ms was roughly twice
-   * the velocity: it read as a snap rather than as the same panel arriving from
-   * a different edge.
-   *
-   * The distance is measured between renders rather than assumed to be the
-   * sheet's height, because it is not always: a swipe let go of short of the
-   * dismiss threshold springs back a few dozen pixels, and that is the same
-   * speed over a shorter way — a fixed height-sized duration would make the
-   * spring-back a long, floating drift.
-   *
-   * Clamped at both ends: far enough below the panel's own time that a small
-   * spring-back stays crisp, far enough above it that a tall sheet on a large
-   * phone never becomes a curtain.
+   * The sheet's duration: this move's distance at the wide panel's speed (PANEL_TRAVEL_PX / PANEL_MS, 480px in
+   * 280ms), measured between renders, clamped at both ends.
    */
   const sheetY = isOpen
     ? swipe.offset
@@ -571,20 +465,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostFrame, isOpen, title, TitleIcon, chromeless]);
 
-  // Where the phone's sheet stands off the edge it slides from. Shut, it has
-  // to travel this far as well as its own height: moved by only 100% it stops
-  // with its top this far short of the edge, and that strip — the grabber and
-  // a band of empty sheet — shows. Barely, in Safari, where the inset is the
-  // home indicator's 34px; plainly in an app whose tab bar the page runs
-  // under, where the inset is the whole tab bar.
-  //
-  // A header at the bottom carries the safe area inside it (Header's spacer),
-  // so --header-height already counts it and the inset is not added again.
-  //
-  // Framed by an app, a sheet from the bottom goes all the way down: the app
-  // puts its tab bar aside and folds its pill while a panel is open, so there
-  // is nothing to stand clear of (its content keeps clear of the home
-  // indicator — see the content's padding below).
+  // How far the phone's sheet stands off its edge, added to its travel when shut (the home indicator, or an app's tab
+  // bar); a bottom header already counts the safe area; framed by an app, a bottom sheet goes all the way.
   const sheetEdgeOffset = mobileSheetBottom && nativeHost && isMobileSheet
     ? '0px'
     : mobileSheetBottom
@@ -619,18 +501,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         ...(mobileSheetBottom
           ? { bottom: sheetEdgeOffset, top: 'auto' }
           : { top: sheetEdgeOffset, bottom: 'auto' }),
-        // Nearly full height on a phone. 40vh meant a detail sheet showed a
-        // couple of rows and everything else was a scroll away, on the one form
-        // factor with the least room to scroll in. The strip left at the top is
-        // deliberate: it shows the sheet is a sheet, keeps the page visible
-        // behind it, and gives the backdrop somewhere to be tapped.
-        // dvh, not vh — vh on iOS is the height with the URL bar hidden, so a
-        // 100vh sheet sits partly under the browser chrome.
-        //
-        // Less the edge it stands on, too: its bottom is lifted by that much
-        // (sheetEdgeOffset), and a sheet as tall as the screen above a lifted
-        // bottom ran off the top — its close button with it, under the status
-        // bar, once the bottom header grew by an app's tab bar.
+        // Nearly full height on a phone, leaving a strip at the top; dvh (vh is with the URL bar hidden); less
+        // sheetEdgeOffset so the top stays clear of the status bar.
         height: mobileSheetBottom
           ? `calc(100dvh - env(safe-area-inset-top, 0px) - 56px - ${sheetEdgeOffset})`
           : '40vh',
@@ -666,13 +538,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         // mobile sheet's duration and curve so it has one feel on every form
         // factor (motion tokens in index.css).
         //
-        // Every panel, with no opt-out. The board's own detail panel used to
-        // ask for no animation and so appeared fully formed, which made the one
-        // panel that opens by itself — walk onto a want, its card is there —
-        // the one panel that never showed where it came from. Opening and
-        // closing are the same motion reversed, and a transform transition
-        // retargets mid-flight, so walking along a row of wants slides it back
-        // out from wherever it had got to rather than jumping.
+        // Every panel, with no opt-out; a transform transition retargets mid-flight.
         transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
         transition: 'transform var(--motion-base) var(--ease-settle), box-shadow 180ms var(--ease-settle)',
         boxShadow: liftShadow ?? '-4px 0 12px rgba(0,0,0,0.06)',

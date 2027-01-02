@@ -2,17 +2,9 @@ import { useState } from 'react';
 import { useInputActions } from './useInputActions';
 
 /**
- * Shared navigation hook for all overlay action grids
- * (QuickActionsOverlay, DeleteConfirmOverlay, SlotOverlay, etc.).
- *
- * Registers a captureInput useInputActions handler that:
- *   - Moves focusedIndex within a cols×rows grid via arrow keys / D-pad
- *   - Fires onConfirm(index) on Enter / Gamepad A (skips disabled items)
- *   - Fires onCancel on Escape / Gamepad B
- *
- * Note: when captureInput=true, useInputActions bypasses ignoreWhenInSidebar
- * and ignoreWhenInputFocused guards internally, so those values are only
- * meaningful for documentation / future non-capture usage.
+ * Navigation for every overlay action grid (QuickActionsOverlay, DeleteConfirmOverlay, SlotOverlay …): a captureInput
+ * handler moving focusedIndex in cols×rows with arrows / D-pad, onConfirm(index) on Enter / A (disabled skipped),
+ * onCancel on Escape / B. With captureInput the sidebar and input guards are bypassed.
  */
 
 export interface UseOverlayKeyNavOptions {
@@ -73,17 +65,8 @@ export function useOverlayKeyNav({
   enabled = true,
 }: UseOverlayKeyNavOptions): UseOverlayKeyNavResult {
   /**
-   * The next item in a direction that can actually be pressed.
-   *
-   * A disabled tile is a place the highlight had no business stopping: the
-   * arrows walked onto it, the ring sat there, and Enter did nothing — so the
-   * grid looked broken rather than full. Now the step continues past it in the
-   * same direction (along the row for left/right, down the column for up/down)
-   * until it finds a live one, and stays where it was if the whole direction is
-   * dead. Same rule the initial focus follows.
-   *
-   * `step` is in items for left/right and in whole rows for up/down, so the
-   * search never wanders out of the line the user is moving along.
+   * The next pressable item in a direction, skipping disabled ones along the row or column, staying put if none;
+   * `step` is items for left/right, rows for up/down.
    */
   const nextEnabled = (from: number, step: number, alongRow: boolean): number => {
     for (let i = from + step; i >= 0 && i < total; i += step) {

@@ -210,11 +210,7 @@ export const MinimapFrame: React.FC<{ isOpen: boolean; isCanvasMode?: boolean; c
         minimapSurfaceClass(isCanvasMode),
         // Out of the header, not in from the side.
         //
-        // It used to arrive from the right edge, which is a direction nothing
-        // opened it from — the button that does is in the header, at the top or
-        // the bottom depending on the layout. Sliding along the axis the header
-        // is on makes the panel come from the control, the way the pad and the
-        // menus do.
+        // From the control, the way the pad and the menus do.
         "lg:translate-y-0 lg:translate-x-0",
         // Shut, it travels its own height AND the distance it stands off the
         // edge (--minimap-edge, below). By its height alone it stopped that
@@ -235,7 +231,7 @@ export const MinimapFrame: React.FC<{ isOpen: boolean; isCanvasMode?: boolean; c
       // surface that holds the keys and click something behind it.
       data-minimap-panel="true"
       style={{
-        // Under the header as tall as it is (no longer a fixed 4rem), and
+        // Under the header as tall as it is, and
         // under a framing app's bar along the top (lib/nativeHost).
         top: isHeaderBottom ? 'env(safe-area-inset-top, 0px)' : MINIMAP_TOP_EDGE,
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + var(--host-inset-bottom, 0px))',

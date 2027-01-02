@@ -90,19 +90,8 @@ export interface UseReorderableGroupResult<T> {
 }
 
 /**
- * Generic drag/reorder engine for a group of same-type cards — extracted
- * from the want-dashboard's reorder feature (mouse DnD, Shift+Arrow
- * keyboard, A+D-pad / A+left-stick gamepad with continuous screen-
- * coordinate drag, a shared destination indicator, and a sibling FLIP
- * animation). Instance-scoped: every mounted call gets its own isolated
- * drag state (unlike the original want-only implementation, which lived in
- * the global wantStore) so multiple independent reorderable groups can
- * coexist on a page without interfering with each other.
- *
- * Card color theming (border/indicator) intentionally is NOT a prop here —
- * call sites read `cursorColor` from `useCharacterStore` themselves and
- * pass it to their own ghost renderer; only the indicator (owned entirely
- * by this hook) takes a color, read the same way.
+ * Drag/reorder engine for same-type cards (mouse DnD, Shift+Arrow, A + D-pad / stick, a destination indicator, a FLIP
+ * slide), state per instance so groups coexist. Colour is not a prop; callers read `cursorColor` for their ghost.
  */
 export function useReorderableGroup<T>({
   items,
@@ -223,15 +212,8 @@ export function useReorderableGroup<T>({
   }, []);
 
   /**
-   * `index` addresses the target card's position in the full rendered list.
-   * The neighbour ids handed to onCommit, however, have to be computed with
-   * the dragged card taken OUT of the list — otherwise a drop next to the
-   * dragged card's own slot names the dragged card as its own previous/next
-   * neighbour, and the backend ends up deriving the want's new order key from
-   * its own current key. That produced a no-op move plus a pointless key
-   * rewrite (and an ever-lengthening order key) on every such drop. The
-   * keyboard/gamepad path (commitPreview) always worked in this space; this is
-   * the mouse/touch path catching up.
+   * `index` is the target's place in the full list; onCommit's neighbour ids are computed with the dragged card removed
+   * (else it names itself).
    */
   const commitDrop = useCallback(async (draggedId: string, index: number, position: ReorderPosition) => {
     const currentItems = itemsRef.current;
@@ -384,18 +366,8 @@ export function useReorderableGroup<T>({
     };
   }, [enabled, startPreview]);
 
-  // Given a screen point, find which gap (in the withoutMoved coordinate
-  // space) it's over. Two cases:
-  //  - The point is actually inside some card's own bounding box: use THAT
-  //    card's own left/right half as the before/after split — mirrors the
-  //    mouse per-card dragover handler exactly, so hovering the right half
-  //    of a card always means "insert after this card" regardless of which
-  //    card happens to be nearest by raw distance (which, in a
-  //    multi-column grid, can be a neighboring card rather than the one
-  //    actually under the cursor).
-  //  - The point is over a gap/background (inside no card): fall back to
-  //    nearest remaining card by center-to-center distance, before/after
-  //    by which side of that card's center the point falls on.
+  // Which gap a screen point is over (without the moved card): inside a card, that card's left / right half; over a
+  // gap, the nearest card by centre and its side.
   const computeGapIndexFromPoint = useCallback((x: number, y: number, excludeId: string): number | null => {
     const withoutMoved = itemsRef.current.filter(it => getIdRef.current(it) !== excludeId);
     if (withoutMoved.length === 0) return 0;
@@ -526,11 +498,7 @@ export function useReorderableGroup<T>({
   //
   // The cards' places before (First) are read in the render whose order
   // differs — the page still shows the old layout then — and after (Last) in
-  // the layout effect, only then. Nothing is measured on any other render: it
-  // used to measure every card on every render, to keep the places fresh — a
-  // forced layout and some 70 rects on each step of the list's selection,
-  // which re-renders it (2026-12-25: 564 of 1,221 rect reads over 8 steps,
-  // long tasks of 51–426 ms on each step, in Chrome and the Mac app alike).
+  // the layout effect, only then. Nothing is measured on any other render.
   const prevOrderRef = useRef<string>('');
   const firstRectsRef = useRef<Map<string, DOMRect> | null>(null);
   const order = items.map(getId).join(' ');

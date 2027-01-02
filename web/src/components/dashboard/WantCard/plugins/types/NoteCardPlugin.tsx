@@ -84,11 +84,7 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
    * writer has finished — so Enter ends both at once and the card goes back to
    * being an ordinary operated card, with the arrows walking its ring.
    *
-   * It used to become uncommitted again if the write failed, which said the
-   * wrong thing: the writer DID finish the sentence, and a packet that went
-   * missing is not them changing their mind. The text is committed here and
-   * stays committed; what a failure affects is whether the server has heard
-   * yet, and that is what "not saved" below reports.
+   * A failed write is reported as "not saved" below; the text stays committed.
    */
   const commit = useCallback(async () => {
     if (text === committed) return;
@@ -98,20 +94,8 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
   }, [text, committed, saveContent, setCommittedNow]);
 
   /**
-   * While there is something uncommitted, the arrows belong to the caret.
-   *
-   * A card being operated walks its inner-focus ring with the arrows
-   * (useInnerFocusRing), which is right when the card is a row of controls and
-   * wrong in the middle of a sentence: up would leave the box for the Save
-   * button rather than move a line. So the arrows are stopped here for as long
-   * as the writing is unfinished, and go back to walking the ring once it is
-   * committed — which is also the only time stepping to Save or Done is a
-   * useful thing to do.
-   *
-   * A native listener on the textarea, not React's onKeyDown: the ring listens
-   * on the card element, and a native listener there fires while the event is
-   * still bubbling, long before React dispatches its synthetic event at the
-   * root. Stopping it from a React handler would be stopping it after the fact.
+   * While writing is uncommitted the arrows belong to the caret, stopped by a native listener on the textarea (before
+   * the ring's listener on the card).
    */
   useEffect(() => {
     const el = textareaRef.current;
@@ -214,15 +198,8 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
   );
 
   /**
-   * When there is a box to write in.
-   *
-   * Being operated counts, and not only being selected. The copy of this card
-   * living in the detail sidebar is rendered `selected={false}` on purpose —
-   * the board's card owns the selection, and two cards claiming it would fight
-   * over the same keys — so a note shown there had no textarea at all. Not a
-   * hidden one, not an unfocusable one: nothing to click, and an empty
-   * inner-focus ring for Enter to walk. The sidebar copy is the only place a
-   * note on the board can be edited, so that was every route to typing.
+   * A box to write in whenever the card is operated, not only selected — the sidebar copy (selected={false}) is where a
+   * note is edited.
    */
   const editing = isFocused || isExpanded || isInnerFocused;
   const compact = !editing;
@@ -259,12 +236,8 @@ const NoteContentSection: React.FC<WantCardPluginProps> = ({
       style={paper}
       // Presses are NOT stopped here.
       //
-      // They used to be, on the whole sheet, so that placing a caret or
-      // selecting a line did not drag the tile. It also stopped them reaching
-      // the card, which is where a long press turns into the quick actions — so
-      // a note was the one want on the board whose controls could not be opened
-      // by holding it. The guard belongs on the box that actually wants the
-      // gesture, which is the textarea below, not on the paper around it.
+      // A long press on the paper opens the quick actions; the textarea below guards
+      // its own gesture.
     >
       {/* iframe embed */}
       {iframeUrl ? (

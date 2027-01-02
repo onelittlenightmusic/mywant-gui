@@ -6,23 +6,9 @@ import { subscribeGUIState } from '@/api/guiStateStream';
 import { playSound } from '@/utils/sounds';
 
 /**
- * Pick mode: a parameter asking the board (or the thing list) for its value.
- *
- * A parameter card's pick button raises it. The keys go out to the board — the
- * focus owner 'pick' (focusOwner) — the board darkens, and only what the
- * parameter can take stands in front: the things of a subtype it accepts (a
- * route's `from`: the stations), and the wants offering a value for it. Walking
- * onto one and confirming, or tapping it, is not looking at it: it is the
- * answer — 国分寺 picked, `from` is 国分寺 — and the keys go back to the card
- * that asked. B / Escape goes back with nothing.
- *
- * Held as the GUI's state on the server (gui_state `pick`, and the answer as
- * `pick_choice`), not in the page: the card asking and the board answering can
- * be pages of their own — an app's sheet over its board, a phone's Thing tab —
- * and every page hears the GUI's state (guiStateStream). Each takes the mode
- * up as `pick` appears and puts it down as it goes; the page that asked hears
- * its answer and writes it into its card. What to do with the answer stays
- * with the card that asked (its resolver, kept in that page by request id).
+ * Pick mode: a parameter card's pick button sends the keys to the board (focusOwner 'pick'), which darkens to what it
+ * can take — things of an accepted subtype, wants offering a value; confirming one is the answer, B goes back empty.
+ * Held in gui_state (`pick`, `pick_choice`) so pages of their own hear it; the asking page's resolver writes the answer.
  */
 export interface PickRequest {
   id: string;

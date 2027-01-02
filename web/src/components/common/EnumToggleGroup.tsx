@@ -43,22 +43,8 @@ export interface EnumToggleGroupHandle {
 }
 
 /**
- * Segmented-control toggle switch for enum parameters.
- *
- * Selected option has blue background + shadow directly on the button.
- * Centered within its parent. Mouse/touch drag-scrollable when options overflow.
- *
- * Keyboard and gamepad both route through useInputActions, so behaviour is
- * described once in terms of actions rather than once per input device:
- *
- *   navigate left/right (←/→ / D-pad)  → move the cursor between pills
- *   confirm             (Enter / A)    → select the cursored pill
- *   cancel              (Esc / Space / B) → blur, handing focus back
- *   onButtonX           (x / X)        → e.g. mark this option as aura-default
- *
- * Anything not claimed above (↑/↓ …) falls through to the parent for
- * between-item navigation. Space cancels rather than selects: useInputActions
- * groups plain Space with Escape (equivalently gamepad B) across the app.
+ * Segmented toggle for enum parameters, centred, drag-scrollable. Through useInputActions: ←/→ / D-pad move, Enter /
+ * A select, Esc / Space / B blur, x / X e.g. aura default; ↑/↓ fall through. Space cancels, app-wide.
  */
 export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroupProps>(({
   value,
@@ -173,10 +159,7 @@ export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroup
 
   // Keyboard + gamepad, described once as actions rather than once per device.
   //
-  // captureInput (not captureGamepad): this widget no longer keeps a private
-  // keyboard implementation, so the same exclusive claim has to cover both
-  // devices. Under captureGamepad only the pad was routed here and the keyboard
-  // ran a duplicate switch below — two copies of one behaviour, free to drift.
+  // captureInput (not captureGamepad): one claim covers both devices.
   useInputActions({
     enabled: isFocused,
     captureInput: true,
@@ -193,12 +176,8 @@ export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroup
      * Give the keys back to whatever this group is inside, rather than to
      * nobody.
      *
-     * It used to be a bare blur, which lands focus on <body> — outside the
-     * panel these pills usually live in. The panel then stops counting as
-     * focused, its card grid's exclusive claim goes stale (a focus-derived
-     * claim is only live while the focus is inside it), and the ring jumps up
-     * to the panel's embedded card. Cancel is supposed to walk back one rung,
-     * and a rung you fall off is not one.
+     * A bare blur lands focus on <body>, outside the panel, and its claim goes
+     * stale.
      *
      * The nearest focusable ancestor is that rung: inside a card grid it is the
      * grid, which is exactly where B from a card's editor should land.
@@ -210,17 +189,8 @@ export const EnumToggleGroup = forwardRef<EnumToggleGroupHandle, EnumToggleGroup
     onButtonX: onButtonX,
   });
 
-  // Only DOM-level concerns remain here; the behaviour lives in the hook above.
-  //
-  // Each pill is a real <button>, so the browser natively activates it on
-  // Enter/Space and fires onClick — which would select on top of the hook's own
-  // confirm, firing onChange twice for one press. Suppress the browser's
-  // duplicate activation and let the action pipeline do the work.
-  //
-  // Everything the hook does not claim (Up/Down, Escape, …) still falls through
-  // to the parent for between-item navigation, exactly as before. Note plain
-  // Space now cancels rather than selects: useInputActions groups it with
-  // Escape / gamepad B app-wide.
+  // The DOM side: the browser's own activation of the pill buttons is suppressed so one press does not select twice;
+  // unclaimed keys fall through.
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return; }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return; }

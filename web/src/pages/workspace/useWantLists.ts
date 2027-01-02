@@ -6,18 +6,8 @@ import { isUnplacedSystemWant } from '@/utils/wantPlacement';
 import { isWantArchived } from '@/utils/wantUtils';
 
 /**
- * The one filter everything else is derived from, and what sits on top of it.
- *
- * `regularWants` — wants filtered down to ones with a board presence at all
- * (see `isUnplacedSystemWant`) — is where the card grid, the canvas, the
- * minimap and the world thumbnail all trace back to. A want with no board
- * presence used to need its own copy of the same check in each of those, which
- * is how it kept showing up in whichever one hadn't been patched yet.
- *
- * Everything past that is smaller cuts of the same list: top-level versus
- * archived, which want is selected, which wants are somebody's children (the
- * one map both the card grid's bubbles and the canvas's expand badges read
- * from), and which parents are currently spread open on the canvas grid.
+ * `regularWants` — wants with a board presence (isUnplacedSystemWant) — the one filter the grid, canvas, minimap and
+ * thumbnail derive from; then top-level vs archived, the selected want, children by parent, parents spread open.
  */
 export interface WantListsApi {
   wants: Want[];

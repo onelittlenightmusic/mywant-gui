@@ -3,24 +3,8 @@ import {
 } from './soundSynth';
 
 /**
- * Every sound the app can play, in one list.
- *
- * There was no list before — there was a union of names, a separate map from
- * those names to waveforms, and the waveforms themselves, all interleaved down
- * one long file. Adding a sound meant editing three places that had to agree,
- * and nothing anywhere said what a sound was FOR, so the only way to find out
- * whether `sparkle` or `chime` was the right one to reach for was to read both
- * and guess. Names alone do not carry that: `confirmIn` and `handoverIn` are
- * both plausible for "entering something".
- *
- * So the catalogue is the source of truth. `when` is not decoration — it is the
- * question a caller actually has, answered next to the thing it is asking
- * about. SoundEvent is derived from these keys, so a new sound is one entry
- * here and nothing else, and a name that exists cannot fail to have a waveform.
- *
- * Sounds that belong to an extension's moments (the canvas's footsteps, its
- * knocks and landings) are not here: the extension registers them itself
- * (registerSounds, in sounds.ts).
+ * Every sound the app plays, one entry each with `when` (what it is for); SoundEvent is derived from the keys. An
+ * extension's sounds are registered by it (registerSounds, sounds.ts).
  */
 export interface SoundDef {
   /** What it sounds like. */

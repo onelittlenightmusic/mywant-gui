@@ -118,8 +118,7 @@ export const ThingGrid: React.FC<MemoGridProps> = ({
 
   // Card motion: pop-in for newly remembered values (flat grid only). Reflow
   // sliding is owned by useReorderableGroup's FLIP. The signature tells the
-  // hook when the rendered set can have changed, so it no longer re-scans the
-  // grid on every render.
+  // hook when the rendered set can have changed.
   const flipKeySignature = useMemo(() => filtered.map(r => r.id).join(' '), [filtered]);
   useGridMotion(containerRef, flipKeySignature);
 

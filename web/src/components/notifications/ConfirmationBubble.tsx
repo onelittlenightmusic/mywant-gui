@@ -96,10 +96,7 @@ export const ConfirmationBubble: React.FC<ConfirmationProps> = ({
   // Everything this dialog answers goes through one captureInput binding:
   // D-pad/arrow-key focus, Enter/gamepad A to confirm whichever button is
   // focused, Escape/gamepad B to cancel, y/gamepad Y as a direct "yes", and
-  // n/Delete as its own extra "no". It used to be five separate listeners for
-  // these few behaviours (two of them near-identical copies of each other),
-  // each independently deciding whether it was visible/loading/typed-into
-  // rather than agreeing on it once. Escape is not listed: onCancel already
+  // n/Delete as its own extra "no". Escape is not listed:
   // reaches handleCancel for it, the same way every other overlay gets it.
   useInputActions({
     enabled: !!isVisible && !isLoading && !loading,

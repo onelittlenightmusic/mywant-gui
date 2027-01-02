@@ -175,19 +175,8 @@ export const WantGrid: React.FC<WantGridProps> = ({
   // node as a dependency and re-run when it appears.
   const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
 
-  // Mirror this grid's own container ref into the ref useReorderableGroup
-  // (called in Dashboard.tsx, which doesn't render the grid DOM itself) was
-  // given, so gap detection / the FLIP animation can scope their
-  // [data-want-id] queries to this grid.
-  //
-  // This has to be a callback ref rather than an effect. The grid element is
-  // not rendered on every pass — while wants are loading, and when there are
-  // none to show, this component returns early with a spinner or an empty
-  // state, and gridRef.current is null. An effect that mirrors the ref only on
-  // mount therefore captures that null forever: the container ref stays empty
-  // once the cards do appear, and everything scoped to it (the destination
-  // indicator, gap detection, the FLIP slide) silently does nothing. A
-  // callback ref fires whenever the node actually attaches or detaches.
+  // Mirror the grid's container into useReorderableGroup's ref (Dashboard.tsx) as a callback ref, since the grid is
+  // not rendered while loading or empty — an effect would capture null.
   const attachGrid = useCallback((node: HTMLDivElement | null) => {
     gridRef.current = node;
     if (reorderContainerRef) reorderContainerRef.current = node;
@@ -232,11 +221,7 @@ export const WantGrid: React.FC<WantGridProps> = ({
   /**
    * The order this tab has just made, if it has made one.
    *
-   * A card dropped in a new place used to sit where it was until the server
-   * had minted new order keys and the whole list had been fetched back — two
-   * round trips of the card visibly refusing to move. While the claim stands
-   * the grid honours it, and it is dropped the moment the real keys arrive
-   * saying the same thing. See wantStore's reorderWant.
+   * The grid honours it until the real keys arrive. See wantStore's reorderWant.
    */
   const orderOverride = useWantStore(s => s.orderOverride);
 
@@ -296,10 +281,8 @@ export const WantGrid: React.FC<WantGridProps> = ({
   const [bubbleRowEndIndex, setBubbleRowEndIndex] = useState(-1);
 
   // Both of the measurements below read layout (getComputedStyle /
-  // getBoundingClientRect), which forces a synchronous reflow. They used to run
-  // on EVERY render with no dependency array, so a drag — which renders the
-  // grid many times a second — paid two forced reflows per render for values
-  // that only the bubble uses. `gridColumns` is kept in the dependency list
+  // getBoundingClientRect), which forces a synchronous reflow: not on every
+  // render. `gridColumns`
   // because a ResizeObserver updates it, which is what re-runs these after a
   // viewport resize reflows the grid.
   // `gridNode` leads the list because these measurements are no-ops until the

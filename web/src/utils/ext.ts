@@ -1,13 +1,6 @@
 /**
- * The open slot a GUI extension keeps its own values in — the `ext` field of
- * the config, the gui_state want and a character's display.
- *
- * The same rules as the engine's package ext: the first level is the
- * extension's name (ext.canvas.dpad), the engine stores and merges what is
- * under it without reading it, and a write is a JSON Merge Patch — name only
- * what changes, nested objects merge, null removes. So an extension adds a
- * setting without anybody changing mywant, and two windows each writing their
- * own corner never overwrite each other.
+ * The open slot an extension keeps its values in (`ext` of config, gui_state and a character's display), as the
+ * engine's ext: first level the extension's name, stored unread, written as a JSON Merge Patch.
  */
 
 export type Ext = Record<string, unknown>;

@@ -2,18 +2,8 @@ import { useEffect, useRef } from 'react';
 import type React from 'react';
 
 /**
- * Close what is being written in when the person goes elsewhere.
- *
- * An inline form — a new parameter's key, a label being edited — stayed open,
- * its Cancel and Save still showing, after the focus had gone on to another
- * card or the pointer had pressed somewhere else in the panel; nothing ever
- * shut it but its own ×. Now leaving is the ×: `onLeave` is called when focus
- * moves to something outside `ref`, or a press lands outside it.
- *
- * Not leaving: a press on the card's own padding (focus goes to the body, the
- * card still being where the person is), the window losing focus (another
- * app), or anything in a popup the form opened — a dialog, a listbox, or an
- * element marked data-keep-form-open.
+ * Close an inline form when the person goes elsewhere: `onLeave` on focus leaving `ref` or a press outside it — not a
+ * press on the card's padding, the window losing focus, or a popup it opened (dialog, listbox, data-keep-form-open).
  */
 const KEEP = '[role="dialog"], [role="listbox"], [role="menu"], [data-keep-form-open]';
 

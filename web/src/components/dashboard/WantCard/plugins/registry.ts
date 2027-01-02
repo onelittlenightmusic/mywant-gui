@@ -53,19 +53,8 @@ export interface WantCardPlugin {
   /** When true, suppresses the default final result JSON display */
   hideFinalResult?: boolean;
   /**
-   * Whether the card is shown on the want's own tile when the board is zoomed
-   * in close — the card's own content, drawn at card size and scaled onto the
-   * tile's face, so the board and the card never show two different pictures
-   * of one want. On unless set to false: every card is, by default.
-   *
-   * Display only: the face takes no input (pressing it presses the tile), and
-   * a board holds several at once. A card whose content is live in itself —
-   * an iframe, an interactive map, a running timer — draws a still of the
-   * same content under TileFaceContext (a map as StaticMap, a framed page as
-   * an EmbeddedPage with its screenshot). Where there is no still of what the
-   * card shows, there is no face — false, or a function of the want saying
-   * when there is one — never a stand-in the card itself does not show: the
-   * tile's own icon says more than a placeholder.
+   * Whether the card is drawn on the want's tile up close (on unless false): display only; live content draws a still
+   * under TileFaceContext (StaticMap, EmbeddedPage); with no still, no face — false or a function of the want.
    */
   tileFace?: boolean | ((want: Want) => boolean);
 }

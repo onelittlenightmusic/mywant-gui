@@ -17,16 +17,8 @@ const MARK_H = 11;
 const MARK_W = MARK_H * 0.72;
 
 /**
- * Bookmark badges marking which side (on/off) of a boolean toggle each
- * character has set as their aura-default — not wherever the knob currently
- * sits, so an on-mark and an off-mark stay distinguishable no matter which
- * state the toggle is showing (a DogEarFlags-style single badge can't do this:
- * it has only one position). The on-mark sits at the top-right of the on-knob
- * position; the off-mark at the top-LEFT of the off-knob position — opposite
- * corners, as far apart as possible, so the two are never confused.
- *
- * The shape is the dot every remembered value wears: an X-press both sets this
- * mark and names the value into the thing, so there is one silhouette for both.
+ * Bookmark badges marking which side of a boolean toggle each character set as aura default: on at the on-knob's
+ * top right, off at the off-knob's top left; the remembered-value dot's shape.
  */
 export const ToggleDefaultBookmarks: React.FC<ToggleDefaultBookmarksProps> = ({ marks, compact }) => {
   if (marks.length === 0) return null;

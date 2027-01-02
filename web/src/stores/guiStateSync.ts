@@ -1,25 +1,9 @@
 import { extLeaves } from '@/utils/ext';
 
 /**
- * Who owns a value in the shared GUI state: this tab, or the server.
- *
- * The rule, for every key alike — not one arrangement for the cursor, another
- * for the selected want, a third for the canvas scale:
- *
- *   A value this tab has changed is this tab's until the server confirms it.
- *   A value this tab has not changed is the server's, and a read applies it.
- *
- * That is the whole of it, and it replaces a set of per-key guards that each
- * described the same idea from a different angle — `standingOnWant`, an acked
- * want id, a four-second grace after choosing — and each had to be remembered
- * separately when a new key was added. They also each failed the same way: a
- * write is acked the moment it lands, which marks the tab "in sync" while
- * responses read from BEFORE the write are still on their way back. The panel
- * was at its most vulnerable exactly when it had just been opened.
- *
- * Pending is cleared by the value coming back, not by the write returning. A
- * key stays this tab's until the server says the same thing, so no reply that
- * was already in flight can contradict it.
+ * Who owns a value in the shared GUI state, for every key: one this tab changed is its own until the server returns
+ * the same value; otherwise the server's, and a read applies it — cleared by the value coming back, not the write
+ * returning.
  */
 
 /** Key → the value this tab is waiting for the server to agree with. */

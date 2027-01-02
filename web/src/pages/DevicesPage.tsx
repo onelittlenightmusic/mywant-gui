@@ -78,7 +78,7 @@ export default function DevicesPage() {
 
   // Initial fetch once (catches state that changed before the SSE connection
   // opened); live updates come from 'gui_state' / 'character_changed' pushes
-  // below instead of the 2s polling this used to do.
+  // below.
   useEffect(() => {
     load();
   }, [load]);
@@ -208,9 +208,7 @@ export default function DevicesPage() {
   visibleDevicesRef.current = visibleDevices;
   const focusedDevice = visibleDevices[focusedIdx] ?? null;
 
-  // The sidebar belongs to a focused card. It used to be pinned open with a
-  // page-wide summary standing in, so landing on the page put up a panel about
-  // nothing — the same information the page already shows in its own banners.
+  // The sidebar belongs to a focused card.
   const panelRoute = useHostPanel(focusedDevice?.id, (id) => {
     const idx = visibleDevices.findIndex(d => d.id === id);
     if (idx < 0) return false;

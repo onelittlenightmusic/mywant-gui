@@ -1,24 +1,8 @@
 /**
- * wantHashCache — module-level ETag cache for smart polling.
- *
- * Maintains:
- *   collectionETag  — the collection-level hash from GET /api/v1/wants/hashes
- *   wantETags       — per-want hash, used as If-None-Match on GET /api/v1/wants/{id}
- *                     as the board asks for it (answers only, ?history=results)
- *   detailETags     — the same hash for the whole want the details panel holds.
- *                     One hash names both bodies, so each keeps its own: a 304
- *                     against the board's copy would leave the panel without
- *                     the histories it opened for.
- *
- * smartPollWants() executes the 3-phase polling strategy:
- *   1. GET /api/v1/wants/hashes  (If-None-Match: collectionETag)
- *      → 304  → nothing changed, return early
- *      → 200  → diff against cached hashes
- *   2. Identify changed IDs and removed IDs
- *   3. GET /api/v1/wants/{id} in parallel for changed IDs (If-None-Match per want)
- *      → 304  → skip
- *      → 200  → call patchWant()
- *      removed IDs → call removeWantById()
+ * wantHashCache — module ETag cache for smart polling: collectionETag (GET /api/v1/wants/hashes), wantETags per
+ * want (GET /api/v1/wants/{id}?history=results), detailETags for the details panel's whole want. smartPollWants():
+ * hashes (304 → done), diff for changed and removed, then each changed want with If-None-Match (200 → patchWant),
+ * removed → removeWantById.
  */
 
 import { apiClient } from '@/api/client';
@@ -50,25 +34,16 @@ export function registerWantCacheActions(
   _patchWants = patchWants;
   // The changed wants, as the server sends them with its board_changed.
   // Made the shape the board reads first (wantsFromWire): taken as they came
-  // — want-spec's document, status an object — a page with no board beside
-  // it to make them so (an app's panel, its cards) gave its cards a want
-  // with no state: no results, "検索中…" (2026-12-07).
+  // — want-spec's document, status an object — a page with no board beside it
+  // would show cards with no state.
   subscribeSSE<{ data?: Want[]; hashes?: Record<string, string> }>('board_changed', (d) => {
     if (d?.data?.length && d.hashes) applyPushedWants(wantsFromWire(d.data), d.hashes);
   }, { droppable: true });
 }
 
 /**
- * The changed wants the server sent with `board_changed` (engine
- * board_changed.go: each as the board reads it, ?history=results, with its
- * hash): kept as they come — the board changes when the event does, not two
- * round trips later (the hashes, then the want). Kept by `hashes`, the hash
- * the hashes list gives each (a body's own hash folds in its correlations, so
- * is not the one a poll compares): the poll the event also sets off then finds
- * them as they are and reads nothing more.
- *
- * Not while a mutation is in flight (suspendWantPolling): what was sent may
- * predate it; the poll after it reads them then.
+ * Wants sent with `board_changed` (board_changed.go, ?history=results) are kept as they come, by the `hashes` hash,
+ * so the poll it sets off reads nothing more; not while a mutation is in flight (suspendWantPolling).
  */
 export function applyPushedWants(pushed: Want[], hashes: Record<string, string>) {
   if (!_patchWants || suspendDepth > 0) return;
@@ -92,9 +67,7 @@ const detailETags = new Map<string, string>(); // id → hash of the whole want 
  */
 export function seedWantETags(wants: Array<{ metadata?: { id?: string }; hash?: string; poll_hash?: string }>) {
   // By the hash the hashes list gives (poll_hash): a body's own `hash` folds
-  // in its correlations and never matches it — seeded with that, the first
-  // poll after every list read took every want as changed and read them all
-  // again (all 92 on this board, 2026-12-24).
+  // in its correlations and never matches it.
   wants.forEach(w => {
     const id = w.metadata?.id;
     const h = w.poll_hash || w.hash;
@@ -130,19 +103,8 @@ export function invalidateCollectionETag() {
 }
 
 /**
- * Guard for mutations that rewrite data the poller also owns — reordering, for
- * one, which rewrites the order key of every affected want and then re-lists.
- *
- * The `polling` flag alone only prevents two polls from overlapping each other;
- * it does nothing about a poll that overlaps a *mutation*. A poll that read the
- * hashes before a reorder and landed after it would patch the pre-reorder order
- * keys back over the fresh ones, and since the grid sorts by order key the
- * cards visibly snapped back to where they started — the reorder looked like it
- * had failed.
- *
- * Suspending covers both directions: no new poll starts while a mutation is in
- * flight, and any poll already running has its results discarded, because the
- * epoch it captured at entry no longer matches.
+ * Guard for mutations that rewrite what the poller owns (a reorder): no poll starts during one, and one already
+ * running is discarded by its stale epoch.
  */
 let suspendDepth = 0;
 let mutationEpoch = 0;
@@ -180,9 +142,7 @@ const WHOLE_PAST = 24;
  * and one more run. False when it could not be read so (a mutation holds the
  * poll, nothing registered yet, an error): the caller reads the whole list.
  *
- * fetchWants() was the whole list (5MB on fly, 2026-12-24) after every create,
- * drop and form save — twenty-odd callers — where a poll reads a few hundred
- * bytes and the wants that changed.
+ * fetchWants() is the whole list; a poll reads a few hundred bytes.
  */
 export function refreshWants(): Promise<boolean> {
   if (!running) return smartPollWants();

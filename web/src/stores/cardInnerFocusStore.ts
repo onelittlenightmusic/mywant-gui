@@ -1,26 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * Which card is being operated right now — its slider taking the arrows, its
- * agent box taking the typing.
- *
- * One fact, two readers that must never disagree: the input layer drops every
- * key but Escape while it is set (see useInputActions), and the surfaces behind
- * the card grey themselves out. They used to be two separate flags written by
- * two separate effects in WantCard, and only one of them let go on unmount — so
- * Escape, which both leaves inner focus AND closes the detail sidebar, took the
- * card away before its "I am no longer being operated" could run. Input came
- * back to the board; the grey stayed. Anything that can be true in one place and
- * false in the other eventually will be, so there is now exactly one.
- *
- * A *claim*, not a setter. The card claims while it is mounted and inner
- * focused, and releases on the way out — including the way out that is being
- * unmounted mid-edit. Release is guarded by ownership, so a card leaving the
- * screen cannot clear a claim another card has since taken.
- *
- * The state lives here rather than inside the card because the grey is drawn far
- * away from it: the board's scrim is in WantCanvas, the list's in Dashboard. The
- * codebase already bridges this kind of gap with a store (see worldSpawnStore).
+ * Which card is being operated (its slider, its agent box): one claim read by the input layer (every key but Escape
+ * dropped) and the scrims behind; released on unmount, guarded by ownership.
  */
 
 /**
@@ -56,16 +38,8 @@ export function isAnyCardInnerFocused(): boolean {
 }
 
 /**
- * What L1 / R1 (Shift+Tab / Tab) do inside the card that holds the keys.
- *
- * The bumpers are "the one before, the one after" of the innermost thing that
- * holds the keys (focusOwner's inside-out order): the panel's tabs while the
- * panel has them, and — once a card is being operated, the 'card' level — that
- * card's own pages or slides. While the card holds them, they go nowhere else:
- * not to the panel's tabs behind it, which B (out of the card) gets back to.
- *
- * A card with something to turn hands its turner over while it is operated; a
- * card with nothing to turn hands nothing, and the bumpers do nothing in it.
+ * L1 / R1 (Shift+Tab / Tab) inside the card holding the keys turn its own pages or slides and go nowhere else; a card
+ * with nothing to turn does nothing.
  */
 type PageTurner = (delta: 1 | -1) => void;
 let pageTurner: PageTurner | null = null;

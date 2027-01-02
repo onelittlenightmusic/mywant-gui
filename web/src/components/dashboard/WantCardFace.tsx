@@ -40,30 +40,14 @@ export function iconEmbossFilter(soft = false): string {
 }
 
 /**
- * Where the board's light comes from, as the ratio a shadow is thrown at.
- *
- * Not a taste call: a cubic tile's walls project its depth down-and-right by
- * exactly {dx: 6, dy: 8} (design/cubic/index.ts), which fixes the light at the
- * upper left, and a thing's sphere already puts its highlight there too
- * (utils/thingShape.ts). Everything else that casts a shadow on this board has
- * to agree, and the pieces that didn't — a thing tile dropping straight down at
- * `0 4px 8px`, a thing dot with no direction at all — are why they read as
- * stickers laid on the board rather than objects standing on it.
+ * Where the board's light comes from, as a shadow ratio: the upper left, fixed by the cubic walls' {dx: 6, dy: 8}
+ * (design/cubic/index.ts) and the thing sphere's highlight; every shadow agrees.
  */
 const BOARD_LIGHT_RATIO = 6 / 8;
 
 /**
- * What something STANDING on the board casts.
- *
- * `depth` scales the whole shadow — 1 is a thing at tile height, less is a
- * marker barely off the surface, more is a tile picked up and held. Offset and
- * blur move together, because a shadow that only gets darker reads as a bigger
- * object rather than a higher one.
- *
- * `isLight` is the board's mode. The DIRECTION never changes — the light is
- * fixed at the upper left whatever the theme — only how dark the shadow lands:
- * a 0.38-black drop under a small pale sphere on a white board read as a grey
- * smudge bigger than the object, so a light board gets a much softer one.
+ * What something standing on the board casts: `depth` scales offset and blur together; `isLight` softens it on a
+ * light board, the direction never changing.
  */
 export function boardLiftFilter(depth = 1, isLight = false): string {
   const y = +(4 * depth).toFixed(1);
@@ -83,18 +67,8 @@ export function boardLiftShadow(depth = 1, isLight = false): string {
 }
 
 /**
- * The hairline that puts a small clipped shape ON the board instead of in it.
- *
- * The same dark silhouette edge CubicWalls strokes its blocks with, as a filter
- * rather than a border because a clip-path eats a box-shadow. Deliberately no
- * white counter-glow: a light halo is the one thing on this board that has no
- * light source behind it, and the dot wearing one was exactly what made it look
- * pasted on. Separation on a dark ground comes from the sphere's own highlight,
- * which is lit from the same corner as everything else.
- *
- * `isLight` is the board's mode. On a white board the full-strength pair read
- * as a dark blurred ring around the sphere rather than a hairline on it, so it
- * drops to roughly half — enough to seat the sphere, not enough to smudge it.
+ * The hairline seating a small clipped shape on the board, as CubicWalls' edge, as a filter (clip-path eats
+ * box-shadow), no white glow; halved on a light board.
  */
 export function boardEdgeFilter(isLight = false): string {
   return isLight
@@ -103,26 +77,8 @@ export function boardEdgeFilter(isLight = false): string {
 }
 
 /**
- * A small pointer drawn ON the board — a character's facing triangle, a
- * direction want's arrow.
- *
- * One treatment for both, because they are the same mark: "this points that
- * way". They had drifted into two — the character's was its own colour ringed
- * in hard white, the direction want's a white body ringed in near-black — so
- * the board carried two arrow species, and the white one was the only pure
- * white on a surface made entirely of tinted solids, which is what made it
- * float. Now both take the colour of whatever they belong to.
- *
- * And no outline. It used to carry a dark edge, borrowed from the blocks, but
- * the blocks do not have one: a want is faces of one tone shaded apart, a thing
- * is a ball, a character is a filled silhouette, and a button gave up the last
- * line work on the board. A solid is separated from what is behind it by the
- * shadow it throws, so the marker is separated the same way — the lift is
- * deeper than it was, which is the outline's job done in the material's own
- * terms.
- *
- * `scale` no longer sizes a stroke and is kept for the callers that pass one;
- * it is what the lift would scale with if a marker ever needed a bigger one.
+ * A small pointer on the board (a character's facing, a direction want's arrow): the owner's colour, no outline,
+ * shadow only; `scale` kept for callers.
  */
 export function boardMarkerStyle(color: string, _scale = 1): {
   fill: string; filter: string;
@@ -148,11 +104,8 @@ export function wantTypeIconStyle(typeName: string, category: string, isDark: bo
   const declared = getBackgroundToneColor(typeName);
   return {
     color: vividIconColor(
-      // A type that names its own colour gets it. One that does not used to
-      // fall back to its category's, which every one of its siblings also fell
-      // back to — so Direction and Going, both "drive", were the same mark, and
-      // so were Button and Gauge under "system". The category is what the tile
-      // says; the icon is supposed to say which of them this is.
+      // A type that names its own colour gets it: the category is the tile's, the
+      // icon says which type.
       declared ?? rotateHue(getCategoryHexColor(category, isDark), typeHueOffset(typeName)),
       !isDark,
     ),

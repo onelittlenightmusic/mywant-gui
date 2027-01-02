@@ -24,18 +24,8 @@ interface ThingDotProps {
 }
 
 /**
- * The one dot a remembered value wears, wherever it is drawn.
- *
- * The canvas has always drawn a thing as a small sphere, and everything else
- * that pointed at a thing drew something else: a dog-ear on a marked parameter,
- * a coloured pill on the map, a flat disc on a relation road. The shapes were
- * meant to separate "marked" from "remembered", but pressing X does both at
- * once — it sets the character's aura default AND names the value into the
- * thing — so the two were never actually different sets, and three silhouettes
- * were saying one thing.
- *
- * Below roughly 14px the glyph turns to mud, so the icon is dropped and the
- * sphere carries it alone; the colour is what identifies it at that size anyway.
+ * The one dot a remembered value wears everywhere (marked and remembered are one act of X); below ~14px the glyph
+ * is dropped.
  */
 export const ThingDot: React.FC<ThingDotProps> = ({
   color, size = 14, icon, label, className, style, title,
@@ -72,19 +62,14 @@ export const ThingDot: React.FC<ThingDotProps> = ({
           clipPath: THING_CLIP,
           background: sphereBackground(color, isLight),
           // A clip eats a box-shadow, so the outline has to be a filter — the
-          // same reason the dog-ear this replaces used one. The board's shared
-          // edge, not a bespoke pair: this used to carry a white counter-glow,
-          // the only light halo anywhere on a board whose light all comes from
-          // one corner, and that is what made the dot read as pasted on.
+          // board's shared edge (the board's light comes from one corner).
           // Softer on a light board — see boardEdgeFilter.
           filter: boardEdgeFilter(isLight),
         }}
       />
       {showIcon && Icon && (
         // Bigger than the dot and past it, in the thing's own colour lifted to
-        // read — the canvas tile's arrangement at this size. It used to be a
-        // pale glyph inside a full-size ball, which put two marks of nearly the
-        // same weight in a 14px box and left neither legible.
+        // read — the canvas tile's arrangement at this size.
         <Icon
           style={{
             position: 'absolute',
@@ -122,19 +107,7 @@ export const ThingDot: React.FC<ThingDotProps> = ({
 };
 
 /**
- * The same dot as bare markup, for the one place that cannot take a React node:
- * Leaflet's divIcon takes an HTML string.
- *
- * `label` is the thing's name, and its initial is drawn in the ball exactly as
- * the component above draws it — same fraction of the diameter, same weight,
- * same shadow. It used to be dropped here on the grounds that a map pin is
- * small and the name is written beside it anyway, which made the one place a
- * thing appears on a map the one place it did not wear its own face. The name
- * beside it is read; the initial is recognised, and at a glance over a busy
- * map that is the difference.
- *
- * Still no glyph: resolving a Lucide icon to markup means rendering a React
- * node, and the initial is what tells two dots of one type apart.
+ * The same dot as HTML for Leaflet's divIcon, with the name's initial drawn as the component draws it; no glyph.
  */
 export function thingDotHtml(color: string, size: number, isLight: boolean, label?: string): string {
   const initial = label ? [...label][0] ?? '' : '';

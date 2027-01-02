@@ -11,16 +11,9 @@ import { useAttentionStore } from '@/stores/attentionStore';
 const BOARD_ASK_MS = 2000;
 
 /**
- * Keeps the control pill's two cross-tab facts current. Mount once, at the app
- * shell.
- *
- * - The pause flag: one fetch on mount, then the server's `system_pause`
- *   announcements. Re-fetched when the tab comes back into view, since an
- *   announcement missed while the SSE stream was down would otherwise stand.
- * - The menu's attention dot: published into gui_state as
- *   `nav_attention_<characterId>`, because a pill drawn on some other site (by
- *   the extension or the bookmarklet) cannot read this tab's store — the
- *   badges are worked out here, from this browser's own seen-sets.
+ * Keeps the control pill's cross-tab facts current (mount once): the pause flag (a fetch, `system_pause` events,
+ * again when the tab returns) and the menu's attention dot, published as gui_state `nav_attention_<characterId>` for pills
+ * drawn on other sites.
  */
 export function useSystemPauseSync(): void {
   const load = useSystemPauseStore(s => s.load);

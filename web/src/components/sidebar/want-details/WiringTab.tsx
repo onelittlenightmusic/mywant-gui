@@ -44,23 +44,8 @@ const WiringHeading: React.FC<{ icon: LucideIcon; label: string; count: number; 
 }) => <SectionHeading icon={icon} label={label} tone={tone} count={count} />;
 
 /**
- * What comes in, and what goes out — in that order, on one page.
- *
- * Import and Expose were two tabs, and reading a want's wiring meant switching
- * between them and holding one half in your head while looking at the other.
- * They are the two ends of one sentence: values arrive from other wants, this
- * want does something, values leave for other wants. Imports are drawn first
- * because that is the end the value comes from — the same order the field
- * cards' badges read in (see useWiringMarks). The other wants it reads by
- * name (spec.stateSubscriptions — how a battle joins its wants) come in too,
- * so they are drawn next, before Expose.
- *
- * One want-type fetch serves both halves, which is also what the two tabs used
- * to do twice.
- *
- * The arrow keys walk the grids as one: only the one the focus is in
- * captures them, and down off the end of one lands on the next (see
- * useCardGridNavigation's onExitBottom).
+ * What comes in and what goes out on one page: Import, then the wants it reads by name (spec.stateSubscriptions),
+ * then Expose (as useWiringMarks reads); one type fetch for all. The arrows walk the grids as one (onExitBottom).
  */
 export const WiringTab: React.FC<{
   want: Want;

@@ -9,20 +9,9 @@ import { characterBadgeColor } from '@/design/characterColor';
 import { useWantAllowsNotification } from '@/utils/wantNotifications';
 
 /**
- * Count badge for a want's unread alerts (see notificationStore). Renders
- * nothing when the count is zero — or when the want is scenery that has opted
- * out with `notification: "false"` (see useWantAllowsNotification) — so callers
- * can drop it in unconditionally and every surface that draws a want's badge
- * obeys the label without knowing about it.
- *
- * The look is CountBadge's — this is now only the store subscription and the
- * colour. See that component for why the four hand-rolled badges this used to
- * be one of were collapsed into it.
- *
- * Painted in the viewer's own character colour at notification-badge weight
- * (characterBadgeColor — brighter and more saturated than a frame, still off
- * the raw cursor). Every "this is yours" mark on the board carries the
- * character's hue; an unread alert is one of those.
+ * Count badge for a want's unread alerts (notificationStore): nothing at zero or for scenery with `notification:
+ * "false"` (useWantAllowsNotification). CountBadge's look in the viewer's character colour at badge weight
+ * (characterBadgeColor).
  */
 export const WantNotifyBadge: React.FC<{
   wantId: string;

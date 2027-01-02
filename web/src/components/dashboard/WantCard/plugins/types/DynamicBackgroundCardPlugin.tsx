@@ -7,17 +7,8 @@ import { WantCardLayout } from '../../WantCardLayout';
 import { CardFrame, CardFrameImage, CardFrameTitle, CardFrameNote } from '../../CardFrame';
 
 /**
- * The picture the board is wearing, and where it came from.
- *
- * The obvious member of the eyecatch family: the image IS the eyecatch, so it
- * fills the left half clipped, and grows to the top half when the card is
- * maximised — which is the one card where that rearrangement really pays, since
- * a background is a thing you want to actually look at.
- *
- * Previously unregistered, on the grounds that an image URL already renders
- * generically through FinalResultDisplay's isImageUrl(). That gave a picture
- * and nothing else; the frame gives the picture *and* says which of the two
- * URLs is on screen and whether the fetch worked.
+ * The picture the board wears and where it came from: the image is the eyecatch, filling the top when maximised; says
+ * which URL is on screen and whether the fetch worked.
  */
 
 /** The last path segment, undecorated — enough to tell two images apart. */

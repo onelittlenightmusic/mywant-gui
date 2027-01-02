@@ -5,22 +5,10 @@ import type { CharacterDisplay } from '@/types/character';
 import type { OverlayTone } from './tones';
 
 /**
- * How overlays look — a skin over the one overlay object.
- *
- * Every overlay is the same thing (see tones.ts), laid out the same way; what a
- * design decides is only how it is painted: the colour each tone gets, the
- * cell's shape and hover, the ring, the words, the box and its tail, how it
- * comes in. Two are built in: `sheet`, the default — each cell a white card,
- * its meaning in its icon's colour — and `grid`, full-bleed coloured tiles on
- * a dark box. An extension can add another (registerOverlayDesign, or `overlayDesigns`
- * on a GuiExtension), and a person picks one for themselves: the choice is a
- * display setting of their character (ext.overlay.design), like the canvas's
- * design.
- *
- * Every field is a class name. The app's own Tailwind build only contains
- * classes the app itself uses, so a design from an extension names classes its
- * own stylesheet defines (the manifest's `styles`) — see the flat design in the
- * developer docs.
+ * How overlays look — a skin over the one overlay object (tones.ts): the tones' colours, cells, ring, words, box and
+ * tail, entrance. Built in: `sheet` (default, white cards) and `grid` (coloured tiles on dark); an extension adds more
+ * (registerOverlayDesign, `overlayDesigns`), chosen per character (ext.overlay.design). Fields are class names an
+ * extension's own stylesheet defines.
  */
 export interface OverlayDesign {
   id: string;
@@ -168,16 +156,8 @@ export const GRID_OVERLAY_DESIGN: OverlayDesign = {
 };
 
 /**
- * The quiet sheet — the default: every cell a card of its own on a pale box,
- * as the board's tiles are things of their own. A cell is white (slate in the
- * dark), set down with its shadow to the lower right (the board's one light,
- * from the upper left); what an action means is in its icon's colour, not its
- * fill — a wide coloured face draws the eye from everything on it, so colour
- * goes where it is small. Only danger also wears a stripe down its left edge,
- * to be told apart before it is read.
- *
- * Icons handed in white (most callers drew them for the grid's coloured tiles)
- * take the cell's colour instead (`[&_svg]`), so no overlay has to change.
+ * The quiet sheet: each cell a white (dark: slate) card lit from the upper left, meaning in its icon's colour, danger
+ * also a left stripe; white icons take the cell's colour (`[&_svg]`).
  */
 export const SHEET_OVERLAY_DESIGN: OverlayDesign = {
   id: 'sheet',

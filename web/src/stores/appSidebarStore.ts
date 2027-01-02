@@ -33,9 +33,7 @@ export interface AppSidebarDescriptor {
    * Draw no header bar — no title bar, no actions, no close of its own.
    *
    * For a detail panel, which says which thing it is by opening on that thing's
-   * card. The want detail draws the want's own tile exactly as the board does,
-   * and the frame used to say the name and the status underneath it: 41px and a
-   * border to repeat what the 176px above had already shown.
+   * card, drawing the want's own tile exactly as the board does.
    *
    * What replaces it is the slim identity row, supplied by the host (see
    * PanelShell) so that every detail panel's name and close land in the same
@@ -43,16 +41,8 @@ export interface AppSidebarDescriptor {
    */
   chromeless?: boolean;
   /**
-   * This panel was asked for, so it arrives holding the input and B leaves it
-   * by closing it.
-   *
-   * The form contract RightSidebar already draws the line at: a panel that
-   * opens by itself because the character walked onto something must not take
-   * the stick, and B in it means "back to the board with the card still
-   * selected". A panel the user went and opened has no state behind it worth
-   * going back to, so the same press cancels out of it outright. Add Thing is
-   * the second kind and had no way to say so — the field is here rather than
-   * inferred, because only the page that opened the panel knows which it is.
+   * This panel was asked for, so it holds the input and B closes it (a panel opened by walking does not take the
+   * stick); set by the page that opens it, as Add Thing.
    */
   claimsInputOnOpen?: boolean;
   /**

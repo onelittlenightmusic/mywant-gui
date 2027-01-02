@@ -5,32 +5,16 @@ import type { ReactNode } from 'react';
 import { useCharacterStore } from '@/stores/characterStore';
 
 /**
- * The words the interface itself is written in, in the language the person
- * reads the board in (their character's `language`, display settings).
- *
- * Only the interface's own fixed words go through here: labels, buttons,
- * notices. What a want says (its voice, its type's text) is the server's and
- * is translated there (engine server/translate.go), not here.
- *
- * A table is written next to what uses it, in a `*.i18n.ts` file (or
- * `*.i18n.tsx`, when a sentence carries markup — a word in bold, a code), both
- * languages side by side — mywant-guiex has its own words, and they belong in
- * its source, not in this one's. Japanese is written first and English must
- * have every key Japanese has, with the same shape: a missing word fails the
- * type check, not the person reading the screen.
- *
- *   // CaptureChoiceMenu.i18n.ts
- *   export const words = defineWords({
- *     ja: { restored: (hub: string) => `${hub} のハブを元に戻しました` },
- *     en: { restored: (hub: string) => `Put ${hub}'s hub back` },
- *   });
- *
- *   const w = useWords(words);        // in a component: follows the choice
- *   say(w.restored(hub));
- *   say(words.now().restored(hub));   // outside React: the choice right now
- *
- * scripts/check-i18n.mjs fails the build on Japanese written anywhere but in
- * a `*.i18n.ts(x)` file.
+ * The interface's own words in the person's language (their character's `language`); what a want says is the
+ * server's (server/translate.go). Tables sit beside their users in `*.i18n.ts(x)`, Japanese first, English with every
+ * key (a missing word fails the type check):
+ * // CaptureChoiceMenu.i18n.ts
+ * export const words = defineWords({
+ * ja: { restored: (hub: string) => `${hub} のハブを元に戻しました` },
+ * en: { restored: (hub: string) => `Put ${hub}'s hub back` },
+ * });
+ * const w = useWords(words); say(w.restored(hub));   // outside React: words.now().restored(hub)
+ * scripts/check-i18n.mjs fails the build on Japanese outside those files.
  */
 
 export type Lang = 'ja' | 'en';

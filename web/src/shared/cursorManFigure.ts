@@ -20,27 +20,9 @@ export function cursorManStickFigureInnerSvgMarkup(color: string): string {
 }
 
 /**
- * Full standalone markup for the character-emoji-in-colored-circle variant
- * (used when a character is bound to the cursor instead of the default
- * stick figure). Self-contained (no outer wrapper needed from callers).
- *
- * A circle, always. The app itself draws a character in the shape that
- * character chose (CharacterBadge, shared/characterShapes.ts); the overlays
- * this markup serves are given an avatar, a colour and a size by their
- * config and have no character record to read a shape from. Keeping the shape
- * catalogue out of here is also what keeps this function spliceable: it is
- * embedded in the extension as its own source text and cannot call into
- * another module (see webext/build-shared-visuals.js).
- */
-/**
- * A character as the board draws them (the canvas's figure look,
- * characterLooks/figure.tsx), standing still and facing you: a round face,
- * its upper 60% their colour with their icon on it like a hat — their emoji,
- * or their picture — and the shape they chose (a star, a plane…) behind it;
- * two eyes in the white below, two round feet under it. For the overlays
- * (the extension's CursorMan, the page guide, the app's browser), which have
- * no React to draw it with; self-contained, so it can be spliced into them
- * as its own source text (webext/build-shared-visuals.js).
+ * A character's markup for the overlays (the extension's CursorMan, the page guide, the app's browser), which have no
+ * React: the emoji in a coloured circle, and the board's figure look (characterLooks/figure.tsx) standing facing you.
+ * Self-contained so it can be spliced as source (webext/build-shared-visuals.js).
  */
 export function cursorManBadgeMarkup(avatar: string, color: string, size: number, shapePath: string, image?: string): string {
   const okImage = !!image && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(image);

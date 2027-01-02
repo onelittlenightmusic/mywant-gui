@@ -18,17 +18,8 @@ import { extensionSlot } from '@/extensions/registry';
 // ── Props ────────────────────────────────────────────────────────────────────
 
 /**
- * Header of a *maximized* want card.
- *
- * The same head the corner card and the card in a panel wear — the want's
- * tile with its name, and what it is saying beside it (SubjectSays) — on the
- * card's own colours, with no band of its own; and the maximized card's own
- * controls (Wide, Max, Close) at its right end, in it rather than a row of
- * tiles beside it. In an app's frame (hostFramed) the app draws Max and Close
- * over its corner: the room is left for them.
- *
- * The compact card has no header any more — its type and status live in the
- * badge pill drawn on the card face.
+ * Header of a maximised card: the want's tile and name with SubjectSays, on the card's colours, with Wide, Max and
+ * Close at its right; in an app's frame (hostFramed) room is left for the app's. The compact card has no header.
  */
 export interface WantCardHeaderProps {
   want: Want;

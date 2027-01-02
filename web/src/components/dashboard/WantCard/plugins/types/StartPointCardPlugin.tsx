@@ -8,18 +8,8 @@ import { Flag, LogOut } from 'lucide-react';
 import { StageJumpButton, readStageTarget } from '../stageJump';
 
 /**
- * Where you came in, and the way back out.
- *
- * The pair of NextStageCardPlugin: that one stands in a stage's last room and
- * sends the game forward, this one stands in the first room and sends it back
- * to the stage that leads here — landing on the portal you walked through, not
- * on that stage's own entrance, because going back should put you where you
- * left rather than at the beginning of it.
- *
- * The first stage has nothing behind it. Its card shows the marker and no
- * button at all, rather than a dead one: a control that can never do anything
- * is worse than no control, and the want type leaves rpg_prev_stage_id unset
- * there precisely because there is no way back to offer.
+ * Where you came in and the way back (NextStageCardPlugin's pair): back to the portal you walked through; the first
+ * stage has no button (rpg_prev_stage_id unset).
  */
 const StartPointContentSection: React.FC<WantCardPluginProps> = ({ want, isInnerFocused }) => {
   const tr = useWords(cardWords);

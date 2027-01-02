@@ -1,28 +1,7 @@
 /**
- * The waveforms themselves — how each sound is made, and nothing about when.
- *
- * Split from sounds.ts so the catalogue beside it can be read as a list. These
- * are pure builders: given a running AudioContext they schedule their notes and
- * return. Which gesture plays which one lives in soundCatalog.ts; whether
- * anything plays at all lives in sounds.ts.
- *
- * ── The concept: a box garden (箱庭) ─────────────────────────────────────────
- *
- * Everything is a small hard thing — a pebble — and every action is one pebble
- * touching the floor of the box, faintly. One action, one tap. No pairs, no
- * runs, no chords, no thud of the floor, no room around it: those all made a
- * tap into a gesture, and a gesture is not a pebble.
- *
- * So the only thing that tells the actions apart is the size of the stone —
- * its pitch, each action a little different from the next (PITCH, below). The
- * taps are cut above ~2.4kHz and gone in under 20ms.
- *
- * Walking is the one exception, and only in its top end: it is the same pebble,
- * with the brightness left on, so a step is never mistaken for a deed.
- *
- * No two taps are identical: each is nudged a little in pitch and loudness, the
- * way two real pebbles never land the same, so a sound heard on every step does
- * not turn into a machine.
+ * The waveforms — how each sound is made, pure builders on a running AudioContext (which plays when: soundCatalog.ts;
+ * whether: sounds.ts). A box garden (箱庭): every action is one faint pebble tap, told apart only by pitch (PITCH), cut
+ * above ~2.4kHz, under 20ms; walking keeps its brightness; each tap nudged in pitch and loudness.
  */
 
 /**

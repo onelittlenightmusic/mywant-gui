@@ -1,15 +1,6 @@
-// X-press effect framework — one framework-agnostic source rendered identically
-// by mywant-gui's canvas (React host) and the browser-extension overlay
-// (vanilla, spliced into cursor-overlay.generated.js by build-shared-visuals.js).
-//
-// Add a new effect by appending one entry to effectDefs() (plus its spawn/css
-// helper functions here) — both the dashboard and external tabs pick it up.
-//
-// EVERY function below must be SELF-CONTAINED (no imports, no module-scope refs
-// except calling the OTHER exported functions by bare name). build-shared-visuals
-// splices each as a standalone `var name = function ...`, and the overlay wires
-// them as siblings, so cross-references between these functions are fine but a
-// reference to any non-spliced module scope would be a ReferenceError in-page.
+// X-press effects, one source for the canvas and the extension overlay (spliced into cursor-overlay.generated.js by
+// build-shared-visuals.js). Add one to effectDefs() with its helpers. Every function must be self-contained (only the
+// other exported functions by bare name).
 
 export interface EffectDef {
   /** Want type this effect renders for (e.g. 'heart_effect'). */

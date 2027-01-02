@@ -73,17 +73,9 @@ export function wantTypesForSeed(
   return { exact, compatible, all: [...exact, ...compatible] };
 }
 
-/** The parameter name a seed value should pre-fill on the chosen want type —
- *  the first exact-subtype param, else the first compatible one. */
 /**
- * The parameter a seeded value should pre-fill on the chosen want type.
- *
- * A type with several parameters of one subtype has to say which one the seed
- * means: transit takes a station for both `from` and `to`, and a value picked
- * from the thing is where the user wants to GO. The type declares that with
- * `metadata.labels.seed-param`, and the named parameter wins as long as its
- * subtype still matches. Without the label the first exact match is used, then
- * the first compatible one.
+ * The parameter a seeded value pre-fills on the chosen type: the one named by `metadata.labels.seed-param` while its
+ * subtype matches (transit's `to`), else the first exact match, then the first compatible.
  */
 export function seedParamName(
   wt: { parameters?: ParameterDef[]; labels?: Record<string, string>; metadata?: { labels?: Record<string, string> } },
@@ -107,19 +99,9 @@ export function seedParamName(
   return firstExact ?? compatibleName;
 }
 
-/* ── Several things at once ──────────────────────────────────────────────────
- *
- * A selection ticked on the board can hold more than one thing, and "with 国分寺
- * and 中野坂上, I want…" only makes sense for want types that have room for both
- * — a parameter each. That is a different question from the one above: a type
- * whose only station parameter is `to` accepts a station, and still cannot take
- * two of them.
- *
- * So the matching below is an assignment, not a test: every seeded value has to
- * find a parameter of its own. The order it tries them in is hardest-first —
- * the value with the fewest parameters that would take it goes first, because
- * spending a shared parameter on an easy value is how a greedy pass strands the
- * one that had nowhere else to go.
+/**
+ * Several things at once: every seeded value needs a parameter of its own — an assignment, hardest-first (the value
+ * with fewest takers goes first).
  */
 
 /** A parameter, as far as matching cares: a name and everything it takes.
@@ -231,17 +213,8 @@ export function seedParamValues(
     .filter(s => s.accepts.length > 0);
 
   /**
-   * A journey with stops: the parameters are in the order they are travelled.
-   *
-   * When one of them takes a list, the values keep the order they were picked
-   * in and the parameters keep the order they were declared in — so the ones
-   * before the list fill from the front, the ones after it fill from the back,
-   * and the list takes what is left in between. A route declaring
-   * `from, via, to` and given three places therefore goes to them in the order
-   * you chose them, which is the only order anybody meant.
-   *
-   * Nothing clever about which place is "really" the destination: the list is
-   * in the middle because the author put it there.
+   * A journey with stops: parameters before a list fill from the front, those after from the back, the list takes the
+   * middle — values in picked order (`from, via, to`).
    */
   const listAt = slots.findIndex(s => s.list);
   if (listAt >= 0 && seeds.length > 1) {

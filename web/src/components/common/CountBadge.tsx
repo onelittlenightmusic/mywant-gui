@@ -4,21 +4,7 @@ import { boardLiftShadow } from '@/components/dashboard/WantCardFace';
 import { characterInkOn } from '@/design/characterColor';
 
 /**
- * A count pinned to the corner of something.
- *
- * There were four of these, and they agreed on nothing. The sidebar's tab
- * badge was 14px blue with no border and no shadow; the form tab's was the
- * same 14px but red-or-blue; a want tile's unread count was 18px red with a
- * 1.5px white ring; the child-expand control beside it was 20px cyan with a
- * 1.5px cyan ring. Two of them — the unread count and the expand control —
- * were even pinned to the SAME corner at almost the same coordinates
- * (`left + w - 10, top - 8` against `left + w - 11, top - 7`), so a want with
- * children and an unread alert drew one badge on top of the other.
- *
- * One component, one geometry. `size` is the only thing a caller varies, and
- * everything else — padding, type size, ring width, the lift — is derived from
- * it, so a 14px badge in a tab bar and a 20px one on the board are recognisably
- * the same object at two scales rather than two objects.
+ * A count pinned to a corner — one component, one geometry; `size` the only variable, everything else derived.
  */
 
 export type CountBadgeTone = 'alert' | 'info' | 'accent' | 'quiet' | 'warn';

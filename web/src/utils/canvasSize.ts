@@ -1,16 +1,7 @@
 /**
- * A tile's size on the board, for wants and things alike: a whole cell, or a
- * half or a quarter of one — and, smaller, where in its cell it stands.
- *
- * The board's cells stay whole numbers. A want's position is still the cell
- * it is in (mywant.io/canvas-x / -y, integers, as the server and every reader
- * of a want's place have them), and a small want adds where in that cell its
- * centre is (mywant.io/canvas-cx / -cy: −¼, 0, ¼ — on a dot). A thing already
- * rests at a real position, its centre on a dot.
- *
- * A small tile is drawn as a whole one scaled down about its slot's corner, so
- * its face, glyph and marks keep their proportions (see WantTilesLayer,
- * ThingTilesLayer).
+ * A tile's size for wants and things: whole, half or quarter of a cell. A want's cell stays integer
+ * (mywant.io/canvas-x / -y) and a small one adds its centre in it (canvas-cx / -cy: −¼, 0, ¼); a thing rests at a
+ * real position. Drawn as a whole tile scaled about its slot's corner.
  */
 
 export const CANVAS_LABEL_SIZE = 'mywant.io/canvas-size';

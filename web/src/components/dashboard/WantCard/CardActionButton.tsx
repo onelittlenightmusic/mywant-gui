@@ -2,27 +2,8 @@ import React from 'react';
 import { classNames } from '@/utils/helpers';
 
 /**
- * The one button shape every want card uses.
- *
- * Card buttons had grown up one at a time, each in the plugin that needed it,
- * and they had drifted into a dozen different pills of text: "前の階に戻る",
- * "Open", "Replay", each a different width, each reading as a sentence you have
- * to finish before you know what it does. On a board you are walking around,
- * that is the wrong way round. The picture is what you recognise at a glance
- * and the words are the confirmation, so the icon is the button and the caption
- * sits under it, small.
- *
- * Near-square, and the same size everywhere: a row of these reads as a row of
- * controls rather than as a ragged line of links, and a square is the shape a
- * thumb expects to hit. The caption is allowed to be wider than the icon and to
- * wrap onto a second line — the button grows a little rather than truncating a
- * word, because a caption clipped to "前の階に…" tells you less than no caption
- * at all.
- *
- * Every button on a card is a stop in that card's inner-focus ring
- * (data-inner-focus), and takes no focus ring of its own: useInnerFocusRing
- * dresses the current stop in the character's colour, so every stop on every
- * card is marked the same way.
+ * The one button shape every want card uses: near-square, the icon is the button and a small caption below may wrap
+ * (never truncate). Each is a stop in the card's inner-focus ring (data-inner-focus), marked by useInnerFocusRing.
  */
 
 export interface CardActionButtonProps {

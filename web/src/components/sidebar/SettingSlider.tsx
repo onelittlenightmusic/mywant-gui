@@ -1,18 +1,8 @@
 import React from 'react';
 
 /**
- * A setting whose choices are a scale, drawn as one.
- *
- * Pills are right for a set of alternatives — light, dark, system are three
- * different answers. They are wrong for small/medium/large and 1×/2×/3×, which
- * are one answer at three strengths: laid out as pills, the reader has to
- * notice the order before the row means anything, and there is nothing to say
- * which way is "more". A track says it.
- *
- * The value is an index into `options`, so the caller keeps its own domain
- * (a string size, a number multiplier) and this never has to know about it.
- * Applies on release AND on drag, because these are looks you are trying on —
- * seeing it move is most of how you decide.
+ * A setting whose choices are a scale (sizes, 1×/2×/3×), drawn as a track; the value indexes `options`; applied while
+ * dragging and on release.
  */
 
 /** Thumb diameter, matched to .mw-setting-slider's — the ticks have to know it

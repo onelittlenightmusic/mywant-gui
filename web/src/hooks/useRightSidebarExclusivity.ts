@@ -3,10 +3,6 @@ import { useState, useCallback } from 'react';
 /**
  * Which one of the mutually exclusive right-hand panels is up.
  *
- * There used to be a 'summary' here as well, holding a per-page statistics
- * panel. The summary is part of the detail and global sidebars now — you reach
- * it by opening those — so nothing was left that could put the slot into that
- * state, and a state nothing can enter is not a state.
  */
 export type SidebarType = 'details' | 'form' | 'batch' | 'global' | null;
 

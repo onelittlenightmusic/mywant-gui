@@ -3,36 +3,9 @@ import { classNames } from '@/utils/helpers';
 import { useSystemFontSize, CARD_FACE_NAME_SIZE } from '@/hooks/useSystemFontSize';
 
 /**
- * The shape most want cards want: one thing to look at, and a few words worth
- * reading.
- *
- * Nearly every card that isn't a control turned out to be saying the same kind
- * of sentence — *here is the state, and here is what it is about*. A booking
- * that exists or doesn't and where it is; a mail and its subject; a usage ring
- * and when it resets; a picture and its status. Each had grown its own layout
- * for that sentence, so twelve cards had twelve type scales and twelve ideas of
- * where the eye should land first.
- *
- * So: an EYECATCH on the left — the thing you can read across a room, a badge
- * or a glyph or a photograph — and a DETAIL on the right, in the same large
- * type a thing card gives its name, because these lines are read rather than
- * skimmed. When the card is maximised the two restack, eyecatch above and
- * detail below, which is how a full-screen player is laid out and for the same
- * reason: given room, the picture should have it.
- *
- * The rearranging is done by container queries in index.css (.wc-frame), not by
- * `isExpanded`, so a card laid out this way also reflows when it is merely
- * *wide* — dragged large on the dashboard, say — without anyone telling it that
- * it has been maximised.
- *
- * This is also the layout plugins outside the repo are styled against, by the
- * class names .wc-frame / .wc-eye / .wc-detail. Renaming them is a breaking
- * change for those plugins, not just an internal edit.
- *
- * Cards this does NOT suit, and shouldn't be forced onto: the ones where the
- * control *is* the content (slider, switch, choice, direction), and the ones
- * whose one element already fills the card (gauge, timer, a Grafana iframe).
- * Those have no second half to fill.
+ * The layout most cards use: an EYECATCH on the left (badge, glyph, photo) and a DETAIL on the right in large type;
+ * maximised or merely wide they restack by container queries (.wc-frame in index.css). .wc-frame / .wc-eye /
+ * .wc-detail are styled against by outside plugins — renaming breaks them. Not for control cards or single-element ones.
  */
 
 interface CardFrameProps {

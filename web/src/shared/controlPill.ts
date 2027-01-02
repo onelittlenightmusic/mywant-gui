@@ -1,21 +1,7 @@
 /**
- * The global control pill's look — one source for every place it is drawn.
- *
- * The pill (status, pause, alert, news, and a place to talk) is drawn by the
- * GUI in its header (components/layout/GlobalControlPill.tsx) and by the
- * browser extension and the bookmarklet on every other page (mywant-guiex's
- * webext-src/pill.js, which bundles this file). They used to be kept looking
- * alike by hand, and every change was made twice. Now both draw the same
- * elements with the same classes (mwp-*), from this stylesheet, these icons
- * and these words; each keeps only what is its own — where the pill sits, how
- * it opens on a phone, what pressing a cell does.
- *
- * The overlay design a person picks reaches the pill as values (the design's
- * portable half, stored with the choice on their character): controlPillVars
- * turns them into custom properties, which the host sets on the pill.
- *
- * Framework-free on purpose: no React, no app imports — the extension bundles
- * it as a plain script.
+ * The global control pill's look, one source for the GUI's header (GlobalControlPill.tsx) and the extension and
+ * bookmarklet (webext-src/pill.js): the same mwp-* elements, styles, icons and words. A chosen overlay design arrives
+ * as values (controlPillVars → custom properties). Framework-free.
  */
 
 // ── Icons ────────────────────────────────────────────────────────────────────

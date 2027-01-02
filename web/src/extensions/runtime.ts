@@ -1,18 +1,9 @@
 import { exposeModules } from './modules';
 
 /**
- * Extensions installed beside this app rather than built into it.
- *
- * The server lists them at /api/v1/gui-extensions — each a script and its
- * stylesheets, served from ~/.mywant/gui-extensions/<name>/ — and only those
- * built for this version of the app (see server/extensions.go). Each script
- * registers itself with extensions/registry when it runs, reaching this app's
- * modules through window.__mywantModules (see extensions/modules).
- *
- * Run before the first render, like the build-time extensions: the registry's
- * lists are read as fixed from then on (routes, menu, hooks). A server that
- * does not answer, or a script that fails, costs that extension and nothing
- * else — the app starts without it.
+ * Extensions installed beside the app: listed at /api/v1/gui-extensions (~/.mywant/gui-extensions/<name>/, this
+ * version only, server/extensions.go), each registering itself via window.__mywantModules. Run before the first render;
+ * a failure costs only that extension.
  */
 
 export interface GuiExtensionManifest {

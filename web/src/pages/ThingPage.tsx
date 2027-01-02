@@ -255,17 +255,8 @@ export const ThingPage: React.FC = () => {
     open: filterOpen || (!selectMode && (adding || !!editingThing || (!!selected && selected.id !== quietId))),
     title: filterOpen ? 'Filter' : adding ? 'Add Thing' : editingThing ? `Edit ${editingThing.value}` : (selected ? thingDisplayName(selected.value) : ''),
     subject: !filterOpen && !adding && !editingThing && selected ? { kind: 'thing', record: selected } : undefined,
-    // The thing detail opens on a card that already names its subject and
-    // carries its own way out, exactly as it does on the board — so the frame
-    // draws no header over it here either. The two surfaces show one panel; it
-    // should not have two different places to press to leave.
-    //
-    // The forms are chromeless too. They have no card of their own, but the
-    // shell's identity row says what they are (the title above), and going
-    // through it is what puts their submit where Add Want's is — on the same
-    // side as the header, by the same rule, from the same component. This page
-    // and the board open the same two forms; a button that sits in a different
-    // place on each is two forms.
+    // The thing detail opens on a card naming its subject and its way out, so no frame header, as on the board; the forms
+    // are chromeless too, their submit where Add Want's is.
     chromeless: !filterOpen,
     titleIcon: filterOpen ? Waypoints : undefined,
     onClose: () => {

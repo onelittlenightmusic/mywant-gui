@@ -3,15 +3,8 @@ import { WANT_ICON_KEYS } from '@/generated/wantIconKeys';
 import { holdAppIdentity } from '@/lib/appIdentity';
 
 /**
- * While a `/w/:id` "one want as an app" page is open, point the page's
- * home-screen metadata at that want.
- *
- * iOS reads the title, the apple-mobile-web-app-* metas, an apple-touch-icon
- * and (newer iOS) the manifest link the moment "Add to Home Screen" is tapped —
- * from whichever browser triggered it. The icon is a static file generated at
- * build time per want category (scripts/gen-want-icons.mjs → /want-icons/…);
- * iOS needs a real URL there, a canvas/data: URI does not work. Everything is
- * put back when the page closes.
+ * While a `/w/:id` page is open, point the home-screen metadata at that want: title, apple-mobile-web-app-* metas,
+ * apple-touch-icon (a static per-category file, scripts/gen-want-icons.mjs → /want-icons/…) and the manifest; restored on close.
  */
 export function useWantHomeIcon(
   wantId: string | undefined,

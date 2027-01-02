@@ -34,16 +34,8 @@ const FACES: Record<ListOrder, { label: string; caption: string; Icon: typeof Cl
 const ORDERS: ListOrder[] = ['favorite', 'recent'];
 
 /**
- * The first card of the want list and the thing list: which order the list is
- * in, as a card like the others on its page — the same shell, rings and size
- * (`sizeClass`: the page's own card height) — whose
- * whole face is the order in force. A tap anywhere turns it to the other face,
- * and the list behind it reorders.
- *
- * お気に入り is the order the user put the list in; 最近 puts the one updated
- * last first (a field written by a run, a restart, an answer). Both are on the
- * card where a card keeps its type — the chip at the lower left — the one in
- * force lit, so what a tap leads to is in sight.
+ * The first card of the want and thing lists: the order in force, tapped to the other — お気に入り (the user's) or
+ * 最近 (updated last first) — as a chip at the lower left, the one in force lit.
  */
 export const ListOrderCard: React.FC<{
   list: OrderedList;

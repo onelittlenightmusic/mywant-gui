@@ -5,23 +5,8 @@ import { useWantStore } from '@/stores/wantStore';
 import { useThingTileStore } from '@/stores/thingTileStore';
 
 /**
- * What an intersection looks like.
- *
- * The server decides what a shared cell MEANS — a bin swallows a thing, a plate
- * starts it moving (see the engine's intersection.go) — and until now the board
- * only ever saw the result. Something dragged into a bin animated because this
- * side had just done it; something that slid in on its own was archived in
- * silence, the tile blinking out with the lid shut.
- *
- * So the rules announce themselves and this plays them. One listener rather
- * than one per rule: an intersection is already a general fact, and the next
- * rule with something to show belongs in the switch below rather than in a new
- * event of its own.
- *
- * Only what the board cannot already see for itself. Occupancy fires on every
- * plate anybody steps on and has no animation — the tile's own state says it —
- * and a drag into a bin still animates from the gesture, which is earlier and
- * therefore better: the lid should follow the hand, not the network.
+ * What an intersection looks like: the server decides what a shared cell means (intersection.go) and announces it;
+ * this one listener plays it. Not occupancy (no animation) nor a drag into a bin (animated from the gesture).
  */
 
 interface IntersectionEvent {

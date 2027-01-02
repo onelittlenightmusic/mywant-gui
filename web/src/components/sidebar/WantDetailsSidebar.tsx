@@ -45,8 +45,7 @@ import { SettingsTab } from './want-details/SettingsTab';
 import { ResultsTab } from './want-details/ResultsTab';
 import { HistoryTab } from './want-details/HistoryTab';
 import { VersionsTab } from './want-details/VersionsTab';
-// Re-exported for external consumers that used to import these directly
-// from this file (WantCardContent, GlobalStateSidebar) — see want-details/.
+// Re-exported for WantCardContent, GlobalStateSidebar — see want-details/.
 export { NestedCard } from './want-details/NestedCard';
 export { StateFieldCard } from './want-details/StateFieldCard';
 export { JsonFieldCard } from './want-details/JsonFieldCard';
@@ -248,16 +247,8 @@ export const WantDetailsSidebar: React.FC<WantDetailsSidebarProps> = ({
   const setSidebarFocusRequest = useSidebarFocusStore(s => s.bumpRequest);
 
   /**
-   * The embedded card, blown up — the same double Enter / double A that
-   * maximises a card on the board, so the gesture means one thing in both
-   * places. WantCard already knows how to expand; it only needs telling which
-   * card is maximised, exactly as the dashboard tells it.
-   *
-   * The gesture is bound by the card itself, alongside the other thing a press
-   * there can mean (going into the want's controls). Two hooks each with their
-   * own double-press timer could not tell those apart — whichever acted on the
-   * first press won every time. This side just follows what the card reports
-   * through onMaximizeChange.
+   * The embedded card blown up by the same double Enter / A as on the board; the card binds the gesture (beside going
+   * into its controls) and this follows onMaximizeChange.
    */
   const [cardMaximized, setCardMaximized] = useState(false);
   // Walking down into the tab puts it back down: a card left maximised would

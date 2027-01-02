@@ -3,16 +3,9 @@ import { Link } from 'react-router-dom';
 import { classNames } from '@/utils/helpers';
 
 /**
- * One hamburger-menu destination: its icon on a tile of its own colour, its
- * name under it, no card frame — the colour says where one entry ends, so the
- * entries sit close and the icons can be large (the main row's larger still).
- * Every name is the same size (--nav-label, from the system font size); the
- * tile is sized to the entry's width (.nav-card-tile), so a narrow menu
- * shrinks the tiles rather than the words.
- *
- * The menu's glass lens (GlassLens) rests behind the whole entry, tile and
- * name, on the one pointed at; where you are is a blue ring round the tile.
- * See .nav-card in styles/index.css.
+ * A hamburger-menu destination: its icon on its own coloured tile, its name below, no frame; names at --nav-label,
+ * tiles sized to the entry (.nav-card-tile). GlassLens rests behind the pointed one; current one ringed blue. See .nav-card
+ * in styles/index.css.
  */
 
 export interface NavCardProps {

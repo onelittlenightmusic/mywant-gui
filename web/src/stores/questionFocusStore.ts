@@ -1,19 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * A question put to me holds the keys from the moment it is asked — a want's
- * suggestion (はい / いいえ) is the one so far.
- *
- * Pushed on top of wherever the keys were (focusOwner's 'question', above
- * everything), and popped when it is answered or goes. Questions stack: one
- * asked while another is up holds the keys over it, and when it goes the one
- * under it holds them again (where its lens was); when the last goes, the
- * keys are where they were before the first was asked — the board, or the
- * panel. One that goes while under another is only taken out.
- *
- * Who it is (`holder`, the asking want's id) and which answer the keys are on
- * (`pointed`): the bubbles draw their ring and their A / B from this, and the
- * one input hook that answers it (the asking page's) moves `pointed`.
+ * A question put to me (a want's はい / いいえ) holds the keys from when asked (focusOwner 'question', above all);
+ * questions stack, and the last gone returns the keys where they were. `holder` and `pointed` draw the ring and A / B.
  */
 export interface QuestionFocusState {
   holder: string | null;

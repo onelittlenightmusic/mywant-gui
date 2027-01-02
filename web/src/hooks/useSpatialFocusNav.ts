@@ -2,25 +2,8 @@ import { useEffect } from 'react';
 import { FREE_CURSOR_ITEM_ATTR } from '@/hooks/useFreeCursorNav';
 
 /**
- * Walking a panel's controls with the arrows, by where they are.
- *
- * A card grid can be walked by index because it IS a grid — useCardGridNavigation
- * takes a count and a column span and does the arithmetic. A settings sheet is
- * not: it is rows of pills of different widths, a strip of colour swatches, a
- * slider. There is no row length to divide by, and any number chosen for one
- * would be wrong for the next section added.
- *
- * So the arrows are answered geometrically. Every control already declares
- * itself a stop for the roaming cursor (data-free-cursor-item, added so the
- * stick has somewhere to land); this walks that same set. One list of stops,
- * two ways to reach them — the stick pointing at one, and the arrows stepping
- * to the nearest one that way.
- *
- * The scoring is the usual one for spatial navigation: of the candidates that
- * genuinely lie in the direction pressed, prefer the closest along that axis,
- * and break ties by how far off the line they sit. Weighted rather than
- * lexicographic, because a control a long way along the axis but exactly in
- * line is usually the wrong answer next to one just past the corner.
+ * Walking a panel's controls with the arrows by where they are: the data-free-cursor-item stops, scored by distance
+ * along the axis pressed, weighted with how far off the line.
  */
 
 type Dir = 'up' | 'down' | 'left' | 'right';

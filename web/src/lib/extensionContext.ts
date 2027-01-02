@@ -25,19 +25,8 @@ export interface SetContextInput {
 const REPLY_TIMEOUT_MS = 2500;
 
 /**
- * When to say it again, in ms from the first attempt.
- *
- * The listener is a content script, and on a hard reload this page's own
- * scripts can run before it has been injected — so the question was asked into
- * a window nobody was listening on, and 1.5s later the page concluded there was
- * no extension and stayed that way until it was reloaded by hand. Saying it
- * again a few times inside the same wait costs nothing when there really is no
- * extension (the deadline is unchanged) and removes the race when there is one.
- *
- * Reads only. A write said twice is done twice — the bridge forwards every copy
- * it hears, and only the first ANSWER is taken here — and a write is always the
- * result of a press, long after the page has loaded, so it never races the
- * injection in the first place.
+ * When to ask the extension again, in ms from the first attempt, within the same deadline — the content script may be
+ * injected after the page's scripts. Reads only; a write is never repeated.
  */
 const RETRY_AT_MS = [150, 400, 900, 1600];
 // MYWANT_FM_STATUS too: asked as the canvas opens, which is exactly when the
@@ -178,11 +167,6 @@ export interface ExtensionProfile {
    * Whether this browser takes work from this profile — the only state a
    * profile has.
    *
-   * There used to be a second one, "in use", naming the single server the
-   * extension was pointed at. It answered two questions at once (whose queue to
-   * drain, and which server this browser belongs to); the first is a set now,
-   * and the second was only ever read to draw a line on the Device card, which
-   * is where a browser's server belongs.
    *
    * Optional because an extension built before this says nothing about it.
    */

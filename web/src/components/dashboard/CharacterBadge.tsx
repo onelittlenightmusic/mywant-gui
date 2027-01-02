@@ -2,34 +2,9 @@ import React, { useId } from 'react';
 import { characterShapePath } from '@/shared/characterShapes';
 
 /**
- * A character's avatar in the outline they have chosen — the badge that used to
- * be a hard-coded circle in every place a person is drawn.
- *
- * The frame is one SVG path in a 100x100 box (see shared/characterShapes.ts),
- * filled and stroked with the character's own colour — flat, one colour, no
- * wash inside the outline.
- *
- * It used to be the outline solid over the colour at 20% (what the old
- * `backgroundColor: color + '33'` + `border: Npx solid color` produced), so
- * every character was a ring around a pale version of themselves and the board
- * showed through the middle. The silhouette is the thing to be recognised, and
- * a solid one carries its colour at any size — which is the same argument the
- * shapes themselves are here for.
- *
- * The emoji is laid over the middle of the box rather than flowed inside the
- * shape: a star or a plane has no inside to speak of, and an avatar that shrank
- * to fit the narrowest shape would make every other shape's badge look empty.
- *
- * Forwards its ref to the outer box because the walk cycle bounces this element
- * directly (cursorManEmojiRef in CursorManView) — a badge that cannot be moved
- * imperatively is not a drop-in for what was there.
- */
-/**
- * How much larger the viewer's own character is drawn than everybody else —
- * standing on the board (CursorManView), pinned on a list's card
- * (the free cursor, useFreeCursorNav): the one person you are always looking for, and at the
- * others' size a photo of a face was too small to make out. Everybody else
- * stays as they are.
+ * A character's avatar in their chosen outline: one SVG path in a 100×100 box (shared/characterShapes.ts), flat in
+ * their colour, the emoji over the middle. Forwards its ref for the walk bounce (cursorManEmojiRef). Below: how much
+ * larger the viewer's own character is drawn (CursorManView, useFreeCursorNav).
  */
 export const MY_CHARACTER_SCALE = 1.25;
 

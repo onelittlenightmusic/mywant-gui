@@ -5,26 +5,8 @@ import { useResultPageStore } from '@/stores/resultPageStore';
 import { useAnswerBodies } from '@/stores/answerBodyStore';
 
 /**
- * A want card as a small stack of cards: what it answers now, and what it
- * answered before that.
- *
- * A want like smartgolf_check_reserved is asked the same question over and
- * over, and its card shows the latest answer — which is the right thing to
- * show and the wrong thing to be the only thing showable. The question a person
- * actually brings to it once the front of the card is empty ("no reservation")
- * is "so what did it find last time?", and until now that answer existed on the
- * board only as a run of state deltas in a history tab.
- *
- * So the card turns back. Each page is one answer the engine kept
- * (history.resultHistory — shaped there, see engine/core/result_history.go),
- * and this hook hands the card a WANT to draw rather than an answer to
- * interpret: page 0 is the live want, page n is the same want with the state
- * that answer arrived with. The card does not learn anything new — every
- * plugin, every type renderer, the final-result panel, all of it draws a past
- * answer exactly as it draws the present one, because it is being handed the
- * same shape.
- *
- * That is the whole design: the engine shapes, the card displays.
+ * A want card as a stack of answers: page 0 the live want, page n the same want with the state that answer came with
+ * (history.resultHistory, engine/core/result_history.go), so every plugin draws the past as it draws the present.
  */
 
 export interface ResultPage {
@@ -92,17 +74,7 @@ const sameAnswer = (e: ResultHistoryEntry, ahead: { result?: unknown; resultHash
 };
 
 /**
- * The want as it stood when one remembered answer arrived.
- *
- * `current` is REPLACED rather than merged, which is the point of a history:
- * the fields a run did not write are not part of what it found, and merging
- * them in from the live want is how the first attempt at this ended up showing
- * four cards that all claimed the same reservation — the one only the oldest of
- * them had actually seen.
- *
- * `goal` and the rest of the state are kept: they are the standing request,
- * which has not changed and is what makes the page legible as this want's card
- * rather than a loose scrap of JSON.
+ * The want as it stood at one answer: `current` replaced, not merged; `goal` and the rest kept.
  */
 const asWant = (want: Want, entry: ResultHistoryEntry): Want => {
   const current: Record<string, unknown> = { ...(entry.fields ?? {}) };
@@ -197,17 +169,7 @@ export function useResultPages(want: Want): ResultPages {
   const at = Math.min(page, pages.length - 1);
 
   /**
-   * The deal itself, in two halves.
-   *
-   * A page swap on its own read as a slideshow — the same card showing
-   * different words — and a flip read as this card's other side rather than as
-   * the next card. So the top face is pushed off the deck and the one under it
-   * rises into place, which is how a hand of cards is actually handled.
-   *
-   * Only one answer is ever mounted, which is what makes the two-step
-   * necessary rather than decorative: a real deal has both cards on screen,
-   * and for a want card a face is a live plugin tree. The page is swapped in
-   * the gap, where the outgoing card is already out of frame.
+   * The deal in two halves: the top face pushed off, the next rising — one answer mounted, swapped in the gap.
    */
   const [turn, setTurn] = useState<{ dir: number; phase: 'out' | 'in' } | null>(null);
   const timers = useRef<number[]>([]);

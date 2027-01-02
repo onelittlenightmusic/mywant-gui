@@ -72,15 +72,8 @@ function edgeScroll(nx: number, ny: number, minY: number, maxY: number, scopeEl:
 }
 
 /**
- * Shared, app-wide convention: any element carrying this attribute is a
- * candidate free-cursor snap target, full stop — no per-page registration.
- * Add it directly to a card/button's real clickable DOM node (the one that
- * already has an onClick handler) and the single global cursor (see
- * useGlobalFreeCursor, mounted once in App.tsx) picks it up automatically.
- * On release, the globally-nearest tagged element (by center-to-center
- * screen distance) is simply `.click()`ed — reusing whatever that element's
- * own onClick already does (open a sidebar, start editing, toggle a
- * checkbox, ...) instead of every page hand-rolling an onSnap callback.
+ * Any element with this attribute is a free-cursor snap target — put it on the real clickable node; on release the
+ * nearest (centre to centre) is `.click()`ed.
  */
 export const FREE_CURSOR_ITEM_ATTR = 'data-free-cursor-item';
 
@@ -109,18 +102,8 @@ function clickTarget(el: Element): void {
 }
 
 /**
- * The card the keys are on right now, however it says so.
- *
- * The selected-card attribute first, because that is the grids' own answer and
- * it survives focus being on a child; DOM focus otherwise, for the surfaces
- * with no selection of their own.
- */
-/**
- * The focus look a card puts on itself when its own walk is on it — the one
- * thing every walk already does, whether or not it moves DOM focus (a panel's
- * walk keeps an index; a grid moves focus). Read as where the keys are, so
- * whatever is lit gets the character and the dot, drawn here and nowhere else
- * (2026-12-25: "共通化できないの？").
+ * The card the keys are on: the selected-card attribute, else DOM focus. The focus look a card wears when its walk is
+ * on it is read as where the keys are; the character and dot drawn here.
  */
 const FOCUS_LOOK = '.mw-card-focus, .mw-walked';
 
@@ -148,22 +131,8 @@ function isSameSpot(from: HTMLElement | null, to: HTMLElement): boolean {
 }
 
 /**
- * The surface that currently holds the keys, or null when the board does.
- *
- * The cursor is clamped to the viewport, not to any container — that is what
- * lets it cross from one card grid into another, and it is right whenever the
- * board is in charge. It is wrong the moment a surface in front of the board has
- * been handed input: that surface is drawn OVER the board, so a cursor free to
- * leave it lands on something behind it, and releasing there clicks that thing.
- * The detail panel showed this first — pushing right to reach the last card in a
- * row snapped onto a mini-tile behind the panel's edge and moved the camera —
- * and the minimap has the same shape of problem from the other side.
- *
- * Asked as ownership rather than "is one on screen": the detail panel opens by
- * itself when the character walks onto a want, and treating that as a reason to
- * confine anything is what used to take the stick out of the user's hand
- * mid-walk (see stickOwner). While the board owns the keys this returns null and
- * nothing is confined at all.
+ * The surface holding the keys (null when the board does): the cursor is kept inside it so it cannot land on what is
+ * behind; asked as ownership (stickOwner), so an auto-opened panel confines nothing.
  */
 const SURFACE_SELECTOR: Record<Exclude<FocusOwner, 'board' | 'pick' | 'question' | 'menu'>, string> = {
   // Drilling into a card is a deliberate narrowing — from "the panel" to "this
@@ -238,17 +207,8 @@ export function warpFreeCursorToElement(el: HTMLElement): void {
  */
 export const FREE_CURSOR_FOCUS_ONLY_ATTR = 'data-free-cursor-focus-only';
 
-// ── Carry ────────────────────────────────────────────────────────────────────
-//
-// The pad's drag-and-drop. A `draggable` element is picked up (a long A/Enter
-// on it — see its caller), the cursor takes it out of the panel it lives in and
-// across the page, and A puts it down wherever the cursor is.
-//
-// Put down through the same HTML5 drag events a mouse drag fires, carrying the
-// same DataTransfer the element's own onDragStart filled in. So whatever a
-// mouse drop onto that spot does, this does — the board's handler for a thing
-// out of the Pin tab, say — and nobody who accepts a drop has to learn about a
-// second way of being dropped on.
+// Carry, the pad's drag-and-drop: a `draggable` picked up with a long A/Enter is carried across the page and put down
+// with A through the same HTML5 drag events and DataTransfer a mouse drop has.
 
 interface Carry {
   source: HTMLElement;
@@ -385,30 +345,10 @@ export interface UseGlobalFreeCursorResult {
 }
 
 /**
- * The single, app-wide free-roaming "CursorMan"-equivalent for list/grid
- * pages. Mount exactly once (see GlobalFreeCursor in App.tsx). While the
- * plain left stick or Option(Alt)+Arrow (no A held) is tilted past
- * DRAG_THRESHOLD, a floating cursor glides continuously in screen-pixel
- * space (speed scaled by tilt magnitude, x3 with B held), unclamped by any
- * container — so it can cross freely between whatever's currently on screen
- * (want list, an open sidebar's parameter grid, ...). Once the stick returns
- * to rest, the globally-nearest FREE_CURSOR_ITEM_ATTR-tagged element (by
- * center-to-center screen distance, searched across the whole document) is
- * simply clicked.
- *
- * While dragging, a character-colored highlight frame previews whichever
- * item is currently nearest (throttled — see HIGHLIGHT_THROTTLE_MS), the
- * same "what will I land on if I let go now" preview the browser extension's
- * cursorOverlayCore shows for hovered page elements.
- *
- * Suppresses useInputActions' normal per-tick discrete stick-to-arrow-key
- * stepping for the duration (see setStickNavSuppressed) so the two mechanisms
- * never fight — D-pad and real keyboard arrows are untouched.
- *
- * Once a snap lands on an item, the cursor stays parked there (centered on
- * that item) instead of disappearing — mirroring WantCanvas's CursorMan,
- * which likewise stays put at its last committed cell until moved again.
- * The next drag resumes from that parked spot, not from screen center.
+ * The single app-wide free cursor for list/grid pages (GlobalFreeCursor in App.tsx): the left stick or Option+Arrow past
+ * DRAG_THRESHOLD glides it in screen pixels (by tilt, ×3 with B), unclamped; at rest the nearest
+ * FREE_CURSOR_ITEM_ATTR element is clicked. A coloured frame previews it (HIGHLIGHT_THROTTLE_MS); stick-to-arrow stepping
+ * is suppressed meanwhile (setStickNavSuppressed). It stays parked on what it landed on.
  */
 export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
   const cursorRef = useRef<HTMLDivElement | null>(null);
@@ -450,12 +390,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     /**
      * The cursor parked on a card is drawn IN the card.
      *
-     * Drawn over the page (fixed) and moved after the card by the scroll
-     * event, it fell behind whenever the list scrolled smoothly — a card
-     * brought to the middle of a panel left the cursor short of it until the
-     * scroll ended (2026-12-24). In the card, the scroll carries it with the
-     * card, frame for frame, as the browser moves the card; nothing follows
-     * anything. The overlay's cursor is hidden meanwhile and comes back the
+     * Drawn in the card, the scroll carries it frame for frame. The overlay's
+     * cursor
      * moment the stick, the mouse or a carry moves it freely (renderAt).
      */
     let marker: HTMLElement | null = null;
@@ -465,7 +401,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
      * The dot on the stop's top-left corner. Every stop the cursor is on
      * wears both — the dot at the corner and the character in the middle —
      * and only this draws them: a card's focus class gives its lift and wash,
-     * no mark of its own (2026-12-25, "左上のドットがないので表示したい").
+     * no mark of its own.
      */
     let dot: HTMLElement | null = null;
     const clearMarker = () => {
@@ -587,21 +523,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
     };
 
     const pollOnce = () => {
-      // The canvas owns the stick — either driving its own CursorMan ("canvas
-      // focus"), or driving the camera because the minimap holds the keys.
-      // Stay completely out of the way. Abort any in-flight drag without
-      // clicking/snapping, but leave restPosRef alone so this resumes from the
-      // same parked spot once the canvas cedes focus.
-      //
-      // The minimap case has to be named separately, and it is easy to miss why:
-      // canvasCursorActive is false there BECAUSE the minimap has the keys (see
-      // WantCanvas's canvasFocusedNow), so the one test that used to be enough
-      // reads as "nobody is using the stick" at exactly the moment the camera
-      // is. Both would then move on one push, and releasing would click whatever
-      // the cursor had wandered onto.
-      // The hamburger menu too: the stick steps its entries (the arrows the
-      // stick poll makes, see the probe below), and nothing behind it is
-      // roamed onto or clicked.
+      // Stay out of the way while the canvas owns the stick (its CursorMan, or the camera while the minimap has the keys)
+      // or the hamburger menu steps it: abort without clicking, keep restPosRef.
       if (isCanvasCursorActive() || isMinimapFocused() || isMenuHeld()) {
         if (posRef.current) {
           posRef.current = null;
@@ -624,13 +547,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         //
         // setVisible is what mounts the overlay, and React has not committed it
         // by the time this same tick tries to position it — so a warp that
-        // arrived while the cursor was hidden used to be consumed against a null
-        // ref and thrown away. The cursor then appeared at the top-left corner
-        // and stayed there until the user pushed the stick, which is exactly the
-        // case that matters now: handing a panel the keys warps the cursor into
-        // it, and until this the cursor was rarely already on screen when that
-        // happened. restPosRef was set either way, so it LOOKED right the moment
-        // you moved — which is what made it easy to miss.
+        // arrived while the cursor was hidden is kept until the overlay exists.
         setVisible(true);
         if (!dom) return;   // poll() re-arms; try again once the overlay exists
         _pendingWarpEl = null;
@@ -725,18 +642,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
         posRef.current = { x: nx, y: ny };
         renderAt(nx, ny);
 
-        // Edge auto-scroll: the cursor itself is viewport-fixed, so approaching
-        // an edge on its own would just stop there — scroll whichever
-        // scrollable container sits under the cursor instead, so continued
-        // stick pressure keeps revealing more content.
-        //
-        // The edge is that container's own, not the screen's. The cursor is
-        // held inside the surface with the keys, and a list in a panel ends
-        // wherever the panel's layout ends it — a category grid partway down,
-        // a list above an action bar — so a cursor that had to reach the
-        // bottom of the SCREEN to scroll could not scroll those at all. For
-        // the page itself the container is the screen, so nothing changes
-        // there.
+        // Edge auto-scroll: near the edge of the scrollable container under the cursor (not the screen's), scroll it.
         edgeScroll(nx, ny, minY, maxY, keyHoldingSurface());
 
         const now = performance.now();
@@ -763,20 +669,8 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
           // you came from — and the next arrow press stepped from there rather
           // than from where you are now.
           if (typeof nearest.focus === 'function') nearest.focus({ preventScroll: true });
-          // Landing where you already were is not a press.
-          //
-          // Releasing clicks what you land on, and that is how the stick picks
-          // a card: the click is the pick. But a click on the card you were
-          // ALREADY on is a second press, and a second press means something
-          // else entirely — the detail panel toggles shut, or the card drills
-          // into its own controls. Nudging the stick and coming back (or not
-          // reaching the neighbour at all) then did something the user never
-          // asked for, which is what "moving between cards sometimes opens or
-          // closes the detail" was. A drag that ends where it began now does
-          // what it looks like it does: nothing.
-          //
-          // Nor is landing on a target whose press is an act — see
-          // FREE_CURSOR_FOCUS_ONLY_ATTR. It has the focus now; A presses it.
+          // Landing where you already were is not a press, nor on a FREE_CURSOR_FOCUS_ONLY_ATTR target (it gets the focus; A
+          // presses it).
           if (!isSameSpot(from, nearest) && !nearest.hasAttribute(FREE_CURSOR_FOCUS_ONLY_ATTR)) clickTarget(nearest);
           const r = nearest.getBoundingClientRect();
           restPosRef.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -847,8 +741,7 @@ export function useGlobalFreeCursor(): UseGlobalFreeCursorResult {
       if (isCanvasCursorActive()) return false;
       // Everywhere else — the lists and the panels — the stick is the arrows:
       // a push steps to the next card, as the D-pad and the keys do, with no
-      // roaming, no glide and no landing to aim for (2026-12-24, "惰性なしで
-      // 急速に次のカードに移動"). The cursor goes with the keys (followParked).
+      // roaming, no glide and no landing to aim for. The cursor goes
       return false;
     });
 

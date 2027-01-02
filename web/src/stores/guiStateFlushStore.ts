@@ -7,18 +7,8 @@ interface GuiStateFlushStore {
 }
 
 /**
- * Same-tab bridge for "write the character's position to the server *now*".
- *
- * Dashboard debounces its gui_state writes by 800ms, which is right for a
- * cursor being dragged around and wrong at exactly one moment: leaving a world.
- * The server snapshots the outgoing world's GUI state when it is left, so a
- * move made within that 800ms window was still sitting in the browser and
- * never made it into the world being closed — the move looked undone on the
- * way back, and the debounced write landed in whichever world had just opened.
- *
- * Anything that switches worlds awaits this first. Mirrors worldSpawnStore's
- * minimal local-zustand-bridge pattern (WorldCardPlugin lives deep in the
- * WantCard tree and has no access to Dashboard's refs).
+ * Write the character's position to the server now, before switching worlds (gui_state writes are debounced 800ms
+ * and the server snapshots the world being left). Awaited by every world switch; a small store as worldSpawnStore.
  */
 export const useGuiStateFlushStore = create<GuiStateFlushStore>((set) => ({
   flush: null,

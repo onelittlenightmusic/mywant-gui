@@ -1,23 +1,8 @@
 import { artOf } from '@/lib/art';
 
 /**
- * Where a thing's picture comes from.
- *
- * The subtype names the source in the server's data type catalog
- * (DataTypeInfo.Background), in one of two forms, because there are two
- * genuinely different kinds of picture:
- *
- *   background: station            a file every station shares, shipped with
- *                                  the GUI at /resources/station.png
- *   background: "@album_art_url"   THIS thing's own picture, whose URL is kept
- *                                  as a label on the thing itself
- *
- * The catalog says a NAME either way: it never spells out where the GUI keeps
- * its files, and it never holds a URL of its own.
- *
- * Shared rather than written per card: the Thing card, the pin picker and the
- * kind picker all draw the same picture, and three copies of this rule is three
- * chances for one of them to show a different thing from the others.
+ * Where a thing's picture comes from, named by its subtype (DataTypeInfo.Background): `station` — a shared file
+ * (/resources/station.png); "@album_art_url" — this thing's own URL label. Shared by every card drawing it.
  */
 export function thingBackgroundSrc(
   background: string | undefined,

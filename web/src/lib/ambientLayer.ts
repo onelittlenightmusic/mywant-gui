@@ -3,23 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { powerSource, onPowerSource } from '@/lib/frameLoop';
 
 /**
- * What keeps moving — the board's ongoing decorations (two wants talking, a
- * figure's blink, a live clock), the control pill's breathing, a timing's
- * sparks — drawn together on one canvas, or moved on its own elements, at one
- * pace, rather than each as an animation of its own.
- *
- * Every flash and ring of a conversation was a Web Animation on an SVG group
- * under a blur filter: thirty of them on a quiet board, each drawn again by
- * the browser every frame, the blur worked out again each time. On the phone
- * the GPU spent what the screen did with nothing moving (Power Profiler,
- * 2026-12-05). Here they are painted by one timer, onto one canvas per layer:
- * thirty times a second on a charger, fifteen on the battery (frameLoop's
- * power source) — a flash reads the same either way — and not at all while
- * the page is not seen.
- *
- * A painter draws its part for the moment `now` (performance.now's clock) and
- * says whether it is still moving (true: the timer goes on). paintAmbientNow
- * draws at once — the board moved under it, its tiles with it.
+ * What keeps moving (wants talking, a figure's blink, a live clock, the pill's breathing, a timing's sparks), painted
+ * together by one timer — 30/s on a charger, 15 on the battery, none unseen. A painter draws for `now` and returns
+ * whether it still moves; paintAmbientNow draws at once.
  */
 export type AmbientPainter = (ctx: CanvasRenderingContext2D, now: number) => boolean;
 
@@ -54,9 +40,7 @@ const NOT_DRAWING = new Set(['save', 'restore', 'setTransform', 'resetTransform'
 /**
  * The ctx as a painter is handed it: the same, but it says when something is
  * drawn on it (layer.drawn). A canvas nothing was drawn on is not cleared
- * again — a layer whose painters had nothing to draw (a conversation off
- * screen) was cleared thirty times a second, each a whole-screen canvas sent
- * to be drawn again (2026-12-13).
+ * again.
  */
 function penFor(layer: Layer): CanvasRenderingContext2D {
   const ctx = layer.ctx;
@@ -72,8 +56,7 @@ function penFor(layer: Layer): CanvasRenderingContext2D {
 }
 // One canvas for each depth in each place: a layer is drawn where its
 // painters are mounted (their `host`'s parent), so it stacks with the page
-// they are part of — appended to <body> at its depth, the board's rings
-// stood over the sidebars and every panel drawn over the board (2026-12-06).
+// they are part of, not <body>.
 const layers = new Map<string, Layer>();
 /** What is moved on at the layer's pace without being painted on it — a
  *  pulse's dashes, written straight to its path (PulseLine). */
@@ -94,9 +77,7 @@ function layerFor(z: number, parent: Element, board = false): Layer | null {
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = board
     // A layer of its own (will-change): drawn again, it is put over the board
-    // again, not drawn into the board's own picture. As part of the board's
-    // layer, a road's light at thirty a second had the Mac app's GPU process
-    // at 24%; as its own, 6% (2026-12-16) — an SVG's dashes moved, 20%.
+    // again, not drawn into the board's own picture.
     ? `position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:${z};will-change:transform`
     : `position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:${z}`;
   const ctx = canvas.getContext('2d');

@@ -6,16 +6,8 @@ import { useInputActions } from '@/hooks/useInputActions';
 import { playSound } from '@/utils/sounds';
 
 /**
- * Walking the card grid.
- *
- * A direction here means the next card in reading order, not the next cell in
- * space — that is the whole difference between this page and the board, and it
- * is why this is switched off entirely while the canvas is up.
- *
- * Two things are in the list that are not wants: the Add Want tile and the
- * Open Archive divider. They are focusable like anything else and act on Enter,
- * which is what the second binding here is for — the hierarchical navigator
- * knows how to land on them but not what they do.
+ * Walking the card grid in reading order (off while the canvas is up); the Add Want tile and Open Archive divider are
+ * focusable and act on Enter (the second binding).
  */
 export interface ListNavigationApi {
   canvasMode: boolean;

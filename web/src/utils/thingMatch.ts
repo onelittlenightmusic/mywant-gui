@@ -30,19 +30,8 @@ function canon(v: unknown): string {
 }
 
 /**
- * Is this value a thing? — the one rule, in one place.
- *
- * A value is a thing when some character has named it: the ledger holds the
- * name and the value it was given to, and this asks whether the value in hand
- * is that value. Coordinates match by proximity because GPS never reproduces a
- * reading exactly; everything else matches exactly.
- *
- * `subtype` narrows the search to one catalog when the caller knows it (a field
- * card knows its own declared type). A road only knows what it is carrying, so
- * it passes nothing and takes whichever catalog claims the value.
- *
- * Returns every matching definition — the same value can carry a name from more
- * than one character.
+ * Is this value a thing? — when some character named it (the ledger); coordinates match by proximity, else exactly.
+ * `subtype` narrows to one catalog; every matching definition is returned.
  */
 export function definitionsForValue(
   definitions: ThingDefinition[],

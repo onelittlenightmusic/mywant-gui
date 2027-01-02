@@ -15,11 +15,7 @@ const GoingContentSection: React.FC<WantCardPluginProps> = ({
    * Whether I am going — read from my own character, which is where the flag
    * lives (see the engine's character_motion want).
    *
-   * This card used to read `going` off the going want itself, a field that want
-   * has never had: a going want is an instruction, not a state, and the flag it
-   * sets belongs to each character it is aimed at. So the toggle could only ever
-   * show its own last press, and said STOPPED again the moment the card was
-   * redrawn from the server.
+   * A going want is an instruction, not a state.
    */
   const serverGoing = useWantStore(s => s.wants.some(w =>
     (w.metadata?.id) === `motion-${myCharacterId}` && w.state?.current?.going === true,

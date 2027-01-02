@@ -27,17 +27,8 @@ export function hoverRingVars(color: string, isDark: boolean): React.CSSProperti
 }
 
 /**
- * The FOCUS/SELECTED frame, as a blur rather than a hard border.
- *
- * A selected card used to jump to a 4px character-coloured border; every
- * highlight frame in the app is being tried as a soft glow instead, so the card
- * is lit from its edge rather than fenced. Character hue at frame weight
- * (ringColor), so it still says whose focus this is without the neon.
- *
- * The glow bleeds INWARD, not out: an embedded card often sits in a container
- * that clips it, and an outward glow escaping only the one unclipped edge read
- * as a coloured header bar laid on top of the card. An inset glow stays on the
- * card it belongs to whatever contains it.
+ * The focus / selected frame as an inset glow in the character's hue at frame weight (ringColor), so a clipping
+ * container does not show it as a bar.
  */
 export function focusGlowVars(color: string, _isDark: boolean): React.CSSProperties {
   // The look itself is the shared focus class's (.mw-card-focus: lifted, the

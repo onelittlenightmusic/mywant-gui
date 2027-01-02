@@ -2,15 +2,8 @@ import React, { useContext } from 'react';
 import { TileFaceContext } from './registry';
 
 /**
- * A page embedded in a card — the one place a card frames a page (a Grafana
- * panel, a note's opened link, a replay's recording browser, the card's own
- * embed), so that what a frame does on the tile's face is decided once.
- *
- * On a card it is the iframe, as given. On the want's tile up close
- * (TileFaceContext) it is the page's screenshot when there is one, and
- * otherwise nothing: a board holds many, a frame loads, runs and takes input
- * as soon as it is mounted, and a face shows only what the card shows. A card
- * whose face would be this blank says it has no face (WantCardPlugin.tileFace).
+ * A page embedded in a card (Grafana, a note's link, a replay, an embed): on a card the iframe; on the tile up close
+ * (TileFaceContext) its screenshot or nothing (WantCardPlugin.tileFace).
  */
 export const EmbeddedPage = React.forwardRef<
   HTMLIFrameElement,

@@ -8,8 +8,7 @@ import type { WantExecutionStatus, WantPhase } from '@/types/want';
 
 // Icon shape per status. Colour comes from getStatusHexColor so it stays in sync
 // with the status dots used elsewhere (minimap, children dots). Anything not
-// listed falls back to a plain circle — the same "just a coloured mark" the dot
-// used to be.
+// listed falls back to a plain circle.
 const STATUS_ICON: Record<string, LucideIcon> = {
   achieved:              Check,
   achieved_with_warning: Check,

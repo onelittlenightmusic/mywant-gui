@@ -6,27 +6,8 @@ import type { ThingDefinition } from '@/types/thing';
 import type { Mark } from '@/components/common/MarkButton';
 
 /**
- * What this value is — a thing, or just a value.
- *
- * Two surfaces ask that: the naming flow (useAuraNaming), which needs it to
- * decide between "name this" and "rename this", and the mark a card wears
- * (MarkButton). They used to be one piece of code inside the naming hook, which
- * meant a card could only show the mark by taking the whole flow with it — and
- * the parameter cards run that flow once, for the focused card, so every other
- * card had no way to say what its value was. Splitting the question out is what
- * lets any card ask it.
- *
- * A value is a thing two ways round, and both count:
- *
- *  - somebody NAMED it — the ledger holds the name and the value it was given
- *    to, which is how a coordinate is "自宅" (`namedDefs`);
- *  - it simply IS one — the same text, in the catalog this value belongs to.
- *    Most things carry no name at all: they are remembered values, and a
- *    station parameter reading 新宿駅 is pointing at the 新宿駅 that is already
- *    on the board whether or not anyone ever named it.
- *
- * `subType` is what the caller declares the value to be; the value's own
- * self-described type still wins over it, exactly as it does everywhere else.
+ * What this value is — a thing or just a value — for useAuraNaming and MarkButton: named by someone (the ledger,
+ * `namedDefs`: a coordinate is "自宅"), or simply the same text in its catalog. The value's own type wins over `subType`.
  */
 export function useThingNames(value: unknown, subType?: string | null) {
   const { getTypeInfo } = useDataTypes();

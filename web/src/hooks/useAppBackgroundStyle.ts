@@ -4,11 +4,7 @@ import { useDisplaySettings } from './useDisplaySettings';
 /**
  * The background image, which belongs to whoever is looking at the app.
  *
- * It used to prefer a dynamic_background want's own picture, painted over
- * every page for everybody — a shared background, which is the thing that was
- * taken out for belonging to nobody and standing in for pictures that belong
- * to people. That want names a character now and writes to them, so its
- * picture still arrives here: by way of the person who was given it.
+ * A dynamic_background want names a character and writes to them.
  */
 export function useAppBackgroundUrl(): string | undefined {
   return useDisplaySettings().canvas_bg_url || undefined;

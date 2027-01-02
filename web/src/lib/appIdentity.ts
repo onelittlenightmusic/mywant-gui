@@ -5,22 +5,8 @@ import { characterShapePath } from '@/shared/characterShapes';
 import type { Character } from '@/types/character';
 
 /**
- * What a browser tab says this is: its title and its icon.
- *
- * "MyWant Dashboard" in every tab said nothing a person with three servers open
- * could use. The title names the server instead, by the name the browser
- * extension keeps it under — the name the person gave it when they registered
- * it, which is the name they think of it by — and the icon is the person: their
- * character's emoji in their character's colour and outline, so a tab reads as
- * "me, on that server" at a glance.
- *
- * Owned here rather than written by whoever gets there first, because pages
- * borrow both — a `/w/:id` page is a want dressed as an app and names itself
- * after the want — and the name and the character arrive late (an extension
- * round trip, a fetch). A late arrival used to be undone by the page restoring
- * what it had seen when it opened; now a page holds the identity while it is
- * open (holdAppIdentity) and hands it back, and whatever arrived meanwhile is
- * what the tab gets.
+ * A tab's title and icon: the server's name as the extension keeps it, and the person's character (emoji, colour,
+ * outline). Owned here; a page may hold its own while open (holdAppIdentity).
  */
 
 const BASE_TITLE = 'MyWant';

@@ -1,19 +1,6 @@
-// The outline a character is drawn inside — the frame around their avatar,
-// wherever they appear: standing on the canvas, on somebody else's screen, in
-// the header, on the minimap.
-//
-// It was always a circle, hard-coded in each of those places. A circle is a
-// fine default and a poor identity: two people on one board with two colours is
-// all the difference there was, and colour is exactly what fails at minimap
-// size, under a glow, or for anyone who does not separate those two hues. A
-// silhouette survives all three — a star and a circle are still a star and a
-// circle at six pixels.
-//
-// One geometry, expressed once: every shape is a path in the same 100x100 box,
-// so a renderer only needs the box (see CharacterBadge). Framework-agnostic and
-// dependency-free by design — this file's functions are spliced into the
-// browser-extension overlay as source text (see webext/build-shared-visuals.js),
-// the same way cursorManFigure.ts is, so nothing here may reach outside itself.
+// The outline a character is drawn inside everywhere (canvas, header, minimap): a path in one 100×100 box (see
+// CharacterBadge) — a silhouette survives where colour fails. Dependency-free: spliced into the extension overlay as
+// source (webext/build-shared-visuals.js).
 
 /** The shapes on offer. `circle` is the default and the way everyone looked
  *  before this existed, so an unset shape must resolve to it. */

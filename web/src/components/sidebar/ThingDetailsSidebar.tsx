@@ -41,15 +41,8 @@ interface MemoDetailsSidebarProps {
 }
 
 /**
- * The thing's name, and where it is changed.
- *
- * A thing's id is the server's and means nothing, so its name is just a field
- * — renaming it moves nothing on the board and breaks nothing that points at
- * it. It matters now that a thing can be made without one: dropped out of Add
- * Thing unnamed, it is called after its kind until it is told otherwise, and
- * this is where it is told.
- *
- * Committed on Enter or on leaving the field; Escape puts the old name back.
+ * The thing's name, just a field (the id is the server's); an unnamed one is called after its kind. Committed on
+ * Enter or blur; Escape restores.
  */
 const ThingNameField: React.FC<{ record: ThingRecord }> = ({ record }) => {
   const renameRecord = useThingStore((s) => s.renameRecord);
@@ -134,15 +127,8 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
   const bodyRef = useRef<HTMLDivElement>(null);
   useCardsEnter(bodyRef, `${record.id}:${activeTab}`);
   /**
-   * Whether this panel has the keys — the same flag the want panel uses, and
-   * the same rule: it is set by focus arriving anywhere inside (the root's
-   * onFocus below, which is what handOverToSidebar's A/Enter lands on), and
+   * Whether this panel has the keys — the want panel's flag and rule: set by focus arriving inside (the root's onFocus),
    * cleared when the keys go back to the board.
-   *
-   * The thing panel used to answer this question for itself — its Themes grid
-   * simply took DOM focus when the tab opened — so the board and the panel
-   * disagreed about who was being typed at, and which tab you were on changed
-   * the answer. One flag, both panels.
    */
   const sidebarFocused = useSidebarFocusStore(s => s.focused);
   const constellations = useConstellationStore((s) => s.constellations);
@@ -198,9 +184,7 @@ export const ThingDetailsSidebar: React.FC<MemoDetailsSidebarProps> = ({ record,
   const recordGroups = constellationsByMember.get(record.id) ?? [];
 
   // The card's pill, in words (see components/sidebar/CardStatusRow): how often
-  // this value has been used. The constellations it belongs to used to be pills
-  // here too; they have their own section below now, which names them and says
-  // what order they come in, so a pill would only repeat the heading.
+  // this value has been used (its constellations have their own section).
   const pillItems: CardStatusItem[] = [
     ...(record.count > 0 ? [{
       key: 'count',

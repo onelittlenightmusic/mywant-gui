@@ -14,10 +14,7 @@ export interface BackgroundStyle {
  * @param type - Want type (flight, hotel, restaurant, buffet, etc.)
  * @returns Image URL or undefined
  */
-// The public mywant repository, through jsDelivr's CDN. These used to be read
-// from this repository's raw GitHub URL, which is private and answers 404 —
-// every card with one of these backgrounds drew without it. Downsized JPEGs
-// (a card is drawn a few hundred pixels wide; the originals were 1–3 MB each).
+// The public mywant repository, through jsDelivr's CDN. Downsized JPEGs.
 const GITHUB_RAW_BASE = 'https://cdn.jsdelivr.net/gh/onelittlenightmusic/mywant@master/assets/card-backgrounds';
 
 // Representative tone color for each want type's background — used for 3D side face tinting.

@@ -1,26 +1,6 @@
 /**
- * How big a thing you can touch is.
- *
- * Sizes used to be decided per component, and it showed: a survey of the app
- * found ten different icon sizes, fifteen vertical paddings and eight font
- * sizes across the interactive elements alone. Nothing was wrong with any one
- * of them — each was chosen to fit the space it was in — but together they read
- * as an interface assembled from parts of other interfaces.
- *
- * Worse, ten places shrank themselves on small screens (`py-0.5 sm:py-2` and
- * friends), which is backwards: the screen gets smaller, the finger does not.
- * A detail tab was 18px tall on a phone and 42px on a desktop, and the phone is
- * the one being touched.
- *
- * So there are three sizes, and a component picks one rather than inventing a
- * fourth. The vocabulary shrinks from 10 × 15 × 8 to 3 × 3 × 3.
- *
- * ── The rule these exist to keep ────────────────────────────────────────────
- *
- * Anything you can press is at least MIN_TAP_PX tall, on every screen. Not a
- * target — a floor. When a row will not fit, the answer is fewer controls (see
- * the header's create menu), a different order, or leaving some out with a way
- * back to them. Never a smaller control.
+ * How big a touchable thing is: three sizes. Anything pressable is at least MIN_TAP_PX tall on every screen — a
+ * floor; when a row will not fit, fewer controls, never smaller ones.
  */
 
 /**
@@ -52,19 +32,8 @@ export const CONTROL_ICON: Record<ControlSize, number> = { sm: 16, md: 20, lg: 2
 export const CONTROL_TEXT: Record<ControlSize, number> = { sm: 11, md: 13, lg: 15 };
 
 /**
- * The classes a control of this size wears.
- *
- * Written out rather than composed from the numbers above, because Tailwind
- * generates utilities by reading the source: a class assembled at runtime from
- * a template literal never appears in the file, so the rule for it is never
- * emitted and the control silently has no size at all. The numbers and these
- * strings say the same thing, and the test beside them checks that they do.
- *
- * `min-h` rather than `h`: a cell with two lines in it is allowed to grow, and
- * a fixed height would clip the second. The floor is what matters.
- *
- * Identical at every width — that is the point. A size that changed with the
- * viewport is the thing this replaces.
+ * The classes for each size, written out (Tailwind reads the source; a runtime-built class is never emitted), checked
+ * against the numbers by the test; `min-h` so two lines may grow; the same at every width.
  */
 export const CONTROL: Record<ControlSize, string> = {
   sm: 'min-h-[36px] px-2',
@@ -100,18 +69,6 @@ export const CONTROL_TEXT_CLASS: Record<ControlSize, string> = {
 };
 
 /**
- * A tab in a strip.
- *
- * Fixed, not a floor, and one value for every strip in the app. The three that
- * exist — the panel's own tabs, the settings sub-tabs, the history sub-tabs —
- * each set their own padding around an icon and a label, and each arrived at a
- * different total: 50 and 55 and whatever the next one would have been. All
- * three cleared the 44px floor and none of them agreed, which is the kind of
- * difference nobody can name but everybody sees when two of them sit one above
- * the other in the same panel.
- *
- * 52 is what the tallest of them needed: a 20px icon, a 10px label under it and
- * the breathing room between. Fixing it means a strip cannot drift by being
- * given a slightly different label.
+ * A tab in a strip: a fixed 52px for every strip (a 20px icon, a 10px label, the space between).
  */
 export const CONTROL_TAB = 'h-[52px]';

@@ -40,36 +40,15 @@ interface AddMemoSidebarProps {
    */
   getPinPosition?: () => { x: number; y: number } | null;
   /**
-   * When set, this is the editor for an existing thing rather than the door in
-   * for a new one: same panel, same picker, the current category already
-   * chosen. Changing what kind of thing something is asks exactly the question
-   * naming it asked, so it is answered in the same place rather than in a
-   * second form that happens to look similar.
-   *
-   * The name is shown but not editable. A thing's id is its catalog and its
-   * text joined, so renaming is a different operation from recategorising, and
-   * offering both in one box would hide that.
+   * When set, the editor for an existing thing: the same panel with its category chosen; the name shown, not editable
+   * (renaming is a different operation).
    */
   record?: ThingRecord | null;
 }
 
 /**
- * AddThingSidebar — name something before any want asks for it.
- *
- * Values usually arrive by being typed into a want's field. This is the manual
- * door in: pick the category, write the name. It is what the first kata asks
- * for — a station, a city, a point on the map — so it has to be reachable
- * without deploying anything.
- *
- * Two tabs, because there are two ways a thing gets onto the board and both are
- * the same errand: Add names one that does not exist yet, Pin fetches one that
- * already does. Naming a value that is already remembered is the mistake this
- * panel used to invite — the only thing it offered was a name field, so the
- * shortest route to "put my station on the board" was to type it again.
- */
-/**
- * The drag data a thing carries out of the Pin tab: its id, for a board to pin
- * it where it is dropped. Only a board reads it; this app has none of its own.
+ * AddThingSidebar — name something before any want asks: pick the category, write the name. Two tabs: Add names a new
+ * one, Pin fetches one already remembered. Below: the drag data out of Pin (its id), read only by a board.
  */
 export const THING_PIN_DRAG_TYPE = 'application/mywant-thing-pin';
 
@@ -568,18 +547,8 @@ export const AddThingSidebar: React.FC<AddMemoSidebarProps> = ({ onAdded, onCanc
 };
 
 /**
- * The panel's primary action — the same button Add Want ends with.
- *
- * Both forms open from the same board and sit in the same bar, so they are one
- * button in two panels: a block that fills the bar's height, the icon over a
- * small uppercase word, and the same greyed-out treatment when there is
- * nothing to press it for. The icon is this form's own (a bookmark; a thing is
- * a value you are keeping) and the word is this form's own — what differs
- * between them is what they do, not what they are.
- *
- * Its width is the one thing that follows the placement. A bar along the
- * bottom has a row to fill; the identity row has a title beside it and a close
- * after it, and a button that stretched there would push the name out.
+ * The panel's primary action, the same button as Add Want's (a block filling the bar, icon over a small word); its
+ * width follows the placement.
  */
 const ThingActions: React.FC<{
   save: () => void;

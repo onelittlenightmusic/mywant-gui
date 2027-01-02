@@ -4,18 +4,8 @@ import { Want } from '@/types/want';
 import { useReorderableGroup } from '@/components/reorderable/useReorderableGroup';
 
 /**
- * Putting the cards in the order you want them.
- *
- * Mouse drag with a ghost and a destination indicator, Shift+arrow from the
- * keyboard, A plus the D-pad or the left stick on a pad — all of it lives in
- * useReorderableGroup; this is the list's wiring of it, plus the one binding
- * that does not fit there.
- *
- * That binding is Cmd+Shift+arrow, which means "as far as it goes" and so has
- * to answer for both pages: in the list it jumps the card to the end, and on
- * the board it flings the carried tile to the neighbour in that direction. It
- * is one listener because it is one gesture, and it is here because the list
- * half is the half with state.
+ * Reordering the list via useReorderableGroup, plus Cmd+Shift+arrow "as far as it goes" for both pages: the card to
+ * the end in the list, the carried tile flung to its neighbour on the board.
  */
 export interface ListReorderApi {
   canvasMode: boolean;

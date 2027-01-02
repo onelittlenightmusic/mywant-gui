@@ -10,17 +10,8 @@ import { useConfigStore } from '@/stores/configStore';
 import { ensureLeafletCSS } from '@/utils/leafletCss';
 
 /**
- * The way from one place to another, drawn on a map.
- *
- * Nothing is computed on the engine side: the want holds the question (where
- * from, where to, how are you travelling) and this card answers it. Two
- * OpenStreetMap services do the work — Nominatim turns the two place names into
- * coordinates, Valhalla returns the line between them — and neither needs an
- * API key. That was the point: the Google key this started as expired, and a
- * card that stops working when a key lapses is a card that will stop working.
- *
- * Both are public community endpoints, so the card asks once per question and
- * caches the answer against it, rather than re-routing on every render.
+ * A route drawn on a map, computed by the card: Nominatim geocodes, Valhalla routes — no API key. Asked once per
+ * question and cached.
  */
 
 // ── travel modes ─────────────────────────────────────────────────────────────
@@ -72,16 +63,8 @@ interface Solved {
 interface Place { lat: number; lon: number; label: string }
 
 /**
- * Nominatim's usage policy is one request a second, and this card broke it
- * three ways at once: it asked for both ends in parallel, re-asked whenever the
- * travel mode changed (which cannot move a station), and every route card on
- * the board did the same on mount. That earns an IP-wide 429, and because the
- * 429 carries no CORS header the browser hides the status and reports only
- * "Failed to fetch" — an error that says nothing about what went wrong.
- *
- * So: answers are remembered for the session, and the ones that still have to
- * be asked go out one at a time with a gap. The queue is module-level because
- * the limit is per IP, not per card.
+ * Nominatim allows one request a second (a 429 shows only as "Failed to fetch"): answers kept for the session, the
+ * rest queued one at a time, module-wide (the limit is per IP).
  */
 const GEO_GAP_MS = 1100;
 const geoCache = new Map<string, Place>();
@@ -159,17 +142,8 @@ function geocode(place: string, country?: string): Promise<Place> {
 }
 
 /**
- * The way through a list of places, in the order given.
- *
- * Two of them is a route from one place to another, which is what this card
- * was; more than two puts the extra ones in between as stops. Valhalla has
- * always taken a list — `locations` is an array and everything between the
- * ends is a waypoint — so going through three places was never a different
- * question to ask it, only a different question to be able to type.
- *
- * The order is the caller's. Valhalla will optimise one (there is an endpoint
- * for it), and using it would mean the line drawn stopped answering the
- * question that was asked.
+ * The way through a list of places in the given order: the ends and Valhalla `locations` waypoints between; never
+ * optimised.
  */
 async function solve(places: string[], mode: ModeKey, country?: string): Promise<Solved> {
   // Serial, not Promise.all: see the note on the queue above.

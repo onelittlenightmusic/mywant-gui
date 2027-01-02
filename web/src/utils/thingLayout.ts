@@ -1,13 +1,6 @@
 /**
- * Where an ordered list of things goes on the board.
- *
- * Deliberately separate from thingOrder: that decides who is first, this
- * decides what cell "first" means. Keeping the two apart is what lets the Thing
- * page use the order without caring about cells, and lets a second arrangement
- * (a wrapping line, a ring) be added without touching the sorts.
- *
- * Pure — it is handed an origin and gives back cells. Nothing here reads the
- * canvas or writes a label.
+ * Where an ordered list of things goes on the board — what cell "first" means, apart from thingOrder's who is first.
+ * Pure: an origin in, cells out.
  */
 
 /** Left to right, or top to bottom. */

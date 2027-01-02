@@ -9,17 +9,9 @@ import { useWords } from '@/lib/i18n';
 import { words } from './CharacterNotices.i18n';
 
 /**
- * The notices told — a want's answer shown as a device's own notification —
- * newest first, each with its 👍 / 👎, to change here: pressed, the rating is
- * this character's; pressed again, taken back. The last rating stands, and is
- * what Laya learns from (notices.go). Every character sees the same notices
- * (they go to every device but those turned off); a rating someone else gave
- * says whose. Unread ones stand out; a read one is quieter and says how it
- * was read (opened on a device, swept away, rated, on the board, here).
- * Seen here, it is read: one that has stood in view for a moment — in the app,
- * a browser or the iPhone, all one page — is told read (how: seen), and its
- * notifications go from every device (notice_read; 2026-12-25: 「アプリを開いて
- * 閲覧したら、その通知は消してよい」). Pressed, too.
+ * The notices told (an answer as a device notification), newest first, each with 👍 / 👎 — this character's, pressed
+ * again taken back; Laya learns from the last (notices.go). Unread ones stand out; read ones say how. One in view a
+ * moment is read (seen) everywhere (notice_read).
  */
 
 const readLabel = (w: ReturnType<typeof words.in>, by?: NoticeReadBy): string => {

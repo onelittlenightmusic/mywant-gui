@@ -116,15 +116,8 @@ export interface HeaderPageAction {
 }
 
 /**
- * True where the header has no room for one cell per action.
- *
- * Nine cells at 48px plus a hamburger and a title need about 540px, which a
- * phone does not have: on a 390px screen the row ran off both ends. Below this
- * the three create buttons share one cell — see the create menu — and every
- * cell is drawn tighter.
- *
- * Matches Tailwind's `sm`, so what JavaScript decides here and what the classes
- * decide agree rather than disagreeing by a few pixels.
+ * True where the header cannot fit a cell per action (~540px needed): the create buttons share one cell and cells
+ * tighten. Matches Tailwind's `sm`.
  */
 function useCompactHeader(): boolean {
   const [compact, setCompact] = useState(() => window.innerWidth < 640);
@@ -439,18 +432,8 @@ export const Header: React.FC<HeaderProps> = ({
   // Hide provider select and mobile bubble when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      // The button that opens these is not "outside" them.
-      //
-      // It lives in the header row, `selectRef` wraps only the panel, so a
-      // press on it counted as a press elsewhere: mousedown closed, React
-      // re-rendered in the gap before the click, and the click then found
-      // everything shut and opened it again. One tap, closed and reopened, and
-      // from the outside a button that will not close.
-      //
-      // Invisible to a synthetic test, too, which is how it survived two
-      // attempts: dispatching mousedown and click in one go puts them in a
-      // single React batch, so the re-render that makes the second handler
-      // disagree with the first never happens.
+      // The button that opens these is not "outside" them, or a press would close then reopen (invisible to a synthetic
+      // test, which batches both events).
       if (robotBtnRef.current?.contains(event.target as Node)) return;
       if (selectRef.current && !selectRef.current.contains(event.target as Node)) {
         setShowProviderSelect(false);
@@ -509,27 +492,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   /**
-   * The character cell, which opens and closes like every other cell in the
-   * row.
-   *
-   * It used to have a branch in front of that: with a reply waiting, a tap
-   * showed the reply and returned, so the button was not a toggle at all —
-   * press it twice with an unread reply and it opened, then opened again.
-   * Every other header button answers a second press by closing, and one that
-   * sometimes does not is the kind of thing you learn not to trust rather than
-   * learn the rule for.
-   *
-   * A waiting reply is a reason to show something when opening, not a reason
-   * to stop being a switch. So the toggle happens either way, and the reply is
-   * delivered on the way in.
-   */
-  /**
-   * The tick a header cell makes when a finger lands on it.
-   *
-   * On pointerdown, not click: the sound is feedback for the press, and a press
-   * is felt when the finger arrives, not when it leaves. The pad's buttons
-   * already answer this way — this is the same call they make, so a control in
-   * the header and a control on the board sound alike.
+   * The character cell toggles like every other; a waiting reply is delivered on opening. A header cell ticks on
+   * pointerdown, as the pad's buttons.
    */
   const cellTick = () => playHapticClick();
 
@@ -544,17 +508,8 @@ export const Header: React.FC<HeaderProps> = ({
     setMenuOpen(true);
   }, []);
 
-  // Select / Alt+Enter: step the header cursor one slot to the right.
-  //
-  //   not in the header  → land on the hamburger (index 0); its menu opens and
-  //                        the arrows navigate the menu as they always have.
-  //   on a slot          → advance to the next; leaving the hamburger closes
-  //                        its menu behind you.
-  //   past the last      → wrap back to the hamburger.
-  //
-  // On a page with no header toggles at all the ring is just the hamburger, so
-  // Select there simply toggles its menu. B / Escape / outside-click still
-  // close and leave the header.
+  // Select / Alt+Enter steps the header cursor right: from outside to the hamburger (its menu opens), then each slot
+  // (leaving the hamburger closes it), wrapping. B / Escape / outside-click close.
   const stepHeaderCursor = useCallback(() => {
     const ringLen = hBtnsRef.current + 1;
     setHeaderNavIdx(cur => {
@@ -588,18 +543,8 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   /**
-   * Choosing an entry, said out loud — and then getting out of the menu's way.
-   *
-   * Same sound as blowing a card up, because it is the same move: you picked a
-   * thing and the thing takes the screen. The menu happens to go away
-   * afterwards, and the effect above stands down for that close, so the choice
-   * is the only thing heard.
-   *
-   * All three doors into a choice go through here — Select/A on the focused
-   * item, a click on a page card, a click on a modal card. The click doors used
-   * to call closeMenu() directly and so said nothing at all; the only thing
-   * that reached your ears was the menu dismissing itself, which is the
-   * opposite of what just happened.
+   * Choosing an entry is sounded (as blowing a card up) and the menu's close is silent; every way of choosing goes
+   * through here.
    */
   const chooseEntry = useCallback(() => {
     closedByChoiceRef.current = true;

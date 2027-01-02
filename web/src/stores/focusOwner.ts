@@ -14,32 +14,9 @@ import { playSound } from '@/utils/sounds';
 import { hostSheetsOn, nativePanelPage, postToHost, useHostSheetStore } from '@/lib/nativeHost';
 
 /**
- * Where the keys are, as one value — and the only way to move them.
- *
- * There are four places input can be, and there always have been. What was
- * missing was somewhere to say so: the fact lived as three separate booleans in
- * three stores, OR-ed together at the point of reading. Nothing could say "the
- * panel has it" without also being able to say, in the same breath, that the
- * minimap did too — and handing the keys to the minimap did not take them off
- * the panel, so that pair really did occur. A single owner cannot be in two
- * places, which is the whole reason for naming it.
- *
- * The other half is the moving. A handover was four or five things done in
- * order — release the last owner, move the stick, take DOM focus, bring the
- * roaming cursor, sound the note — and each caller composed them itself. Every
- * such list is a list that can be got wrong somewhere, and was: a grid left
- * holding the exclusive input slot after focus had gone, a camera left aimed at
- * a place its owner had stopped watching. They are written once here, per
- * transition, and callers name the destination instead.
- *
- * The analogue stick is NOT one of the things this owns, though every
- * transition moves it. It has a single owner of its own already (see
- * stickOwner), and it is a different resource: the minimap holds the keys
- * while the stick stays with the board, because the stick is still being read
- * by the canvas — it is moving the camera instead of the character. A panel
- * being clicked takes the stick without taking the keys, for the same reason,
- * and those two calls in RightSidebar are deliberately not routed through
- * here.
+ * Where the keys are, as one value, and the only way to move them: each transition (release, stick, DOM focus, the
+ * roaming cursor, the note) written once here. The stick is its own owner (stickOwner): the minimap holds the keys
+ * while the stick stays with the board, and RightSidebar's click takes the stick alone.
  */
 export type FocusOwner = 'board' | 'panel' | 'card' | 'minimap' | 'pick' | 'question' | 'menu';
 
@@ -56,17 +33,8 @@ export type FocusDestination = Exclude<FocusOwner, 'card' | 'question' | 'menu'>
 
 interface MoveOptions {
   /**
-   * Whether the user asked for this.
-   *
-   * A press on B, on a Map button, on a card: deliberate. Those sound, and they
-   * bring the roaming cursor along, because the user is following the keys with
-   * their eyes and the cursor is the only thing that says where they went.
-   *
-   * The state changing underneath is not: walking onto a tile releases the panel
-   * on every arrival, and a release that sounded would chirp several times a
-   * second while simply walking around. Those also let go of DOM focus, since
-   * nothing is coming to take it — where a deliberate move back to the board
-   * leaves it for the grid, which focuses the selected card itself.
+   * Whether the user asked for this: a deliberate move sounds and brings the roaming cursor; a change underneath
+   * (walking releases the panel) is silent and lets go of DOM focus.
    */
   deliberate?: boolean;
   /**
@@ -78,17 +46,8 @@ interface MoveOptions {
 }
 
 /**
- * The order, written once.
- *
- * Inside-out. A card being operated is the innermost thing on screen and
- * answers first; the minimap outranks the panel because it is drawn over it.
- * The order only decides leftovers — a transition takes the keys off the last
- * owner — but leftovers are exactly what a poll of the live DOM will
- * occasionally show you mid-move, so it is fixed rather than incidental.
- *
- * What the panel counts as holding is the one thing that differs between the
- * two questions below, so it is the one thing passed in. Everything else about
- * arbitration is the same fact asked twice, and was written out twice before.
+ * The order, inside-out: a card being operated first, the minimap over the panel. Only what counts as the panel
+ * holding differs between the two questions below.
  */
 function ownerWhere(panelHolds: () => boolean): FocusOwner {
   // A question put to me (questionFocusStore): on top of everyone from the
@@ -107,22 +66,8 @@ function ownerWhere(panelHolds: () => boolean): FocusOwner {
 }
 
 /**
- * Who has the keys right now.
- *
- * Read rather than stored, for three of the four. `panel` is a reading of
- * document.activeElement and `card` is a claim the card itself drops, and that
- * is what keeps this answer in step with the screen instead of with whichever
- * writer spoke last — the property that removed five separate races when the
- * sidebar's flag was first derived instead of set. Storing an owner here would
- * put every one of them back.
- *
- * The minimap is the exception and has to be announced: it takes no DOM focus,
- * being a picture rather than a set of controls, so there is nothing about it to
- * read back.
- *
- * Module-local: the only thing that needs this answer without React so far is
- * the transition below, which reads it to know which way the handover note
- * should sound. Export it when a poll loop wants it.
+ * Who has the keys now: read, not stored — `panel` from document.activeElement, `card` from its claim; the minimap
+ * is announced (it takes no DOM focus).
  */
 function readFocusOwner(): FocusOwner {
   return ownerWhere(() => useSidebarFocusStore.getState().focused);
@@ -138,19 +83,7 @@ export function readKeysOwner(): FocusOwner {
 }
 
 /**
- * The same question, asked on behalf of the roaming cursor.
- *
- * One clause differs, and it is not an inconsistency: the cursor is driven by
- * the STICK, so the panel counts as holding it when it holds the stick, not
- * when it holds the keys. The two really do come apart — the minimap takes the
- * keys while the stick deliberately stays with the board, because the canvas is
- * still reading it to move the camera — and a cursor confined by the wrong one
- * would be confined to a surface that is not moving it.
- *
- * Asked as ownership rather than "is one on screen": the detail panel opens by
- * itself when the character walks onto a want, and treating that as a reason to
- * confine anything is what used to take the stick out of the user's hand
- * mid-walk (see stickOwner).
+ * The same asked for the roaming cursor, which follows the stick: the panel holds it when it holds the stick.
  */
 export function readCursorOwner(): FocusOwner {
   return ownerWhere(isStickWithPanel);
@@ -192,20 +125,8 @@ export function useInputHandedOver(): boolean {
 }
 
 /**
- * Take the keys off everyone the destination is not.
- *
- * Asked by destination rather than by who holds them, because the four are not
- * four exclusive boxes: a card being operated is INSIDE the panel, so a move
- * out to the board has to release both, and asking "who owns it?" would get the
- * answer 'card' and leave the panel still holding the keys behind it.
- *
- * Guarded rather than unconditional. Walking onto a tile releases the panel on
- * every arrival, and telling the minimap to let go of something it never had,
- * sixty times a walk, reaches into the input layer for nothing.
- *
- * Leaving 'card' is missing on purpose here too: a card cannot be made to let
- * go from outside, and it drops its own claim even when it is unmounted
- * mid-edit (see cardInnerFocusStore.release).
+ * Take the keys off everyone the destination is not (a card is inside the panel, so both go); guarded so walking
+ * does not reach the input layer for nothing. A card drops its own claim.
  */
 function leave(to: FocusDestination, deliberate: boolean): void {
   if (to !== 'panel' && useSidebarFocusStore.getState().focused) {
@@ -362,17 +283,7 @@ export function moveFocusTo(to: FocusDestination, opts: MoveOptions = {}): boole
 }
 
 /**
- * Give the keys back, but only if you are the one holding them.
- *
- * Leaving is not moving. A minimap being unmounted, a form closing, a panel
- * going off screen: each has to put the keys back if it had them, and must not
- * touch them if it did not — the alternative is a component speaking for a
- * surface that is legitimately in use, which is what a closed form calling
- * exit() unconditionally used to do to whichever panel was actually up.
- *
- * Both places that needed this were hand-rolling the check with a ref before it
- * had a name. Silent, because nobody asked for it: the state moved out from
- * under the keys rather than the user handing them anywhere.
+ * Give the keys back only if you hold them (leaving is not moving), silently.
  */
 export function resignFocus(from: FocusOwner): void {
   // That surface's own hold, not who readFocusOwner would name. A card being
@@ -409,15 +320,7 @@ export function handOverToSidebar(): boolean {
 }
 
 /**
- * The same, for a panel that is still on its way in.
- *
- * The plain move reads the DOM once and gives up when there is no open panel,
- * which is right for a press on a card — the panel is either there or the press
- * means something else. It is wrong for handing focus BACK to a panel we have
- * just caused to reappear: the state that reopens it has been set, React has not
- * rendered it, and on a phone the sheet then animates in. Keeps asking until it
- * lands, or until the frames run out and there was evidently nothing to go back
- * to.
+ * The same for a panel still coming in: keeps asking for a few frames until it lands.
  */
 export function handOverToSidebarWhenReady(maxFrames = 60): void {
   let left = maxFrames;

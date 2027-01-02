@@ -74,30 +74,9 @@ export const ThingCard: React.FC<MemoCardProps> = ({ record, selected = false, k
   const isDark = useDarkMode();
   const emboss = iconEmbossFilter(!isDark);
 
-  // The pin: which things stand on the canvas is the user's call, and this is
-  // where they make it. Read straight from the board's own store rather than
-  // through props, so the answer is the same one the canvas is drawing —
-  // wherever this card happens to be rendered.
-  /**
-   * Where this card's picture comes from, or nothing.
-   *
-   * The subtype names the source in the server's data type catalog
-   * (DataTypeInfo.Background) and there are two forms, because there are two
-   * genuinely different kinds of picture:
-   *
-   *   background: station            a file every station shares, shipped with
-   *                                  the GUI at /resources/station.png
-   *   background: "@album_art_url"   THIS thing's own picture, whose URL is
-   *                                  kept as a label on the thing itself
-   *
-   * The second is what a kind needs when the picture is per instance — an
-   * album's cover, a page's screenshot — and a label is the right home for it
-   * because a thing's labels are already its own durable, server-kept notes
-   * (thing-labels.yaml), already reach this card, and need no new store.
-   *
-   * The catalog says a NAME either way: it never spells out where the GUI keeps
-   * its files, and it never holds a URL of its own.
-   */
+  // The pin: which things stand on the canvas, read from the board's store. Where the card's picture comes from
+  // (DataTypeInfo.Background): `station` a shared file (/resources/station.png), "@album_art_url" this thing's own URL
+  // label (thing-labels.yaml).
   const backgroundSrc = React.useMemo(
     () => thingBackgroundSrc(record.background, record.labels),
     [record.background, record.labels],

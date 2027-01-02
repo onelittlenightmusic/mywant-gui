@@ -2,22 +2,8 @@ import { create } from 'zustand';
 import { setMinimapCursorActive } from '@/hooks/useInputActions';
 
 /**
- * Whether input has been handed to the minimap.
- *
- * The fourth place the keys can be, after the board, the detail panel, and a card
- * being operated. What makes it its own state rather than a flag on one of those
- * is what it does with the two facts that already exist:
- *
- *   - the stick OWNER stays with the board (see stickOwner), because the stick is
- *     still being read by the canvas — it is just moving the camera instead of the
- *     character;
- *   - the keys, however, are here (see useInputHandedOver), so the board's frame
- *     goes out, this one's comes up, and A stops meaning "open the tile I am on".
- *
- * The character does not move in this state. That is not a new rule — it is what
- * the minimap already did, via setMinimapCursorActive making WantCanvas's
- * canvasFocused false. This store is now the one writer of that fact, so it
- * cannot end up set with nothing on screen claiming it.
+ * Whether input is handed to the minimap: the keys are here (useInputHandedOver) while the stick stays with the
+ * board to move the camera; the character does not move. The one writer of setMinimapCursorActive.
  */
 interface MinimapFocusStore {
   focused: boolean;

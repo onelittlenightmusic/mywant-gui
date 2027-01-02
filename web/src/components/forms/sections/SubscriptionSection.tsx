@@ -30,15 +30,8 @@ const inputCls = classNames(
 const keysText = (keys?: string[]) => (keys && keys.length > 0 ? keys.join(', ') : '*');
 
 /**
- * What this want reads straight off other wants (spec.stateSubscriptions):
- * another want, by name, and which of its fields — the cards Import and
- * Expose are drawn as, beside them on the Wiring tab.
- *
- * Where Import reads a key of the global state, whoever writes it, this
- * names the want it reads. It is how a battle's wants are joined — an enemy
- * to what it goes for, a turret to the enemy it is aimed at, a heal to what
- * it mends — and the battle rewrites those as it goes, so a card here can
- * change under you while one is being fought.
+ * What this want reads off other wants by name (spec.stateSubscriptions) — how a battle joins its wants, rewritten
+ * as it is fought.
  */
 export const SubscriptionSection: React.FC<SubscriptionSectionProps> = ({
   subscriptions,

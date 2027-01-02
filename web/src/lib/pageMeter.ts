@@ -2,21 +2,9 @@ import { nativeHost, postToHost } from './nativeHost';
 import { frameCount, takeFrameReasons } from './frameLoop';
 
 /**
- * What this page did in the last minute, told to the app framing it (which
- * writes it beside its battery readings — the app's PowerMeter, a line a page):
- * an app runs several of these pages at once (the board, the minimap, a panel
- * kept warm, a card kept warm), each a whole copy of the GUI, and which of them
- * spends what could not be told apart from the outside.
- *
- * - fetches: what it read (the browser's resource timings) — how many, how
- *   much, and the routes that were most of it;
- * - frames: the frames the one frame loop ran (lib/frameLoop);
- * - events: the server's events it handled (api/sseClient);
- * - busyMs: how late a one-second timer came, summed — the time the page's
- *   one thread was taken up by something else (WebKit has no long-task
- *   timings to ask instead).
- *
- * In a browser it is kept on window.__mywantPageMeter, for a console to read.
+ * What this page did in the last minute, told to the framing app (its PowerMeter): fetches (resource timings, counts,
+ * bytes, top routes), frames (lib/frameLoop), events (api/sseClient), busyMs (a one-second timer's lateness, summed). In
+ * a browser on window.__mywantPageMeter.
  */
 const EVERY_MS = 60_000;
 

@@ -1,15 +1,7 @@
 /**
- * The overlay library — every overlay menu and dialog is drawn from here.
- *
- *   OverlayActionGrid  a grid of action cells with keyboard / pad selection
- *   OverlayCell        one cell, for a layout the grid does not cover
- *   OverlayBubble      the box a free-standing overlay sits in, with its tail
- *   OverlayTextStage   a stage that asks for a few words, with back / submit cells
- *   tones              what an action means, and the sizes every design lays out on
- *   design             how overlays look — `sheet` (default) and `grid` built in, more from extensions
- *
- * An overlay says what its actions mean (a tone) and never how they are
- * painted; scripts/check-overlays.mjs keeps it that way.
+ * The overlay library: OverlayActionGrid (cells with keys / pad selection), OverlayCell, OverlayBubble (box and tail),
+ * OverlayTextStage (a few words, back / submit), tones (meaning, sizes), design (`sheet`, `grid`, extensions). An overlay
+ * says what its actions mean, never how they are painted (scripts/check-overlays.mjs).
  */
 export { OverlayActionGrid, type OverlayItem } from './OverlayActionGrid';
 export { OverlayCell, type OverlayCellProps } from './OverlayCell';

@@ -81,10 +81,7 @@ export function FormTabBar({
             data-robot-target="settings_subtab"
             data-robot-id={tab}
             className={classNames(
-              // One height at every width. It used to be `py-0.5 sm:py-2`,
-              // which made the cell 18px tall on a phone and 42px on a desktop
-              // — the wrong way round, since the phone is the one being
-              // touched. See design/controls.ts.
+              // One height at every width. See design/controls.ts.
               CONTROL_TAB,
               tabClass(isActive)
             )}

@@ -35,20 +35,8 @@ const WorldContentSection: React.FC<WantCardPluginProps> = ({ want }) => {
 
       const opened = await apiClient.openWorld(worldName);
 
-      // Where to stand on the board we just arrived at.
-      //
-      // Opening a world from a card leaves the dashboard mounted, so the
-      // character is still standing where the *previous* world left it. The
-      // gui_state sync will not move it: it deliberately refuses to overrule a
-      // cursor that has moved since the last acknowledged write, which is
-      // exactly the case here — and the write-back then persists that stale
-      // position into the world just opened, so the move looks undone.
-      //
-      // So place it explicitly, down the same path the spawn point already
-      // uses (Dashboard's imperative teleport), which is not subject to that
-      // guard. The board's memory of this character wins; the spawn point is
-      // the answer only when there is no memory — a first visit, or a world
-      // written by hand.
+      // Where to stand in the world just opened from a card: placed through Dashboard's teleport (gui_state sync refuses
+      // to move a moved cursor) — the board's memory of the character, else the spawn point.
       const charId = useCharacterStore.getState().myCharacterId;
       let target: { x: number; y: number } | null = null;
       try {

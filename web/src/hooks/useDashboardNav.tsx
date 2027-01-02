@@ -40,47 +40,10 @@ interface UseDashboardNavOptions {
 }
 
 /**
- * Unified keyboard + gamepad navigation for card dashboards
- * (WantTypePage, RecipePage, and similar grid/list dashboards).
- *
- * Replaces the combination of `useKeyboardNavigation` + `useEscapeKey` and adds
- * sound effects for a consistent experience across all dashboards.
- *
- * Keyboard:
- *   Arrow keys / Home / End  — move selection
- *   Enter                    — re-confirm / open current card
- *   Escape                   — close sidebar
- *   Shift+Enter              — context menu (optional)
- *
- * Gamepad:
- *   D-pad / Left analog      — navigate
- *   A / Cross                — confirm (open)
- *   B / Circle               — cancel (close)
- *   Start                    — context menu (optional)
- *
- * Sounds:
- *   gridMove    — on directional navigation
- *   handoverIn  — on confirm (Enter/A), from handOverToSidebar
- *   handoverOut — on cancel out of the panel, from handBackToGrid
- *   cardClose   — on cancel (Escape/B) when the grid still has the keys
- *
- * Free-roaming cursor support (left stick / Option+Arrow drag-to-nearest-
- * card) is not wired here — it's app-wide (see useGlobalFreeCursor, mounted
- * once in App.tsx) and works automatically as long as each card's real
- * clickable DOM node carries the `data-free-cursor-item` attribute (see
- * AgentCard / WantTypeCard / RecipeCard).
- *
- * A / Enter hands the keys to the detail panel beside the grid, and this hook
- * goes quiet for as long as the panel holds them — the grid greys out, the
- * panel wears the focus frame, and the roaming cursor moves inside it. B /
- * Escape hands them back and the grid picks up where it left off.
- *
- * Nothing here handles input while the panel has the keys, deliberately. What
- * happens in there is the ordinary app-wide machinery: the roaming cursor rides
- * the same left stick it always does, and a D-pad direction nobody consumed
- * becomes the arrow key it stands for (see useInputActions), so the panel's own
- * keyboard handling answers the pad without knowing a pad exists. A second copy
- * of that, per page or per panel, is exactly what this hook exists to avoid.
+ * Keyboard and gamepad navigation for card dashboards (WantTypePage, RecipePage …). Arrows / Home / End or D-pad move,
+ * Enter / A open, Escape / B close, Shift+Enter / Start the context menu; sounds gridMove, handoverIn, handoverOut,
+ * cardClose. The free cursor is app-wide (useGlobalFreeCursor, cards carry `data-free-cursor-item`). A / Enter hands the
+ * keys to the panel and this goes quiet until B / Escape; the panel uses the ordinary app-wide input.
  */
 export function useDashboardNav({
   itemCount,
@@ -186,19 +149,8 @@ export function useDashboardNav({
       : undefined,
 
     /**
-     * Shift+Enter / Start on the selected card: its action overlay.
-     *
-     * Falls back to asking the card rather than doing nothing. A page that
-     * never passed onContextMenu had no overlay on Start at all — Thing was
-     * one, so the identical press worked on an agent and did nothing on a
-     * thing — and there is no reason for that to be per-page: every card in
-     * the app already opens its overlay from a real contextmenu event, for the
-     * mouse. Dispatching one is the same trick RightSidebar uses for the card
-     * embedded in a panel, and the same one the roaming cursor uses to click.
-     *
-     * The sound is not here. Both overlay stores sound their own transitions
-     * (see stores/cardOverlaySounds), so this press sounds the same as a
-     * right-click, a long-press, or Start in the panel.
+     * Shift+Enter / Start on the selected card opens its action overlay, falling back to a real contextmenu at the card
+     * (as RightSidebar) when the page passed no onContextMenu; the overlay sounds itself (stores/cardOverlaySounds).
      */
     onContextMenu: onContextMenu ?? (() => {
       const marked = Array.from(document.querySelectorAll<HTMLElement>('[data-keyboard-nav-selected="true"]'))

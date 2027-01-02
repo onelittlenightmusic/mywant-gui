@@ -8,29 +8,9 @@ import { nativePanelPage, nativeCardPage } from '@/lib/nativeHost';
 const SELECTED_CARD_SELECTOR = '[data-keyboard-nav-selected="true"]';
 
 /**
- * The grey that says the keys are in the panel now, not out here.
- *
- * Mounted once at the app root, beside the sidebar shell it belongs to. It used
- * to be the want dashboard's own markup, which is why every other page handed
- * input over with nothing on screen to show for it: the panel lit its frame and
- * the grid behind it looked exactly as live as before. One surface, one fact,
- * read by both sides — the panel's frame and this — so they cannot disagree
- * about where a keypress is going.
- *
- * The selected card is raised through the dim rather than left under it, so the
- * pair reads as "this one, over there" instead of "everything is off". Which
- * card that is comes from data-keyboard-nav-selected, the attribute every grid
- * already sets for keyboard navigation, so no page has to opt in.
- *
- * pointer-events stay off throughout: this reports where the keys are, it does
- * not lock the mouse out of the page.
- *
- * The board is the one surface that dims itself. Its scrim has to live inside
- * the scaled, scrolling canvas layer — under the tile the panel is about, which
- * is raised through it by a z-layer the canvas owns — and that is not somewhere
- * a viewport-fixed overlay can be. Two dims would also stack to near-black and
- * grey the header, which on the board it never has. So the board opts out here
- * and keeps its own, which predates this and is drawn from the same one fact.
+ * The grey saying the keys are in the panel, mounted once at the root from the same fact as the panel's frame; the
+ * selected card (data-keyboard-nav-selected) is raised through it; pointer-events off. The board keeps its own scrim
+ * inside the canvas layer and opts out here.
  */
 export const HandoverScrim: React.FC = () => {
   const handedOver = useInputHandedOver();

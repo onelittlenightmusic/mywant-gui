@@ -4,7 +4,7 @@ import { create } from 'zustand';
  * The bubble over a panel's card — what its want is saying, and a question
  * it asks with its choices — as a stop of the panel's walk: ↑ from the card
  * reaches it, and there ← → pick among its choices and A answers, ↓ or B go
- * back to the card (2026-12-24: "サイドバーの中の吹き出しもフォーカス可能に").
+ * back to the card.
  *
  * The panel (WantDetailsSidebar) owns the walk and says when the bubble is
  * stood on; the bubble (an extension's panelIdentitySpeech) says whether it is

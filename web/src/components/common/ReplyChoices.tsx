@@ -13,17 +13,9 @@ import { useColorMode } from '@/hooks/useColorMode';
 const pillClass = 'rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-50';
 
 /**
- * The replies the robot's last answer asks for (「スコアを確認しますか？」 →
- * はい / いいえ), as pills left of a chat's input: pressed, one is said as if
- * typed. Nothing while the answer asks nothing, something has been typed, or
- * anything has been said since. The phone's chat offers the same, from the
- * same answer (the turn's choices).
- *
- * The robot's chat — and any character's with a mind (its words its mind's)
- * — opened with no such answer waiting, offers instead what it would do now — up to three pills (engine robot_suggest.go: the way
- * to where its person goes at this time, the wants it would bring up to date).
- * Pressed, one is done and said in the chat; asked once each time the chat is
- * opened, put away once anything is said; ↻ asks again now.
+ * Replies the robot's last answer asks for (「スコアを確認しますか？」 → はい / いいえ) as pills left of the input, said as
+ * if typed; none once anything is typed or said. A chat with a mind and no such answer offers up to three things it
+ * would do now (robot_suggest.go), asked once per opening, ↻ again.
  */
 export const ReplyChoices: React.FC<{
   want: Want;

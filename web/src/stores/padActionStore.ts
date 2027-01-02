@@ -6,17 +6,8 @@ export type PadButtonId = 'A' | 'B' | 'X' | 'Y';
 export type PadLabels = Partial<Record<PadButtonId, string>>;
 
 /**
- * Face-button labels contributed by whatever control currently has focus,
- * layered over the canvas-derived ones (see canvasPadActions).
- *
- * The canvas legend only knows what A/B do where the character stands, and
- * what X/Y do via want types that opted in with `input_button`. It has no way
- * to say "the card the arrows are on right now answers Y with a jump" — that
- * lives in useCardGridNavigation, a world away. A focused grid writes its hint
- * here; usePadLabels reads it once a frame and merges it in.
- *
- * One slot, last writer wins: only one card grid is ever the focused one, and
- * each clears its hint when it stops being it (or unmounts).
+ * Face-button labels from the focused control, over the canvas ones (canvasPadActions): a focused grid writes its
+ * hint, usePadLabels merges it. One slot, last writer wins, cleared on leaving.
  */
 interface PadActionStore {
   override: PadLabels;

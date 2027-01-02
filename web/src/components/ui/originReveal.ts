@@ -2,31 +2,12 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 
 /**
- * Panels that come out of the button that opened them.
- *
- * A surface that fades in where it will end up tells you it arrived; one that
- * travels out of the control you just pressed tells you *what* opened it. The
- * pad was given this first — its face buttons leave the header's Pad cell one
- * after another and fold back into it — and there is no reason the menus should
- * behave differently. Same button, same row, same act.
- *
- * The geometry is the whole of it: closed, a panel sits scaled down on the
- * origin's centre; open, it is where it belongs. What moves is the difference
- * between the two, in both axes, so a header docked to the top and a header
- * docked to the bottom both work without a case for either.
+ * Panels come out of the button that opened them: closed, scaled down on the origin's centre; open, in place — the
+ * difference in both axes, so a top or bottom header both work.
  */
 
 /**
- * Opening is watched; closing is not.
- *
- * Quicker than they were (260/140, 26 apart). With six buttons the last one
- * used to start 130ms after the first and finish 390ms after the press — which
- * is a fifth of a second spent watching the pad arrive, every time, on a
- * control you reach for constantly. The stagger is what makes them read as
- * coming out of the button rather than appearing, and it survives being
- * halved; the travel does not need the extra 90ms to be legible.
- *
- * Last button out at 5 × 14 + 170 = 240ms, and back in by 180.
+ * Opening is watched, closing is not: 260/140 ms, 26 apart — last out at 5 × 14 + 170 = 240 ms, back by 180.
  */
 export const REVEAL_OPEN_MS = 170;
 export const REVEAL_CLOSE_MS = 110;
@@ -68,20 +49,8 @@ export interface RevealState {
 }
 
 /**
- * Track an open/close so the panel can be seen leaving as well as arriving.
- *
- * Three states rather than one, because a closing animation has to run on
- * something still in the tree: unmounting on the flag alone deletes the panel
- * on the frame the user asked it to go, and the exit is never seen. So closing
- * keeps it mounted until the last item has finished, and opening mounts it a
- * frame BEFORE flipping `shown`, so the browser has a closed style to
- * transition away from — set both at once and it interpolates from nothing and
- * paints the end state.
- *
- * `originSelector` is read at the moment of opening rather than assumed:
- * the header docks top on some layouts and bottom on others, and the row's
- * contents change with the page, so the button is not at a coordinate this
- * could name.
+ * Track open/close in three states so the exit is seen: closing stays mounted until the last item finishes; opening
+ * mounts a frame before `shown`. `originSelector` is read when opening.
  */
 export function useOriginReveal(open: boolean, originSelector: string, items = 1): RevealState {
   const reduceMotion = usePrefersReducedMotion();
@@ -123,15 +92,8 @@ export function useOriginReveal(open: boolean, originSelector: string, items = 1
 }
 
 /**
- * The style that carries one thing between the origin and its resting place.
- *
- * `rect` is where the thing sits when open. `order` is its place in the stagger
- * — 0 leaves first on the way out and last on the way back — and `total` how
- * many are travelling, so the closing order can be reversed without the caller
- * doing the arithmetic.
- *
- * `transformOrigin` faces the button, so a shrinking panel collapses toward it
- * rather than toward its own centre and drifting off the path.
+ * The style carrying one thing between origin and rest: `rect` where it sits open, `order` its stagger place, `total`
+ * how many (closing reversed); `transformOrigin` faces the button.
  */
 export function revealStyle(
   state: RevealState,
@@ -160,15 +122,7 @@ export function revealStyle(
 }
 
 /**
- * The style for a panel already positioned against the button that opens it.
- *
- * A dropdown anchored to its own control has nowhere to travel from — it is
- * already there. What it needs is to grow out of the corner nearest the button
- * rather than appear at full size, which is the same statement the pad's
- * buttons make by flying, in the space a dropdown actually has.
- *
- * `corner` is the side the button is on: a menu that opens downward grows from
- * its top edge, one that opens upward from its bottom.
+ * The style for a panel already anchored to its button: it grows from the `corner` nearest it.
  */
 export function anchoredRevealStyle(state: RevealState, corner: string): React.CSSProperties {
   const { shown, reduceMotion } = state;

@@ -20,17 +20,9 @@ const NOTIFY = 'notify';
 type Telling = 'none' | 'murmur' | 'notify';
 
 /**
- * When the want tells of its answer: each of its type's timings (a song
- * changing, the album changing, coming near a saved place), each told in one
- * of three ways — なし, つぶやき (its tile's "♪"), つぶやき＋通知 (and the
- * devices' notification). Written to the want's spec.voice — { murmur:
- * [names], notify: [names] }, notify always within murmur; with neither
- * written, the type's own say — shown, and a press makes it the want's own.
- *
- * Drawn as the board says it: the want's own cube on the left, and a bubble
- * from it for each timing — the timing's cube inside, what it said last at
- * it, and the three ways at its end; the bubble dashed when it says nothing
- * there, white for a murmur, blue when it notifies too.
+ * When the want tells of its answer: each of its type's timings told なし, つぶやき (its tile's ♪) or つぶやき＋通知, in
+ * spec.voice {murmur: [names], notify: [names]} (notify within murmur); unset shows the type's own and a press makes
+ * it the want's. Drawn as bubbles from its cube: dashed silent, white murmur, blue notify.
  */
 export const TimingsSection: React.FC<{
   timings: TimingDef[];

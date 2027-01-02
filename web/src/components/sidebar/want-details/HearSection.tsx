@@ -17,15 +17,9 @@ import { SectionGrid, SectionLead, CloudCard, useSettingsPad } from './SectionLe
 import { useCardGridNavigation } from '@/hooks/useCardGridNavigation';
 
 /**
- * Whose murmurs this want hears (spec.hear) — the board's Hear, read and
- * written here too. Each entry is a type it listens to and the moments of it
- * (each a cube, as the timing is drawn everywhere), and who that is now: the
- * engine hears the nearest want of the type within HEAR_RADIUS_CELLS of this
- * one on the board (server/hear.go), so the answer moves when wants do.
- *
- * Added by choosing a type and its moments (the ones it murmurs at); taken
- * away whole. The canvas offers the same when a want is set down beside
- * another, for the one beside it.
+ * Whose murmurs this want hears (spec.hear): each a type and its moments (cubes), and who that is now — the nearest
+ * of the type within HEAR_RADIUS_CELLS (server/hear.go). Added by type and moments, removed whole; the canvas offers
+ * the same when a want is set beside another.
  */
 
 /** How far a want hears, in cells (engine server/hear.go HearRadiusCells). */

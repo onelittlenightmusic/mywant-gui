@@ -2,36 +2,16 @@ import { useWantStore } from '@/stores/wantStore';
 import { useWantTypeStore } from '@/stores/wantTypeStore';
 
 /**
- * Whether a want is allowed to show an unread badge at all.
- *
- * Some wants are scenery. A wall is the plainest case — it is a want, and it
- * can be notified like any other, but a room has walls on every side and a
- * count pinned to each of them says nothing anybody wants read. The board
- * already has this idea for attention (`highlightable: "false"`, see
- * useBoardGeometry) and for the want list (`list-visible: "false"`, see
- * useWantLists); this is the same opt-out for the third mark a scenery want was
- * still making.
- *
- * It suppresses the MARK, not the alert: the notification is still raised and
- * still counted by the server, so nothing is lost and taking the label off
- * brings the badge straight back.
+ * Whether a want may show an unread badge: scenery (a wall) can opt out, as `highlightable` and `list-visible` do —
+ * only the mark; the server still raises and counts it.
  */
 
 /** The label a want — or its type — sets to stop drawing its badge. */
 export const NOTIFICATION_LABEL = 'notification';
 
 /**
- * The rule: `notification: "false"`, on the want itself or on its type, means
- * no badge. Anything else, including the label being absent, means the badge
- * shows — so no existing want changes behaviour.
- *
- * A want's own label wins over its type's, in both directions: a type that
- * silences its wants can have one instance opt back in with
- * `notification: "true"`. That matters for exactly the case the board is full
- * of — a hundred walls quiet, and the one you care about audible again.
- *
- * The string `"false"` rather than anything falsy, because labels are strings
- * and the board's other boolean labels read the same way.
+ * The rule: `notification: "false"` on the want or its type means no badge; the want's own label wins either way
+ * (one wall can say "true").
  */
 export function labelsAllowNotification(
   wantLabel: string | undefined,

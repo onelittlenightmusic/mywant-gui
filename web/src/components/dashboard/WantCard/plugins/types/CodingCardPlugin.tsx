@@ -290,17 +290,8 @@ export const CodingContentSection: React.FC<WantCardPluginProps> = ({
 };
 
 registerWantCardPlugin({
-  // "robot" is the always-on chat companion want, built on the same
-  // Monitor/Think/Do machinery as "coding" (see engine/types/robot_types.go)
-  // — its want card (dashboard grid, canvas float card, expanded portal)
-  // inherits this exact chat UI unchanged. Only the canvas *tile marker*
-  // (a free-floating character avatar, see WantCanvas.tsx) differs, since
-  // that's a position/collision marker, not the want card itself.
-  // character_chat is the same card with nobody behind it: a character's chat
-  // window holds the same message history in the same fields, so the chat UI
-  // is the chat UI. What differs is only that no answer ever comes back, which
-  // this card already copes with — a conversation with no reply yet looks
-  // exactly the same as one waiting for one.
+  // "robot" uses the same chat UI as "coding" (engine/types/robot_types.go); only its canvas marker differs.
+  // character_chat is the same card with no answer coming back.
   types: ['coding', 'robot', 'character_chat'],
   ContentSection: CodingContentSection,
   hideFinalResult: true,

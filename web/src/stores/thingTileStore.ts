@@ -115,15 +115,8 @@ interface ThingTileStore {
    */
   setSize: (id: string, size: TileSize) => Promise<void>;
   /**
-   * Move tiles to where the server says they now are — one tick of thing
-   * motion, applied to the board.
-   *
-   * The counterpart of setPosition, and deliberately not it: setPosition is a
-   * user putting something down, so it writes the labels and asks what the
-   * thing was set beside. This is the board being told where things went. The
-   * labels are already written — that is what produced the frame — and a thing
-   * carried past another one by its own motion has not been placed beside
-   * anything.
+   * Move tiles to where the server says they are (a tick of thing motion) — not setPosition: nothing is written and
+   * nothing is placed beside anything.
    */
   applyMoves: (moves: Array<{ id: string; x: number; y: number }>) => void;
   /**
@@ -154,22 +147,8 @@ interface ThingTileStore {
    */
   markArchived: (id: string) => void;
   /**
-   * Put a whole set of things at cells that were worked out together — what
-   * lining a theme up produces.
-   *
-   * Not a loop over setPosition. That one asks, of every thing it moves, what
-   * it was set down beside, and a line puts each thing beside the last: laying
-   * out ten stations that way would raise nine "what do you want to call this
-   * group?" prompts for an arrangement the user has already named. An
-   * arrangement says where things go, not who belongs with whom.
-   *
-   * Anything not already on the board is pinned on by being placed, since a
-   * line with gaps in it is not the line that was asked for.
-   *
-   * Returns where those things stood before, so the arrangement can be taken
-   * back. An arrangement moves everything at once and is easy to regret, and
-   * "put it back" has to mean the board as it actually was — including the
-   * things that were not on it at all.
+   * Put a set of things at cells worked out together (lining a theme up) without asking about neighbours; ones not on
+   * the board are pinned. Returns where they stood before, so it can be taken back.
    */
   arrangeMany: (cells: Map<string, { x: number; y: number }>) => Promise<ThingPlacementSnapshot>;
   /** Put the board back the way a snapshot found it. The other half of arrangeMany. */
@@ -218,7 +197,7 @@ export function thingCellPos(t: { x: number; y: number; size?: number }): { x: n
  * A half or a quarter is centred on a dot of the ground's finest grid — a
  * quarter of a cell — not held to its own size's slots: carried, it goes to
  * any dot the board draws, as the character can stand on any (the GUI's
- * moveStepAt). Four places in a cell for a half used to be all there were.
+ * moveStepAt).
  */
 export function thingCornerOf(cx: number, cy: number, size: number): { x: number; y: number } {
   if (size >= 1) return { x: cx, y: cy };
@@ -255,27 +234,9 @@ function thingValue(id: string): string {
 }
 
 /**
- * Putting a thing down beside another says they belong together, so it makes
- * the constellation that says so.
- *
- * Only ever additive. Moving a thing away from its neighbours does not take it
- * out of anything: the constellation is a name the user gave to a handful of
- * values, and a name is not undone by rearranging the board.
- */
-/**
- * Propose that these two things belong together, joining first if one of them
- * already belongs somewhere.
- *
- * The asking half of the rule below, split out because there are two ways to
- * say "these two go together" and only one of them is about adjacency. Setting
- * a thing down beside another is the board noticing; running the connect
- * skill's wire from one to the other is a person stating it outright (see
- * pages/canvas/useCanvasConnect). Both arrive at the same question, which is
- * the whole reason the prompt lives in a store.
- *
- * Returns whether there was anything to ask. False means the two already share
- * a constellation — which is an answer, and the caller is the one placed to say
- * so out loud.
+ * Putting a thing down beside another makes the constellation saying so — only additive. Propose that two things
+ * belong together (joining if one already belongs) for both adjacency and the connect wire
+ * (pages/canvas/useCanvasConnect); false means they already share one.
  */
 export async function proposeConstellationFor(
   joiningId: string,
@@ -283,9 +244,8 @@ export async function proposeConstellationFor(
   /**
    * Everyone the question is about, when there are more than two.
    *
-   * A wire tied through three things is one group and one want, and it used to
-   * be chopped into consecutive pairs before it got here — which asked twice
-   * about a thing said once. The pair above still anchors the bubble; these
+   * A wire tied through three things is one group and one want, not pairs. The
+   * pair above anchors the bubble; these
    * are who it acts on.
    */
   members?: string[],
@@ -323,16 +283,8 @@ async function joinWhoeverItLandedBeside(id: string, x: number, y: number) {
 }
 
 /**
- * The cell a pin should actually use, starting from where it was asked for.
- *
- * The character's own cell first — pinning something puts it underfoot, and
- * standing on a thing is simply being at it. Only if that cell is already
- * spoken for does it walk outward, because two things given identical
- * coordinates are honoured literally by the canvas and stack into one tile.
- *
- * Occupancy is read from what the board has published (thing placements) and
- * from the wants that carry canvas labels. Auto-placed wants are not in that
- * list; a pin can still land under one, and the user can drag it off.
+ * The cell a pin uses: the character's own, else walking outward (identical coordinates stack into one tile);
+ * occupancy from thing placements and wants with canvas labels.
  */
 function freeCellNear(at: { x: number; y: number }, alsoTaken: Set<string>): { x: number; y: number } {
   const key = (x: number, y: number) => `${x},${y}`;
@@ -358,21 +310,8 @@ function freeCellNear(at: { x: number; y: number }, alsoTaken: Set<string>): { x
 }
 
 /**
- * The things that are on the board, ready to draw.
- *
- * A thing stands on the same footing as a want, which means the same rule
- * decides whether it is there: a want is on the canvas because it has canvas
- * coordinates, and so is a thing. It carries them on its own labels, so a thing
- * you place stays where you put it whether or not anything points at it.
- *
- * A thing a live want names is drawn too, even unplaced — that is the road from
- * the want to the value it is about, and it is what the board is for. Everything
- * else lives on the Thing page until it is dragged onto the canvas.
- *
- * That rule is a guess at what the user wants to see, and the pin is where they
- * say otherwise: pinned things are drawn whether or not anything names them, and
- * an unpinned thing stays off the board even while a want names it. A guess only
- * applies until it is contradicted.
+ * The things on the board: those with their own canvas labels, and those a live want names — unless the pin says
+ * otherwise (pinned always, unpinned never).
  */
 export const useThingTileStore = create<ThingTileStore>()(
   subscribeWithSelector((set, get) => ({

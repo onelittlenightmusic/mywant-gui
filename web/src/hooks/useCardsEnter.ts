@@ -1,19 +1,9 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 /**
- * A panel's cards come in one after another as it opens on something — its
- * parameters, then its labels — rather than all at once: each grid of cards
- * (`data-card-grid`) inside `root`, its cards in the order they are drawn;
- * up from below, or in from the right where the grid says so
- * (data-card-grid="right": the labels).
- *
- * Played for each new subject (`key`: the want, the thing, its tab), once:
- * cards that arrive a moment later (the type read after the want, a tab drawn
- * after the first paint) join the line where it has got to; after that the
- * panel is still, and a card added or edited later just appears. Only what is
- * in view is played — a card scrolled out of sight would only hold the line
- * up. Opacity and a small lift, so the compositor plays it; none at all for
- * someone who has asked for less motion.
+ * A panel's cards come in one after another for each new subject (`key`): each `data-card-grid` in order, from below
+ * or the right (data-card-grid="right"); late cards join the line; only what is in view; opacity and lift, none for
+ * reduced motion.
  */
 
 const STEP_MS = 45;

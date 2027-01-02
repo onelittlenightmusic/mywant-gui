@@ -26,16 +26,8 @@ interface UseAuraNamingArgs {
    */
   wantId?: string;
   /**
-   * Where the name is written, when the default is wrong.
-   *
-   * A field card names the value IT is showing, which is what the default does
-   * — clear the old name, set the new one, both against a kind and a value this
-   * hook already resolved. A WANT card is naming something the server resolves
-   * instead: the field a type nominated with `aura_mark_field`, which may not
-   * be the value handed in here at all, and which brings a snapshot of the
-   * other fields with it (see cardAuraName). Giving the caller the commit keeps
-   * one pill, one set of keys and one look for both, while letting the two
-   * writes be the different writes they are.
+   * Where the name is written when the default is wrong: a want card's commit names what the server resolves
+   * (`aura_mark_field`, with a snapshot — cardAuraName), keeping one pill for both.
    */
   commit?: (name: string) => Promise<void>;
 }
@@ -83,7 +75,7 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
 
   // Names this value already carries, read from the thing ledger rather than
   // from each character's marks: a name belongs to the thing it names, and the
-  // character file no longer keeps definitions at all.
+  // character file keeps no definitions.
   const namedDefs = rawNamedDefs
     .map(d => ({
       name: d.name,
@@ -127,8 +119,7 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
         if (original) await clearAuraDefinition(catalogKind, original);
         await setAuraDefinition(catalogKind, n, value, wantId);
       }
-      // The names live in the ledger now, so re-read it rather than trusting a
-      // local copy that no longer exists on the character.
+      // The names live in the ledger, so re-read it.
       void refreshThings();
     }
     setEditor(null);
@@ -161,12 +152,8 @@ export function useAuraNaming({ value, subType, notifyTarget, wantId, commit }: 
     }
   };
 
-  // X used to be bound here, per card. It is bound by the card GRID now (see
-  // useCardGridNavigation's onButtonX), because the grid is what holds the
-  // exclusive input slot while one of its cards is focused: a binding made
-  // here answered the keyboard and was silent on the gamepad, whose actions go
-  // to the slot's owner and to nobody else. The flow is unchanged — X still
-  // opens this editor on the focused card — but there is one route to it.
+  // X is bound by the card GRID (useCardGridNavigation's onButtonX), which holds
+  // the exclusive input slot, so the gamepad reaches it too.
 
   const editorNode = editor ? (
     <div

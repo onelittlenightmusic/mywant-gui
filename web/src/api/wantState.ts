@@ -3,25 +3,8 @@ import { send } from './outbox';
 import { useWantStore } from '@/stores/wantStore';
 
 /**
- * Writing to a want's state — the one way, for every card that does it.
- *
- * Five places wrote these by hand: the note's text and its done flag, the date
- * picker's fields, the plan overlay's approval, the card's clearing of a
- * finished device action. Each spelled out its own fetch, its own headers, its
- * own idea of what to do when it failed — mostly nothing, one a console.error —
- * and every one of them made the person who pressed the control wait for the
- * server before the control moved.
- *
- * They are the most-pressed things in the app. A toggle, a note, a time. So:
- *
- *   · the value goes into the store at once, and the card redraws from it,
- *   · the write is owed to the server through the outbox, which keeps trying,
- *   · the engine's own answer arrives by `want_changed` and replaces the lot.
- *
- * KEYED PER FIELD. Pressing a toggle twice supersedes rather than queues, and
- * a note being saved never sits behind a clock field that cannot get through.
- * The server takes one field at a time (PUT /api/v1/states/{id}/{key}), so
- * this is the shape it already wanted.
+ * Writing to a want's state, one way for every card: the value goes into the store at once, the write is owed through
+ * the outbox, the engine's answer (`want_changed`) replaces it. Keyed per field, as PUT /api/v1/states/{id}/{key} takes.
  */
 
 /** Show a change on the card now, before anyone has been told about it. */

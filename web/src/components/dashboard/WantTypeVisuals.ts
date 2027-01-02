@@ -77,43 +77,9 @@ const resolveLucideIcon = (name: string): LucideIcon | null => {
   return null;
 };
 
-// ── Body shading ─────────────────────────────────────────────────────────────
-/**
- * The faces of one solid, all from a single base colour.
- *
- * A canvas tile is a block: its top catches the light, its right face is turned
- * away from it, and its front is turned further still. What kept the board
- * reading as flat decals rather than blocks was that those three faces came
- * from three *different* places — the top from a hand-written per-category
- * gradient (CATEGORY_BG_DARK), the sides from CATEGORY_SLOT_COLOR darkened by a
- * black wash in CubicWalls — with nothing tying the two tables together.
- *
- * Three things fell out of that, all measured on the running board:
- *
- *  - The light inverted at the ridge. The `effect` gradient ended at #701a75
- *    (luma 51) while the right face it meets was #c026d3 darkened to luma 55 —
- *    so the side face was BRIGHTER than the top edge touching it, which is the
- *    one place the eye reads the form.
- *  - Two categories had their hues transposed between the tables: `queue` was
- *    emerald on top and violet down the side, `mathematics` the reverse.
- *  - A category supplying its own gradient in YAML could span two hues
- *    entirely — `weather` ships #b45309 → #1d4ed8, an amber block with a blue
- *    lid.
- *
- * So: one base colour, one ladder, and top > right > front holds by
- * construction. The top keeps a shallow gradient — a large tile shouldn't be a
- * flat sticker — but it stays near the base, which is what guarantees the
- * ordering at every edge.
- *
- * The base is getCategoryHexColor(), which is already what the walls, the icon
- * tint and the inventory slots read, and which still honours a plugin category's
- * own YAML colour (it extracts the first stop of category-bg-*). A hue authored
- * in YAML therefore survives; a second, unrelated stop does not, because that is
- * the thing that cannot be a solid.
- */
-// The ladder itself — shade, the three faces and their ratios — lives in
-// shared/cubicBlock, framework-free, so a block drawn off the board (the
-// browser extension's way back to MyWant) is shaded by the same rule.
+// Body shading: a tile's faces from one base colour (getCategoryHexColor(), honouring a plugin's YAML first stop)
+// along one ladder — top lit with a shallow gradient, then right, then front — so top > right > front holds and no
+// block spans two hues. The ladder lives in shared/cubicBlock, shared with the extension.
 import { shade, bodyTopFace, bodyRightFace, bodyFrontFace } from '@/shared/cubicBlock';
 export { shade, bodyTopFace, bodyRightFace, bodyFrontFace };
 
@@ -348,16 +314,8 @@ export type IconFamily = 'lucide' | 'lucide-thin' | 'heroicons-outline' | 'heroi
 export type AnyIconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
 /**
- * Resolve the best icon component for the given category / type name and
- * the current icon family setting.
- *
- * Priority:
- *   1. Dynamic type icon (from labels['type-icon'])
- *   2. Dynamic category icon (from labels['category-icon'])
- *   3. Static built-in category map
- *   4. Wrench / Bolt fallback
- *
- * For Heroicons families, unknown Lucide names fall back to Lucide gracefully.
+ * Resolve the icon for a category / type and the icon family: labels['type-icon'], then labels['category-icon'], then
+ * the built-in category map, then Wrench / Bolt; Heroicons fall back to Lucide for unknown names.
  */
 export const resolveIconForFamily = (
   category: string,

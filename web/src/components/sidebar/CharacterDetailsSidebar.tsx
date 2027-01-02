@@ -48,15 +48,8 @@ interface CharacterDetailsSidebarProps {
 }
 
 /**
- * Read view plus the edit form that used to expand inside the character card.
- * The card triggers edit mode through its overlay grid so the interaction is
- * the same keyboard/gamepad path as every other card action.
- */
-/** The sheet's tabs: who this is, talking to them, how they like the app, what its story says, and (with an extension) their skills. */
-/**
- * Who the character is, in their own words: what their mouth answers when
- * asked who they are (character_chat's capability "about"), before their
- * name, mind and home. Saved when the field is left.
+ * Read view plus the edit form, entered through the card's overlay grid. The tabs: who, talk, how they like the app,
+ * story, (with an extension) skills. Who they are in their own words (character_chat's `about`), saved on leaving.
  */
 const AboutEditor: React.FC<{ character: Character }> = ({ character }) => {
   const [text, setText] = useState(character.about ?? '');
@@ -123,10 +116,8 @@ export const CharacterDetailsSidebar: React.FC<CharacterDetailsSidebarProps> = (
 
   // Seed from the character, whether or not the form is open.
   //
-  // It used to seed only when edit mode opened, because only the form could
-  // change anything. The read view carries the live controls now — a colour, a
-  // design, a speed are chosen by pressing them, not by entering a mode first —
-  // so the state behind them has to be right from the moment the sheet appears.
+  // The read view carries live controls, so the state behind them is right from
+  // the moment the sheet appears.
   useEffect(() => {
     if (!character) return;
     setName(character.name);

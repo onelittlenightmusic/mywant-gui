@@ -4,22 +4,9 @@ import { Clock, type LucideIcon } from 'lucide-react';
 import { useAmbientTick } from '@/lib/ambientLayer';
 
 /**
- * A timing — a moment of a type's answer worth telling of (engine
- * core/result_timings.go) — drawn as a cube, as the board draws a want: a face
- * and a wall below it. A timing belongs to the want that says it, so its cube
- * is that want's type colour, but pale: a face washed nearly white with the
- * glyph in the colour itself, beside a want's own cube filled with it. Seen
- * together (Hear: who hears whose moment) the two read as "the want" and "a
- * moment of it" at a glance.
- *
- * A moment is something happening, so the cube wears the sign of one: three
- * short lines flying off its top-right corner, as a cartoon draws a surprise —
- * amber, whatever the type's colour, so they read as the event and not the want.
- * They stand outside the cube and take no room of the row's.
- *
- * `icon` is the timing's own (its `icon` in the type's YAML): a lucide name,
- * kebab-case ("check-circle") or as the component is named ("CheckCircle").
- * None, or one this build does not know: a clock.
+ * A timing (core/result_timings.go) drawn as a pale cube in its want's type colour, beside the want's own filled one,
+ * with three amber lines off its top-right corner outside the row's room. `icon`: a lucide name (kebab or component
+ * case); else a clock.
  */
 
 const toPascal = (name: string) =>

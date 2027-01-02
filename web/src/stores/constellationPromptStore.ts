@@ -1,19 +1,9 @@
 import { create } from 'zustand';
 
 /**
- * A constellation waiting to be named.
- *
- * Setting a thing down beside another says the two belong together, but it does
- * not say what they are — and a constellation is a name someone gave to a
- * handful of values, so it cannot be made without one. The board raises this;
- * the canvas asks, in the same inline field the batch bar uses when a selection
- * is grouped by hand.
- *
- * It lives in a store rather than in a return value because a thing can be moved
- * two ways — dragged, or walked with Shift and the arrows — and both should
- * arrive at the same question.
+ * A constellation waiting to be named, raised by the board and asked inline, in a store so a drag and a Shift-walk
+ * arrive at the same question. Below: one choice beyond grouping (ConstellationPrompt.actions).
  */
-/** One choice in the connection menu beyond grouping — see ConstellationPrompt.actions. */
 export interface PromptAction {
   id: string;
   label: string;
@@ -30,18 +20,8 @@ export interface ConstellationPrompt {
   /** What it was set down beside — the other founding member. */
   anchorId: string;
   /**
-   * Everyone this question is about, in the order they were put together.
-   *
-   * Setting one thing beside another is two of them, and that is what this
-   * was: a pair, named by the two fields above. Tying a wire (Y) is any
-   * number, and it was being chopped into consecutive pairs before it got
-   * here — which is a fair reading for "are these a constellation" and the
-   * wrong one for everything else, because three things tied together are one
-   * group and one want, not two of each.
-   *
-   * So the members travel whole. The pair above is the first two of them and
-   * is what anchors the bubble on screen; a caller with only two need not set
-   * this at all.
+   * Everyone this question is about, in the order put together — a wire's chain travels whole; the pair above is the
+   * first two and anchors the bubble.
    */
   members?: string[];
   /**

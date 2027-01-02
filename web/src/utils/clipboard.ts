@@ -1,13 +1,6 @@
 /**
- * Copies `text`, resolving to whether it actually was copied.
- *
- * navigator.clipboard exists only in a secure context. A phone that reaches
- * mywant-gui over plain http on the LAN has none, and there the old
- * `navigator.clipboard.writeText(...)` threw before anything was copied —
- * leaving whatever was on the clipboard before (on iOS, often something
- * Universal Clipboard brought over from a Mac) to be pasted instead. The
- * fallback is the selection + execCommand('copy') path, which iOS Safari and
- * Chrome still honour inside a tap.
+ * Copies `text`, resolving whether it was: navigator.clipboard only in a secure context, else the selection +
+ * execCommand('copy') fallback (iOS Safari, Chrome, inside a tap).
  */
 export async function copyText(text: string): Promise<boolean> {
   if (navigator.clipboard && window.isSecureContext) {

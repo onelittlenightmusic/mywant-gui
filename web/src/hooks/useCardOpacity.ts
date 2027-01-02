@@ -1,15 +1,7 @@
 import { useDisplaySettings, DISPLAY_DEFAULTS } from './useDisplaySettings';
 
 /**
- * The card surface opacity every card shares — now one person's own choice
- * rather than a server setting (see useDisplaySettings).
- *
- * 1.0 is the default because the card's opaque base is now part of this layer:
- * fully opaque reproduces the original look exactly, and anything below it
- * makes the card genuinely see-through. (The old hardcoded 0.7 applied only to
- * the gradient, which sat over a white base that never faded — so it still
- * looked solid. Defaulting to 0.7 here would render every card 30%
- * transparent out of the box.)
+ * The card surface opacity, one person's choice (useDisplaySettings); 1.0 default, since the opaque base is in this layer.
  */
 export const CARD_OPACITY_DEFAULT = DISPLAY_DEFAULTS.card_opacity;
 

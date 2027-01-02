@@ -41,12 +41,8 @@ const INTERACTION_MODES = [
 
 // Number of buttons in each navigation group (must match JSX order).
 //
-// The look-and-feel groups that used to head this list — appearance, sound,
-// layout, card height and opacity, icon style, canvas design and ground — are
-// not settings of the server. They belong to whoever is looking at it, and they
-// live on the character now (see CharacterDisplaySettings). What is left here
-// is what really is the server's: how often it is polled, whether the board can
-// be rearranged, and the process itself.
+// Look-and-feel lives on the character (CharacterDisplaySettings); this is
+// the server's.
 // Group 0: Debug             (pollingPresets)
 // Group 1: Interaction Mode  (interactionModes)
 // Group 2: System            (restart, stop)

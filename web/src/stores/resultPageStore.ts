@@ -1,27 +1,9 @@
 import { create } from 'zustand';
 
 /**
- * Which of a want's answers is in focus — the one place that says it.
- *
- * Every way of moving through a want's answers writes here, and only here: a
- * card turned by hand (a swipe on the float card, the pager, ← → in the card),
- * an answer asked to be shown (the want's history). And everything that shows
- * a want's answers reads here, and only here: every card of the want — the
- * float card, the panel's, the one on its tile — turns to the answer in focus
- * (useResultPages). So no two of them can show two different answers of one
- * want.
- *
- * `focus` is per want: the past answer it is turned to (its outputEntryKey),
- * or none for the front — the answer it gives now.
- * `active` is the answer last brought into focus on purpose, which the board's
- * gestures are about (Y ties it, captures into it) until it is let go —
- * walking off, a press elsewhere — while the cards stay where they are.
- *
- * And across pages: a card is not always drawn by the page the board is on —
- * the phone app draws its float card and its panel in small web views of
- * their own, a second tab may show the same board — so every page of the GUI
- * says what it brings into focus to the others (BroadcastChannel), and a page
- * just opened asks them where the focus is. One focus, wherever it is shown.
+ * Which of a want's answers is in focus, the one place: every way of turning writes here, every card reads here
+ * (useResultPages). `focus` per want (outputEntryKey, or the front); `active` the answer last focused on purpose, for
+ * the board's gestures. Shared across pages by BroadcastChannel; a new page asks.
  */
 export interface AnswerFocus {
   wantId: string;

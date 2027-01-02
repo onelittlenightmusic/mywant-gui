@@ -8,19 +8,8 @@ import { setCanvasActor, runCanvasAction, CANVAS_ACTIONS, type CanvasActorKind }
 import type { BoardHandle } from './boardLink';
 
 /**
- * Who the detail panel is for, and how you get into it.
- *
- * Two questions that look like one. "Is there something to look inside?" is
- * answered from where attention is — the tile underfoot on the board, the
- * focused card in the list. "Is the panel actually up?" is answered from the
- * panel, and on a roomy layout the two disagree for about a second after
- * landing on a tile, because the canvas only publishes what is underfoot once
- * its landing animation has finished. Enter is bound to the second question,
- * which is why it is a separate value and not a convenience.
- *
- * The phone is the other reason this is not simple: there the sheet is most of
- * the screen, so it waits to be asked for, and everything here has an
- * `isMobileLayout` branch saying so.
+ * Who the detail panel is for (where attention is) and whether it is up (the panel) — they disagree for a moment after
+ * landing; Enter follows the second. On a phone the sheet waits to be asked for (`isMobileLayout`).
  */
 export interface DetailTargetApi {
   canvasMode: boolean;
@@ -118,25 +107,11 @@ export function useDetailTarget(api: DetailTargetApi) {
   const hasListDetailTarget = !canvasMode && !isSelectMode && !!listFocusedWantId
     && formSituation === 'closed';
 
-  // Dimming the list behind the selected card, and lifting that card through
-  // the dim, used to be spelled out here. Both are HandoverScrim's now: the
-  // want list is one card grid among a dozen, and this was the only one that
-  // dimmed. It finds the card by data-keyboard-nav-selected, which WantGrid
-  // already sets, so nothing here has to say which one it is.
+  // Dimming the list and lifting the card is HandoverScrim's.
 
   /**
-   * Look inside — the second beat, wherever the ask came from.
-   *
-   * `forWantId` names the want when the caller already knows it, which a click
-   * does: it is the card under the finger. Left out, the target is inferred
-   * from where the character is standing, which is right for a key press and
-   * for the button beside the tile.
-   *
-   * The inference is not right for a click on the board, though, and that is
-   * why the parameter exists: clicking a canvas tile selects it without moving
-   * the character, so a second click inferring cursorFocusedWantId would have
-   * asked to look inside whichever tile the character happened to be on and
-   * dragged the panel over to it.
+   * Look inside — the second beat. `forWantId` names the want when the caller knows it (a click); otherwise inferred
+   * from where the character stands (a key, the button beside the tile).
    */
   const openCanvasDetails = useCallback((forWantId?: string) => {
     const a = apiRef.current;
@@ -161,37 +136,14 @@ export function useDetailTarget(api: DetailTargetApi) {
     // No sound here either — see useDashboardNav. handleViewWant still sounds
     // the panel *opening* when this press is what opened it (the phone), which
     // is a different event from the keys moving into it.
-    // The same handover every other page's card grid does now. This used to be
-    // spelled out here — the flag, then the focus — and the shared version grew
-    // a third step (bringing the roaming cursor along) that the board would
-    // otherwise have missed. Deferred so a panel this press just opened exists
+    // The same handover every other page's card grid does. Deferred
     // to be handed to.
     requestAnimationFrame(() => handOverToSidebar());
   }, [listFocusedWantId]);
 
   /**
-   * Hand the keys to the detail sidebar — what Enter and gamepad A do wherever
-   * the character is standing, on the board and in the list alike.
-   *
-   * This used to be one of two buttons floating beside the tile. The row said
-   * out loud what a key already did, cost an anchor measured every frame, and
-   * needed its own capture to arm a choice — for a choice that was never really
-   * one: "look inside" is the only way further in, and modifying a want happens
-   * *after* you are inside it, on the card embedded in the panel. So Enter now
-   * always means this, and the second Enter — pressed on that embedded card —
-   * is what reaches the want's own controls (see StateSectionCard).
-   */
-  /**
-   * Whether a detail sidebar is actually on screen right now.
-   *
-   * Enter's job is "hand input to the panel", so this — not where the character
-   * is standing — is what should decide whether Enter has anything to do.
-   * `hasCanvasDetailTarget` is derived from cursorFocusedWantId, which the
-   * canvas only publishes once its landing animation has finished; measuring in
-   * Chrome showed a window of over a second after arriving on a tile where the
-   * sidebar was already open but that state was still null, and Enter did
-   * nothing at all. Standing on something is still enough on the phone, where
-   * the panel waits to be asked for — hence the either/or.
+   * Hand the keys to the detail sidebar (Enter / A on the board and the list); the second Enter on the embedded card
+   * reaches the want's controls (StateSectionCard). Below: whether a detail sidebar is on screen, which decides Enter.
    */
   const detailSidebarOnScreen = !!selectedWant || !!cursorThingRecord || !!cursorGroupShown;
 
@@ -201,21 +153,8 @@ export function useDetailTarget(api: DetailTargetApi) {
         || hasListDetailTarget);
 
   /**
-   * Registered on the shared canvas actor stack (see canvasActorStack) with
-   * its REAL action — opening the panel — not a marker: the stack's own
-   * ranked loop (runCanvasAction) already guarantees only the single
-   * highest-ranked actor's action ever runs for a given Confirm press, so a
-   * second, independent "did I win?" check here would only be restating that
-   * same decision a second time from a second listener, which is exactly the
-   * kind of parallel-listener drift that let a stray Enter reach this panel
-   * after a modal prompt (ConstellationNamePrompt) had already answered the
-   * same press. One winner is decided once, in one place, by the stack
-   * itself.
-   *
-   * Kind is 'thing' only when a thing is underfoot and no want is — the same
-   * want-beats-thing rule commitCursorManTo already applies to what the panel
-   * itself shows. Everywhere else this offer is standing in for a want: the
-   * canvas want case, and the list, where the only target there is one.
+   * Registered on canvasActorStack with its real action, the stack deciding the one winner (runCanvasAction). Kind
+   * 'thing' only with a thing and no want underfoot (as commitCursorManTo).
    */
   const detailKind: CanvasActorKind = (canvasMode && !cursorFocusedWantId && cursorFocusedThingId) ? 'thing' : 'want';
   setCanvasActor('detailPanel', canOpenDetails ? {
@@ -223,15 +162,8 @@ export function useDetailTarget(api: DetailTargetApi) {
     actions: { [CANVAS_ACTIONS.CONFIRM]: () => { openCanvasDetails(); return true; } },
   } : null);
   /**
-   * The canvas already has one shared Confirm dispatcher — useBoardNavigation's
-   * `onConfirm: () => runCanvasAction(CANVAS_ACTIONS.CONFIRM)` — so canvas mode
-   * needs nothing here; that binding alone reaches this hook's action above
-   * through the stack. This listener exists only for the list, which has no
-   * canvas actor stack of its own to arbitrate (nothing else there registers
-   * as an actor) but still asks the same one question the same one way,
-   * rather than a second, parallel way of deciding to open the panel.
-   * `enabled` excludes canvasMode so the same press is never dispatched
-   * through runCanvasAction twice.
+   * On the board, useBoardNavigation's runCanvasAction(CANVAS_ACTIONS.CONFIRM) reaches the action above; this listener
+   * is for the list only (`enabled` excludes canvasMode).
    */
   useInputActions({
     enabled: canOpenDetails && !canvasMode,
@@ -250,17 +182,8 @@ export function useDetailTarget(api: DetailTargetApi) {
   });
 
   /**
-   * The minimap holding the keys: arrows drive the camera, B/Escape hands them
-   * back. The character does not move — that is the point of the state, and it
-   * falls out of WantCanvas's canvasFocused being false while it is on.
-   *
-   * Bound here rather than in WantMinimap because what an arrow moves is the
-   * CAMERA, which lives in WantCanvas, and this is where that ref is held. The
-   * minimap draws the frame and binds nothing but the way out.
-   *
-   * No onConfirm — A does nothing in this state. Binding it would claim the
-   * exclusive capture slot for a handler that ignores A, which swallows every A
-   * press app-wide (the failure WantMinimap's own comment records).
+   * The minimap holding the keys: arrows drive the camera (held in WantCanvas), B / Escape hands back; no onConfirm,
+   * which would claim the exclusive slot and swallow every A.
    */
   useInputActions({
     enabled: minimapFocused,

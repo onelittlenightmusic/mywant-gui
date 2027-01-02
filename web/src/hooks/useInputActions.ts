@@ -31,10 +31,8 @@ export interface UseInputActionsOptions {
   onDoubleConfirm?: () => void;
   /** Called on Escape key, plain Space (no modifiers), or Gamepad B button
    * (index 1) — Space is treated as equivalent to Escape/Cancel, not Enter/
-   * Confirm. Fires on RELEASE for a short press (keyboard has always worked
-   * this way; gamepad B used to fire instantly on press, but that made a
-   * long-press gesture on the same button impossible to detect reliably —
-   * see onCancelLong). Long-press fires onCancelLong instead of this. */
+   * Confirm. Fires on RELEASE for a short press, so a long press can be told
+   * (onCancelLong fires instead). */
   onCancel?: (press?: { pressedOn: HTMLElement | null }) => void;
   /**
    * Called after Escape/Space/Gamepad B is held for ~500ms (long-press).
@@ -88,25 +86,8 @@ export interface UseInputActionsOptions {
    */
   onConfirmLong?: () => void;
   /**
-   * Plain single-character shortcuts, keyed by the character —
-   * `{ s: start, x: stop }`, and `{ '1': …, '2': … }` for the canvas skill slot.
-   *
-   * The channel exists so that letter keys are arbitrated by the same rule as
-   * every other key here, instead of by which component mounted first. Before
-   * it, a handful of components each bound their own bubble-phase window
-   * listener and settled disagreements with stopImmediatePropagation(): the
-   * batch bar and the workspace shortcuts both answered `x` and both answered
-   * `g`, and which one won depended on mount order. Overlay grids answered `y`
-   * with no ownership check at all, on top of whatever the board had bound to
-   * the Y button.
-   *
-   * Resolved on keydown, since a letter is an instant action rather than
-   * something with a press and a release. Unmodified presses only — a letter
-   * with Cmd or Alt on it is a different key with a different meaning, and
-   * those callers still bind them themselves. Repeats are ignored: holding `d`
-   * is one delete, not forty.
-   *
-   * Keys are matched case-insensitively, so a shortcut fires with CapsLock on.
+   * Plain single-character shortcuts keyed by the character (`{ s: start, x: stop }`, `{ '1': … }` for the skill slot),
+   * arbitrated like every other key here; resolved on keydown, unmodified only, repeats ignored, case-insensitive.
    */
   shortcuts?: Record<string, () => void>;
   /**
@@ -121,15 +102,8 @@ export interface UseInputActionsOptions {
    */
   onYButtonRelease?: () => void;
   /**
-   * Called on the `z` key or, on the board, the Gamepad R1 bumper (index 5,
-   * see setBoardBumpers) — Z mode's button. Pair with onZButtonRelease for hold-to-aim gestures, and isZHeld()
-   * for callers whose own action is not itself a Z press.
-   *
-   * Deliberately its own channel rather than a second spelling of Y: the Y
-   * button is bound all over the app (a card grid's "follow this row", a
-   * confirmation's yes), and Z mode is one board-level state. Sharing a key
-   * meant the mode and the cluster it drives could disagree about whether they
-   * were on.
+   * The `z` key or, on the board, R1 (index 5, setBoardBumpers) — Z mode's button; pair with onZButtonRelease, and
+   * isZHeld() for others. Its own channel, not a second Y.
    */
   onZButton?: () => void;
   /** Called when `z` or the board's R1 is released. See onZButton. */
@@ -177,13 +151,8 @@ export interface UseInputActionsOptions {
    * down on the keyboard, or A held past CONFIRM_LONG_MS on a gamepad or the
    * software pad.
    *
-   * One action because it is one gesture. It used to be two: the board listened
-   * for Shift on a window listener of its own and bound A's long press here,
-   * and the two drifted apart exactly as far as you would expect — only one of
-   * them knew about select mode and about things, and only one of them could be
-   * reached with the detail panel open, which is when you most want to move the
-   * tile you are standing on. Binding it once means the guards (a text field
-   * has focus, a card owns the keys) are applied once too.
+   * One action because it is one gesture: the guards (a text field has focus,
+   * a card owns the keys) are applied once.
    */
   onPickUp?: () => void;
   /**
@@ -212,8 +181,7 @@ export interface UseInputActionsOptions {
    * (e.g. the Settings sub-tabs: name → params → labels → …).
    *
    * The chord mirrors the keyboard spelling: the bumpers alone are Tab, and
-   * holding B makes them the modified Tab. It used to be R2, before that
-   * trigger became Z mode's button.
+   * holding B makes them the modified Tab.
    */
   onSubTabForward?: () => void;
   /**
@@ -259,32 +227,13 @@ export interface UseInputActionsOptions {
    */
   onCursorTabHop?: (direction: 'left' | 'right') => void;
   /**
-   * When true, this handler exclusively owns keyboard Tab / Shift+Tab.
-   * A capture-phase window listener fires with e.preventDefault() so the
-   * browser does not also move focus.  While this hook is enabled, the
-   * form-level captureInput handler will NOT call onTabForward/Backward for
-   * keyboard Tab — only gamepad L/R bumpers reach the form-level handler.
-   * Use on focused elements that need custom Tab order (section headers,
-   * Advanced button, Name input) instead of direct e.key==='Tab' detection,
-   * so that gamepad L/R bumpers route through the same onTabForward/Backward
-   * callbacks.
+   * When true, this handler owns keyboard Tab / Shift+Tab (a capture listener with preventDefault); the form-level
+   * handler then gets only the gamepad bumpers. For elements with a custom Tab order.
    */
   captureTab?: boolean;
   /**
-   * Ties this instance's capture claim to real DOM focus.
-   *
-   * Return the element this widget considers "focused" (usually
-   * `() => someRef.current`). While it holds the exclusive slot, every dispatch
-   * re-checks that document.activeElement is still inside it; if focus has
-   * moved on, the claim is treated as released and the action goes to whoever
-   * the user is actually on. This keeps "what looks focused" and "what receives
-   * input" from diverging, which they otherwise do whenever a widget's own
-   * blur bookkeeping lags a frame behind the DOM.
-   *
-   * Only for claims that MEAN "this thing is focused". Leave it unset when the
-   * claim means "this mode is active" — a modal, a canvas drag, a rotation
-   * guide legitimately own input while nothing inside them has DOM focus, and
-   * scoping those would silently drop their input.
+   * Ties this capture claim to DOM focus: return the element considered focused; while it holds the slot, a dispatch
+   * with focus elsewhere treats the claim as released. Only for claims meaning "this is focused", not "this mode is on".
    */
   focusScope?: () => HTMLElement | null;
 }
@@ -355,15 +304,7 @@ const REPEAT_INTERVAL = 60;
 const CONFIRM_LONG_MS = 250;
 
 /**
- * The same question for B/Circle and Escape, and deliberately a different
- * answer.
- *
- * These shared A's number until A's was halved, which would have taken B's
- * with it. B's hold is not the same kind of gesture: A's opens something you
- * are about to do (pick this up, move it from here) and wants to be quick, while
- * B's leaves the thing you were doing for a mode — the rotation guide — and a
- * hold you can fall into by pausing on a cancel is worse than one you have to
- * mean. Kept where it was rather than tuned; nobody has complained about it.
+ * The hold threshold for B / Escape, kept longer than A's: a hold into the rotation guide must be meant.
  */
 const CANCEL_LONG_MS = 500;
 
@@ -410,21 +351,9 @@ function _selectButton(key: string, pressed: boolean): void {
 const AXIS_DEADZONE = 0.5;
 
 
-// Standard Gamepad API button indices.
-// Button 0 (A/Cross) is intentionally excluded — it is handled with deferred-confirm
-// logic below so that short-press fires 'confirm' on RELEASE and long-press (≥ CONFIRM_LONG_MS)
-// fires 'confirm-long' without ever emitting 'confirm'.  This prevents the immediate
-// confirm from side-effecting (e.g. deselecting a want) before D-pad move chords work.
-// Button 1 (B/Circle) is excluded for the same reason — see simulateCancelButton:
-// firing 'cancel' immediately on press (as this map used to) cleared the
-// selection before a long-press's threshold could ever be reached, so a
-// hold-B-to-enter-rotation-guide gesture never saw a still-selected want by
-// the time it fired.
-// What the triggers used to be — the second level of tab navigation — moved
-// onto the bumpers as a chord: B held + L1/R1, see the tab-backward/forward
-// branch in _processGamepad. R2 holds aim mode (jump in a direction); Z mode
-// (jump along a connection) is R1 on the board (setBoardBumpers), L1 being the bag
-// there. L2 is free.
+// Standard Gamepad API button indices. A (0) and B (1) are excluded: A's short press confirms on release and a long
+// press (≥ CONFIRM_LONG_MS) is confirm-long; B likewise (simulateCancelButton). B held + L1/R1 is the second tab
+// level; R2 aim mode; on the board R1 is Z mode and L1 the bag (setBoardBumpers); L2 free.
 const BUTTON_MAP: Readonly<Record<number, GamepadActionType>> = {
   2: 'toggle',        // X / Square
   3: 'y-button',      // Y / Triangle
@@ -458,21 +387,8 @@ interface TrackState {
 // instances are active.
 const _listeners = new Set<GamepadActionListener>();
 /**
- * Who has been handed the input, innermost first.
- *
- * A stack, not a slot. Exclusivity has always been "whoever claimed last wins",
- * which is right while they are both there and wrong the moment the inner one
- * leaves: a card's editor claims over its grid, and when the editor closes the
- * single slot was set back to EMPTY rather than to the grid underneath it. The
- * grid is still mounted, still enabled, still the thing the ring is drawn on —
- * and it had stopped receiving anything, because a claim is only made in the
- * effect that runs when a hook mounts or its options change, and neither had
- * happened. Leaving an enum editor left the whole card grid deaf: no arrows, no
- * X, no Y, until something re-rendered it into claiming again.
- *
- * With a stack, releasing a claim uncovers the one under it, which is the only
- * answer that matches what the user sees: they left the editor, so the card
- * they left it from is where they are.
+ * Who has been handed the input, innermost first, as a stack: releasing a claim uncovers the one under it (the grid
+ * under an editor).
  */
 interface CaptureClaim {
   token: object;
@@ -494,19 +410,8 @@ function _popCapture(token: object): void {
 }
 
 /**
- * The claim input is actually going to right now, or null when it is free.
- *
- * A focus-derived claim is stale the moment focus leaves its element: the
- * widget's own `enabled` flag has not caught up yet (it depends on a blur it may
- * have missed, or on a React state update that has not committed). Acting on a
- * stale claim is how input ends up going somewhere other than where the focus
- * ring is drawn — so stale claims are skipped and the next one down is asked.
- *
- * Among the live ones, the innermost wins: a claim whose element is inside
- * another's is the more specific answer to "where are the keys", and both are
- * live at once whenever a widget claims inside a grid that also claims. Ties —
- * and mode-derived claims, which name no element — fall back to who claimed
- * last, which is the rule this whole mechanism started as.
+ * The live claim, or null: stale focus-derived claims are skipped; among live ones the innermost element wins; ties and
+ * mode claims go to the last claimant.
  */
 function _liveClaim(): CaptureClaim | null {
   const live: Array<{ c: CaptureClaim; el: HTMLElement | null }> = [];
@@ -527,35 +432,15 @@ function _liveClaim(): CaptureClaim | null {
 }
 
 /**
- * Is the input currently handed to somebody?
- *
- * For the surfaces that sit AROUND a claimant and must not answer its presses.
- * The panel frame is the case this was written for: it binds Escape with the
- * sidebar guard deliberately off (otherwise it would never hear the key that
- * hands its own focus back), so a card grid's editor inside it and the frame
- * around it both used to act on one press — the editor stepped back out and the
- * frame handed the keys to the board in the same beat, and the ring ended up on
- * the canvas. Whoever holds the claim answers first; anything outside it waits
- * for the claim to be released.
+ * Is the input handed to somebody? For surfaces around a claimant (the panel frame's Escape) to wait while it answers.
  */
 export function isInputCaptured(): boolean {
   return _liveClaim() !== null;
 }
 
 /**
- * Who this key event belongs to, decided once, at the moment it arrives.
- *
- * The gamepad has always had exactly one answer to "who gets this press": the
- * live claim, or everybody (see _emit). The keyboard had N answers — one
- * listener per hook, each re-asking as it ran — and they disagreed, because a
- * listener earlier in the chain can move focus and the claim is read off focus.
- * That is how one Escape came to mean two things: a card editor's own handler
- * closed it on the way down, and by the time the grid's listener asked, the
- * focus it would have recognised as "inside my editor" was already its own.
- *
- * So the question is asked once per event, by a capture-phase listener that
- * runs before any of them, and cached against the event object. Both devices
- * route by the same rule, from the same fact.
+ * Who a key event belongs to, decided once when it arrives by a capture-phase listener and cached on the event, so
+ * both devices route by the same rule.
  */
 const _keyOwnerCache = new WeakMap<Event, CaptureClaim | null>();
 function _keyOwner(e: Event): CaptureClaim | null {
@@ -567,23 +452,8 @@ function _keyOwner(e: Event): CaptureClaim | null {
 }
 
 /**
- * Which keys are currently down inside a text field.
- *
- * The companion to _keyOwner, for the other question asked about every press:
- * "was this typed into something?". Enter and Escape are resolved on KEYUP —
- * deliberately, so their timing matches the gamepad buttons they stand in for —
- * but the field test was made against the keyup's own target, and by then the
- * field can be gone. Anything that closes itself on Enter's keydown (the
- * constellation name prompt, and every other type-a-name-and-submit affordance)
- * unmounts its input in that first half of the press; the keyup then arrives at
- * <body>, no guard sees a text field, and the board resolves an Enter that was
- * never for it — which is how confirming a constellation's name handed the keys
- * straight to the detail panel of whatever the character was standing on.
- *
- * Deciding it at keydown is the same rule _keyOwner already follows and for the
- * same stated reason: ask before anything downstream can blur or unmount what
- * the press landed on. A press belongs to the surface it STARTED on for its
- * whole length, release included.
+ * Which keys are down inside a text field, decided at keydown: Enter and Escape resolve on keyup, when the field may be
+ * gone; a press belongs to the surface it started on.
  */
 const _keydownInTextField = new Set<string>();
 
@@ -597,15 +467,8 @@ function _pressStartedInTextField(key: string): boolean {
 // press landed on. One listener for the whole app, installed with the module.
 
 /**
- * Keys that belong to an input method — typing Japanese, the Enter that
- * settles 「変換」 — and not to the app.
- *
- * A key pressed while composing comes as keydown with isComposing (keyCode
- * 229), and its keyup after the composition has ended, with neither: on its
- * own the keyup reads as a plain Enter. Enter and Escape are resolved on
- * keyup (see _keydownInTextField), so settling a word in a text field was a
- * confirm — the panel took the press and the focus with it. So the press is
- * known by its keydown, and its keyup goes with it.
+ * Keys belonging to an input method (isComposing, keyCode 229): the keyup of a composing keydown goes with it, so
+ * settling 「変換」 is not a confirm.
  */
 const _keydownForIme = new Set<string>();
 function _isImeKey(e: KeyboardEvent): boolean {
@@ -649,32 +512,9 @@ if (typeof window !== 'undefined') {
 }
 
 /**
- * The board's two aiming modes, as held state.
- *
- * Z mode (z key / R1 on the board) aims along what the character is standing on — its
- * connections — and aim mode (c key / R2) aims anywhere, jumping to the nearest
- * tile that way. Both are the same shape: a button you hold, a lamp that says
- * so, and a drag or a stick that means "aim" instead of "walk" for as long as
- * it is down. So they are one implementation, made twice, rather than two
- * copies of it — the second copy is exactly where the first one's fixes stop
- * being applied.
- *
- * Deliberately not the Y button, which either of them could have been: Y is
- * bound all over the app (a card grid's "follow this row", a confirmation's
- * yes), and while a mode shared it, the mode and the overlay it drives could
- * disagree about whether they were on.
- *
- * A per-instance ref (set on keydown, cleared on keyup inside each hook's own
- * handleKeyUp) used to track Z, and it desynced the moment two instances cared
- * about the same press: CanvasYJumpOverlay opens with `captureInput: open`, so
- * while its cluster is open its keyup listener runs in the DOM's capture phase
- * and calls stopImmediatePropagation() to consume the release — which, because
- * capture finishes before bubble, silently prevented every bubble-phase
- * instance's own bookkeeping from ever seeing that same keyup. The flag
- * reported "still held" forever after the first release that happened while a
- * cluster was open. Tracked once, here, ahead of every consumer, and installed
- * with the module for the same reason _primeKeyOwner is, it cannot be
- * swallowed.
+ * The board's two aiming modes as held state: Z mode (z / R1) along the connections underfoot, aim mode (c / R2)
+ * anywhere — one implementation, not Y. Tracked once here ahead of every consumer (as _primeKeyOwner), since a capture
+ * listener stopping the keyup hid it from per-instance refs.
  */
 interface HoldTracker {
   /** The pad's half — called every frame by _processGamepad. */
@@ -733,18 +573,7 @@ function _makeHoldTracker(
 const _plain = (e: KeyboardEvent) => !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
 const _zTracker = _makeHoldTracker(e => (e.key === 'z' || e.key === 'Z') && _plain(e));
 /**
- * Aim mode is Command, not a letter.
- *
- * A modifier is the honest spelling for it: aim mode does not do anything by
- * itself, it changes what the arrows and the stick already mean — which is what
- * a modifier is for. Cmd+Arrow was already a second reading of the arrows on
- * this board (want-focus navigation), so the mode is not taking a chord that
- * was free; it is collecting one that was already there.
- *
- * Matched on the key itself rather than on `metaKey`, so it tracks Command
- * going down and coming up rather than every chord that happens to include it.
- * Its own keydown carries metaKey: true, which is why the plain-key guard the
- * letters use cannot apply here.
+ * Aim mode is Command, a modifier for the arrows and the stick, matched on the key itself (its keydown has metaKey).
  */
 const _aimTracker = _makeHoldTracker(e => e.key === 'Meta');
 
@@ -807,18 +636,8 @@ let _navActionConsumed = false;
  *  this press — see _fallBackToClick. */
 let _confirmActionConsumed = false;
 
-// True while the A/Cross (confirm) button is physically held.
-// When held, D-pad direction inputs are upgraded to "move-*" actions: A+D-pad
-// is onMove, as Shift+Arrow is on a keyboard (and A-held + left stick, which
-// the left-stick polling below synthesizes as Shift+ArrowX).
-/**
- * How long a confirm press waits to find out whether it is half of a double.
- *
- * 300 ms, the value this hook has always used to detect the second press, now
- * also the window a lone press is held for when both actions are bound. The
- * card's mouse handler uses 250 ms for the same distinction; the keyboard is
- * given slightly longer because there is no pointer travel to hurry it.
- */
+// True while A/Cross is held: D-pad directions become move-* (onMove, as Shift+Arrow; A + stick too). Below: how
+// long a confirm waits for a double — 300 ms.
 const DOUBLE_CONFIRM_MS = 300;
 
 let _confirmHeld = false;
@@ -832,17 +651,8 @@ export function isConfirmHeld(): boolean {
 // Timer for A long-press detection (→ confirm-long action).
 let _confirmLongTimer: ReturnType<typeof setTimeout> | null = null;
 
-// A/Cross is held by TWO independent sources: the physical pad (written every
-// frame by _pollGamepads) and software buttons like CanvasDPad (written on
-// press/release). They must be tracked separately and OR'd, never share one
-// flag.
-//
-// Sharing one flag meant the poll loop clobbered software holds: the frame
-// after CanvasDPad's A called simulateConfirmButton(true), the poll wrote
-// buttons[0].pressed === false straight back over it, killing the hold ~16ms
-// in. The long-press never reached its threshold, so A's latch (canvas drag, rendered
-// as the inverted white A) silently did nothing — but ONLY while a physical
-// gamepad was connected, since with no pad there is no poll to overwrite it.
+// A/Cross is held by two sources, the physical pad (_pollGamepads each frame) and software buttons (CanvasDPad),
+// tracked separately and OR'd.
 let _confirmHeldPhysical = false;
 let _confirmHeldSoftware = false;
 
@@ -852,26 +662,9 @@ function _setPhysicalConfirm(pressed: boolean): void {
   _applyConfirmHeld();
 }
 
-// Deferred-confirm state machine for the A/Cross button, shared by real
-// gamepad polling (_pollGamepads below) and any software/on-screen button
-// that wants full parity with a physical gamepad A button — same
-// confirm/confirm-long/confirm-long-release timing, and same _confirmHeld
-// flag so D-pad chords (move-*) upgrade correctly regardless of which
-// input drove the press:
-//   Short press  (< CONFIRM_LONG_MS): emits 'confirm' on RELEASE
-//   Long press   (≥ CONFIRM_LONG_MS): emits 'confirm-long' at that mark, never 'confirm'
-//   While held:  D-pad inputs are upgraded to 'move-*' (onMove, as Shift+Arrow)
-/**
- * Select and Start, from the software pad.
- *
- * Straight to _emit, the way the physical buttons arrive: a real Select is
- * gamepad button 8 mapped to 'menu-toggle' and Start is button 9 mapped to
- * 'context-menu' (see GAMEPAD_BUTTON_ACTIONS), and their keyboard spellings are
- * Alt+Enter and Shift+Enter. Synthesising one of those key events instead would
- * mean reproducing the Enter handler's other branches to get past them; these
- * two have no held state and no long press, so the action itself is the whole
- * of what a press means.
- */
+// The deferred-confirm state machine for A, shared by the pad poll and software buttons: short (< CONFIRM_LONG_MS)
+// confirm on release; long confirm-long at the mark; held, D-pad becomes move-*. Below: Select and Start from the
+// software pad, straight to _emit as 'menu-toggle' and 'context-menu' (GAMEPAD_BUTTON_ACTIONS).
 export function simulateSelectButton(): void { _emit('menu-toggle'); }
 /**
  * Y, pressed or let go, by software — Y mode's press on a tapped want or
@@ -1045,20 +838,8 @@ function _emit(action: GamepadActionType): void {
   if (isTabAction || isSubTabAction) {
     _tabActionConsumed = false;
     _broadcast(effectiveAction);
-    // Fall back to native Tab-style focus movement only when nothing consumed
-    // the action AND no sidebar is on screen.
-    //
-    // The sidebar test must be isSidebarOnScreen() (does a sidebar exist?), not
-    // just _isInSidebar() (is document.activeElement inside one?). Those differ
-    // exactly when it matters: while the Add Want sidebar is in its
-    // type-selection phase, nothing has taken DOM focus yet, so activeElement
-    // is still <body> — outside the sidebar. _isInSidebar() therefore returned
-    // false and _focusNext() ran, walking the whole document's focusables and
-    // yanking focus out of the open sidebar into the canvas behind it. From
-    // there the canvas's own focus-driven hooks come alive and start claiming
-    // the exclusive gamepad capture slot, so a later A press never reaches the
-    // form — even though the form still looks focused. (isSidebarOnScreen's own
-    // doc comment already warns that "activeElement may still be stale".)
+    // Fall back to native Tab-style focus movement only when nothing consumed it and no sidebar is on screen
+    // (isSidebarOnScreen, not _isInSidebar — activeElement may still be <body>).
     if (isTabAction && !_tabActionConsumed && !_isInSidebar() && !isSidebarOnScreen()) {
       _focusNext(effectiveAction === 'tab-backward');
     }
@@ -1100,15 +881,7 @@ function _emit(action: GamepadActionType): void {
 }
 
 /**
- * An A nobody bound presses what has focus, as Enter does.
- *
- * The D-pad's gap again (see _fallBackToArrowKey), on the other button: Enter
- * on a focused button is the browser's to carry out — it clicks it — so every
- * button the arrows can walk to answers the keyboard, while the pad's A,
- * arriving only as an action, reached nothing that had not bound onConfirm.
- * A panel's own buttons (a picture's 作る, a tab) were walked to and then could
- * not be pressed. Only what Enter would press: a button, a link, something that
- * says it is one — never a key made up for whatever else has focus.
+ * An A nobody bound presses what has focus as Enter would — only a button, a link, or what says it is one.
  */
 function _fallBackToClick(): void {
   const el = document.activeElement;
@@ -1122,32 +895,8 @@ function _fallBackToClick(): void {
 }
 
 /**
- * A D-pad direction nobody bound becomes the arrow key it stands for.
- *
- * The two devices did not reach the same places. The left stick has always been
- * turned into arrow keydowns (see _pollLeftStick), so it lands in every plain
- * onKeyDown in the app; the D-pad is only ever broadcast as an action, so it
- * lands solely in handlers that thought to bind onNavigate. Anything with its
- * own keydown — and there are good reasons to have one, e.g. the detail panel
- * stops arrows from bubbling out of itself, which puts its innards out of a
- * window listener's reach — was therefore reachable with the arrow keys and a
- * dead end with the pad. That is not a property of any one screen, so it is not
- * any one screen's job to patch: the fallback belongs here, next to the stick's.
- *
- * Only when nothing consumed it. A handler that binds onNavigate has said the
- * direction is its own, and synthesizing a key on top would step twice — the
- * same contract _tabActionConsumed already uses for L1/R1.
- *
- * Sent to the focused element rather than to document.body (where the stick's
- * synthesis goes first: it is aimed at window-level listeners — and comes here
- * too when none of them took it, see _pollLeftStick's fireDir). A real
- * arrow key is delivered to whatever has focus and bubbles up from there, and
- * the handlers this exists to reach sit BELOW the window — they only see an
- * event that starts inside them. Falls back to body when nothing is focused, so
- * the target is always an Element and the `.closest` guards downstream (which
- * threw on `window` once already) stay safe. keyup follows immediately: held
- * D-pad repeat comes from _beginRepeat as a series of taps, and a keydown with
- * no keyup would leave "which arrows are held" state stuck down forever.
+ * A D-pad direction nobody bound becomes its arrow key, sent to the focused element (else body) with keyup at once,
+ * so handlers below the window see it; not when a handler consumed the direction.
  */
 function _fallBackToArrowKey(dir: StickDir): void {
   const key = ARROW_KEY[dir];
@@ -1159,20 +908,8 @@ function _fallBackToArrowKey(dir: StickDir): void {
 
 // Deliver an action to every registered listener, isolating each one.
 //
-// This used to be a bare `_listeners.forEach(fn => fn(action))`. Array/Set
-// forEach does NOT contain exceptions: the first listener that throws
-// propagates out and every listener after it is skipped — so one unrelated
-// broken handler silently swallowed the action for the entire app, with no
-// visible error at the point of failure.
-//
-// That produced a genuinely baffling symptom: gamepad A appeared dead while
-// keyboard Enter still worked. The two travel different paths — gamepad
-// actions all funnel through this single shared loop, whereas each hook
-// installs its own window.addEventListener for keyboard, and the browser
-// isolates exceptions between listeners automatically. So a throwing handler
-// took out the gamepad path only. (The concrete thrower was _isInSidebar
-// hitting a non-Element event target; both of those are fixed too, but the
-// loop must not be this fragile in the first place.)
+// Each listener isolated: one that throws would skip every listener after it
+// (and gamepad actions all come through here).
 function _broadcast(action: GamepadActionType): void {
   _listeners.forEach(fn => {
     try {
@@ -1249,23 +986,8 @@ export function setStickNavSuppressed(v: boolean): void {
   _stickNavSuppressed = v;
 }
 
-// Predicate answering "will another mechanism take the plain left stick on
-// THIS frame, for these exact axis values?" — consulted below before any arrow
-// key is synthesized.
-//
-// setStickNavSuppressed alone could not prevent the following race, because it
-// is a flag written by a *different* rAF callback. useFreeCursorNav engages its
-// free-roaming cursor at 0.15 deflection and only then suppresses; this poll
-// synthesizes arrows at 0.4. Push the stick slowly and suppression is armed
-// long before 0.4 is crossed, so all is well — but flick it past 0.4 inside a
-// single frame and the outcome depends purely on which rAF callback the
-// browser happens to run first. When this one won, it fired an ArrowX before
-// suppression existed and focus snapped to a neighbouring card, i.e. the stick
-// intermittently behaved like the D-pad instead of moving the cursor freely.
-//
-// A predicate removes the ordering dependence entirely: both mechanisms decide
-// from the same axis values within the same frame, so they cannot disagree
-// regardless of who runs first.
+// Will another mechanism take the left stick this frame, for these axes? A predicate from the same values, so
+// useFreeCursorNav (engages at 0.15) and arrow synthesis (0.4) cannot race.
 let _stickOwnerProbe: ((lx: number, ly: number, aHeld: boolean) => boolean) | null = null;
 export function setStickOwnerProbe(
   fn: ((lx: number, ly: number, aHeld: boolean) => boolean) | null,
@@ -1288,31 +1010,9 @@ export function isCanvasCursorActive(): boolean {
   return _canvasCursorActive;
 }
 
-// Whether the canvas spatial minimap currently owns the plain left stick —
-// set true when Dashboard's L1/R1 handler hands off to the minimap while
-// CursorMan is on empty canvas ground (see CanvasSpatialMinimap's
-// enterNavFromCanvas), set false when the minimap's own nav hands back
-// (pushing left off its leftmost item, or B — see CanvasSpatialMinimap).
-// While true, WantCanvas's canvasFocusedNow computes to false (on top of the
-// existing isFocusInsideSidebar() check) so its own CursorMan stops consuming the
-// stick, letting the minimap's nav take over.
-/**
- * A want card holds inner focus — its slider, its text box, its picker.
- *
- * While this is true the card owns the keyboard outright: anything it does not
- * consume is dropped rather than falling through to whatever is behind it. Two
- * cards' worth of handlers listening at once is how a press ended up moving the
- * board while the user thought they were dragging a slider.
- *
- * Escape is the exception, and deliberately the only one — it is the way out,
- * so it can never be the thing that gets swallowed.
- *
- * Read straight from cardInnerFocusStore rather than mirrored into a local
- * boolean here. The mirror was a second copy of a fact the scrim also reads,
- * and the two could disagree — a card unmounted mid-edit released this one and
- * not the other, leaving the board grey but responsive. One fact, one writer
- * (the card, which claims and releases), every reader asking it directly.
- */
+// Whether the minimap owns the left stick (set by Dashboard's L1/R1 handoff, cleared by its own nav handing back);
+// WantCanvas's canvasFocusedNow is false meanwhile. Below: a want card holding inner focus owns the keyboard — anything
+// it does not consume is dropped, except Escape — read from cardInnerFocusStore.
 export function isCardInnerFocusActive(): boolean {
   return isAnyCardInnerFocused();
 }
@@ -1353,19 +1053,8 @@ function _pollLeftStick(gi: number, gp: Gamepad): void {
   if      (lyRaw >  STICK_DEADZONE) dirs.push('down');
   else if (lyRaw < -STICK_DEADZONE) dirs.push('up');
 
-  // Dispatch on document.body, NOT window: dispatching directly on window makes
-  // event.target === window, and the keyboard handlers below do
-  // `_isInSidebar(e.target)` → `target.closest(...)`, which throws on window
-  // (it has no .closest). That exception propagates out of whichever handler
-  // is running and, on the gamepad broadcast path, aborts the whole
-  // _listeners.forEach — silently killing input for every listener after it.
-  // document.body still bubbles to window, so window-level listeners are
-  // unaffected. CanvasDPad's fireKey already does this for the same reason.
-  //
-  // A panel's card answers its arrows itself, below the window (the step from
-  // the card down into its fields), so an arrow sent to body never reached it:
-  // the stick was dead there while the D-pad and the keys stepped down. One
-  // nobody took goes on to what has the focus in the panel, as the D-pad's does.
+  // Dispatch on document.body, not window (`.closest` throws on window and aborts the broadcast). An arrow nobody took
+  // goes on to what has focus in the panel, as the D-pad's does.
   const fireDir = (d: StickDir) => {
     const untaken = document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ARROW_KEY[d], shiftKey: aHeld, bubbles: true, cancelable: true }));
     if (untaken && !aHeld && document.activeElement?.closest('[data-sidebar="true"][data-sidebar-open="true"]')) _fallBackToArrowKey(d);
@@ -1374,8 +1063,7 @@ function _pollLeftStick(gi: number, gp: Gamepad): void {
    * A diagonal is one step to the card across the corner — taken as its two
    * arrows, the second after the list has moved for the first. Fired in the
    * same instant, a list that keeps its selection in React state read both
-   * from the card it started on, and the step went only across or only down
-   * (2026-12-25, "斜めも入れて欲しい"). Vertical first: a list of one column
+   * from the card it started on. Vertical first
    * takes it as a plain step down.
    */
   const fireDirs = (ds: StickDir[]) => {
@@ -1556,8 +1244,7 @@ function _processGamepad(gi: number, gp: Gamepad): void {
 
     if (pressed && !state.pressed) {
       state.pressed = true;
-      // B + bumper is the second level of tab navigation — what the triggers
-      // used to be, before they became A and B. Resolved once, at the press,
+      // B + bumper is the second level of tab navigation. Resolved once
       // and remembered: B can be let go while the bumper is still down, and
       // the release must still be the release of what was actually emitted.
       const onBumper = action === 'tab-backward' || action === 'tab-forward';
@@ -1658,17 +1345,7 @@ function _maskHeldSinceReturn(frame: { buttons: boolean[]; axes: number[] }): { 
 let _pollFailing = false;   // said once a run of failures, not sixty times a second
 
 function _pollGamepads(): boolean {
-  // Processing is wrapped so a throw can never skip the re-schedule below.
-  // This loop is self-perpetuating: the requestAnimationFrame at the end is
-  // what keeps it alive. Previously an exception anywhere in _processGamepad —
-  // e.g. a listener's _isInSidebar hitting a non-Element event target —
-  // propagated out before that line ran, so the loop was never queued again
-  // and ALL gamepad input died permanently for the rest of the page session.
-  // Keyboard kept working (separate window listeners, which the browser
-  // isolates), which is why the failure looked like "the A button is dead but
-  // Enter is fine". It appeared to recover at random only because
-  // _registerListener re-arms polling whenever the listener set drops to 0 and
-  // back to 1 — which component churn from switching tabs happens to do.
+  // Processing is wrapped so a throw never skips the re-schedule that keeps the poll loop alive.
   try {
     // Single resolved controller state (WebHID-preferred, Gamepad-API fallback)
     // from the shared source — see controllerHub.getControllerState. Processed as
@@ -1760,18 +1437,8 @@ function _isInSidebar(target?: HTMLElement | null): boolean {
 }
 
 /**
- * Whether DOM FOCUS is inside an open sidebar — i.e. document.activeElement
- * (or `target`) has an open sidebar as an ancestor.
- *
- * Contrast with isSidebarOnScreen(), which asks whether a sidebar exists at
- * all. The two disagree exactly when a sidebar is open but nothing inside it
- * has taken focus yet (activeElement is still <body>), which is the normal
- * state during the Add Want form's type-selection phase. Reaching for this
- * one when the question was really "is a sidebar in the way?" is a mistake
- * that has been made three separate times in this codebase — it let the
- * canvas and the minimap decide they owned focus and pull it out from behind
- * an open sidebar. If you are arbitrating who owns input, you almost
- * certainly want isSidebarOnScreen().
+ * Whether DOM focus is inside an open sidebar. Arbitrating input ownership almost always wants isSidebarOnScreen()
+ * instead — they differ while a sidebar is open with nothing focused.
  */
 export function isFocusInsideSidebar(target?: HTMLElement | null): boolean {
   return _isInSidebar(target);
@@ -1834,56 +1501,14 @@ function _focusNext(reverse: boolean): void {
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 /**
- * Unified keyboard + Gamepad API input handler.
- *
- * Keyboard mapping:
- *   Arrow keys         → onNavigate (up / down / left / right)
- *   Home / End         → onNavigate (home / end)
- *   Enter              → onConfirm (KeyUp - aligned with Gamepad A release)
- *   Shift+Enter        → onContextMenu (KeyUp, same as plain Enter)
- *   Alt+Enter          → onMenuToggle (KeyUp, same as plain Enter)
- *   Escape / Space     → onCancel (KeyUp), or onCancelLong/onCancelLongRelease
- *                        instead if held ~500ms (aligned with Gamepad B) —
- *                        Space is grouped with Escape/Cancel, NOT Enter/Confirm
- *   x / X              → onButtonX
- *   z / Z              → onZButton / onZButtonRelease — Z mode, the keyboard
- *                        spelling of the board's R1; NOT a second Y, which it used to be
- *   Meta (Command)     → onAimButton / onAimButtonRelease — aim mode, the
- *                        keyboard spelling of R2. Held, not chorded: what it
- *                        modifies is the arrows and the stick.
- *   any plain letter   → shortcuts[key] (KeyDown, unmodified, no repeat)
- *   Tab                → onTabForward  (no preventDefault — browser focus also moves)
- *   Shift+Tab          → onTabBackward (no preventDefault)
- *   Option+Arrow       → the left stick (getOptionArrowVector), never onNavigate
- *
- * Gamepad mapping (Standard Gamepad layout):
- *   D-pad / Left stick  → onNavigate
- *   A (0) held + D-pad  → onMove (as Shift+Arrow)
- *   A (0) held + Left stick → onMove (synthesized as a Shift+ArrowX keydown)
- *   A (0)               → onConfirm (short press) / onConfirmLong + onConfirmLongRelease (held)
- *   B (1)               → onCancel (short press) / onCancelLong + onCancelLongRelease (held)
- *   X (2)               → onToggle + onButtonX (both fire)
- *   L Bumper (4)        → onTabBackward / simulate Shift+Tab
- *   R Bumper (5)        → onTabForward  / simulate Tab
- *   B held + L Bumper   → onSubTabBackward, then onSubTabBackwardRelease on release
- *   B held + R Bumper   → onSubTabForward,  then onSubTabForwardRelease  on release
- *   L1 (4) on the board → onBagButton — see setBoardBumpers
- *   R1 (5) on the board → onZButton / onZButtonRelease — Z mode, see setBoardBumpers / isZHeld()
- *   R2 (7)              → onAimButton / onAimButtonRelease — aim, see isAimHeld()
- *   Select (8)          → onMenuToggle
- *   Start (9)           → onContextMenu
- *
- * The second level of tab navigation is B + a bumper — one level down from the
- * bumpers alone, which is what it is, and the same shape the keyboard already
- * spells as Tab and Option+Tab.
- *
- * Navigation inputs have key-repeat behaviour (400 ms initial, 120 ms repeat).
- *
- * Set captureInput: true to claim the input. One rule serves both devices: a
- * key or a button goes to the live claim and to nobody else, and when there is
- * no claim it goes to every enabled instance, each applying its own guards.
- * Which claim is live is decided once per event, off the focus at the moment it
- * arrived (see _keyOwner / _liveClaim).
+ * Unified keyboard + Gamepad input. Keyboard: arrows, Home / End → onNavigate; Enter → onConfirm, Shift+Enter →
+ * onContextMenu, Alt+Enter → onMenuToggle (all on keyup); Escape / Space → onCancel, held ~500ms onCancelLong(Release);
+ * x → onButtonX; z → onZButton(Release); Command → onAimButton(Release); a plain letter → shortcuts[key]; Tab /
+ * Shift+Tab → onTabForward / onTabBackward; Option+Arrow → the left stick. Gamepad: D-pad / stick → onNavigate; A held +
+ * D-pad or stick → onMove; A → onConfirm / onConfirmLong(Release); B → onCancel / onCancelLong(Release); X → onToggle +
+ * onButtonX; L1 / R1 → onTabBackward / onTabForward; B + L1 / R1 → onSubTab…(Release); on the board L1 → onBagButton, R1
+ * → Z mode; R2 → aim; Select → onMenuToggle; Start → onContextMenu. Navigation repeats (400 / 120 ms). captureInput: a
+ * press goes to the live claim only, else to every enabled instance (_keyOwner / _liveClaim).
  */
 export function useInputActions({
   onNavigate,
@@ -1996,22 +1621,9 @@ export function useInputActions({
   const confirmDeferRef      = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
-   * Resolve one confirm press — Enter or gamepad A, the same rule for both.
-   *
-   * A hook that binds only one of the two acts immediately: there is nothing to
-   * wait for. A hook that binds BOTH has an ambiguous press on its hands, and
-   * the honest reading of it is not available yet — so the single action is
-   * held for the double window instead of being fired and then contradicted.
-   * That is exactly what the card's mouse handler already does to tell a click
-   * from a double-click, and the keyboard should not mean something different.
-   *
-   * The case that forced it: on the card embedded in the detail sidebar, a
-   * quick double is "make this big" and a deliberate second press is "let me
-   * work the controls". Acting on the first press made the quick double
-   * unreachable — you were always already inside the card by the time the
-   * second press landed.
+   * Resolve one confirm press (Enter or A): bound to one action it acts at once; bound to both, the single is held for
+   * the double window (the embedded card's double maximises, single goes in). Below: true when onConfirm returned false.
    */
-  /** True when onConfirm said the press was not its own (returned false). */
   const resolveConfirm = useCallback((consume?: () => void): boolean => {
     const now = Date.now();
     const isDouble = !!onDoubleConfirmRef.current && (now - lastConfirmMsRef.current < DOUBLE_CONFIRM_MS);
@@ -2115,31 +1727,9 @@ export function useInputActions({
     cancelPressTargetRef.current = null;
   };
 
-  // ── Keyboard ────────────────────────────────────────────────────────────────
-  // ONE key→action mapping, used by both dispatch modes.
-  //
-  // This used to be written out twice — a bubble-phase copy and a capture-phase
-  // copy, ~370 lines in total — and the two had already drifted: the capture
-  // copy silently lacked the A-held "warp" chord and the Cmd+Shift+Opt
-  // cursor-tab-hop, so those did nothing in any sidebar or modal. Splitting the
-  // mapping per dispatch mode is the same mistake that split it per input
-  // device (see the removed captureGamepad option): behaviour belongs in one
-  // place, and only *delivery* should differ.
-  //
-  // What still differs between the modes, and only this:
-  //   • capture  — listens in the capture phase, so it sees keys before page
-  //                handlers, and swallows what it consumes
-  //                (preventDefault + stopImmediatePropagation) so nothing
-  //                underneath reacts to the same press. Used for modals,
-  //                sidebars and focused widgets that must win.
-  //   • bubble   — ordinary listener; consuming a key only prevents the
-  //                browser default, letting other handlers still see it.
-  // `consume()` below is the single place that distinction lives.
-  //
-  // useLayoutEffect: in capture mode the listener must be registered
-  // synchronously on commit, before paint and before the user can press
-  // anything — otherwise there is a window where a situation has changed (e.g.
-  // formSituation → 'type-selection') but nothing is capturing yet.
+  // One key → action mapping for both dispatch modes; only delivery differs (`consume()`): capture sees keys first and
+  // swallows what it consumes (modals, sidebars, focused widgets); bubble only prevents the default. useLayoutEffect so a
+  // capture listener is registered before paint.
   useLayoutEffect(() => {
     if (!enabled || gamepadOnly) return;
 
@@ -2230,19 +1820,8 @@ export function useInputActions({
           if (!e.repeat) startCancelLongPress();
           break;
 
-        // Space is grouped with Escape/Cancel (NOT Enter/Confirm) and always
-        // prevents the browser's page-scroll here (scrolling happens on
-        // keydown, so deferring to keyup would be too late). A literal space
-        // typed into a text field is never hijacked — the isInputEl guard
-        // above already returned for those when ignoreWhenInputFocused is set,
-        // and this second check covers callers that opt out of it.
-        //
-        // Neither modifier means anything on Space any more. Shift+Space was
-        // the context menu and moved to Shift+Enter, so confirm and its
-        // "confirm with options" variant share one key; Alt+Space was the main
-        // menu and moved to Alt+Enter, because Space is a printable key and a
-        // modifier can rewrite what it produces (macOS makes Option+Space a
-        // NO-BREAK SPACE, so that binding never fired there at all).
+        // Space is grouped with Escape / cancel and always prevents page scroll here (a space typed into a field is never
+        // taken). Neither modifier means anything on Space: the context menu is Shift+Enter, the main menu Alt+Enter.
         case ' ':
           if (isInputEl) break;
           if (!e.altKey && !e.shiftKey) {
@@ -2281,9 +1860,7 @@ export function useInputActions({
           }
           break;
 
-        // Z mode's key. It used to be a second spelling of Y; it is its own
-        // channel now, because the mode and the general Y action are not the
-        // same thing and sharing a key let them disagree. The module-level
+        // Z mode's key, its own channel, not Y's. The module-level
         // hold flag is updated by the capture-phase listener above, ahead of
         // this, so it is right even where nothing binds onZButton.
         case 'z':
@@ -2514,23 +2091,8 @@ export function useInputActions({
         if (!heldModeDirection) {
           if (ignoreWhenInputFocused && _isInputFocused()) return;
           if (ignoreWhenInSidebar && _isInSidebar()) return;
-          // A card being operated owns its own directions, exactly as it owns
-          // the arrow keys (see the keyboard handler's inner-focus line).
-          // Without this the two devices disagreed inside a card: an arrow key
-          // walked the card's own controls, while the D-pad went past it to
-          // whatever was behind — on the board, the want focus moved out from
-          // under the card the user was editing.
-          //
-          // Directions only, not every action. The keyboard drops all of them
-          // here and lets Escape through; matching that exactly would silence
-          // gamepad bindings that work today (a plugin's X, say) for no reason
-          // the user asked for. What was asked for is that up/down/left/right
-          // mean the same thing on both devices, so that is what this covers.
-          //
-          // Nothing is lost by dropping it: an unconsumed direction becomes the
-          // arrow key it stands for (see _fallBackToArrowKey), which is how it
-          // reaches the card's inner-focus ring — the same walk the arrow keys
-          // take, through the same code.
+          // A card being operated owns its D-pad directions as it owns the arrow keys; unconsumed ones become arrow keys
+          // (_fallBackToArrowKey) and reach its inner-focus ring. Directions only.
           if (isAnyCardInnerFocused() && NAV_ACTIONS.has(action)) return;
         }
       }

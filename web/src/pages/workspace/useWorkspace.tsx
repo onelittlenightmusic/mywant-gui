@@ -351,24 +351,8 @@ export function useWorkspace({ board }: { board: BoardLink }) {
     fetchLabels();
   }, [fetchWants]);
 
-  // The stream says when a want changed. Nothing asks on a timer.
-  //
-  // Both used to run: a poll every second AND this, doing the same work — and
-  // the server broadcasts `want_changed` for every create, update and delete,
-  // so the timer never learned anything the stream had not already said. Idle,
-  // the two of them made 69 requests in six seconds on a board nobody was
-  // touching.
-  //
-  // Through the board's one change event (api/boardSync), which also says
-  // `all` when the stream comes back — the catch-up for what was said while it
-  // was down, once, rather than every second in case it ever drops.
-  //
-  // What the change brought with it is not read again: the wants the server
-  // sent (pushed) are in the store already (wantHashCache), so the hashes are
-  // asked only for those it did not send; and the labels — every want's labels
-  // and what each uses — only when one of those may have moved. Asked for
-  // every change, a board left alone read 70KB of labels thirty-odd times a
-  // minute, on every page an app was running (2026-12-05).
+  // The stream says when a want changed (api/boardSync, `all` after a reconnect); pushed wants are in the store
+  // (wantHashCache), so hashes are asked only for the rest, labels only when they may have moved.
   useBoardChanged((c) => {
     if (!touchesWants(c)) return;
     const pushed = new Map((c.pushed ?? []).map(w => [w.metadata?.id ?? '', w]));
@@ -545,12 +529,7 @@ export function useWorkspace({ board }: { board: BoardLink }) {
   /**
    * Brings a want card into view on the dashboard.
    *
-   * Desktop only. The phone used to snap the tapped card's top edge to the
-   * top of the viewport, which is no longer wanted: tapping already tells you
-   * which card you chose, and the snap was an animated scroll that the
-   * CursorMan then had to chase it for the whole
-   * duration — the card moved under them frame by frame, which is what read as
-   * sluggish. Nothing on a phone needs the list to move at all.
+   * Desktop only: on a phone the character would chase the scroll.
    */
   const focusWantInDashboard = (wantId: string, smooth = true) => {
     if (window.innerWidth < 640) return;

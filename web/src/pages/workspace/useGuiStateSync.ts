@@ -18,19 +18,9 @@ export type FormSituation = 'closed' | 'type-selection' | 'fields' | 'select-mod
 export type SidebarTab = 'settings' | 'results' | 'wiring' | 'expose' | 'import' | 'history' | 'versions' | 'chat';
 
 /**
- * The one conversation with /api/v1/gui/state.
- *
- * Which want the panel is on, where this character stands, how far the board is
- * zoomed, what phase the Add Want form is in — all of it is shared state, kept
- * on the server so a second tab, a phone, or the CLI sees the same workspace.
- * Reading it and writing it back are two halves of one problem and used to be
- * three hundred lines apart.
- *
- * The hard part is not the requests; it is deciding, for each key, whether the
- * snapshot that just arrived is newer than what this tab already knows. Three
- * different answers are in use and each is written out where it applies:
- * round-trip agreement (`lastAcked*`), recency (`selectedWantChangedAtRef`),
- * and plain ownership (`standingOnWant`).
+ * The one conversation with /api/v1/gui/state (selected want, position, zoom, form phase), shared across tabs, phones
+ * and the CLI. Per key, whether a snapshot is newer: round-trip agreement (`lastAcked*`), recency
+ * (`selectedWantChangedAtRef`), or ownership (`standingOnWant`).
  */
 export interface GuiStateSyncApi {
   /** The wants this tab knows about, for resolving a persisted selection. */
@@ -134,57 +124,28 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
   /**
    * The same guard for the zoom, for exactly the same reason.
    *
-   * The saved scale used to be applied on every state arrival, and state
-   * arrives constantly — a cursor moving, a want ticking. Zooming writes back
-   * on a debounce, so any of those updates in the gap carried the OLD scale and
-   * stamped it over the one just set by the wheel: the board snapped back a
-   * step and the readout, honestly, reported the snapped-back value. Incoming
-   * scale is ignored while the local one is ahead of the last round-trip.
+   * Zooming writes back on a debounce, so incoming scale is ignored while the
+   * local one is ahead of the last round-trip.
    */
   const lastAckedScaleRef = useRef<number | null>(null);
   /**
-   * And the same guard again for which want the panel is on.
-   *
-   * Selecting a want writes back, but a poll issued before that write landed
-   * still carries the PREVIOUS want, and it arrives with a seq this tab has not
-   * seen — so the `seq <= lastGuiSeq` check waves it through and it re-selects
-   * the tile the character just stepped off. The panel then ran one tile behind:
-   * walk from a robot to the tile next door and it kept showing the robot, walk
-   * back and it showed the neighbour. Incoming selection is ignored while the
-   * local one is ahead of the last round-trip, exactly as for the cursor above.
-   *
-   * null until the first write acks, so a reload still restores the saved
-   * selection; once local and acked agree, a genuine remote/CLI selection
-   * applies as before.
+   * The same guard for the selected want: incoming selection is ignored while the local one is ahead of the last round
+   * trip; null until the first ack, so a reload restores.
    */
   const lastAckedSidebarWantRef = useRef<string | null>(null);
   /**
    * The panel the server said was open when this page first read it, left
    * shut: a page opening (the app launched, a tab loaded) is not a request to
-   * see what was open when it was last closed — the app came up with a want's
-   * drawer out, on a want the character was nowhere near, and blank while its
-   * page loaded (2026-12-25). Kept as `<want>` until the server says anything
-   * else (another tab, `mywant gui show want`), which is applied as before.
+   * see what was open when it was last closed. Kept as `<want>` until the
+   * server says anything else (another tab, `mywant gui show want`).
    * undefined: not read yet; null: read, nothing held back.
    */
   const panelLeftShutRef = useRef<string | null | undefined>(undefined);
   /** The selection as this tab knows it, readable from the poll's async body. */
   const selectedWantIdRef = useRef<string>('');
   /**
-   * When this tab last changed the selection itself.
-   *
-   * `standingOnWant` says the board's own choice outranks the server's, and
-   * gives the reason: only this tab walks this character, so a landing is the
-   * most recent word and any `sidebar_*` the server can offer was written
-   * before it. Picking a card off the list is the same act by a different
-   * hand — and had no such guard, so it lost to the poll exactly as walking
-   * used to. Measured: a click, the ring arriving 870ms later, and gone again
-   * 505ms after that, with no pointer event anywhere near the disappearance.
-   *
-   * Round-trip bookkeeping cannot fix it, for the reason written below: a write
-   * is acked the moment it lands, which marks this tab in sync while responses
-   * read from BEFORE it are still on their way back. So the answer is the same
-   * one the board got — recency, not agreement.
+   * When this tab last changed the selection itself: a pick from the list outranks older polls by recency, as the
+   * board's landing does.
    */
   const selectedWantChangedAtRef = useRef(0);
   /** The last (want, tab) applied from a snapshot, so a repeat does not re-yank. */
@@ -318,35 +279,15 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
           a.setMaximizedWantId(savedExpandedWantId || null);
         }
 
-        // Apply form situation — per-character
-        // formSituation decides which useInputActions hook exclusively captures
-        // input (the type-selection handler vs WantForm's fields handler), so a
-        // stale value here does not just look wrong — it routes button presses
-        // to the wrong component. Local state is authoritative while a write of
-        // ours is still in flight: applying a poll that predates it would revert
-        // a transition the user already made and hand capture back to the wrong
-        // phase.
-        //
-        // Only skip the value we ourselves last wrote. Anything genuinely
-        // different is a real remote change (another tab, or the CLI driving
-        // the form) and is applied as before.
+        // Apply form situation, per character: it decides which hook captures input, so our in-flight value wins; only the
+        // value we last wrote is skipped.
         const formSituationKey = ownCharId ? `form_situation_${ownCharId}` : 'form_situation';
         const savedFormSituation = cur[formSituationKey] as string | undefined;
         const inFlightFormSituation =
           (lastWriteRef.current as Record<string, unknown>)[formSituationKey];
         const formSituationIsStale =
           inFlightFormSituation !== undefined && savedFormSituation !== inFlightFormSituation;
-        // A form phase with no form is a contradiction, and not a harmless one.
-        //
-        // 'fields' and 'type-selection' say WantForm is on screen and owns the
-        // keys; both the board's Confirm dispatcher and a tile's own offer are
-        // gated on the phase being 'closed'. So a phase left behind by a form
-        // that is not there silences Enter on every tile — and because the
-        // phase is persisted per character, it silences it across reloads, on
-        // every device, with nothing on screen to say why and no press that
-        // can clear it.
-        //
-        // Whether the form is open is a fact this side can see, so it decides.
+        // A form phase with no form is cleared here (it would silence Enter on every tile, across reloads and devices).
         const formIsOpen = a.sidebar.showForm;
         const restored = (!formIsOpen && (savedFormSituation === 'fields' || savedFormSituation === 'type-selection'))
           ? 'closed'
@@ -373,23 +314,8 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
         const sidebarWantId = cur[ownCharId ? `sidebar_want_id_${ownCharId}` : 'sidebar_want_id'] as string | undefined;
         const sidebarTab = cur[ownCharId ? `sidebar_active_tab_${ownCharId}` : 'sidebar_active_tab'] as string | undefined;
         /**
-         * The board owns this character's panel while it is standing on a tile.
-         *
-         * Not a race guard — a statement about who decides. Only this tab walks
-         * this character, so a landing is the most recent word on what the panel
-         * is for, and any `sidebar_*` the server can offer was written before it.
-         * Read literally, a poll that predates the landing shut a panel the
-         * character was still standing on, a second or two after arriving; the
-         * step-off/step-on of walking across two adjacent tiles writes exactly
-         * the `open:false` that comes back to close the panel behind you.
-         *
-         * Round-trip bookkeeping cannot fix that. A write is acked the moment it
-         * lands, which marks this tab "in sync" while responses read from before
-         * it are still on their way back — so the panel is at its most vulnerable
-         * exactly when it has just been opened.
-         *
-         * Standing on nothing hands the panel back: a remote close, or a CLI
-         * `show want`, then applies as it always did.
+         * The board owns this character's panel while it stands on a tile (a landing is the latest word); standing on
+         * nothing, a remote close or CLI `show want` applies.
          */
         const standingOnWant = a.canvasModeRef.current && a.cursorManFocusedWantIdRef.current !== null;
         // Long enough to outlast the responses already in flight when the
@@ -551,8 +477,7 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
         center_y: a.canvasCenterYRef.current ?? canvasCenterY ?? null,
       } } },
     } : {};
-    // The flat keys the view used to be kept under, cleared once they are
-    // seen: what they held lives under ext now.
+    // Old flat view keys, cleared once seen: what they held lives under ext.
     const legacyVpKeys = myCharacterId
       ? [`canvas_scale_${myCharacterId}`, `canvas_center_x_${myCharacterId}`, `canvas_center_y_${myCharacterId}`, `canvas_mode_${myCharacterId}`]
       : ['canvas_scale', 'canvas_center_x', 'canvas_center_y', 'canvas_mode'];
@@ -612,40 +537,17 @@ export function useGuiStateSync(api: GuiStateSyncApi) {
       (nextState as Record<string, unknown>)[sidebarWantKey]  !== (lastWriteRef.current as Record<string, unknown>)[sidebarWantKey] ||
       (nextState as Record<string, unknown>)[sidebarOpenKey]  !== (lastWriteRef.current as Record<string, unknown>)[sidebarOpenKey] ||
       (nextState as Record<string, unknown>)[expandedWantKey] !== (lastWriteRef.current as Record<string, unknown>)[expandedWantKey] ||
-      // formSituation drives which useInputActions hook exclusively captures
-      // gamepad input (the type-selection hook vs WantForm's fields hook — see
-      // WantForm's isTypeSelectionPhase). Until this ships to the server,
-      // pollGUIState's periodic read-back can reapply the STALE prior value
-      // (this key wasn't in this effect's dependency array at all, so a
-      // formSituation-only change such as type-selection → fields never used
-      // to trigger a write here), silently reverting the local transition and
-      // handing gamepad capture back to the wrong phase's hook — which read
-      // as "the confirm/tab-forward button does nothing" despite the UI
-      // already showing the fields form. Treating it as discrete (immediate
-      // write, no debounce) closes that race window.
+      // formSituation is written at once, not debounced, so the poll cannot reapply the stale phase and misroute capture.
       (nextState as Record<string, unknown>)[formSituationKey] !== (lastWriteRef.current as Record<string, unknown>)[formSituationKey];
 
     const performWrite = () => {
       // What we have asked for. This is the mark that makes a later run of the
       // effect skip an identical state, and it is set when the ASKING happens,
-      // not when the server agrees — the two used to be the same moment, and
-      // the write was rolled back out of here when it failed so the change
-      // could be re-sent. Nothing needs rolling back now: the outbox does not
-      // give up, so a change recorded here is one that will arrive.
+      // not when the server agrees: the outbox does not give up.
       lastWriteRef.current = nextState;
 
-      // An inactive cursor used to clear this character's saved position
-      // (null means DeleteState server-side). It must not: these keys are the
-      // board's memory of where this character stood, and stepping off the
-      // board — going to the worlds page to switch, say — is not the same as
-      // never having been on it. Clearing them here is what made a world
-      // switch lose the position: the server restored it, and this wrote the
-      // deletion straight back over it.
-      //
-      // Live presence does not depend on these. It is a separate channel with
-      // a TTL (GET /api/v1/cursors, see handlers_cursors.go's hasLiveCursor),
-      // so a character who stops publishing simply stops being live — nothing
-      // has to be erased for that to happen.
+      // An inactive cursor does not clear the saved position (the board's memory, restored on a world switch); live presence
+      // is its own TTL channel (GET /api/v1/cursors, hasLiveCursor).
       const serverPayload: Record<string, unknown> = { ...nextState, source: 'frontend' };
       if (cursorManPos === null) {
         delete serverPayload[cursorKey.x];

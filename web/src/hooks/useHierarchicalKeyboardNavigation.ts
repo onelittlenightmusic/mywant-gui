@@ -32,16 +32,9 @@ interface UseHierarchicalKeyboardNavigationProps<T extends HierarchicalItem> {
 }
 
 /**
- * Hook for hierarchical keyboard / gamepad navigation.
- *
- * Arrow key / D-pad / left-stick mapping:
- *   Right  – if parent is expanded move to first child; else move to next top-level
- *   Left   – move to previous sibling; if first child, move to parent; if top-level, move to previous top-level
- *   Down   – next top-level item
- *   Up     – previous top-level item
- *   Enter / Space / Gamepad A – toggle expand/collapse (or call onSelect when provided)
- *   Home   – first item
- *   End    – last item
+ * Hierarchical keyboard / gamepad navigation. Right: into an expanded parent's first child, else next top-level; Left:
+ * previous sibling, then parent, then previous top-level; Down / Up: next / previous top-level; Enter / Space / A: toggle
+ * (or onSelect); Home / End: first / last.
  */
 export const useHierarchicalKeyboardNavigation = <T extends HierarchicalItem>({
   items,

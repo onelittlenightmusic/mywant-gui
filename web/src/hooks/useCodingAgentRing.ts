@@ -3,23 +3,8 @@ import { useWantStore } from '@/stores/wantStore';
 import { playSound } from '@/utils/sounds';
 
 /**
- * Ring when a coding agent hands the turn back.
- *
- * An agent run is long and mostly silent, and the moment that matters to a
- * person is the one moment they cannot see coming: the agent stops, and it is
- * their turn again — whether it finished, or paused to ask something. Watching
- * for that means watching the screen, which is precisely what having an agent
- * was supposed to save. So the screen says it out loud instead.
- *
- * The signal is the session state the engine already derives from the
- * transcript (current_session_state, see agent_claude_code.go): waiting_for_input
- * means the assistant yielded the turn. Deriving it here from message counts
- * would be a second, worse copy of that rule — the engine is reading stop_reason
- * off the transcript, which is the only thing that actually knows.
- *
- * Rings on the TRANSITION into that state, never on first sight of it: a page
- * load, a reconnect or a want arriving in the store would otherwise ring for a
- * turn that was handed back an hour ago.
+ * Ring when a coding agent hands the turn back: on the transition into waiting_for_input (current_session_state,
+ * agent_claude_code.go), never on first sight.
  */
 
 /** Want types whose state is a coding-agent session. */

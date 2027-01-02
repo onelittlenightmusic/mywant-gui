@@ -31,19 +31,8 @@ export const Tooltip: React.FC<TooltipProps> = ({ label, shortcut, below = false
   const hide = () => setHovered(false);
 
   /**
-   * A tooltip explains a control before you commit to it, and a touch has no
-   * "before" — the finger lands and the thing happens. So a tap has nothing to
-   * be told, and the label only got in the way.
-   *
-   * It got in the way permanently, in fact. iOS emulates hover on tap and does
-   * not emulate the leaving of it: `mouseenter` fired, `mouseleave` never came,
-   * and the tooltip for whichever button was last pressed stayed on screen
-   * until something else was touched. Pressing the pad button left "Hide Pad"
-   * floating over the board.
-   *
-   * Two rules fix it. Hover only counts from a mouse — a pointer that can be
-   * somewhere without pressing. And any press dismisses, whatever the pointer:
-   * once you have committed, the label has said all it had to say.
+   * A tooltip shows on mouse hover only (iOS emulates enter without leave, leaving labels stuck), and any press
+   * dismisses it.
    */
   const onPointerEnter = (e: React.PointerEvent) => { if (e.pointerType === 'mouse') show(); };
 

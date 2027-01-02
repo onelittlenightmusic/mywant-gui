@@ -27,16 +27,8 @@ export function useDismissPendingAction() {
 }
 
 /**
- * Watches gui_state for pendingDeviceActions targeting this device (or
- * untargeted/broadcast actions) and consumes them. Same push pattern as
- * RobotStateManager: one initial fetch (catches actions queued before the
- * SSE connection opened) plus a 'gui_state' SSE subscription — no polling.
- *
- * 'open-url' is handled here via window.open(), which is best-effort: this
- * fires outside a user gesture, so browsers may pop-up-block it. A browser
- * extension can consume the same action type via chrome.tabs.create instead
- * (bypassing that restriction) — see PendingDeviceAction's doc comment for
- * the planned 'show-robot' action type that will need exactly that.
+ * Consume gui_state pendingDeviceActions for this device or everyone: one fetch, then the 'gui_state' SSE, no polling.
+ * 'open-url' via window.open() (may be pop-up blocked; an extension can use chrome.tabs.create).
  */
 export function usePendingDeviceActionsWatcher() {
   const setActions = usePendingActionStore(s => s.setActions);

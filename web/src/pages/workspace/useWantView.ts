@@ -6,22 +6,8 @@ import { CANVAS_LABEL_X, CANVAS_LABEL_Y } from '@/utils/wantPlacement';
 import type { SidebarTab } from './useGuiStateSync';
 
 /**
- * Selecting a want, wherever the selection came from.
- *
- * A click on a list card, a step onto a canvas tile, a child inside an open
- * bubble, the minimap, a draft — six doors onto the same act, and every one of
- * them ends by telling the sidebar which want to show and remembering it as
- * the last one looked at. `handleViewWant` is the general case the others
- * specialise: it is the only one that has to decide between opening the panel
- * and toggling it shut, because it is the only one a click on an
- * already-selected card can reach.
- *
- * `openCanvasDetails` / `detailsAskedFor` / `setDetailsRequestedFor` are read
- * through refs rather than taken as plain values: this hook is called early
- * (its `onViewWant` is itself a dependency of the canvas's own cursor-focus
- * hook), before the detail-panel hooks that own those three have run. The
- * refs are filled in once those hooks return — see the assignments beside
- * their calls in Dashboard.
+ * Selecting a want from any door (list card, tile, bubble child, minimap, draft); `handleViewWant` alone decides
+ * opening vs toggling shut. `openCanvasDetails`, `detailsAskedFor`, `setDetailsRequestedFor` via refs filled in Dashboard.
  */
 export interface WantViewApi {
   wants: Want[];
@@ -54,35 +40,16 @@ export function useWantView(api: WantViewApi) {
   apiRef.current = api;
 
   /**
-   * @param opts.toggle  Whether selecting the already-selected want CLOSES it.
-   *   True for a click, which is how you dismiss a card you opened. False when
-   *   the character lands on a tile: a landing means "show me this one", never
-   *   "hide it".
-   *
-   *   That distinction is load-bearing. `selectedWant` here is read through the
-   *   ref-mirror rather than closed over, so walking between wants faster than
-   *   React re-renders never leaves it stale — arrive on A, step to B, come
-   *   straight back to A, and a stale closure would have said A is still
-   *   selected, toggling the panel shut while the character stands on it.
+   * @param opts.toggle  Whether selecting the already-selected want closes it: true for a click, false for a landing.
+   * `selectedWant` read through a ref so fast walking never sees a stale one.
    */
   const handleViewWant = useCallback((
     want: Want | { id: string; parentId?: string },
     opts?: {
       toggle?: boolean;
       /**
-       * How the want came to be shown, which decides what it sounds like.
-       *
-       * 'open' (the default) is a card being opened — a click, a press — and
-       * gets the opening whoosh. 'navigate' is the highlight stepping from one
-       * card to the next, which is not an opening at all: the panel follows the
-       * highlight here, so every step played the whoosh and walking across the
-       * list sounded like opening a dozen cards.
-       *
-       * A step says nothing here because the handler that moved the highlight
-       * has already ticked (gridMove, as every other card page does). It has
-       * to be that way round: a step can land on a slot or a bubble child
-       * without coming through this function at all, and those steps sound the
-       * same as any other.
+       * How the want came to be shown: 'open' (default) plays the opening whoosh; 'navigate' (the highlight stepping) is
+       * silent here — its handler already ticked.
        */
       via?: 'open' | 'navigate';
     },
@@ -100,14 +67,8 @@ export function useWantView(api: WantViewApi) {
         // landing on a tile and then pressing A, and the same two beats whether
         // it is a finger or a mouse.
         //
-        // This used to be the phone's rule only (`isMobileLayout &&`), because
-        // touch is the input with no Enter key. But the beats are not about the
-        // keyboard: on a desktop the first click already opened the panel, and
-        // the second — the one that should have walked INTO the panel — instead
-        // fell through to the clear below, so clicking twice on a card put the
-        // highlight out. The difference between the two layouts is only where
-        // the panel comes from (the phone's sheet opens on the second beat, the
-        // desktop's is already there), and openCanvasDetails handles both.
+        // On the phone and the desktop alike; openCanvasDetails handles where the
+        // panel comes from.
         //
         // Only until the panel has actually been asked for; after that, clicking
         // the card again means what it always did — a third click dismisses.
@@ -138,11 +99,7 @@ export function useWantView(api: WantViewApi) {
       if (wantId) {
         a.setLastSelectedWantId(wantId);
         // A step of the keys is brought into view by the navigation itself
-        // (useHierarchicalKeyboardNavigation, once the step is laid out).
-        // Scrolling here too gave each step three scrolls — a smooth one to
-        // the centre, the card's focus() jumping to the nearest edge mid-way,
-        // and the navigation's smooth one again — which read as the list
-        // springing back (2026-12-25).
+        // (useHierarchicalKeyboardNavigation, once the step is laid out), only there.
         if (opts?.via !== 'navigate') a.focusWantInDashboard(wantId);
       }
       // List mode: track canvas position so CursorMan is ready when switching to canvas,

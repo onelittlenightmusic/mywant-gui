@@ -22,19 +22,9 @@ import type { PeoplePanel } from '@/components/sidebar/PeoplePanel';
 export type SidebarTab = 'settings' | 'results' | 'wiring' | 'expose' | 'import' | 'history' | 'versions' | 'chat';
 
 /**
- * What the right-hand panel shows, and what closing it means.
- *
- * One frame, five possible occupants, and an order of precedence between them:
- * Global, the Add Thing form, the Edit Thing form, the thing underfoot, the
- * selected want. The frame itself is the app's — every page rides the same
- * shell (Layout to AppSidebarHost), which is what keeps the panel alive across
- * a navigation — so all of this is configuration, not markup of its own.
- *
- * Closing is the part worth reading. It unwinds in the same order, and the two
- * detail panels close differently on purpose: a want's selection is cleared,
- * while a thing's is only DISMISSED, because the character is still standing on
- * it and clearing the focus would leave the tile silent until you stepped off
- * and back on.
+ * What the right-hand panel shows, by precedence: Global, Add Thing, Edit Thing, the thing underfoot, the selected
+ * want — configuration of the shared shell (Layout → AppSidebarHost). Closing unwinds the same order; a want's
+ * selection is cleared, a thing's only dismissed.
  */
 export interface WorkspaceSidebarApi {
   // — who is in the frame —
@@ -135,12 +125,8 @@ const idOf = (w: Want | null | undefined) => (w ? (w.metadata?.id || w.id || nul
  * is already showing a want and the selection keeps moving, it turns to the
  * new one only once the selection has rested (SIDEBAR_SETTLE_MS). Opening,
  * closing, and fresh data for the want it shows pass at once.
- * Measured 2026-12-25 in Chrome on the want list: each step re-made the
- * sidebar for the want stepped on — its details, results and ~11 requests
- * whose answers re-rendered the page (746 ms of script over 4 steps, 304 ms
- * of it forced layout); a step took ~300 ms from key to paint against
- * ~80 ms on the thing list, which opens no sidebar. The same idea as the
- * native drawer's useHostSheet (nativeHost.ts).
+ * Re-making the sidebar on each step costs most of a step. The same idea as
+ * the native drawer's useHostSheet (nativeHost.ts).
  */
 function useSettledWant(want: Want | null): Want | null {
   const [shown, setShown] = React.useState<Want | null>(want);
@@ -298,20 +284,8 @@ export function useWorkspaceSidebar(api: WorkspaceSidebarApi) {
           isDarkMode,
         ),
     backgroundStyle: api.filterOpen || person ? undefined : !sidebar.showGlobal && selectedWant && !cursorGroup ? sidebarBgStyle : undefined,
-    // The want detail says which want it is on its own card, so the frame's
-    // header — name, status, close, all under a card already showing them —
-    // is not drawn for it. Every other panel (Global, Add Thing, Edit Thing)
-    // keeps it: they have no card of their own to say it with.
-    // Both detail panels open on a card that already names their subject, so
-    // neither wants the frame's header. They wear PanelIdentityRow instead —
-    // one component, so the two cannot say it differently.
-    // Add Thing is chromeless too now. Not for a card of its own — it has none
-    // — but because the frame's header bar is drawn at the BOTTOM of the
-    // sidebar in this layout, so a panel that kept it had its way out in a
-    // different place from every panel that had given it up. One row, one
-    // place, whichever panel is open; the shell supplies it (see PanelShell).
-    // A person's panel too: the identity row the want's wears (their face
-    // and name, the close), not the frame's older bar.
+    // Both detail panels, Add Thing and a person's panel wear PanelIdentityRow instead of the frame's header (drawn at
+    // the bottom here, PanelShell); Global and Edit Thing keep it.
     chromeless: !api.filterOpen && !sidebar.showGlobal && !editingThing
       && (addingThing || !!person || !!selectedWant || !!cursorThingRecord || !!cursorGroup),
     // The want panel builds its own identity row, glued to the card inside the
@@ -453,10 +427,7 @@ export function useWorkspaceSidebar(api: WorkspaceSidebarApi) {
         onStop={() => stopWant(selectedWant?.metadata?.id || selectedWant?.id || '')}
         onSuspend={() => suspendWant(selectedWant?.metadata?.id || selectedWant?.id || '')}
         onResume={() => resumeWant(selectedWant?.metadata?.id || selectedWant?.id || '')}
-        // Deletes. This used to set wantStore.deleteConfirmWantId, which nothing
-        // read — so confirming delete on the sidebar's embedded card did
-        // nothing at all. The card runs its own confirm overlay before calling
-        // this, so asking again would be the second time anyway.
+        // Deletes: the card runs its own confirm overlay before calling this.
         onDelete={(w) => { void onDeleteWant(w); }}
         onSaveRecipe={() => onSaveRecipe(selectedWant!)}
         onTabChange={setSidebarInitialTab}

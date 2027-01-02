@@ -5,20 +5,9 @@ import type { ResultHistoryEntry } from '@/types/want';
 import { outputEntryKey } from '@/stores/outputFocusStore';
 
 /**
- * A want's past answers, whole.
- *
- * The board is sent a want's answers as the engine shapes them for it
- * (handlers_wants.go answerHeadings): the newest and the current whole, the
- * older ones whole only while small — the rest are headings (`partial`), with
- * their id, times and a hash of their result, and no body. A golf check that
- * kept twenty 60KB answers made every read of it 1.2MB, again on each
- * re-check (2026-12-24). So the bodies are read here, all of one want's at
- * once (GET /wants/{id}/results), the first time something needs one: a card
- * turned back, a constellation naming an answer.
- *
- * An answer is the same answer for as long as its key and its timestamp are;
- * one edited (PUT) or deleted is read again when the heading no longer
- * matches.
+ * A want's past answers whole: the board gets headings for older ones (handlers_wants.go answerHeadings: `partial`,
+ * id, times, a hash), so bodies are fetched once (GET /wants/{id}/results) when first needed; re-read when a heading's
+ * key or timestamp no longer matches.
  */
 interface AnswerBodyState {
   bodies: Record<string, Record<string, ResultHistoryEntry>>;

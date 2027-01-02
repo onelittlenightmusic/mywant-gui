@@ -10,17 +10,8 @@ import type { WantFormHandle } from '@/components/forms/WantForm';
 import type { FormSituation } from './useGuiStateSync';
 
 /**
- * Opening the Add Want form, and the three doors that lead there.
- *
- * A plain press of the header's Add button; a value seeded from `/thing`
- * (or from the board itself) that should jump straight to picking a type;
- * a type preselected from the Want Types page that should skip picking
- * altogether. All three end at the same form, and all three place the new
- * want the same way — near wherever this character is standing, so it never
- * lands in the coordinate-origin spiral that catches wants nobody placed.
- *
- * `editingWant` lives here too: editing is opening the same form on a want
- * that already exists, and the two share every field below it.
+ * Opening the Add Want form by its three doors — the header's Add, a value seeded from `/thing` or the board, a type
+ * preselected from Want Types — all placing the new want near the character. `editingWant`: the same form on an existing want.
  */
 export interface AddWantFormApi {
   sidebar: { showForm: boolean; openForm: () => void; closeForm: () => void; clearSelection: () => void };

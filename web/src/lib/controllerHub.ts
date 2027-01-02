@@ -51,24 +51,9 @@ async function openDevice(d: AnyHidDevice): Promise<boolean> {
   return true;
 }
 
-// ── Rumble ───────────────────────────────────────────────────────────────────
-//
-// Output reports, because input is the only thing the Gamepad API can give us
-// here: a device opened over WebHID disappears from navigator.getGamepads(),
-// which takes gamepad.vibrationActuator with it. So the pad that this hub is
-// driving is exactly the pad that cannot be rumbled the standard way, and the
-// reports have to be written by hand.
-//
-// Written for the Switch Pro Controller (0x057e/0x2009), which is what this was
-// developed and verified against. The encoding is its own — report 0x10 carries
-// eight bytes of HD-rumble data, four per side — so other pads will ignore
-// these reports rather than obey them. That is the right failure: silent, not
-// wrong. A second device family means a second encoding, chosen by vendor id.
-//
-// Verified on hardware rather than derived: a single report is enough (the
-// rumble runs until told otherwise, so there is no need to feed it every frame,
-// which is what the input reports are already using this channel for), and it
-// has to run long enough to be felt — 80ms could not be, 150ms comfortably can.
+// Rumble by WebHID output reports (a WebHID device leaves getGamepads() and its vibrationActuator): the Switch Pro
+// Controller's (0x057e/0x2009) report 0x10, eight HD-rumble bytes; other pads ignore it. One report runs until told
+// otherwise; 150 ms is felt, 80 ms is not.
 const RUMBLE_OFF  = [0x00, 0x01, 0x40, 0x40];
 const RUMBLE_TAP  = [0x28, 0x88, 0x60, 0x61];
 // Output reports on this device are 48 bytes including the report id, and
@@ -221,9 +206,7 @@ export function getControllerState(): NormalizedControllerState | null {
  * is read each frame, whatever it is doing. A pad whose frames are handed over
  * as they change — the app framing the page (hostOwnsController), a device
  * read over WebHID — wakes the frames itself as each comes: it needs them only
- * while something on it is held or pushed. An app hands over a pad at rest as
- * it starts (no pad at all); taken as a pad there, it kept an idle board
- * drawing sixty frames a second on the phone (Power Profiler, 2026-12-05).
+ * while something on it is held or pushed (an app's pad at rest is no pad).
  */
 export function controllerNeedsFrames(state: NormalizedControllerState | null): boolean {
   if (!state) return false;

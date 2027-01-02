@@ -4,19 +4,8 @@ import type { CharacterDisplay } from '@/types/character';
 import { nativeHost } from '@/lib/nativeHost';
 
 /**
- * How the app looks and sounds, for whoever is using it.
- *
- * These were the global Settings. They are read from MY character now, because
- * a character is a person here — two people share one server and one board, and
- * how loud the interface is, how tall its cards are and what colour the ground
- * is were never facts about the board. Nothing here reaches the server config
- * any more; a character that has chosen nothing gets DISPLAY_DEFAULTS, which
- * are the values the app has always shipped with.
- *
- * One module, so the resolution rule exists once. Before this, each setting was
- * read at every call site as `config?.x ?? fallback`, with the fallback spelled
- * out again each time — which is how a default drifts between two files and
- * nobody notices until the two disagree on screen.
+ * How the app looks and sounds for whoever uses it: read from my character, unset from DISPLAY_DEFAULTS, resolved in
+ * one module.
  */
 
 export type HeaderPosition = 'top' | 'bottom';

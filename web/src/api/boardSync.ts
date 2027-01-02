@@ -4,19 +4,8 @@ import { useEffect, useRef } from 'react';
 import { subscribeSSE, onSSEReconnect } from './sseClient';
 
 /**
- * What changed on the board — the one place the page hears it.
- *
- * The server says it as one event, `board_changed` (engine board_changed.go):
- * the wants and the things that changed, a want's change carrying the things
- * it names, a burst sent as one. Everyone who needs to know listens here
- * rather than to the stream: the want list, an open want's panel, the thing
- * records, the board's tiles.
- *
- * A stream that dropped and came back has missed whatever was said in
- * between, so its return is told as `all` — everyone catches up, once.
- *
- * An older server says it as two events, `want_changed` (an id list) and
- * `thing_changed` (one id); those are heard here too and told the same way.
+ * What changed on the board, heard once here: `board_changed` (board_changed.go) with the wants and things, a burst as
+ * one; a reconnected stream is told `all`. An older server's `want_changed` and `thing_changed` are told the same way.
  */
 export interface BoardChange {
   wants: string[];
@@ -34,15 +23,7 @@ const listeners = new Set<Listener>();
 let attached = false;
 
 /**
- * At most one telling every TELL_EVERY_MS. A change after a quiet spell is
- * told at once; those that follow within it are gathered — their wants and
- * things together — and told as one when it is up.
- *
- * Every telling sets the page asking again (the want list's hashes, the
- * labels, what needs a person, the thing records), and changes come in
- * bursts: the board's own view written back (a zoom, a step, a panel opened)
- * is a change to the gui_state want, and each one sent the page asking for
- * all of it again — in the frames a zoom was being drawn in.
+ * At most one telling every TELL_EVERY_MS: after quiet at once, those following gathered into one.
  */
 const TELL_EVERY_MS = 500;
 let lastTold = 0;
@@ -76,9 +57,7 @@ function gather(a: BoardChange | null, b: BoardChange): BoardChange {
  * A page not seen (a panel kept warm behind the board, the app's minimap
  * while it is away, a browser tab in the background) is told nothing: what
  * changed is gathered, and told once — as everything, so whoever reads reads
- * it all — when the page is seen again. An app runs several pages of the GUI
- * at once, and each one asking again for every change was the most of what a
- * phone left on the board spent (2026-12-05).
+ * it all — when the page is seen again (an app runs several pages at once).
  */
 let unseen: BoardChange | null = null;
 const pageHidden = () => typeof document !== 'undefined' && document.hidden;

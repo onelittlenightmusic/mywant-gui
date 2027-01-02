@@ -275,18 +275,9 @@ export const SettingsTab: React.FC<{
     }
   }, [want, when, updateWant, onWantUpdate]);
 
-  // Handle arrow key navigation for form fields based on DOM order
-  /**
-   * Off the bottom (or top) of one section's cards, onto the next (or the one
-   * before), in the order they are drawn — parameters, labels, schedule,
-   * dependencies: the sections whose cards the keys walk (timing, the name and
-   * the YAML have none, and landing there left the keys nowhere) — and off the
-   * top of the first back to the card.
-   * A grid that kept the key at its last row left the keys and the pad on the
-   * parameters with nowhere to go: the labels under them could not be reached.
-   */
-  // Which way the keys came into the section now active: from above (its
-  // first card) or from below (its last row) — see useCardGridNavigation's entry.
+  // Arrow keys walk the form's cards in DOM order: off the end of one section (parameters, labels, schedule,
+  // dependencies) onto the next, off the top of the first back to the card. The entry direction (first card, or last
+  // row) — see useCardGridNavigation.
   const [enteredFrom, setEnteredFrom] = useState<'top' | 'bottom' | undefined>(undefined);
   // The keys gone back to the card (or out of the panel): the next way in is
   // from the card, at the top, as it always was.
@@ -333,12 +324,7 @@ export const SettingsTab: React.FC<{
 
   // Re-read the want's own fields whenever they actually change.
   //
-  // Keyed on the values, not on a version stamp: this used to watch
-  // metadata.updatedAt, which the engine always reports as 0, so the signal
-  // never arrived and the form kept showing whatever the want held when it was
-  // selected. Anything that changed a param elsewhere — the card's from/to
-  // swap, another session, an agent — was invisible here until you switched
-  // wants and back. The values are the fact; a stamp nobody maintains is not.
+  // Keyed on the values, not on metadata.updatedAt (always 0).
   //
   // Fields being edited are still left alone, so nothing typed is overwritten.
   const paramsKey = JSON.stringify(want.spec?.params ?? {});

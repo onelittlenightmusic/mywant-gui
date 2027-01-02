@@ -5,26 +5,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ResultPages } from '../hooks/useResultPages';
 
 /**
- * How you deal through a want card's answers: one control at each edge, and
- * the card's number.
- *
- * This started as a strip along the bottom of the card, which cost a whole row
- * of the card's height to say something the card only needs when somebody is
- * looking for it — and a want card's height is the scarcest thing on the board.
- * So it OVERLAYS instead: absolutely positioned, `pointer-events-none` except
- * on the two controls, so the face underneath keeps every pixel and stays
- * clickable everywhere else.
- *
- * Each control is at the edge it deals toward — left goes back through the
- * answers, right comes forward — and simply is not there when there is nothing
- * that way, which says where you are in the deck without a disabled button to
- * read. Where you are in the deck is a row of dots, one per answer, laid as
- * the controls deal — the oldest at the left, now at the right — with the one
- * showing larger. A long deck shows the few around it, the dots at an end that
- * runs on shrinking to say there are more that way.
- *
- * Nothing here at all on a card with a single answer, which is most of the
- * board.
+ * Dealing through a card's answers: overlaid (pointer-events-none but the controls) so the face keeps its room; a
+ * control at each edge, absent when nothing lies that way, and a row of dots (oldest left, the one shown larger, a long
+ * deck's ends shrinking). Nothing on a single-answer card.
  */
 export const ResultPager: React.FC<{ pages: ResultPages }> = ({ pages }) => {
   const tr = useWords(boardWords);

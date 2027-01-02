@@ -5,21 +5,7 @@ import { CONTROL, CONTROL_ICON_CLASS } from '@/design/controls';
 import { HostFramedPanel } from '@/lib/nativeHost';
 
 /**
- * The way out of a panel. One button, wherever it is drawn.
- *
- * There were two: the frame's header carried one for every panel that used it,
- * and the want and thing panels — which draw no header, because the card at the
- * top already names them — grew their own. They were different sizes, different
- * glyph sizes and different distances from the edge, so which panel you were in
- * changed what closing looked like and how hard it was to hit.
- *
- * Both call this now. A panel decides WHERE its close goes; it does not get to
- * decide what one looks like.
- *
- * `md`, not `sm`: leaving is not an incidental act however small the glyph is.
- * And never flush with the panel's edge — on a phone the panel is the full
- * width of the screen, and the outermost few millimetres belong to iOS, where
- * the back-swipe starts, so a touch that begins there never reaches the page.
+ * The way out of a panel, one button wherever drawn: `md`, never flush with the edge (iOS's back-swipe owns it).
  */
 export const PanelCloseButton: React.FC<{
   onClick: () => void;

@@ -46,23 +46,8 @@ export interface SelectInputHandle {
 }
 
 /**
- * Custom dropdown with full keyboard + gamepad support.
- *
- * Both devices are routed through useInputActions, so behaviour is described
- * once in terms of actions rather than once per input device:
- *
- * Closed state (trigger focused):
- *   confirm  (Enter / A)            → open
- *   cancel   (Escape / Space / B)   → onEscape (exit inner focus)
- *   ArrowUp/Down                    → delegated to parent (between-item nav)
- *
- * Open state:
- *   navigate (ArrowUp/Down / D-pad) → move highlighted option
- *   confirm  (Enter / A)            → select highlighted option → close
- *   cancel   (Escape / Space / B)   → close without changing the value
- *
- * Space cancels rather than confirms: useInputActions groups plain Space with
- * Escape (equivalently gamepad B) across the whole app.
+ * Dropdown with keyboard and pad through useInputActions. Closed: Enter / A opens, Escape / Space / B onEscape, ↑/↓
+ * to the parent. Open: ↑/↓ / D-pad move, Enter / A select and close, Escape / Space / B close unchanged.
  */
 export const SelectInput = forwardRef<SelectInputHandle, SelectInputProps>(({
   value,
@@ -169,12 +154,7 @@ export const SelectInput = forwardRef<SelectInputHandle, SelectInputProps>(({
   });
 
   // ── Input: open → navigate / confirm / cancel ───────────────────────────────
-  // captureInput (not captureGamepad): this widget no longer keeps a private
-  // keyboard handler, so the same exclusive claim must cover both devices.
-  // Under captureGamepad only the gamepad was routed here and the keyboard was
-  // left to a duplicate onKeyDown below — the two copies were free to drift,
-  // and papering over the resulting double-fire is what justKeydownHandledRef
-  // used to do.
+  // captureInput (not captureGamepad): one claim covers both devices.
   useInputActions({
     enabled: isOpen,
     captureInput: true,
@@ -199,22 +179,8 @@ export const SelectInput = forwardRef<SelectInputHandle, SelectInputProps>(({
     onCancel: close,
   });
 
-  // No behaviour lives here any more — it all arrives as an action from the
-  // hooks above. Two things still need handling at the DOM level:
-  //
-  // 1. The trigger is a real <button>, so the browser natively activates it on
-  //    Enter/Space (firing onClick). The hooks already turn those keys into
-  //    confirm/cancel, so letting both run means a single Enter press opens the
-  //    dropdown via the native click and then immediately confirms it closed on
-  //    keyup. Suppressing the browser's duplicate activation is all that is
-  //    needed; the widget's behaviour stays in one place.
-  // 2. Arrow keys while CLOSED are deliberately not claimed by the hooks, so
-  //    they fall through to the parent for between-item navigation, as before.
-  //
-  // Enter/Escape/Space are otherwise absent on purpose. Space used to confirm
-  // here, but useInputActions groups plain Space with Escape/cancel
-  // (equivalently gamepad B) app-wide, and following that convention is the
-  // point of routing through it.
+  // The DOM side: the trigger button's native activation is suppressed (else Enter opens and closes); closed arrows
+  // fall through to the parent.
   const handleTriggerKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return; }
     if (isOpen) return;   // while open, the hooks own every key

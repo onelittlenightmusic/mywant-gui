@@ -5,27 +5,10 @@ import { create } from 'zustand';
 import { onFrame, wakeFrames, setPowerSource } from './frameLoop';
 
 /**
- * The GUI framed by a native app — an iPhone app showing it in a web view.
- *
- * The app draws its own controls in native UI, so the page gives up its
- * header and lets the board take the whole screen. What the header would have
- * offered is not lost: the page tells the app which buttons there are, the app
- * draws them, and a press comes back here to run the button's own action.
- *
- * The app announces itself before any of this script runs, by defining
- * `window.__mywantHost` from a document-start user script. Read once: an app
- * does not arrive or leave while a page is loaded.
- *
- *   page → app   window.webkit.messageHandlers.mywantHost.postMessage(msg)
- *   app  → page  window.__mywantHost.press(id)
- *
- * What the app draws as controls — the header's buttons, the software pad,
- * the board's rings, the bubbles' frames — goes one way, native controls
- * (useHostControl, at the end of this file).
- *
- * The app's buttons float over the page, along the top or just above its tab
- * bar — wherever this person keeps the header. It sets --host-inset-top or
- * --host-inset-bottom to how tall they are, for what has to stay clear.
+ * The GUI framed by a native app: the page gives up its header, tells the app its buttons, and runs a press that
+ * comes back. The app defines `window.__mywantHost` at document start (read once). page → app
+ * window.webkit.messageHandlers.mywantHost.postMessage(msg); app → page window.__mywantHost.press(id). Native controls
+ * go through useHostControl (below); the app sets --host-inset-top / --host-inset-bottom.
  */
 
 export interface HostButton {
@@ -505,9 +488,7 @@ export function useHostSheet(route: string | null, title: string, icon: string, 
     if (!route) { useHostSheetStore.getState().clear(owner); return; }
     const put = () => useHostSheetStore.getState().set(owner, { route, title, icon, edge: from }, () => closeRef.current());
     // A Mac's drawer already out, moved on to the next card's panel: once
-    // the keys have stopped a moment, not at every step. Moved at every card,
-    // walking a list waited for the drawer at each one (2026-12-25, in the
-    // Mac app); now four quick steps land at once and the drawer follows.
+    // the keys have stopped a moment, not at every step.
     // The first open and a close are at once.
     const st = useHostSheetStore.getState();
     if (from === 'right' && st.owner === owner && st.sheet && st.sheet.route !== route) {
@@ -549,19 +530,8 @@ if (nativeHost && typeof window !== 'undefined' && window.__mywantHost) {
   window.__mywantHost.layout = (l) => applySideSheets(!!l?.sideSheets);
 }
 
-// ── How much of the board a side drawer covers, eased ───────────────────────
-//
-// A Mac's drawer lies over the board's right edge (the board keeps its whole
-// width under it). While one is out, the camera centres the character in what
-// is left of the window; as it comes and goes, that centre slides — slowly,
-// more slowly than the drawer, so the view is seen to make room and give it
-// back. Read every frame by the board's camera (useBoardRefs).
-//
-// Only once the walking has stopped: the drawer comes and goes as the
-// character crosses wants, and a view sliding over at every one of them on
-// the way somewhere was only in the way. The slide waits until the keys and
-// the stick have been still a moment (noteBoardMove) — at once when the
-// drawer came from anything else.
+// How much of the board a Mac's side drawer covers, eased: the camera centres the character in what is left, sliding
+// slower than the drawer and only once keys and stick have been still a moment (noteBoardMove). Read by useBoardRefs.
 
 const DRAWER_SETTLE_MS = 700;
 /**
@@ -695,17 +665,8 @@ export function hostSheetsOn(): boolean {
     && (sideSheetsNow || window.innerWidth < 640);
 }
 
-// ── The corner card, drawn by the app ───────────────────────────────────────
-//
-// On a phone the board shows a card for what is underfoot in its corner
-// (CanvasFocusFloatCard). Framed by an app, the board does not draw it: it
-// hands over which cards they are (front first), and the app draws the frame
-// — its corner, its stack, its arrival — natively, with a small web view in
-// it showing the card itself from a route of this app (/panel/card/<kind>/<id>,
-// nativeCardPage). Being native, the card is what the details sheet grows out
-// of and shrinks back into. What is done on the card that belongs to the board
-// (opening its details, bringing a card forward, editing...) comes back to
-// the board as "float:<act>:<kind>:<id>" presses.
+// The corner card drawn by the app: the board hands over which cards (front first), the app draws the frame natively
+// with a small web view of /panel/card/<kind>/<id> (nativeCardPage); board acts come back as "float:<act>:<kind>:<id>".
 
 export interface HostFloatCard { kind: 'want' | 'thing'; id: string }
 
@@ -821,13 +782,9 @@ export function useHostFocusedCard(enabled: boolean): void {
     if (!enabled || !nativeHost) return;
     // Looked at only while something may have moved it — a key, a scroll, a
     // resize, the selection changing — until it has stood still a few frames,
-    // not every frame for ever (it was: a rect read 60 times a second on an
-    // idle list). While it keeps moving (the list scrolling it into view) the
+    // not every frame. While it keeps moving
     // app is told it is in no one place (null: its buttons go), and where it
     // came to rest once it has; a jump (a step along a row) is told at once.
-    // Told every frame of a scroll, the app drew its buttons and the drawer
-    // over again at every one — a step up or down, which scrolls, cost the
-    // app's main thread that much more than one along (2026-12-25).
     let last = '';
     let prev = '';
     let still = 0;
@@ -906,17 +863,9 @@ export function dispatchHostAct(act: string, kind: HostFloatCard['kind'], id: st
 }
 
 /**
- * One page's detail panel as a framing app's sheet — the same for every page
- * with one (characters, agents, worlds, want types, recipes, things, kata).
- *
- * The sheet shows the page itself, at its own address, asked to be its panel
- * (`?__panel=<what is selected>`): AppSidebarHost draws the panel as the whole
- * page there (nativePanelPage), and this hook selects what the address names
- * once it is loaded. On the page underneath it gives the panel's route, which
- * goes in the page's useAppSidebar as hostRoute.
- *
- * `select` returns false while what it names is not there yet; it is tried
- * again whenever `ready` changes (e.g. the list's length).
+ * One page's detail panel as a framing app's sheet: the page at its own address with `?__panel=<selected>`
+ * (nativePanelPage), this hook selecting it once loaded; underneath, the panel's route is useAppSidebar's hostRoute.
+ * `select` returns false until it is there, retried when `ready` changes.
  */
 export function useHostPanel(
   selected: string | null | undefined,
@@ -953,9 +902,7 @@ export function useHostPanel(
 // Looked at on the one frame loop (frameLoop, kind 'follow'): every frame
 // while the board moves — a zoom, a scroll, a walk, a moment after an input —
 // or while a bubble is found moving (an arrival, a tile it follows); otherwise
-// a look now and then. Read every frame for as long as a bubble was up (any
-// character's line), the box and its fill forced a style pass sixty times a
-// second on a board standing still (2026-12-27).
+// a look now and then.
 
 interface HostBubble { el: HTMLElement; tail: boolean; last: string }
 const hostBubbles = new Map<string, HostBubble>();
@@ -1031,19 +978,9 @@ export function hostHaptic(kind: 'lift' | 'drop' | 'land' | 'choose' | 'show'): 
 }
 
 /**
- * A line said aloud — what the character just landed on (what its bubble
- * says, else a want's type and name, a thing's value). Said by the app
- * framing the page (its setting decides), or, in a browser, by the page itself
- * (speechSynthesis, pageSpeak): the line before is cut off either way.
- * `voice` picks the voice — the same key, the same voice, every time (a
- * want's type) — and `variant` shades it a little (a want's own id), so two
- * wants of one type are still told apart. `toggle`: if something is still
- * being said, that is stopped and this is not said (X pressed again — stop);
- * otherwise this is said (X — read, or read again). `queue`: said after what
- * is being said, a breath apart (SPEAK_GAP_MS), not over it — several at one
- * place answering in turn; a line not queued cuts off all still to be said.
- * `lang`: the language the line is in, and so the voices it is said in —
- * Japanese unless it says English (a character who speaks English).
+ * A line said aloud (what the character landed on): by the framing app, or the page's speechSynthesis (pageSpeak),
+ * cutting the last. `voice` picks the voice (a want's type), `variant` shades it (its id); `toggle` stops if speaking;
+ * `queue` says it after (SPEAK_GAP_MS), else all queued are cut; `lang` the line's language (Japanese by default).
  */
 export function hostSpeak(text: string, who?: { voice?: string; variant?: string; toggle?: boolean; queue?: boolean; lang?: SpeakLang }): void {
   if (!text) return;
@@ -1168,20 +1105,9 @@ export function hostDragShape(rect: DOMRect, shape: 'circle'): void {
   if (nativeHost) postToHost({ type: 'drag-shape', shape, x: rect.left, y: rect.top, w: rect.width, h: rect.height });
 }
 
-// ── Native controls ──────────────────────────────────────────────────────────
-//
-// One way for everything the app draws natively for this page and hands back
-// presses from: the page says which controls there are — what kind each is,
-// its items, and where it stands on screen if that matters — and the app
-// draws each kind its own way (a pill of buttons, the software pad, a ring
-// of chips around the character) and sends every press back to the control
-// that drew it, by id. The same for the board's tab and the app's browser.
-//
-//   page → app   { type: 'controls', list: HostControl[] }  (the whole list, on change)
-//   app  → page  window.__mywantHost.input(control, item, phase)
-//
-// phase: 'press' for a button pressed once; 'down' and 'up' for what is held
-// (the pad's arrows and face buttons).
+// Native controls: the page lists its controls (kind, items, where they stand) and the app draws each kind and sends
+// presses back by id. page → app { type: 'controls', list: HostControl[] } (the whole list, on change); app → page
+// window.__mywantHost.input(control, item, phase) — 'press' once, 'down' / 'up' for what is held.
 
 export type HostControlKind = 'pill' | 'pad' | 'ring' | 'frame' | 'tabs' | 'chat' | 'pick' | 'actions' | 'choices';
 export type HostInputPhase = 'press' | 'down' | 'up';

@@ -1,14 +1,6 @@
 /**
- * Singleton SSE client for /api/v1/events.
- *
- * EventSource auto-reconnects on network interruptions. All event-type
- * listeners are re-registered when the connection is re-created (e.g. after a
- * permanent CLOSED state caused by a server restart).
- *
- * Usage:
- *   const unsub = subscribeSSE<RemoteCursor[]>('cursor', (cursors) => { ... });
- *   // later:
- *   unsub();
+ * Singleton SSE client for /api/v1/events; listeners are re-registered when the EventSource is re-created after a
+ * permanent CLOSED. Usage: const unsub = subscribeSSE<RemoteCursor[]>('cursor', (cursors) => { ... }); later unsub();
  */
 
 type Handler<T = unknown> = (data: T) => void;
@@ -54,16 +46,7 @@ function attachType(type: string, target: EventSource) {
 }
 
 /**
- * Called when a stream comes up, so whoever reads from it can catch up.
- *
- * The app used to poll everything on a timer as well as listening here, which
- * is what a stream is for and so was pure duplication — but the timer was also
- * doing a second job nobody had named: covering the gap when the stream drops.
- * A dropped stream loses the events sent while it was down, and no amount of
- * listening gets those back.
- *
- * So the recovery is explicit and happens once per reconnection, rather than
- * every second forever on the off-chance.
+ * Called when a stream comes up, so its readers catch up once on what was missed while it was down.
  */
 import { notePageEvent } from '@/lib/pageMeter';
 import { droppable } from '@/lib/frameBudget';

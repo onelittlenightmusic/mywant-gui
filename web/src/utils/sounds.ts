@@ -1,14 +1,6 @@
 /**
- * sounds.ts — Web Audio API sound effects.
- *
- * All sounds are synthesized in-browser (no audio files).
- *
- * Safari-specific notes:
- *   - Desktop Safari suspends AudioContext after ~30s of inactivity even if the
- *     page is visible. We work around this by awaiting resume() before scheduling
- *     any audio nodes, and by recreating the context if resume() rejects.
- *   - iOS Safari suspends on background transition; the touchstart/pointerdown
- *     listeners below proactively resume on the next user gesture.
+ * sounds.ts — Web Audio effects, all synthesised. Safari: desktop suspends the context after ~30s idle (resume() is
+ * awaited, the context recreated if it rejects); iOS suspends in the background (resumed on the next gesture).
  */
 
 import { rumbleTap } from '@/lib/controllerHub';
@@ -133,19 +125,8 @@ function _setupListeners(): void {
   };
   window.addEventListener('touchstart', onGesture, { passive: true });
   window.addEventListener('pointerdown', onGesture, { passive: true });
-  // Keys count as a gesture too, and this app is driven by them.
-  //
-  // Without this, unlocking audio depended on playSound happening to call
-  // resume() synchronously inside the keydown handler — true today, but only by
-  // accident of how ensureRunning is written, and silently false the moment a
-  // caller defers. Pre-warming on the key itself makes it a fact rather than a
-  // coincidence.
-  //
-  // Note what this still cannot fix: THE GAMEPAD. Pad input is polled from a
-  // rAF loop, not delivered as an event, and no browser counts it as user
-  // activation — so a session driven only by the pad from a fresh load stays
-  // silent until a key, click or tap happens once. That is a browser rule, not
-  // something this file can work around.
+  // Keys pre-warm the audio as a gesture. The gamepad cannot: polled input is not user activation, so a pad-only session
+  // stays silent until a key, click or tap.
   window.addEventListener('keydown', onGesture, { passive: true });
 
   // Tab/window focus restored
@@ -165,16 +146,8 @@ _setupListeners();
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
- * The names and the waveforms both come from the catalogue — one entry per
- * sound, so adding one cannot leave a name without a waveform or a waveform
- * nothing reaches. This file is only concerned with whether a sound plays at
- * all: the audio session, the mute flag, the de-duplication, the haptics.
- */
-/**
- * Sounds an extension adds, by name — declared by the extension, which merges
- * its names into this interface (`declare module '@/utils/sounds'`) and hands
- * the sounds themselves to registerSounds. Empty in this app: every sound it
- * plays is in its catalogue.
+ * Names and waveforms come from the catalogue; this file decides whether a sound plays (session, mute, de-duplication,
+ * haptics). An extension's sound names merge into this interface (`declare module '@/utils/sounds'`) via registerSounds.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface ExtensionSounds {}
@@ -205,22 +178,9 @@ export function setSoundEnabledFlag(enabled: boolean): void {
 }
 
 /**
- * Play a sound effect. Fire-and-forget safe to call from any event handler.
- *
- * Internally awaits ensureRunning() so the AudioContext is guaranteed to be in
- * 'running' state before audio nodes are scheduled — this fixes the Safari
- * inactivity-suspension bug where resume() was previously called without await.
- */
-/**
- * What a sound that is felt (its catalogue entry's `feel`) does in the hand,
- * everywhere at once: the pad rumbles, a phone that can vibrates (no iOS
- * browser can), and an app framing the page plays a tap (hostHaptic) — a web
- * view has no vibration of its own there.
- *
- * Felt are the moments where input just went somewhere — into a panel, a
- * card, an overlay coming up — and the choices made. Not the step tick: it
- * fires on every card walked past, and a hand buzzing all the while stops
- * meaning anything. Not the way out either: the arrival is the part to feel.
+ * Play a sound effect, safe from any handler; awaits ensureRunning() first. A felt sound (`feel`) also rumbles the
+ * pad, vibrates a phone that can, and taps in a framing app (hostHaptic) — for input going somewhere and choices, not
+ * steps or the way out.
  */
 const FEEL: Record<Feel, { vibrate: number; host: 'show' | 'choose' }> = {
   light: { vibrate: 8, host: 'show' },
@@ -304,21 +264,7 @@ export function playSound(event: SoundEvent): void {
   if (last !== undefined && now - last < DEDUPE_MS) return;
   _lastPlayedAt.set(event, now);
 
-  // Haptics ride along with the sound, and deliberately ahead of it.
-  //
-  // Here rather than at the events' own call sites for the reason the sounds
-  // themselves ended up here: going into a panel and committing to something
-  // each happen through several routes, and anything written per-route is
-  // silent on the route added next.
-  //
-  // Ahead of the audio because it does not share the audio's problem. A
-  // browser refuses to start an AudioContext until the page has seen a click
-  // or a key, and gamepad input is neither — so a session driven from a cold
-  // load by the pad alone hears nothing (see _setupListeners). Rumble needs no
-  // such permission, which makes it the one feedback that always lands.
-  //
-  // It does respect the mute above: that is the user asking for no feedback,
-  // not the browser withholding it.
+  // Haptics ride with the sound, ahead of it (rumble needs no user activation), and respect the mute.
   if (def.feel) feel(def.feel);
 
   // Already running: play now, in this call, not in a .then.
@@ -352,18 +298,8 @@ export function playSound(event: SoundEvent): void {
       if (late > STALE_MS) return;
       try {
         def.play(c);
-        // Say what was played, for anything that needs to observe it.
-        //
-        // Sound is the one part of this UI that leaves no trace to assert on,
-        // and it carries real meaning here — which way input just moved. The
-        // regression suite used to infer it from the shape of the audio graph
-        // ("three triangle oscillators, so that was the sparkle"), which broke
-        // every time a sound was retuned and could not tell two sounds of the
-        // same shape apart at all.
-        //
-        // Dispatched after the handler, not before: this reports what actually
-        // reached the speakers, so a sound blocked by the autoplay policy stays
-        // visibly absent rather than being reported as played.
+        // Say what was played, dispatched after the handler, so tests observe what actually played (a blocked sound stays
+        // absent).
         window.dispatchEvent(new CustomEvent('mywant:sound', { detail: event }));
       } catch {
         /* silently ignore audio errors */

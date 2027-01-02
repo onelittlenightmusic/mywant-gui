@@ -1,22 +1,7 @@
 /**
- * Correlation labels that describe an actual flow of data between two wants,
- * as opposed to the looser couplings (shared metadata labels, `using` selectors,
- * shared constellations) that also appear in `metadata.correlation`.
- *
- * The backend emits them as `stateAccess/<role>:<channel>/<key>`:
- *
- *   stateAccess/consumer:expose/K   the peer READS K from me   (I provide)
- *   stateAccess/provider:expose/K   the peer PROVIDES K to me  (I consume)
- *   stateAccess/consumer:param/K    same, but K travels as a global PARAMETER
- *   stateAccess/provider:param/K
- *
- * The two channels are different transports for the same idea. `expose` is a
- * field published to global state (`exposes: [{as: K}]`, read back with
- * `imports`); `param` is a field published to a named global parameter
- * (`exposes: [{asGlobalParam: K}]`, read back with `{fromGlobalParam: K}` in
- * spec.params or spec.when). Both mean the two wants are wired together, so
- * every consumer here treats them alike — this module exists so that stays true
- * without each call site repeating the prefix list.
+ * Correlation labels for a real flow of data between wants, as `stateAccess/<role>:<channel>/<key>`:
+ * consumer:expose/K (the peer reads K from me), provider:expose/K (provides it to me), and :param/K the same as a
+ * global parameter (exposes asGlobalParam / fromGlobalParam). Both channels are treated alike.
  */
 
 export const FLOW_CHANNELS = ['expose', 'param'] as const;
@@ -74,23 +59,8 @@ export function flowsFromLabels(labels: string[] | undefined | null): ParsedFlow
 }
 
 /**
- * Is this correlation a data relation — the only kind a road is about?
- *
- * The server sends one list holding three different readings of "related"
- * (see handlers_correlation_extras): the want↔want data dependencies
- * correlationPhase computes, plus two derived on read for the jump overlay —
- * the constellation a want shares with its chain neighbours, and the things it
- * names through a parameter. They ride in `metadata.correlation` together
- * because the overlay wants one list to rank.
- *
- * Everything that DRAWS a wire has to ask this first. A road says data travels
- * from here to there; a shared constellation says a person grouped these, and
- * the board already draws that as the constellation's own line. Left unasked,
- * putting two notes in one constellation grew a road between them that nothing
- * was flowing along, on top of the line that had just been drawn.
- *
- * Absent kind means relation: servers older than the derived kinds only ever
- * sent the real ones.
+ * Is this correlation a data relation (the only kind a road draws)? The list also holds shared constellations and
+ * things named through a parameter for the jump overlay (handlers_correlation_extras). Absent kind means relation.
  */
 export function isDataRelation(corr: { kind?: string }): boolean {
   return corr.kind === undefined || corr.kind === 'relation';

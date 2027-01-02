@@ -1,20 +1,7 @@
 /**
- * EntityCard — the one card shell every non-want grid renders.
- *
- * The want card (components/dashboard/WantCard) is the reference design and is
- * deliberately NOT built on this; EntityCard exists so want types, worlds, web
- * wants, recipes, agents, achievements, devices and characters all look and
- * behave like it:
- *
- *   - a big centred icon over a category background (no prose on the card),
- *   - a bottom bar with the name and at most a couple of badges,
- *   - every action reachable as a grid of tiles overlaid on the card itself
- *     (long-press, right-click, or Shift+Enter / gamepad Start), never as
- *     buttons scattered through the card or the details sidebar.
- *
- * Descriptive detail belongs in the page's details sidebar, which `onView`
- * opens — "Details" is always the first tile so opening is one more action in
- * the same grid rather than a special case.
+ * EntityCard — the shell every non-want grid uses, modelled on WantCard: a big centred icon on a category
+ * background, a bottom bar with name and a badge or two, every action as a tile grid overlaid (long-press, right-click,
+ * Shift+Enter / Start). Detail lives in the page's sidebar (`onView`), "Details" the first tile.
  */
 import { hostTrace, nativeHost } from '@/lib/nativeHost';
 import { SolidTypeFace } from '@/components/common/SolidTypeFace';
@@ -165,21 +152,9 @@ export interface EntityCardProps {
   /** Inline style merged onto the card shell (e.g. a per-entity border colour). */
   style?: React.CSSProperties;
   /**
-   * Render `icon` field-card style: a large, left-aligned rounded badge sitting
-   * like a background element at the bottom-left, instead of a centered icon.
-   * Works with `wantTypeFace` too (its own centered icon is suppressed).
-   */
-  /**
-   * Draw the icon as a badge in the corner rather than centred on the card.
-   *
-   * On by default: it is what every card in the app does, and the one that did
-   * not do it was simply the one that forgot.
-   */
-  /**
-   * The card as a filled block (SolidTypeFace) — a want type's colour all
-   * over, `icon` white at the top left, `label` small at the top right, and
-   * the title (with `detail` under it) on a white face below. The board draws
-   * a want up close the same way. Replaces the badge face.
+   * The icon as a corner badge (default; with `wantTypeFace` its centred icon suppressed). Or the card as a filled
+   * block (SolidTypeFace): the type's colour, `icon` white top left, `label` top right, the title and `detail` on a white
+   * face below — replacing the badge face.
    */
   solidFace?: { color: string; label?: string; detail?: React.ReactNode };
   iconBadge?: boolean;
@@ -280,10 +255,7 @@ export const EntityCard: React.FC<EntityCardProps> = ({
   const posRef = useRef<{ x: number; y: number } | null>(null);
   /**
    * The long press fired on this press. The release that ends it still sends a
-   * click, and that click used to run as a tap: it selected the card and asked
-   * for its panel, so a long press on a thing looked like a plain tap and the
-   * menu it had just opened was lost behind the panel. The want card has never
-   * done that; this is the same rule — a long press is the whole of the press.
+   * click, which is not run as a tap: a long press is the whole of the press.
    */
   const firedRef = useRef(false);
   /** Drawn: the card dims while a hold has committed (see the style below). */
@@ -339,25 +311,12 @@ export const EntityCard: React.FC<EntityCardProps> = ({
     const target = e.target as HTMLElement;
     if (target.closest('button') || target.closest('[role="button"]')) return;
     /**
-     * Clicking the card you are already on is the press.
-     *
-     * Two beats, the same two the keyboard and the pad have had all along: the
-     * arrows walk onto a card and A goes into the panel beside it (see
-     * useGridFocus's onConfirm). The mouse had only the first — every click,
-     * including the fifth on the same card, just re-selected it — so the one
-     * input with no second button was the one that could never get in.
-     *
-     * `selected` carries the condition because on these grids selection IS
-     * focus: the card the cursor is on is the card the panel is showing. Not
-     * offered once input is already over there, where the click would be asking
-     * for something that has happened — and not on a keepFocus card, which is
-     * the copy embedded in a panel and is "selected" only in the sense of being
-     * that panel's subject (see the prop's note).
+     * Clicking the card you are on is the press (into the panel, as A in useGridFocus's onConfirm); not when input is
+     * already there, nor on a keepFocus card.
      */
     const open = () => {
       // Landing on a card sounds the same whether you walked to it or clicked
-      // it. The mouse used to be the silent way in, which made the pointer and
-      // the pad feel like two different apps.
+      // it.
       playSound('gridMove');
       onView();
     };
@@ -524,11 +483,7 @@ export const EntityCard: React.FC<EntityCardProps> = ({
             ? {
                 // Every badge but a thing's keeps the pale wash it always had.
                 //
-                // A thing's used to be its face — filled with its colour, with a
-                // pale glyph laid over. That is the arrangement the board
-                // dropped: a filled disc is the want-shaped silhouette, and a
-                // glyph inside one is decoration on it rather than the object.
-                // The fill goes; the dot below carries the colour instead.
+                // A thing's has no fill: the dot below carries the colour.
                 backgroundColor: badgeShape === 'thing' ? 'transparent' : `${iconBadgeColor}3a`,
               }
             : { backgroundColor: 'rgba(120,120,120,0.18)' }),

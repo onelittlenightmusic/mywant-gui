@@ -1,17 +1,8 @@
 import { playSound, type SoundEvent } from './sounds';
 
 /**
- * An animation that can make a sound — the one way an element is animated
- * when what it shows has a sound of its own.
- *
- * A motion and its sound were two calls that had to be kept together by hand:
- * `el.animate(...)` here, `playSound(...)` at whichever moment the caller
- * guessed, and a reduced-motion check written again beside each. So a sound
- * drifted off the frame it belonged to (a burst heard before it was seen, or
- * after it had faded), and a user who asked for less motion lost the sound
- * along with the movement. Here the sound is part of the motion: said with
- * it, `soundAt` ms in — at the frame it belongs to — and heard even when the
- * movement is left out.
+ * An animation that can make a sound: the sound is part of the motion, `soundAt` ms in, and heard even when reduced
+ * motion leaves the movement out.
  */
 export interface Motion {
   keyframes: Keyframe[];

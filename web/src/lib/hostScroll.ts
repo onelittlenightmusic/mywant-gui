@@ -1,21 +1,7 @@
 /**
- * A scrolling box moved by script — on a spring toward a place that may keep
- * moving, or over a set time — done where it is done best.
- *
- * In a page framed by the app (iOS, a Mac), the app moves it: WebKit draws
- * every scrolling box as a scroll view of its own, and the app moves that one
- * on the screen's own clock, as a finger does (the app's HostScroll). A frame
- * the page is too busy to run does not stop it, and the scroll is the only
- * thing that moves — so there is nothing to keep in step with it. Anywhere
- * else the page moves it itself, a frame at a time.
- *
- * Only for a box moved by script frame after frame (the board's camera). A
- * single scroll somewhere — scrollIntoView, scrollTo({ behavior: 'smooth' }) —
- * is already the browser's own (WebKit plays it natively) and needs none of
- * this.
- *
- * While a move is under way the box's scrolling is that move's
- * (scrollDriving), not a hand's. A finger taking it ends the move there.
+ * A scrolling box moved by script (a spring or a timed move): framed by the app, the app moves WebKit's scroll view
+ * on the screen's clock (HostScroll); elsewhere the page does, frame by frame. Only for the board's camera; while moving
+ * its scrolling is the move's (scrollDriving), and a finger ends it.
  */
 
 import { dampedSpring, nativeHost, postToHost, springStep } from './nativeHost';
@@ -93,8 +79,7 @@ function clampTo(el: HTMLElement, tx: number, ty: number) {
  * When the page asked, as wall-clock ms (the app's clock is not the page's,
  * but both read the device's time): the app takes up the move as of then,
  * not as of when the message reached it. The character's own step starts
- * the moment it is asked; the camera started a message later, and on a
- * phone that was the gap between the two (2026-12-03).
+ * the moment it is asked, and so does the camera.
  */
 function sentAt(): number {
   return performance.timeOrigin + performance.now();

@@ -1,19 +1,8 @@
 import { useWords } from '@/lib/i18n';
 import { commonWords } from './common.i18n';
 /**
- * The conversation with the agent behind a want, wherever it is shown.
- *
- * There were two of these. The Chat tab rendered the whole thread as bubbles;
- * the want card rendered the last reply alone, in a grey box, with what you
- * said reduced to a "You:" caption above it. Same conversation, same fields,
- * two different things to read — and the card's version quietly lost the shape
- * of the exchange, which on a board of cards is most of what you are looking
- * for.
- *
- * So the thread lives here and both show it. `compact` is the only difference:
- * a card is small, so it tightens the spacing and drops the timestamps. What a
- * message looks like, how a reply is parsed, where the working log sits — all
- * of that is decided once.
+ * The conversation with a want's agent, one thread for the Chat tab and the card; `compact` tightens it and drops
+ * timestamps.
  */
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronRight, Copy, Check, Sparkles, Wrench, Activity, ThumbsUp, X, RotateCcw } from 'lucide-react';
@@ -312,16 +301,8 @@ export function buildChatItems(want: Want, showActivity: boolean): ChatItem[] {
 }
 
 /**
- * Draw where the session was reset.
- *
- * The history outlives a reset on purpose — it is what was said — but a thread
- * that runs on unmarked past one reads as one conversation, and the answers
- * after it look as if they ignored everything above. So each reset is a break
- * in the thread, placed by time: before the first item that came after it.
- *
- * A reset older than everything left (the history is a short FIFO) has nothing
- * to divide and is dropped; one after everything is drawn last, which is what
- * pressing the button should show at once — the next message starts afresh.
+ * Draw where the session was reset, placed by time before the first item after it; one older than everything is
+ * dropped, one after everything drawn last.
  */
 function withSessionResets(items: ChatItem[], resets: string[]): ChatItem[] {
   if (items.length === 0 || resets.length === 0) return items;

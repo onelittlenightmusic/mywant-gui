@@ -543,15 +543,8 @@ export const WantCardContent: React.FC<WantCardContentProps> = ({
   const edgeToEdge = plugin || hasTypeRenderer;
 
   /**
-   * L1 / R1 (Shift+Tab / Tab) turn the pages once the card holds the keys
-   * (A/Enter into it) — the bumpers are the innermost "one before, one after"
-   * (cardInnerFocusStore.cardTakesTab), so the panel's tabs wait behind the
-   * card until B leaves it. L1 goes back in time, R1 comes forward again. The
-   * arrows stay the card's own: they walk what it marks to pick
-   * (useInnerFocusRing), or a control's value.
-   *
-   * Not on a slide of a recipe card (isChild): the bumpers turn its slides
-   * there (WantCard).
+   * L1 / R1 (Shift+Tab / Tab) turn pages once the card holds the keys (cardInnerFocusStore.cardTakesTab): L1 back, R1
+   * forward; arrows stay the card's (useInnerFocusRing). Not on a recipe card's slide (WantCard turns those).
    */
   const canTurn = !!isInnerFocused && !isChild && pages.pages.length > 1;
   const pagesRef = useRef(pages);

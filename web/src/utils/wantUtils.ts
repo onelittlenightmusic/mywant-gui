@@ -14,10 +14,8 @@ export function isWantArchived(want: Want): boolean {
  * out (they have their own drawer), sorted by order key — or by the order this
  * tab has just claimed, while the server catches up (wantStore.orderOverride).
  *
- * One function, so the list and its map cannot disagree. The map used to read
- * this off the grid as the grid drew; a map drawn where no grid is (an app's
- * map sheet) then had nothing to read and showed every want there was — walls,
- * archived ones and all.
+ * One function, so the list and its map (an app's map sheet too) cannot
+ * disagree.
  */
 export function listedWants<T extends Want>(wants: T[], orderOverride: string[] | null): T[] {
   const claimed = orderOverride ? new Map(orderOverride.map((id, i) => [id, i])) : null;
@@ -52,16 +50,8 @@ const BOOKKEEPING_FIELDS = new Set([
 ]);
 
 /**
- * When a want last had something new.
- *
- * Its result, when it has one (`final_result`, which the engine keeps): a
- * check that has started is not news, what it found is — smartgolf rose to the
- * top as it began to look, and belongs there when it has found out. Without a
- * result, the newest of its fields that are not bookkeeping (above). Else when
- * it was made (mywant.io/created-at). 0 when none is known. The server stamps
- * a field only when its value changes.
- *
- * The keyboard's 最近 reads wants the same way (mywant-ios PaletteFetch).
+ * When a want last had something new: its `final_result`, else its newest non-bookkeeping field, else
+ * mywant.io/created-at; 0 when none. Read the same by the keyboard's 最近 (mywant-ios PaletteFetch).
  */
 export function wantUpdatedAt(want: Want): number {
   const created = Date.parse(want.metadata?.annotations?.['mywant.io/created-at'] ?? '') || 0;

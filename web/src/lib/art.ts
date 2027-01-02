@@ -1,31 +1,10 @@
 import { appWords } from './app.i18n';
 /**
- * Art: a picture laid on the board's floor under something on it — a thing,
- * a want, a constellation (the engine's art.go). This is what every one of
- * them shares: the label it is kept in, and having one drawn (ArtMaker asks;
- * the board lays it — guiex FloorArtLayer).
- *
- * Drawn in two steps, so the words it is drawn from can be read, asked for
- * again or changed first — one flow, wherever 作る is pressed:
- *
- *   1. the words: asked of the server (POST /api/v1/art/describe, the engine's
- *      art_words.go), which says what a model is to be asked and how its
- *      answer becomes the words — and has written them already when it has a
- *      model of its own (fmtool on a Mac). When it has none (Fly), the device
- *      the page is on runs the request on its own model (`generate`);
- *   2. the drawing: Image Playground on that device (`draw`), the picture the
- *      person keeps there handed back as a PNG.
- *
- * The device is whatever has the models: the iPhone app framing the page
- * (mywant-ios ThingArt, window.webkit.messageHandlers.mywantArt), or Chrome on
- * a Mac through the MyWant extension and its fmtool (NativeHost, Drawing.swift)
- * — the same two operations either way, and neither knows what a picture's
- * words should be:
- *
- *   generate {ask, warm}  → {text} | {error}
- *   draw {prompt}         → {image: "data:image/png;base64,…", prompt} | {cancelled} | {error}
- *
- * Nothing drawn on a page with neither: a browser alone cannot.
+ * Art: a picture on the board's floor under a thing, want or constellation (art.go): its label, and having one drawn
+ * (ArtMaker asks; FloorArtLayer lays it). 1. the words from POST /api/v1/art/describe (art_words.go), or the device's model
+ * (`generate`) when the server has none; 2. the drawing by Image Playground on the device (`draw`). The device: the iPhone
+ * app (ThingArt, messageHandlers.mywantArt) or Chrome on a Mac via fmtool (NativeHost, Drawing.swift):
+ * generate {ask, warm} → {text} | {error}; draw {prompt} → {image: "data:image/png;base64,…", prompt} | {cancelled} | {error}.
  */
 import { useSyncExternalStore } from 'react';
 import { apiClient } from '@/api/client';

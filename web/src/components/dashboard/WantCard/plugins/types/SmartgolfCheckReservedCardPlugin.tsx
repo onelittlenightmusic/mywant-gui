@@ -27,23 +27,8 @@ function roomLabel(raw: string): string {
 }
 
 /**
- * Where to send somebody who points at the store name.
- *
- * Two sources, in this order, because the booking page is per store and not
- * derivable from its name (北新宿店 → smartgolf_kitashinjuku/3421038):
- *
- *  1. `next_url` — the href the site itself puts on "<店名> 打席予約ページ"
- *     on the reservations page, which main.py now reads into the reservation.
- *     This is the real source: it needs no list kept anywhere and is right for
- *     any store the user books.
- *  2. the type's `reservation-urls` label, a store → URL map. What answers the
- *     click for an answer recorded BEFORE next_url existed — every entry
- *     already in a card's deck — and if the site ever stops making that text a
- *     link.
- *
- * The label is read from metadata rather than state on purpose: paging the card
- * back replaces `state.current` with what that run found (useResultPages) and
- * leaves metadata alone, so the fallback reaches every card in the deck.
+ * Where the store name leads: `next_url` (the site's "<店名> 打席予約ページ" link, read by main.py), else the type's
+ * `reservation-urls` label (store → URL), read from metadata so every page of the deck has it.
  */
 const RESERVATION_URLS_LABEL = 'reservation-urls';
 
@@ -89,15 +74,7 @@ const SmartgolfCheckReservedContent: React.FC<WantCardPluginProps> = ({ want }) 
   const url = reservationUrl(cur.next_url, store, want.metadata?.labels);
 
   /**
-   * The store name is the way to the booking itself.
-   *
-   * Straight to a new tab rather than through the card's どこで開く？ overlay:
-   * that overlay exists for a URL the card is ASKED to open, where "in the
-   * card" is a real second option. This is a name somebody pointed at, and the
-   * one thing they can have meant is the booking page.
-   *
-   * The click is stopped dead: the card underneath opens the detail panel, and
-   * a link that also opened the panel would be two answers to one press.
+   * The store name opens the booking in a new tab, and the click stops there (the card would open the panel).
    */
   const openReservation = (e: React.MouseEvent) => {
     e.stopPropagation();

@@ -40,12 +40,8 @@ export const StateSectionCards: React.FC<{
    * A card here took the focus by being clicked.
    *
    * The panel steers either its card or its body, never both (see the parent's
-   * detailRegion), and until now only the arrow keys ever moved that between
-   * them. A click put the ring on a field while the region stayed on the card,
-   * so the field looked focused, this grid's input capture stayed switched off
-   * — it is gated on isActive, which is the region — and Shift+Enter went to
-   * whoever was still listening: the want card above. Saying so here moves the
-   * region with the click.
+   * detailRegion): a click moves the region too, so the field's grid captures
+   * input and Shift+Enter goes to it.
    */
   onFieldFocused?: () => void;
   /** Owning want and the state section these entries came from — passed through
@@ -56,11 +52,7 @@ export const StateSectionCards: React.FC<{
   /**
    * A control for this section, on the header line it already has.
    *
-   * Clearing the state used to sit in a band of its own at the foot of the
-   * panel — 37px and a border for one button, next to the way out, which is
-   * both the most expensive space in the panel and the worst neighbour for
-   * something destructive. It belongs to the state it erases, so it lives on
-   * that section's title row and costs nothing.
+   * Clearing the state belongs to the state it erases: its title row.
    */
   action?: React.ReactNode;
 }> = ({ entries, icon: Icon, label, tone, stateDefs, exposes, imports, onGoToExpose, onGoToImport, isActive = true, onExitTop, onFieldFocused, wantId, wantType, section, action }) => {

@@ -134,18 +134,9 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
    * r=run, x=stop, d=delete, g=group, p=pin, u=unpin — only while something
    * is selected, and never while the group-name input has the keys.
    *
-   * These used to be a bubble-phase window listener that settled arguments with
-   * stopImmediatePropagation(). Two of them are arguments: `x` is also the
-   * radar toggle and `g` is also the global panel, both bound by
-   * useWorkspaceShortcuts, and which one answered a press came down to which
-   * component mounted first. Now useWorkspaceShortcuts simply stops offering
-   * those two in select mode, which is when this bar exists — the letters
-   * change hands rather than being fought over.
+   * useWorkspaceShortcuts stops offering `x` and `g` in select mode.
    *
-   * Start is `r` and not the `s` it reads like, because `s` is now what turns
-   * select mode on and off. Borrowing it here would mean a press meaning "I am
-   * done picking" started everything that had been picked, which is the one
-   * misfire in this bar nobody would forgive.
+   * Start is `r`: `s` toggles select mode.
    */
   const shortcuts = useMemo(() => {
     if (!hasSelection || loading) return undefined;

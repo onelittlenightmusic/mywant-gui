@@ -95,12 +95,8 @@ export interface Character {
 /**
  * One person's look-and-feel choices.
  *
- * These used to be the global Settings. They are per character because a
- * character IS a person here: two people share one server and one board, and
- * how loud the interface is, how tall its cards are and what colour the ground
- * is were never facts about the board. Every field is optional; absent means
- * the built-in default (see displayDefaults), so a character that has never
- * been to the settings tab looks exactly as it always did.
+ * Per character because a character IS a person here. Every field is
+ * optional; absent means the built-in default (see displayDefaults).
  */
 export interface CharacterDisplay {
   header_position?: 'top' | 'bottom';
@@ -166,12 +162,8 @@ export interface PlaceMark {
  * in the catalog, whoever last defined it). Definitions without usable
  * coordinates are skipped rather than plotted at 0,0.
  *
- * Read from the thing ledger, which is where names live. It used to walk each
- * character's auraDefaults — and those stopped carrying definitions when names
- * moved to the things they name (see thingStore.definitions), so the map went
- * quietly empty: every place anyone had ever named was still there, in the
- * store nothing was asking. The characters are still needed, but only for the
- * colour that says who named it.
+ * Read from the thing ledger, which is where names live; the characters only
+ * for the colour that says who named it.
  */
 export function placeMarks(definitions: ThingDefinition[], characters: Character[]): PlaceMark[] {
   const colorOf = new Map(characters.map(c => [c.id, c.color]));

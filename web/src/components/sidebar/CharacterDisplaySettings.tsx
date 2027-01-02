@@ -9,17 +9,8 @@ import { SettingSlider } from './SettingSlider';
 import { Slot } from '@/extensions/Slot';
 
 /**
- * How this person likes the app to look and sound.
- *
- * These were the global Settings, and moving them here is the point: a
- * character is a person, two people share one server and one board, and how
- * loud the interface is or what colour the ground is was never a fact about the
- * board. Everything a character has not chosen falls back to DISPLAY_DEFAULTS —
- * one place, so no two screens can disagree about what "unset" looks like.
- *
- * Saved on every press rather than behind a Save button. There is nothing to
- * validate and nothing to lose: each of these is a look you are trying on, and
- * seeing it immediately is most of how you decide.
+ * How this person likes the app to look and sound, kept on the character (unset from DISPLAY_DEFAULTS), saved on
+ * every press.
  */
 
 interface Props {
@@ -65,9 +56,8 @@ export const CharacterDisplaySettings: React.FC<Props> = ({ character, onSave })
   const [d, setD] = useState<CharacterDisplay>({ ...DISPLAY_DEFAULTS, ...(character.display ?? {}) });
   // Re-seed on what the character's choices ARE, not on the object holding them.
   // The list is refetched constantly (SSE, saves, polling), so a dependency on
-  // identity re-seeds on every unrelated refresh; and a dependency on nothing
-  // leaves the pills showing a choice the server no longer has, which is what
-  // happened after changing a setting from outside this screen.
+  // identity re-seeds on every unrelated refresh, and none would miss a change
+  // made from outside this screen.
   const saved = JSON.stringify(character.display ?? {});
   useEffect(() => {
     setD({ ...DISPLAY_DEFAULTS, ...(character.display ?? {}) });

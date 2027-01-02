@@ -47,15 +47,8 @@ interface ThingStore {
   /** Removes a single value from its catalog in the thing. */
   deleteRecord: (record: ThingRecord) => Promise<void>;
   /**
-   * Moves a value into a different category.
-   *
-   * A thing is stored as its catalog plus its text, and its id is the two
-   * joined — so changing the category is not an edit of one field but a move:
-   * out of the old catalog, into the new one, under a new id. Named for what it
-   * does rather than "update", which would suggest the record survives.
-   *
-   * A no-op when the category is unchanged, and refuses when the destination
-   * already holds that value rather than silently merging two records.
+   * Moves a value into a different category — out of the old catalog into the new under a new id; a no-op when
+   * unchanged, refused when the destination holds the value.
    */
   recategorizeRecord: (record: ThingRecord, typeName: string) => Promise<string | null>;
   /** Call a thing something else. Same id; null (and `error`) when the name is taken in its catalog or the write fails. */
@@ -73,16 +66,8 @@ interface ThingStore {
    */
   setThemeOrder: (theme: string, orderedIds: string[]) => Promise<void>;
   /**
-   * Take things out of a theme.
-   *
-   * Drops the membership label from exactly the ones named, and touches nobody
-   * else. Not PUT /constellations with the members that remain, which is the
-   * obvious way and the wrong one: that endpoint reconciles by writing "true"
-   * to every member it is given, so removing one thing from a theme reset the
-   * order of all the others — the rank lives in that label's value.
-   *
-   * Removing the label removes the rank with it, so a thing put back into the
-   * theme later arrives unranked, which is what it is.
+   * Take things out of a theme by dropping just their membership label (PUT /constellations would reset every
+   * member's rank); a thing put back arrives unranked.
    */
   removeFromTheme: (theme: string, ids: string[]) => Promise<void>;
   /**

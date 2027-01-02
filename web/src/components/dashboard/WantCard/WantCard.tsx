@@ -515,16 +515,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   }, [isInnerFocused, wantId, innerFocusScope]);
 
   /**
-   * Going into the card's own controls, and coming back out.
-   *
-   * Sounded off the state rather than off each way in — Enter/A, a click on a
-   * plugin's control, losing selection — for the same reason the menu is: there
-   * are more doors than it is safe to remember, and the ones that got missed
-   * were silent rather than obviously wrong.
-   *
-   * Same pair as everywhere else in the app: something committed on the way in
-   * (confirmIn, a step deeper than handing a panel the keys), the release on
-   * the way out.
+   * Going into the card's controls and out is sounded off the state (confirmIn in, the release out), not each door.
    */
   const prevInnerFocusedRef = useRef(false);
   useEffect(() => {
@@ -539,11 +530,8 @@ export const WantCard: React.FC<WantCardProps> = ({
    *
    * Read from `maximizedWantId === wantId`, the one fact both routes into the
    * blown-up state converge on (this card's own expand/collapse, and an
-   * external trigger setting it from the keyboard). It used to be sounded by
-   * whoever owned that state instead, and there are two of those — the
-   * dashboard, which did sound it, and the detail panel, which did not. So
-   * maximising a card in the grid spoke and maximising the very same card
-   * inside the panel was silent.
+   * external trigger setting it from the keyboard), so the grid and the panel
+   * sound alike.
    */
   const isMaximized = !!wantId && maximizedWantId === wantId;
   // Delete history — the past answer the want's cards are turned to
@@ -598,22 +586,8 @@ export const WantCard: React.FC<WantCardProps> = ({
   // For recipe-based target cards, track whether the current slide supports user-control.
   const currentSlideIsControl = wantLabel(activeSlideWant, 'user-control') === 'true';
 
-  // The two things Enter/A can mean once the card itself has the keys, told
-  // apart by timing the way a mouse tells a click from a double-click:
-  //
-  //   quick double  → make the card big
-  //   deliberate    → go into the want's own controls (the slider takes the
-  //                   arrows, the agent's box takes typing)
-  //
-  // Both on ONE binding on purpose. They were two hooks, each with its own
-  // timer, and a hook that acts on the first press cannot leave room for a
-  // second: entering the controls happened immediately, so the quick double
-  // could never be read as one. Bound together, useInputActions holds the
-  // single action for the double window and only then commits to it.
-  //
-  // Only where the card IS the thing being looked at: in the grid and on the
-  // board Enter means "hand the keys to the detail panel", and the copy of the
-  // card living inside that panel is where the controls actually are.
+  // Enter/A once the card has the keys, on one binding told apart by timing: a quick double makes it big, a single goes
+  // into its controls. Only where the card is what is looked at; in the grid and board Enter hands keys to the panel.
   const isNoteCard = wantType === 'note';
   // A web want: Enter/A opens its site in a new tab, the same as the card's
   // open button (openWebWant) — the page is the thing a web want is for, and
@@ -643,8 +617,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   });
 
   // X/Square while a card is selected (outer focus only — inner-focused plugins
-  // like SwitchCardPlugin bind X for their own per-value marking) no longer names
-  // on the card. Instead it opens the shared Aura editor on the want's
+  // like SwitchCardPlugin bind X for their own per-value marking) opens
   // final-result *source* field inside the detail sidebar (already open for the
   // selected want) — so pressing X on the whole want and pressing X on that
   // field are one and the same flow. ignoreWhenInSidebar so that once focus is
@@ -665,23 +638,9 @@ export const WantCard: React.FC<WantCardProps> = ({
   const markValue = markField
     ? (want.state?.current?.[markField] ?? (markField === finalResultField ? want.state?.final_result : undefined))
     : undefined;
-  // The two preconditions (a character to sign the mark, a source field to name)
-  // stay OUT of `enabled`: a disabled binding makes X a silent no-op, which is
-  // indistinguishable from a broken build — the failure that hid the missing
-  // character on the Fly deployment, where localStorage starts empty and every
-  // visitor is the default cursor. X is always bound; the robot says why not.
-  // Naming this want's result, as one act with two ways in: the X button, and
-  // Add Aura on the overlay. One callback rather than two copies — they are the
-  // same act, and a second implementation is a second thing to keep true.
-  /**
-   * The naming pill this card wears while a mark is being given a name.
-   *
-   * The same pill, keys and look every field card uses (useAuraNaming) — only
-   * the write differs: `cardAuraName` hands the server the want and the name
-   * and lets it resolve which field the mark is about, then snapshot the other
-   * fields onto the thing as labels. That resolution has to be the server's:
-   * it is the same code that answers what a mark already says about a card.
-   */
+  // X is always bound (a character to sign and a source field stay out of `enabled`; the robot says why not). Naming
+  // this want's result is one callback for X and Add Aura; the naming pill as useAuraNaming, written by `cardAuraName`
+  // (the server resolves the field and snapshots the rest).
   const cardAura = useAuraNaming({
     value: markValue,
     // No subType on purpose: the kind a name goes into is the server's to
@@ -713,12 +672,8 @@ export const WantCard: React.FC<WantCardProps> = ({
     /**
      * Named HERE, on the card, rather than by asking a field card to do it.
      *
-     * It used to hand the job to the sidebar's card for the final-result field
-     * (requestFieldNaming), which worked while a mark was always a name for
-     * that field's value. A mark is now about whatever the type nominated and
-     * carries a snapshot of the other fields with it, so there is no field card
-     * that is the right place to type it — and on the canvas there may be no
-     * sidebar open at all. The pill opens on the card the mark is about.
+     * A mark carries a snapshot of the type's nominated fields, and on the canvas
+     * no sidebar may be open. The pill opens on the card the mark is about.
      */
     cardAura.open();
   }, [wantId, myCharacterId, markField, notify, cardAura]);
@@ -766,8 +721,7 @@ export const WantCard: React.FC<WantCardProps> = ({
 
       if (!isFocusInInput && !isFocusInSidebar) {
         // Focus without scrolling: bringing the card into view is the
-        // navigation's (one smooth scroll); the browser's own scroll on focus
-        // cut into it and jumped the list (2026-12-25).
+        // navigation's (one smooth scroll).
         cardRef.current?.focus({ preventScroll: true });
       }
     }
@@ -814,19 +768,8 @@ export const WantCard: React.FC<WantCardProps> = ({
 
     // Act on the first click; let the second add to it.
     //
-    // This used to hold the first click for 250 ms to see whether a second one
-    // was coming, and that 250 ms was the entire wait between pressing a card
-    // and its ring appearing — measured at ~260 ms, of which 250 was this. The
-    // delay was not the network's and no amount of making the write to the
-    // server asynchronous could touch it, because it sat in front of even
-    // deciding that a click had happened.
-    //
-    // Nothing needed the wait. Selecting is what expanding starts from: a card
-    // you are maximising is a card you are looking at, so doing the first
-    // click's work and then the second's leaves the same end state as
-    // discarding the first ever did. The only visible difference is that the
-    // ring flashes on before the card blows up, which reads as the gesture
-    // being followed rather than being guessed at.
+    // Waiting for a second click would be the whole delay before the ring; a card
+    // being maximised is one being looked at, so the first click's work stands.
     const sinceLast = performance.now() - lastClickAtRef.current;
     if (sinceLast < 250) {
       // Second click → double-click → expand, on top of the selection the
@@ -845,18 +788,7 @@ export const WantCard: React.FC<WantCardProps> = ({
   // close button or Escape.
   const handleExpandedOverlayClick = useCallback((e: React.MouseEvent) => {
     if (isBeingProcessed) return;
-    // Selecting text is not clicking the card.
-    //
-    // A drag across a paragraph ends in a click event on whatever contains it,
-    // and double-clicking a word — the ordinary way to select one — is a double
-    // click. So reading a blown-up card and trying to copy a line out of it
-    // opened the sidebar, or collapsed the card, and took the selection with it.
-    // The maximized card is the one place in the app whose whole purpose is to
-    // be read at length, which is exactly where copying a value out of it is
-    // worth doing.
-    //
-    // Collapsing is still one Escape or one press of the header's close button
-    // away, neither of which can be confused for reading.
+    // Selecting text is not clicking the card, so a maximised card can be read and copied; Escape or close collapses it.
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed && sel.toString().trim() !== '') return;
     const target = e.target as HTMLElement;
@@ -882,8 +814,8 @@ export const WantCard: React.FC<WantCardProps> = ({
 
     // First click — wait 250 ms to distinguish single from double.
     //
-    // The card on the list no longer waits (see handleCardClick), and this one
-    // still does, because the two first clicks do not mean the same thing. On
+    // The card on the list does not wait (see handleCardClick); this one does,
+    // because
     // the list it means "select this", which the second click builds on. Here
     // the card is already selected and it means "hand the keys to the panel" —
     // nothing the second click wants done first, and something worth not doing
@@ -1169,9 +1101,7 @@ export const WantCard: React.FC<WantCardProps> = ({
           CARD_BORDER_BASE,
           showFocusRing && CARD_FOCUS_RING,
           // The same ring the pointer raises, raised by the character standing
-          // here — see .mw-ring-on. It used to be an inset shadow on this root
-          // element, which the card's own fill layer paints over, so walking
-          // onto a card in the list lit nothing at all.
+          // here — see .mw-ring-on (an inset shadow would be painted over).
           showFocusRing && 'mw-ring-on',
           (isDragOverWant || isDragOver) && !isBeingProcessed && 'border-blue-600 border-2 bg-blue-100 dark:bg-blue-900/30',
           isHighlighted && styles.highlighted,

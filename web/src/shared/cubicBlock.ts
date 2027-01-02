@@ -1,17 +1,6 @@
 /**
- * The cubic block — the look of a want on the board, as plain functions.
- *
- * Framework-free like the rest of shared/: the board's tiles and walls
- * (WantTypeVisuals, design/cubic) and the browser extension's way back to
- * MyWant (webext pill.js, which has no React) draw a block from these, so a
- * block anywhere is the board's block.
- *
- * One base colour, one ladder: the top face is lit (light from the upper
- * left), the right face turned from it, the front face furthest — and the
- * order top > right > front holds by construction. Two separate tables used
- * to disagree about a category's hue between the top and the sides, and a
- * YAML gradient could span two hues (an amber block with a blue lid); one base
- * scaled along one ladder cannot.
+ * The cubic block — a want's look as plain functions for the board (WantTypeVisuals, design/cubic) and the extension
+ * (pill.js): one base colour along one ladder, top lit, then right, then front.
  */
 
 const FACE_TOP_HI = 1.06;

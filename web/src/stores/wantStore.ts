@@ -229,21 +229,8 @@ export const useWantStore = create<WantStore>()(
     })),
 
     reorderWant: async (id: string, previousWantId?: string, nextWantId?: string) => {
-      // Where the card goes, said in ids rather than in keys.
-      //
-      // The grid sorts by orderKey, and orderKeys are the server's to mint —
-      // a fractional-index algorithm that lives in engine/core/order_key.go and
-      // has already been subtly wrong once. Working out the new key here so the
-      // move could be shown at once would mean a second copy of that algorithm
-      // in a second language, and a card landing on the wrong side of its
-      // neighbour is precisely the bug the two copies would disagree on.
-      //
-      // So what is claimed locally is the ORDER, not the key: the ids in the
-      // sequence the user just made. The grid honours the claim while it
-      // stands, and it stands until the server's own keys come back saying the
-      // same thing. Same rule as everywhere else — what this tab changed is
-      // this tab's until the server agrees — put in the only terms this
-      // particular value can be claimed in.
+      // Where a card goes, claimed as the ids' order, not keys (orderKeys are the server's, engine/core/order_key.go),
+      // until the server's keys agree.
       const byOrderKey = (a: Want, b: Want) => {
         const keyA = a.metadata?.orderKey || a.metadata?.id || '';
         const keyB = b.metadata?.orderKey || b.metadata?.id || '';
@@ -644,21 +631,9 @@ export const useWantStore = create<WantStore>()(
     },
 
     /**
-     * Suspend, resume, stop, start — the same act four times over, and now
-     * written once.
-     *
-     * It used to be four copies of: raise the loading flag, await the control,
-     * await a SECOND request to read back the status it produced, apply that,
-     * and on failure put the old status back. Two round trips before the card
-     * moved, a spinner over the whole list while they happened, and a dropped
-     * packet undoing what the user had asked for.
-     *
-     * The status a control produces is not a secret worth a request to learn.
-     * So it is applied here at once, the control is owed to the server through
-     * the outbox, and `want_changed` carries the real status back — the same
-     * way this card would learn about anybody else pressing the same button.
-     * If the guess below is ever wrong, that event is what corrects it, and it
-     * arrives in the time the read-back request would have taken anyway.
+     * Suspend, resume, stop, start — one act. The status a control produces is
+     * applied at once, the control is owed through the outbox, and
+     * `want_changed` carries the real status back and corrects a wrong guess.
      */
     controlWant: (id: string, control: 'suspend' | 'resume' | 'stop' | 'start') => {
       const expected: Record<typeof control, WantExecutionStatus> = {

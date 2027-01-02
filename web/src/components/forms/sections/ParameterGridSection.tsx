@@ -300,22 +300,10 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   const [trayOpen, setTrayOpen] = useState<string | null>(null);
 
   /**
-   * iOS Safari keyboard proxy.
-   *
-   * iOS only opens the software keyboard when focus() is called synchronously
-   * inside a user-gesture handler (click/touchend). Calls inside useEffect or
-   * requestAnimationFrame are rejected.  We keep this tiny hidden input always
-   * in the DOM so onClick can focus it synchronously, which opens the keyboard.
-   * The subsequent RAF then moves focus to the real CommitInput; iOS keeps the
-   * keyboard open when focus moves between <input> elements.
-   *
-   * font-size ≥ 16px is required to prevent iOS auto-zoom on focus.
+   * iOS keyboard proxy: a hidden input, always mounted, focused synchronously in onClick opens the keyboard, then focus
+   * moves to the real CommitInput (font-size ≥ 16px avoids zoom). Below: remembered values for every subtype a shown
+   * parameter accepts, asked up front, so its chevron shows only with something to open.
    */
-  // The values remembered for each kind a shown parameter takes — asked for
-  // up front, so its chevron is there only when there is something to open.
-  // Every subtype it ACCEPTS, not only the one it records as: a route's `from`
-  // records stations and also takes named places, and offering only stations
-  // would hide the very values the widening was for.
   const wantedSubTypes = (parameterDefinitions ?? [])
     .filter(pd => !pd.validation?.enum && recordsThing(pd))
     .flatMap(pd => acceptedSubTypes(pd));
@@ -584,18 +572,9 @@ export const ParameterGridSection: React.FC<ParameterGridSectionProps> = ({
   }, [parameters, onChange]);
 
   /**
-   * Action grid shown over a parameter card on Shift+Enter / gamepad Start.
-   * Mirrors the field cards' overlay (WantDetailsSidebar) so both grids in the
-   * sidebar behave identically: Edit is the same thing plain Enter does, the
-   * rest are actions that previously had no keyboard route at all.
+   * Action grid over a parameter card on Shift+Enter / Start, as the field cards' (Edit is plain Enter). Aura naming
+   * for the focused card, one hook. Which parameter the canvas points at, read from the store.
    */
-  // Aura naming for the focused parameter card — the same flow the state field
-  // cards use, so a parameter value can be named into its catalog too. One hook
-  // call for whichever card holds the focus: the overlay only ever opens on
-  // that card, and X only ever acts on it.
-  // Which parameter the canvas is pointing at, if any. Read here rather than
-  // passed down: the dot doing the pointing is on the board, and nothing on the
-  // way from there to this card knows about either end.
   const spotlitParam = useParamSpotlightStore(s => s.spotlight?.param ?? null);
 
   const focusedParam = filteredParams[focusedIndex];

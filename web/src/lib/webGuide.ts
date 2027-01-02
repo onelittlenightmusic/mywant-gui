@@ -1,29 +1,9 @@
 /**
- * Opening a web page at one thing on it, with the way there shown — for any
- * want whose answers are places on a page (a booking site's open slot).
- *
- * An answer that is such a place carries `url` and `goto` (the plugin's
- * goto.json filled for it — see the Python SDK's mywant/guide.py):
- *
- *   goto.guide     the facts the type's voice.py says the way from
- *   goto.steps     what is done on the page first (browser_run's steps)
- *   goto.elements  the things to bring the person to (web want elements);
- *                  the first is lit and the CursorMan stood on it
- *   goto.then      pages the way goes on to in the same tab
- *
- * A want whose answer is a list of many places keeps the way's shape once,
- * as its `goto_template` state, and each place only the values that go into
- * it (`goto_values`); the way is filled here when one is opened (gotoOf).
- *
- * Each step and element may name its moment (say_key). Opening asks the
- * want's voice for a line per moment, and a short name for it in the way's
- * progress ("title:<moment>") (POST /wants/{id}/voice/guide), in the
- * language my character reads the board in, and hands the way to the MyWant
- * extension in this browser (POST /web-wants/open, device): it runs the
- * steps, the robot saying each line, and leaves the CursorMan on the place.
- * Framed by the app, the app's own browser does the same with the same
- * in-page script (web-guide.js) — the way is handed to it ('open-guide').
- * With neither, the page just opens.
+ * Opening a web page at one place on it with the way shown: an answer carries `url` and `goto` (goto.json, the SDK's
+ * mywant/guide.py) — guide (facts for voice.py), steps (browser_run's), elements (the first lit, CursorMan on it), then
+ * (later pages). Many places keep `goto_template` and `goto_values` (gotoOf). Lines per say_key and "title:<moment>" from
+ * POST /wants/{id}/voice/guide; handed to the extension (POST /web-wants/open) or the app's browser ('open-guide',
+ * web-guide.js); else the page just opens.
  */
 import { myDeviceId } from '@/hooks/useDeviceSession';
 import { nativeHost, postToHost } from '@/lib/nativeHost';

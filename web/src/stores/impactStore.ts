@@ -1,16 +1,9 @@
 import { subscribeSSE } from '@/api/sseClient';
 
 /**
- * What a want's connections just did to the wants they reach — an attack
- * landing, a mend, a freeze, a value handed on (feed) — as moments, for whatever draws those wants to
- * show it landing (components/impact).
- *
- * The acting want says so on itself — its `impact` field ({kind, to, n}, the
- * engine's predefined.yaml) — and the server tells every page as it is
- * written: a `moment` of kind impact, one per want it lands on, with what
- * drawing it needs (engine server/moments.go). Read off the want instead, every
- * effect sent the page back for the whole of the want that acted. Each one is
- * told here to every drawing of the want it landed on.
+ * What a want's connections just did to the wants they reach (attack, mend, freeze, feed), as moments for
+ * components/impact: the want's `impact` field ({kind, to, n}) is sent as a `moment` of kind impact per target
+ * (server/moments.go) and told to each drawing of it.
  */
 
 export type ImpactKind = 'attack' | 'mend' | 'freeze' | 'feed';

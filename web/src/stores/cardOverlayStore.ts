@@ -1,17 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * Which entity card currently shows its action overlay.
- *
- * The want dashboard has its own equivalent (`wantStore.quickActionsWantId`)
- * because want cards predate this store and carry extra want-specific state.
- * Every other card grid — want types, worlds, web wants, recipes, agents,
- * achievements, devices, characters — shares this one, so a page can open the
- * focused card's overlay from Shift+Enter / gamepad Start without each grid
- * inventing its own plumbing.
- *
- * IDs are namespaced by the caller (see `entityCardId`) so two pages can't
- * collide on a bare name like "default".
+ * Which entity card shows its action overlay, shared by every grid but the want dashboard (wantStore
+ * quickActionsWantId), so Shift+Enter / Start work alike. IDs are namespaced (`entityCardId`).
  */
 interface CardOverlayStore {
   openCardId: string | null;

@@ -4,15 +4,8 @@ import { MY_CHARACTER_SCALE } from '@/components/dashboard/CharacterBadge';
 import type { UseGlobalFreeCursorResult } from '@/hooks/useFreeCursorNav';
 
 /**
- * Floating CursorMan-equivalent overlay — pair with the single
- * useGlobalFreeCursor instance (see GlobalFreeCursor in App.tsx). Renders
- * fixed to the viewport; position is driven directly via
- * cursorRef.current.style.transform each frame (see the hook), not React
- * state, so dragging doesn't re-render the page.
- *
- * Also renders the drag-preview highlight frame (mirrors the browser
- * extension's cursorOverlayCore hover-highlight) — its left/top/width/height/
- * opacity are likewise driven directly per-frame by the hook, not React state.
+ * The floating CursorMan-like overlay for the single useGlobalFreeCursor (GlobalFreeCursor in App.tsx), fixed to the
+ * viewport; it and its drag-preview frame are moved by the hook each frame, not React state.
  */
 export const FreeCursorOverlay: React.FC<Pick<UseGlobalFreeCursorResult, 'cursorRef' | 'highlightRef' | 'active'>> = ({ cursorRef, highlightRef, active }) => {
   if (!active) return null;

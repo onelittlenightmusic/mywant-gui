@@ -12,16 +12,8 @@ import { SectionHeading } from './want-details/SectionHeading';
 import { SettingCard, PillTile, WayBadge } from './want-details/SectionLead';
 
 /**
- * A character's make-up: its mind above it, its memories below it.
- *
- * The mind is the model that answers for it (a capability labelled mind:
- * Claude Code, Apple FM, an Ollama model); only the one it has is shown, and
- * its icon, or the ⇄ on its corner, pressed, opens the others as a pill — the
- * same press as a want's timings. Its memories are its contexts: every turn its mind answered, kept
- * by the server whatever model answered (engine want_context_contexts.go). One
- * is in use (▶ on its corner); another, pressed, asks in its own card whether
- * to use it. A new one is made at the end. Laid out as the want's settings
- * are (SettingCard, PillTile), the character standing between the two.
+ * A character's make-up: its mind above (the one it has; its icon or ⇄ opens the others as a pill) and its contexts
+ * below (every turn kept, want_context_contexts.go; ▶ the one in use, another asks in its card, a new one at the end).
  */
 
 /** How each mind is shown: its icon (a lucide name), its name and a word. */

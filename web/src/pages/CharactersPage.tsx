@@ -138,18 +138,8 @@ export default function CharactersPage() {
     }
   };
 
-  // While the new-character form is open, useGridFocus above is disabled
-  // (enabled: !creating), so this hook owns confirm/cancel for the form.
-  //
-  // captureInput: keyboard and gamepad both route here. Enter/Escape in this
-  // form submit and cancel it — they are not text editing, so there is no
-  // reason for the name input to implement them a second time.
-  //
-  // ignoreWhenInputFocused: false is required, not incidental. The name input
-  // auto-focuses when the form opens, so confirm/cancel have to work *while*
-  // the caret is in it. Ordinary typing is unaffected: only Enter and Escape
-  // are claimed, and useInputActions leaves character keys and Space alone in
-  // text fields.
+  // While the new-character form is open (useGridFocus disabled) this owns its confirm / cancel with captureInput and
+  // ignoreWhenInputFocused: false, since the name input auto-focuses; typing is untouched.
   useInputActions({
     enabled: creating,
     captureInput: true,

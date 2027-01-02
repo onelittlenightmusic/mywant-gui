@@ -6,18 +6,8 @@ import { useInputActions } from '@/hooks/useInputActions';
 import { CardActionButton } from '../CardActionButton';
 
 /**
- * Moving the game to another stage, from a card.
- *
- * The two wants that do it are a pair — `next_stage` sits in a stage's last
- * room and goes forward, `startpoint` sits in its first room and goes back —
- * and the gesture is identical in both directions: write the stage id into
- * "pending_jump", which a monitor_mrs_agent poll (~1s) hands to rpg-server's
- * debug/jump, and warp CursorMan to where that stage's counterpart stands.
- * Only the direction and the wording differ, so only those are props.
- *
- * The canvas warp is deliberately not awaited on the jump: it fires now, the
- * game follows within about a second. Making the cursor wait for rpg-server
- * would leave the board frozen on a press that has visibly done nothing.
+ * Moving the game to another stage from a card (`next_stage` forward, `startpoint` back): write the stage id to
+ * "pending_jump" (a monitor_mrs_agent poll, ~1s, calls rpg-server's debug/jump) and warp CursorMan at once, not awaited.
  */
 
 /** State first, params second: state is what a running want can be corrected to. */

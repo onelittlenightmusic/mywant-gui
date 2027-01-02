@@ -2,28 +2,8 @@ import React, { useRef } from 'react';
 import type { ResultPages } from './useResultPages';
 
 /**
- * Dealing through a card's answers by swiping across it.
- *
- * The edge controls are a target you have to hit; on a phone the gesture for a
- * stack of cards is to push the top one aside, and the card is the whole
- * target. Swiping LEFT pushes the top card off the way it is dealt, which is
- * the same thing the right-hand control does — it advances. Swiping right
- * brings the card you came from back on.
- *
- * Deliberately not interactive mid-gesture: the card does not follow the
- * finger. It cannot, for the same reason the deal is two animations rather than
- * one — only one answer is ever mounted, so there is nothing behind the face to
- * reveal as it moves. The swipe is read as a decision and then the deal plays,
- * which is also why the threshold is generous: a gesture that commits on 8px
- * with no visual feedback fires when somebody meant to tap.
- *
- * No conflict with the press gestures the card already has. A hold commits the
- * quick-actions overlay at 150ms and the touch reorder arms off that
- * (useLongPress, useTouchReorder) — but any movement over 10px in that window
- * cancels the hold, so a swipe cancels it on the way past, and once the overlay
- * IS up the face is pointer-events-none (see WantCard) so nothing here can
- * fire. Mouse drags mostly go to HTML5 drag-and-drop instead, which is the
- * card's own reordering; this is a touch gesture and reads as one.
+ * Swiping a card's answers: left advances (as the right control), right goes back; read as a decision, not followed,
+ * with a generous threshold. A hold's 150ms overlay is cancelled by >10px movement; once up the face ignores pointers.
  */
 
 /** How far across the card counts as a swipe rather than a slip of the thumb. */

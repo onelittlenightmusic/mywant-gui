@@ -44,43 +44,15 @@ export function thingInk(color: string, isLight: boolean): string {
 }
 
 /**
- * The thing's NAME, written on its ball.
- *
- * The two themes need opposite answers, because the ball is not the same kind
- * of object in them. On a DARK board the face is the thing's colour laid over
- * near-black, so it comes out deep, and the name can be the same hue pushed to
- * vividIconColor's brightest band — a louder version of what it is written on.
- *
- * On a LIGHT board the same face is that colour over white at 85%, which lands
- * mid-to-dark for every colour a thing actually gets (#2563eb → rgb(69,122,237),
- * #c026d3 → rgb(201,70,217)). The bright band on top of that is the same
- * lightness as the ball: measured against those faces it came to between 1.0
- * and 1.7:1, which is not a contrast, and the name was effectively unreadable —
- * a name nobody can read is the one failure a thing tile cannot afford, since
- * telling two of them apart is the whole job.
- *
- * So a light board gets white, the brightest ink there is, and the hue is
- * carried by the ball and the glyph instead. Even white only reaches ~2-4:1 on
- * this palette, so it is not asked to do the work alone: thingNameShadow puts a
- * dark halo of the thing's own colour behind it.
+ * The name on a thing's ball: on a dark board the same hue at vividIconColor's brightest; on a light board white
+ * (the bright hue measured 1.0–1.7:1), with thingNameShadow's halo doing the rest.
  */
 export function thingFaceText(color: string, isLight: boolean): string {
   return isLight ? 'rgba(255,255,255,0.98)' : vividIconColor(color, false);
 }
 
 /**
- * The halo behind that name — what actually makes it legible, in both themes.
- *
- * Light: a tight outline in the thing's own colour taken right down, so white
- * letters have something dark against them whatever the face underneath turns
- * out to be. That matters most for the pale end of the palette — an amber or an
- * emerald ball is light enough that white alone reads at under 2:1 — and it is
- * the thing's hue rather than flat black, so the mark stays tinted with what it
- * belongs to. A wide soft shadow here read as a grey smudge under the letters,
- * which is why this one is tight.
- *
- * Dark: unchanged. Black, and allowed to spread, because the board behind it is
- * already dark and the halo only has to deepen what is there.
+ * The halo behind the name: light, a tight outline in the thing's own colour darkened; dark, black and spread.
  */
 export function thingNameShadow(color: string, isLight: boolean): string {
   if (!isLight) return '0 1px 3px rgba(0,0,0,0.9), 0 0 7px rgba(0,0,0,0.6)';
@@ -159,17 +131,8 @@ export const THING_NAME_OPACITY = 0.72;
 export const THING_NAME_DROP = 0.2;
 
 /**
- * A thing is a pin stuck in the board: the ball is its head, and its needle
- * shows behind it, toward the lower right. It shows exactly as far as a want
- * block's side does — CUBIC_DEPTH past the ball's edge, the same dx and dy —
- * so a pin and a block stand on the board at the same height, lit by the one
- * light. The value is pinned where it matters; the floor art under it is
- * where it is pinned.
- *
- * It is stuck in, not lying on the board: the board is cork, and the needle
- * is cut by it in an ellipse where it goes in — what is in the board is not
- * seen — with its
- * shadow meeting it there.
+ * A thing is a pin stuck in the cork board: the ball its head, the needle behind toward the lower right as far as a
+ * block's side (CUBIC_DEPTH), cut by an ellipse where it goes in, its shadow meeting it.
  */
 const PIN_REACH = Math.hypot(CUBIC_DEPTH.dx, CUBIC_DEPTH.dy);
 export const THING_PIN_DIR = { x: CUBIC_DEPTH.dx / PIN_REACH, y: CUBIC_DEPTH.dy / PIN_REACH };
@@ -187,20 +150,8 @@ export function thingPinSteel(isLight: boolean): [string, string, string] {
 export const DROP_CAP_SCALE = 3;
 
 /**
- * A name split for a drop cap: the first character carries it, big; the rest
- * only qualifies it, small. Past two characters the tail collapses to an
- * ellipsis — the initial plus a "there's more" mark is enough to pick a thing
- * out at a glance, and the full string is on the title/hover.
- *
- * Split by code point, not by UTF-16 unit, so a name starting with an emoji or
- * a surrogate-pair kanji keeps its first character whole.
- */
-/**
- * What a thing is called on its face — its value, except where the value is a
- * link: a photo shared from Google Photos is "https://photos.app.goo.gl/…",
- * which says nothing on a card or a ball, so it is "Google Photos"; any other
- * link is named for the site it lives on. The value itself is unchanged (the
- * panel's Name field still edits it); this is only how it is shown.
+ * A name split for a drop cap by code point: the first character big, the rest small, past two an ellipsis. What a
+ * thing is called on its face: its value, or for a link "Google Photos" or the site's name.
  */
 export function thingDisplayName(value: string): string {
   if (!/^https?:\/\//i.test(value)) return value;
@@ -222,15 +173,8 @@ export function dropCap(value: string): { initial: string; rest: string } {
 }
 
 /**
- * A value laid out to fit a box whole — never cut, never "…": first smaller
- * letters, then, when one line would have to be smaller than `minPx`, more
- * lines, broken between words where there are spaces and between characters
- * where there are none ("6:50" stays "6:50"; a long station name takes two
- * lines). Whatever layout lets the letters be biggest wins, even if that is
- * still under `minPx` — a small whole value tells two things apart, a
- * truncated one may not.
- *
- * Measured in the board's font at `weight`, so what fits here fits when drawn.
+ * A value laid out to fit a box whole, never cut: smaller letters, then more lines below `minPx` (between words, else
+ * characters); the biggest letters win. Measured in the board's font at `weight`.
  */
 export function fitThingValue(
   value: string,

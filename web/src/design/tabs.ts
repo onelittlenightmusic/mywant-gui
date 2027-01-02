@@ -2,16 +2,8 @@ import { classNames } from '@/utils/helpers';
 import { nativeHost } from '@/lib/nativeHost';
 
 /**
- * How a strip of tabs looks — the quiet sheet's tabs.
- *
- * Three strips (a detail sheet's own tabs, its sub-tabs, the want form's) were
- * drawn alike by hand: an underlined row of uppercase words. They now take the
- * look of the overlays' sheet design (components/overlay/design.ts): the strip
- * is a tray sunk into the panel, and the tab you are on is a card set down in
- * it — white, its shadow to the lower right, the one light from the upper
- * left — while the others lie flat in the tray. Which tab it is shows by being
- * lifted, not by a rule under it; colour is kept for the icon of the one you
- * are on.
+ * How a strip of tabs looks, as the overlays' sheet (components/overlay/design.ts): a tray sunk into the panel, the
+ * current tab a white card lit from the upper left; colour only on its icon.
  */
 
 /** The tray. `isBottom`: the strip is at the panel's foot, its edge on top. */
@@ -36,16 +28,9 @@ export function tabClass(active: boolean): string {
 }
 
 /**
- * The sidebar's tabs on glass (SidebarTabBar, Liquid Glass's GlassLens): the
- * card the tab you are on is set down on is the lens's resting place — when
- * another tab is chosen it lifts off as clear glass, slides there bending the
- * tabs it passes, and settles as the card again. So the card is its own
- * element under the tab (GLASS_TAB_CARD), not the tab's background, and the
- * tab itself stays flat, its icon and word above the glass.
+ * The sidebar's tabs on glass (SidebarTabBar, GlassLens): the card is the lens's resting place, its own element
+ * (GLASS_TAB_CARD) under a flat tab; sides clipped so the swelling lens does not scroll the sidebar sideways.
  */
-// Its sides clipped: the lens's canvas reaches past the tab it is on (it
-// swells as it travels), and past the tray at the end tabs — which made the
-// sidebar scroll sideways.
 export const GLASS_TAB_TRAY = 'relative isolate overflow-x-clip';
 
 /** One tab on glass: flat, the card under it drawn apart. */

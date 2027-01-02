@@ -1,18 +1,8 @@
 import { appWords } from '@/lib/app.i18n';
 /**
- * 2D card-grid keyboard + gamepad navigation hook.
- *
- * Analogous to useHierarchicalKeyboardNavigation but for a flat grid layout.
- *
- * Keyboard and gamepad both go through useInputActions (captureInput), so the
- * grid claims arrows/confirm/cancel exclusively and want-card navigation does
- * not also fire. The `gridProps` onKeyDown only covers what that claim cannot
- * reach: escaping a focused text input, and entering the grid before any card
- * is highlighted.
- *
- * Usage:
- *   const { gridProps } = useCardGridNavigation({ count, cols, isActive, focusedIndex, setFocusedIndex, ... });
- *   <div {...gridProps} className="grid grid-cols-2 gap-2 outline-hidden"> ... </div>
+ * 2D card-grid keyboard and gamepad navigation through useInputActions (captureInput), so the grid claims arrows,
+ * confirm and cancel; `gridProps` onKeyDown covers leaving a text input and entering before a card is lit.
+ * Usage: const { gridProps } = useCardGridNavigation({ count, cols, isActive, focusedIndex, setFocusedIndex, ... }); <div {...gridProps}>…</div>
  */
 import { useRef, useEffect, useCallback } from 'react';
 import { copyText } from '@/utils/clipboard';
@@ -80,15 +70,8 @@ export interface UseCardGridNavigationOptions {
    */
   copyValue?: (index: number) => unknown;
   /**
-   * Called on x / gamepad X with the focused card's index, and the same for
-   * y / gamepad Y.
-   *
-   * Bound here rather than inside the card because of who owns the input while
-   * a card is focused: this grid holds the exclusive capture slot (see
-   * useInputActions), and that slot is a single owner — a gamepad action is
-   * handed to it and to nobody else. A per-card binding therefore works on the
-   * keyboard and is silent on the pad, which is exactly the state the aura's X
-   * was in. Everything the focused card answers comes through the grid.
+   * x / X and y / Y with the focused card's index, bound on the grid, which holds the exclusive slot (a per-card binding
+   * would be silent on the pad).
    */
   onButtonX?: (i: number) => void;
   onYButton?: (i: number) => void;
@@ -263,8 +246,7 @@ export function useCardGridNavigation({
 
   // Keyboard + gamepad, described once as actions rather than once per device.
   //
-  // captureInput (not captureGamepad): the grid no longer keeps a private
-  // keyboard implementation, so the same exclusive claim covers both devices.
+  // captureInput (not captureGamepad): one claim covers both devices.
   //
   // ignoreWhenInputFocused matters more here than in the other migrated widgets:
   // this grid's own cards contain text inputs, and `enabled` stays true while
@@ -328,21 +310,8 @@ export function useCardGridNavigation({
       // disagreed; both now answer for the press.
       const el = (press?.pressedOn ?? document.activeElement) as HTMLElement | null;
       const grid = gridRef.current;
-      // Focus is deeper in than the grid itself: it is inside the focused
-      // card's own editor. Cancel means "come back up to the card", one rung,
-      // and never "leave the grid" — the way back is the way you came.
-      //
-      // Asked as "deeper than the grid" rather than by tag name. It used to
-      // test for INPUT/TEXTAREA/SELECT, which is only some of what a card is
-      // edited with: an enum's toggle group is buttons, a slider is a div, and
-      // for those the test said "not editing" and B walked out of the grid
-      // entirely — landing on the panel's embedded card, two rungs from where
-      // the user was.
-      //
-      // The grid takes the focus back explicitly. Blurring alone leaves it on
-      // <body>, which is outside this grid's focusScope, so the exclusive claim
-      // goes stale and the NEXT press falls through to the panel — the same
-      // press then leaves the panel altogether.
+      // Cancel with focus inside a card's editor comes back up to the card, and the grid takes focus back explicitly (on
+      // <body> the claim goes stale).
       if (grid && el && el !== grid && grid.contains(el)) {
         // Blur whatever holds focus now — the editor may already have handed it
         // back — and make sure the grid is where it lands.

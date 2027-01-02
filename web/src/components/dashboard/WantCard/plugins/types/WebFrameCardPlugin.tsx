@@ -62,20 +62,9 @@ function readZoom(want: Want): number {
 }
 
 /**
- * Where the page in a live frame (an expanded card, /w/:id) has got to, kept in
- * the want's state so the want opens there again — on another tab, or on a
- * phone through Open w:
- *
- *   frame_url      the page the frame is on
- *   frame_from     the page it started from — frame_url counts only while the
- *                  want still starts there (new values, a new start: fresh)
- *   frame_scroll   how far down it was
- *   frame_history  the pages it went through, oldest first, each with when
- *
- * The frame is cross-origin, so only the extension can read these off it
- * (MYWANT_FRAME_PLACE, from background.js's frame stand-in); without it — a
- * phone — they are only read. Undeclared by web want types, so filed under
- * hidden_state, as zoom is.
+ * Where a live frame's page has got to, kept in state: frame_url, frame_from (frame_url counts while the want still
+ * starts there), frame_scroll, frame_history (pages with times). Read off the cross-origin frame only by the extension
+ * (MYWANT_FRAME_PLACE); hidden_state, as zoom.
  */
 const FRAME_HISTORY_MAX = 30;
 type FrameVisit = { url: string; at: string };
@@ -127,17 +116,8 @@ async function loadTypeElements(typeName: string): Promise<{ hosts: string[]; el
 }
 
 /**
- * Open a web want's real site in a new tab — with the values the want was
- * given already typed in when that can be done.
- *
- * A type saved with a url-template puts its values in the URL, so the page
- * arrives filled on any browser. Any other page is filled by the extension:
- * the same launch the approved form goes through, told to fill and stop — no
- * button is pressed, the person sees the form and submits it themselves.
- * Without the extension (or with nothing to fill) it is the plain page.
- *
- * Shared by the card's open button and by A/Enter on the card (see WantCard),
- * so the two cannot open different pages.
+ * Open a web want's real site in a new tab with its values filled: a url-template puts them in the URL; otherwise the
+ * extension fills and stops (never submits); else the plain page. Shared by the open button and A/Enter.
  */
 export function openWebWant(want: Want): void {
   const params = (want.spec?.params ?? {}) as Record<string, unknown>;
@@ -175,40 +155,10 @@ export function openWebWant(want: Want): void {
 }
 
 /**
- * A web want's card: the page itself, live.
- *
- * Which page: what the want last arrived at (embed_url, written when an
- * approved form resolves to a URL), else where it was pointed (target_url),
- * else the page it was captured from.
- *
- * The keys go into the page only while the card is inner-focused, the same
- * rule every card's controls follow (useInnerFocusRing). The page does not
- * wait to be asked — Google focuses its own search box the moment it loads —
- * so outside inner focus the frame is inert: it cannot take focus or the
- * pointer, and a click on the card stays a click on the card. Inside, the
- * frame is the card's one ring stop, so entering puts the caret in the page
- * and leaving hands it back to the card.
- *
- * Leaving cannot be Escape: keys pressed in a cross-origin page never reach
- * this one. So the way out is focus coming back — a click anywhere outside the
- * page, or Tab walking off its end.
- *
- * On its own (/w/:id) there is no card around it and nothing else on the page
- * for the keys to belong to, so there the page simply has them.
- *
- * Either way the page comes up with the want's values typed in: a url-template
- * type is pointed at the filled URL, any other page is filled by the extension
- * once it has loaded (MYWANT_FILL_FRAME — this page cannot reach into a
- * cross-origin frame). Filled, never submitted.
- */
-/**
- * Something to show in place of the page, with what a press on it does.
- *
- * Where the card is drawn somewhere the page itself is — the browser
- * extension's warp sidebar, on that very page — framing it again would be a
- * picture of what is already all around it. There the card shows where it
- * leads instead (the board, as last seen) and a press goes there. Provided by
- * mywant-guiex's embed (WarpSidebar); absent everywhere in the app.
+ * A web want's card: the page live — embed_url, else target_url, else the captured page. It takes keys only while
+ * the card is inner-focused (else inert), leaving by focus returning (click outside or Tab off); on /w/:id it has them.
+ * Values filled by url-template or MYWANT_FILL_FRAME, never submitted. A stand-in (WarpSidebar) replaces it where the
+ * card is drawn on that very page.
  */
 export interface WebFrameStandIn {
   image?: string;

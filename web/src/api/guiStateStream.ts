@@ -1,18 +1,6 @@
 /**
- * guiStateStream — gui_state snapshots delivered by SSE *and* by polling.
- *
- * Same rationale as cursorStream.ts: an SSE-only consumer goes permanently
- * silent behind a reverse proxy that buffers streaming responses, because the
- * EventSource stays OPEN and simply never fires (so sseClient's CLOSED-only
- * reconnect never triggers either).
- *
- * Dashboard already polls gui_state, but only for its own state restoration —
- * that polling isn't shared, so every other `useSSEEvent('gui_state')` consumer
- * was still SSE-only. For character interaction that meant Call invites never
- * arriving and Ride state never propagating on a proxied connection.
- *
- * The endpoint is ETag-conditional, so an idle dashboard costs one 304 per
- * interval.
+ * guiStateStream — gui_state by SSE and by ETag-conditional polling, since a buffering proxy leaves an EventSource
+ * open and silent (as cursorStream.ts); idle costs one 304 an interval.
  */
 import { apiClient } from './client';
 import { subscribeSSE } from './sseClient';

@@ -9,16 +9,9 @@ import { openPage } from '@/lib/openPage';
 import { AlertCircle, Check, KeyRound } from 'lucide-react';
 
 /**
- * Gmail (the engine's gmail type: its API, the server's one Google token) —
- * as a scoreboard is read: the unread count large, so how the inbox stands is
- * seen at a glance; the newest mail's sender and subject beside it, the other
- * senders below. Piled up (20 or more), the count turns; nothing unread, it
- * is quiet. Expanded: one row a mail — 開く (Gmail in the browser, through
- * the extension, as a web want opens), 既読, メモ — and 全部既読にする, each
- * the type's own capability (POST /wants/{id}/capabilities/{name}/run).
- *
- * Its tile is not this card: a post box, the type's form-style (mailbox,
- * drawn by guiex's forms/surfaces/mailbox) — so the card is not put on it.
+ * Gmail (the engine's gmail type): the unread count large, the newest sender and subject beside, others below; 20 or
+ * more turns, none is quiet. Expanded: per mail 開く (via the extension), 既読, メモ, and 全部既読にする — each a
+ * capability (POST /wants/{id}/capabilities/{name}/run). Its tile is the mailbox surface, so the card is not on it.
  */
 
 interface Mail {

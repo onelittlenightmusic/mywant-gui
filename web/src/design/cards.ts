@@ -8,8 +8,7 @@ import { GRID_COLUMN_WIDTH } from '@/utils/gridUtils';
  * dark), set down with its shadow to the lower right as the overlays' cells
  * and the tab you are on are (components/overlay/design.ts, design/tabs.ts).
  * What kind of value it holds is said by its small icon, in the kind's colour;
- * the card itself is no longer tinted by it. A wide tinted face made every
- * card a different colour, and the panel read as many things instead of one.
+ * the card itself is not tinted by it, so the panel reads as one thing.
  */
 export const FIELD_CARD_SURFACE =
   'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-[2px_3px_6px_rgba(15,23,42,0.08)]';

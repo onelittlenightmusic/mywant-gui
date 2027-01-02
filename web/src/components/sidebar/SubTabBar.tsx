@@ -6,18 +6,8 @@ import { GlassLens } from '@liquid-glass';
 import { useHostTabs, iconName } from '@/lib/nativeHost';
 
 /**
- * The tab bar a detail sheet wears: icon above label, blue when active, a rule
- * under the one you are on.
- *
- * Lifted out of WantDetailsSidebar, where it had been a private helper, when the
- * character sheet grew tabs of its own. Two sheets with hand-rolled tab bars is
- * two sheets that drift — different heights, different active colours, and a
- * gamepad that switches tabs on one of them and not the other.
- *
- * Deliberately matches FormTabBar rather than replacing it: that one carries
- * badges and a fixed tab vocabulary for the want form, this one takes whatever
- * tabs it is handed. Same shape, different jobs. Its card is glass, as the
- * sidebar's own tabs' is (SidebarTabBar, GlassLens).
+ * A detail sheet's tab bar (icon over label, the current one marked), shared by the want and character sheets; beside
+ * FormTabBar, not replacing it. Its card is glass (SidebarTabBar, GlassLens).
  */
 export function SubTabBar<T extends string>({
   tabs,

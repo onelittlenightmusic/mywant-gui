@@ -741,18 +741,8 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
     onSituationChange(selectedTypeId ? 'fields' : 'type-selection');
   }, [selectedTypeId, isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-focus the primary element when the active tab changes.
-  // 'add': the submit button is always mounted (part of headerActions,
-  // unconditional on activeFormTab), so it can be focused synchronously in a
-  // layout effect — no need to wait for anything to mount. This matters
-  // because gamepad A-button confirms read document.activeElement directly
-  // (see handleGamepadConfirm below): a deferred setTimeout(...50) here left
-  // a ~50ms window where activeFormTab was already 'add' but DOM focus
-  // hadn't moved yet, so a fast A-press right after landing on the Add tab
-  // would read the PREVIOUS element and silently do nothing, even though the
-  // Add button would visibly show focused moments later. Keyboard Tab never
-  // hit this race (the browser moves focus synchronously on Tab keydown),
-  // which is why Enter always worked while gamepad A intermittently didn't.
+  // Focus the primary element when the tab changes; on 'add' the always-mounted submit is focused synchronously in a
+  // layout effect, since gamepad A reads document.activeElement at once.
   useLayoutEffect(() => {
     if (!selectedTypeId) return;
     if (activeFormTab === 'add') {
@@ -1015,22 +1005,9 @@ export const WantForm = forwardRef<WantFormHandle, WantFormProps>(function WantF
       isOpen={isOpen}
       onClose={onClose}
       /**
-       * No title.
-       *
-       * Every other panel on this board stopped naming itself in a bar of its
-       * own — the detail panels open on a card that already says what they are
-       * (see PanelIdentityRow), and the frame above them is just the way out.
-       * A form that still wore "New Want" was the only thing left with a
-       * caption, and a caption is what a form's own first field says better.
-       *
-       * The header row stays because the submit lives in it; without a title
-       * it is what the detail panels' row is — actions on one side, the close
-       * on the other, nothing in the middle.
+       * No title: the form's first field says what it is; the header row keeps the submit and the close. Chromeless, the
+       * frame's own bar at the bottom.
        */
-      // Chromeless, and the row above the form does the header's job instead —
-      // see the note on the title below. The frame's own bar is drawn at the
-      // BOTTOM of the sidebar in this layout, which is where this form's close
-      // used to sit while every detail panel's sat at the top.
       chromeless
       overflowHidden
       backgroundStyle={backgroundStyle}

@@ -13,17 +13,8 @@ import { nativePanelPage, postToHost } from '@/lib/nativeHost';
 import type { IconFamily } from '@/components/dashboard/WantTypeVisuals';
 
 /**
- * What a card turned out to be pointing at.
- *
- * One shape for every "and there it is" a card can carry: the thing this value
- * is, the want this field is published to or fed from, the global key it passes
- * through on the way. The badge changes its face with the kind — a thing wears
- * its own dot, a want wears its type's icon — and the press goes to whatever it
- * is showing.
- *
- * `via` is the direction the want lies in: an exposed field's want is
- * downstream of it, an imported field's is upstream, and the arrow says which
- * before the icon says who.
+ * What a card turned out to point at — a thing (its dot), a want (its type's icon), a global key — pressed to go
+ * there. `via` is the direction: an exposed field's want downstream, an imported one's upstream.
  */
 export type Mark =
   | { kind: 'thing'; id?: string; name: string; color: string; icon?: string }
@@ -58,29 +49,9 @@ function markTitle(mark: Mark): string {
 }
 
 /**
- * One mark, as the badge a card wears in its corner.
- *
- * The shape is the expose/import badge that has always sat there — a small
- * round mark on the card's top-right — because that is what these all are: a
- * card saying what else this value is, and offering to go there. What changes
- * is the face and where the press lands.
- *
- * Pressing is a journey, and the journeys are not the same: a thing and a want
- * are places on the board, so going to them means walking there (the character
- * is warped, the panel follows); a global key lives in the Global panel, so
- * going to it opens that panel on the card in question. Dashboard performs all
- * three — see markJumpStore for why the ask travels through a store.
- */
-/**
- * Following a mark, wherever the press came from.
- *
- * The badge is one way in; the focused card's Y button is another (see
- * useCardGridNavigation). One journey, so one piece of code — a shortcut that
- * reimplemented the button's click is a shortcut that drifts from it.
- */
-/**
- * Where a want or a thing is gone to: the board, when this build has one;
- * otherwise the list, which answers the jump itself (see WantListPage).
+ * One mark as the corner badge: a thing or want is walked to (the panel follows), a global key opens the Global panel;
+ * Dashboard performs them (markJumpStore). The badge and the focused card's Y both follow it here
+ * (useCardGridNavigation). Gone to on the board, or the list (WantListPage) without one.
  */
 const boardPath = () => (hasExtensionRoute('/canvas') ? '/canvas' : '/dashboard');
 

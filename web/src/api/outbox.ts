@@ -1,34 +1,7 @@
 /**
- * Changes owed to the server, and the one place that keeps owing them.
- *
- * The pattern this replaces was written out by hand at every call site: set a
- * loading flag, await the request, await a second request to read back what the
- * first one did, apply that, and on failure put the old value back. It cost two
- * round trips before anything moved on screen, and it treated a lost packet as
- * a decision — the user pressed suspend, the wifi blinked, and the card quietly
- * went back to running as though they had never asked.
- *
- * Neither is right. The user's press IS the decision; the request is how the
- * server is told about it. So:
- *
- *   · the caller applies the change locally and immediately,
- *   · the request is handed here and this keeps trying until it lands,
- *   · the truth arrives on its own through SSE, and corrects the guess if it
- *     was wrong.
- *
- * A failure that will never succeed — the server understood and refused — is
- * the one case worth surfacing, and it is told apart from a failure worth
- * retrying by its status code, not by guessing.
- *
- * KEYS. A key names WHAT IS BEING SET, not what is being sent: `want:42:control`
- * rather than `want:42:suspend`. Two presses of different buttons on the same
- * card are the same key, so the second replaces the first instead of queueing
- * behind it, and a suspend that is still being retried when the user changes
- * their mind and resumes is dropped rather than delivered after it. Where a
- * change ADDS rather than SETS — a message, a log line — give it a key of its
- * own so nothing swallows it.
- *
- * Work for one key runs one at a time and in order; different keys run at once.
+ * Changes owed to the server: the caller applies locally at once, this retries until it lands, and SSE corrects the
+ * guess; only a refusal (by status code) is surfaced. A key names what is being set (`want:42:control`), so a newer
+ * press replaces an older one; additions (a message) get their own key. One key runs in order, different keys at once.
  */
 
 /** A change owed for one key. Only the newest is kept; see KEYS above. */
@@ -94,31 +67,13 @@ function announce(): void {
 }
 
 /**
- * Whether trying again could ever work.
- *
- * A 4xx means the server read the request and said no: the want does not
- * exist, the value is not allowed, we are not permitted. Repeating it produces
- * the same no. The exceptions are the ones that mean "not now" rather than
- * "no" — a timeout, a rate limit, and the two conflicts, which say the request
- * was fine but arrived against a version that has moved on. Everything else —
- * 5xx, a connection that never opened, a request that never came back — is
- * worth another go.
- *
- * Two error shapes, because two layers throw: axios puts the code on
- * `response`, and the hand-written calls put it on the error itself.
+ * Whether trying again could ever work: a 4xx is a no, except "not now" — a timeout, a rate limit and the two
+ * conflicts; 5xx and no connection or answer are retried. The code sits on axios's `response` or on the error itself.
  */
 const RETRYABLE_4XX = new Set([408, 409, 412, 429]);
 
 /**
- * A conflict is bounded where an outage is not.
- *
- * Both are "not now", but they end differently. An outage ends by itself and
- * the change is still wanted when it does, so trying forever is right. A
- * conflict means somebody else wrote, and trying forever is a write war: two
- * tabs re-asserting their own version at each other, each one's success making
- * the other's next attempt fail. A few goes covers the ordinary case — a write
- * that crossed with another and only needs the newer version to retry against.
- * Past that, the disagreement is real, and the reader is what settles it.
+ * A conflict is retried a few times only (forever would be a write war between tabs); an outage forever.
  */
 const CONFLICT_ATTEMPTS = 3;
 

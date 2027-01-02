@@ -1,28 +1,7 @@
 /**
- * A running record of who answered each press. Off by default; switch it on
- * from the console when something is going to the wrong place.
- *
- * Three separate mechanisms decide where an input event goes — the capture
- * stack's `_keyOwner` (which widget), `canvasActorStack` (which actor on the
- * board), and `focusOwner` (which surface) — and each is correct on its own.
- * What has no home is the moment two of them disagree, which is where the bugs
- * live: a prompt that had deregistered itself by the time a keyup arrived, a
- * held-state tracker that never saw a release, a letter two components both
- * answered. None of those show up in the DOM or in React DevTools, and finding
- * the last one took three rounds of adding a temporary trace, rebuilding,
- * reproducing by hand, and reading a stack out of a minified bundle.
- *
- * Deliberately NOT compiled out of production. `make gui-restart` builds the
- * binary with `npm run build`, so anything behind `import.meta.env.DEV` would
- * be absent from every build anyone actually runs — which is exactly when the
- * bugs turn up. The cost of being present is one boolean test per key while
- * off; recording only starts when someone asks for it.
- *
- * From the console:
- *   __inputTap.on()        start recording (remembered across reloads)
- *   __inputTap()           print what has been recorded, oldest first
- *   __inputTap('Enter')    ...only rows for that key, kind, or actor
- *   __inputTap.off()       stop, and forget
+ * A record of who answered each press across `_keyOwner`, `canvasActorStack` and `focusOwner`, for when two disagree;
+ * kept in production builds (off costs one test a key). Console: __inputTap.on() (kept across reloads),
+ * __inputTap() prints, __inputTap('Enter') filters by key, kind or actor, __inputTap.off() stops and forgets.
  */
 
 export interface InputTapEntry {

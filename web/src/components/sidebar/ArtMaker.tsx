@@ -12,28 +12,9 @@ import { CommitInput } from '@/components/common/CommitInput';
 import { markWalked } from '@/hooks/useSpatialFocusNav';
 
 /**
- * A picture for the board's floor — a thing's, a want's, a constellation's
- * art (lib/art, the engine's art.go): having one drawn, or choosing one,
- * looking at it, and keeping it. The same for all three; the caller says what
- * it is of, what there is to choose, and what to reload once it has changed.
- *
- * Two ways to one:
- *   作る  drawn with Image Playground where there is one (lib/art): the
- *         iPhone app framing the page, or Chrome on a Mac through the MyWant
- *         extension's fmtool. Elsewhere it is shown, not pressable. First the
- *         words it will be drawn from (the server's model's, or the device's),
- *         shown to be read, changed or asked for again (プロンプトを作り直す);
- *         then 描く.
- *   選ぶ  a picture already there — the thing's own photo, its kind's picture,
- *         a member's (`choices`) — or a file from the device.
- * Either is shown as it will lie on the floor (FloorPreview), and kept only
- * when 保存 is pressed; やめる leaves things as they were. Once there is one,
- * 小さく / 大きく set how large it lies (lib/art's ART_SCALES).
- *
- * A card like a field's (DisplayCard: its name in the card's ink, a glyph
- * behind), and its buttons overlay cells (components/overlay) side by side
- * with nothing between them, as an overlay's grid lays them: what each does
- * is its tone, as in every overlay.
+ * A floor picture for a thing, want or constellation (lib/art, art.go): 作る — Image Playground where there is one
+ * (the iPhone app, or Chrome on a Mac via fmtool), words first (プロンプトを作り直す) then 描く; 選ぶ — a picture there
+ * (`choices`) or a file. Previewed (FloorPreview), kept on 保存, やめる leaves it; 小さく / 大きく (ART_SCALES).
  */
 
 /** The side a file chosen from the device is brought down to, in px — a drawing's. */

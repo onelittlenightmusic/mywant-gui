@@ -117,21 +117,8 @@ export const DetailsSidebar: React.FC<DetailsSidebarProps> = ({
 };
 
 /**
- * A titled block of detail, and a place the roaming cursor can stop.
- *
- * The stop is what makes a panel navigable once it has been handed the keys.
- * Before it, every one of these panels offered the cursor exactly one target —
- * the card embedded at the top — so "go into the panel" arrived somewhere and
- * then had nowhere to go; the stick pushed and the cursor snapped back to the
- * same card. The want panel never had that problem because its field cards are
- * each a stop already (see CardPrimitives' DisplayCard, tagged the same way),
- * and these sections are that panel's read-only equivalent.
- *
- * Tagging the section rather than each row inside it is deliberate. The rows
- * are label/value pairs with nothing to activate, so a stop per row would be a
- * long walk through things that cannot be done anything with; the section is
- * the unit a reader actually moves between. Landing on one clicks it, which
- * does nothing here — the cursor simply parks, which is the highlight.
+ * A titled block of detail, one stop for the roaming cursor (as DisplayCard), so a panel handed the keys has
+ * somewhere to go; one per section, not per row.
  */
 export const TabSection: React.FC<{
   title: string;
@@ -150,7 +137,7 @@ export const TabSection: React.FC<{
 /**
  * Sections, one under another — every panel stacks them in one column (a
  * panel is too narrow for two, and side by side they read as one block).
- * `columns` is kept for the callers that still pass it; it no longer splits.
+ * `columns` is kept for the callers that still pass it; it does not split.
  */
 export const TabGrid: React.FC<{
   children: React.ReactNode;

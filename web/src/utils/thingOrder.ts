@@ -36,15 +36,8 @@ export function themeLabelKeys(theme: string): string[] {
 }
 
 /**
- * Where a thing sits inside a theme, or undefined when it has never been given
- * a place in one.
- *
- * The rank rides in the VALUE of the very label that says the thing is a
- * member. The server writes "true" there and only ever asks whether the key
- * exists — membership is the key, never the value — so a number in that slot is
- * a position and nothing else has to be invented to hold one. A member written
- * before any ordering existed still reads "true", which is not a position, and
- * sorts as unranked.
+ * Where a thing sits in a theme: the rank is the value of its membership label (the server checks only the key);
+ * "true" is unranked.
  */
 export function themeRank(labels: Record<string, string> | undefined, theme: string): number | undefined {
   const raw = labels?.[themeLabelKey(theme)] ?? labels?.[LEGACY_THEME_LABEL_PREFIX + theme];

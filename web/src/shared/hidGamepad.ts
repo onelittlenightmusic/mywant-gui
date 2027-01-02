@@ -1,22 +1,6 @@
-// Framework-agnostic WebHID gamepad parsing + a controller-state resolver,
-// shared by the mywant-gui dashboard (web/src/hooks/useInputActions.ts) and the
-// browser extension (webext/webext-src/background.js reads the device; the
-// injected overlays consume relayed frames). Target: mac/Chrome (WebHID is
-// Chromium-only — Safari/Firefox fall back to the Gamepad API).
-//
-// The whole point of WebHID here is that it delivers input even when the tab
-// isn't focused (unlike the Gamepad API), which is what lets the CursorMan be
-// driven while it roams across background tabs. Reports are normalized to the
-// SAME shape the Gamepad API's "standard mapping" produces — { buttons: bool[],
-// axes: number[] } — so every existing consumer (BUTTON_MAP, cur[6],
-// gp.axes[0], …) keeps working unchanged against either source.
-//
-// Parsing is generic (driven by the device's own HID report descriptor via
-// device.collections), not model-specific: Generic Desktop axes + Hat switch +
-// Button page. Exotic controllers may map buttons in a non-standard order —
-// that's the accepted trade-off of "generic" (a per-model override can be added
-// later). WebHID lib types aren't in the default TS DOM lib, so the WebHID
-// boundary is typed loosely.
+// WebHID gamepad parsing and a controller-state resolver for the dashboard (useInputActions.ts) and the extension
+// (background.js), so the pad works in unfocused tabs (Chromium only; else the Gamepad API). Reports are normalised to
+// the Gamepad API standard mapping ({buttons, axes}); parsing is generic from the report descriptor; typed loosely.
 
 export interface NormalizedControllerState {
   buttons: boolean[];

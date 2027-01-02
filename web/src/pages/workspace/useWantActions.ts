@@ -6,17 +6,8 @@ import { useConstellationStore } from '@/stores/constellationStore';
 import { apiClient } from '@/api/client';
 
 /**
- * What can be done to a want, once you have one.
- *
- * Everything here is a verb the cards and the detail panel offer — delete,
- * suspend, resume, archive, approve a reaction, save as a recipe — plus the
- * batch forms of the same for select mode, and the confirmation state each of
- * them raises on the way. It is all request-then-notify: no board geometry,
- * no input routing, nothing that has to know where anything is on screen.
- *
- * The confirmations live here rather than in Dashboard because a confirmation
- * has no meaning apart from the action it is asking about — `deleteWantState`
- * and `handleDeleteWantConfirm` were only ever read together.
+ * What can be done to a want — delete, suspend, resume, archive, approve, save as recipe — with their batch forms and
+ * the confirmations each raises: request then notify.
  */
 export interface WantActionsApi {
   /** Speak a transient message through the robot's bubble. */

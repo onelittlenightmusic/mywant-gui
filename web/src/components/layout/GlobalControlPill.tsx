@@ -17,38 +17,11 @@ import { usePrefersReducedMotion } from '@/components/ui/originReveal';
 import { playSound } from '@/utils/sounds';
 
 /**
- * The global control pill: the controls that mean the same thing on every tab.
- *
- *   status  — running or paused, as a sign rather than a button
- *   toggle  — pause everything / play again (the emergency stop)
- *   bell    — the hamburger menu's attention dot
- *   bubble  — saying something (the interact bubble), handed in by the header
- *
- * Other sites' pill (pill.js) also leads with a warp back here; in the GUI
- * there is nowhere to warp to, so it is not drawn at all.
- *
- * The same pill is drawn on other sites by the extension and the bookmarklet
- * (mywant-guiex's webext-src/pill.js), in the same place, so an emergency stop
- * is one press away wherever the user is. Both draw it from shared/controlPill
- * — the stylesheet, the icons, the words and the overlay design's values — so
- * they look alike by construction; what is here is only this host's: where the
- * pill sits in the header, how it opens on a phone, and what each cell does.
- *
- *
- * On a phone the header has no room for four cells, so the pill shrinks to one
- * round cell — the status sign, still carrying the attention dot — and a tap
- * opens the whole pill over the title, where a second tap reaches the stop.
- * Tapping the status sign again shrinks it back, as do a tap elsewhere and
- * Escape.
- *
- * The round cell IS the pill, just narrow: one element whose width runs
- * between its height and its full width, so the frame is whole at every
- * moment of the change and nothing is laid over anything. (A clip-path over a
- * second copy was tried first — it cut the ring, which is drawn outside the
- * box, and the two copies never quite lined up.) The frame is a border, inside
- * the box, for the same reason.
+ * The global control pill: status (a sign), toggle (pause / play, the emergency stop), bell (the menu's dot), bubble
+ * (saying something). The extension and bookmarklet draw the same from shared/controlPill (pill.js also warps back);
+ * here only placement, the phone behaviour and the actions. On a phone it is one round cell a tap widens (one element
+ * whose width changes, its frame a border) and a second tap, elsewhere or Escape shrinks. The stylesheet injected once.
  */
-// The shared pill's stylesheet, once, before the first paint of the header.
 if (typeof document !== 'undefined') ensureControlPillCss(document);
 
 
@@ -174,8 +147,6 @@ export const GlobalControlPill: React.FC<GlobalControlPillProps> = ({
 
   const called = attentionItems.length > 0;
   // No running / paused sign: the Pause button says which it is (Pause / Play).
-  // The sign breathed for as long as everything ran — thirty times a second
-  // in the apps, where the header is hidden and nobody saw it (2026-12-27).
   const statusClass = classNames('mwp-cell mwp-status mwp-start', called && 'is-called');
 
   const pill = (

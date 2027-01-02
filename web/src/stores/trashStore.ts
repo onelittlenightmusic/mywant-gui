@@ -1,17 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * Where the bins are, and what has just gone into one.
- *
- * Throwing something away is the only gesture on this board that destroys
- * anything, and it is deliberately a place rather than a menu: you carry the
- * tile to the bin. That needs two facts shared between three parts that cannot
- * see each other — the canvas layout knows where the bins ARE, the drop
- * handlers need to ask whether a cell is one, and the bin's own card draws the
- * lid opening for something it never sees being dragged.
- *
- * Cells rather than want ids in the lookup, because that is the question a drop
- * asks: "what is at the cell I let go over?"
+ * Where the bins are and what has just gone in: carrying a tile to a bin is the one destroying gesture, shared
+ * between layout, drop handlers and the bin's card; looked up by cell.
  */
 
 export type TrashedKind = 'want' | 'thing';
@@ -35,19 +26,8 @@ interface TrashStore {
   cells: Map<string, string>;
   setCells: (cells: Map<string, string>) => void;
   /**
-   * The bins being attended to right now — lid open.
-   *
-   * Two things count, because to a bin they are the same thing: something is
-   * over the opening. A character standing on it, and a drag holding its
-   * destination over it. The second is the one that earns its keep — the lid
-   * opening while you are still deciding says "let go here and it goes in",
-   * which is the answer you want BEFORE committing rather than after, and
-   * moving the destination off closes it again.
-   *
-   * Worked out on the board (which knows where everyone is and what is being
-   * dragged) rather than read from the want's server-side occupancy: this
-   * needs no round trip and no state field, and the lid should follow the
-   * hand, not the network.
+   * The bins being attended to — lid open — when a character stands on one or a drag's destination is over it, worked
+   * out on the board so the lid follows the hand.
    */
   occupied: Set<string>;
   setOccupied: (ids: Set<string>) => void;

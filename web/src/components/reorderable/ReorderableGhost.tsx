@@ -54,10 +54,7 @@ export const ReorderableGhost: React.FC<ReorderableGhostProps> = ({ state, color
 
   // Mouse mode: follow the cursor by writing left/top straight onto the node,
   // coalesced into one write per animation frame. `dragover` fires tens of
-  // times a second, and routing it through React state (which is where this
-  // used to live, up in useReorderableGroup) re-rendered the entire card grid
-  // on every event — the single biggest cost of a drag. Nothing else on the
-  // page depends on the pointer position, so it never needs to be state.
+  // times a second; through React state it would re-render the card grid.
   useLayoutEffect(() => {
     const node = nodeRef.current;
     if (!isMouseMode || !node) return;

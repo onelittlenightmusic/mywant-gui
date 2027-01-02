@@ -1,14 +1,6 @@
 /**
- * WantIcon — shared composite icon: main category/type icon + optional role badge.
- *
- * Reusable in:
- *  - WantCardFace  (canvas tiles, dark theme with drop-shadow)
- *  - WantInventoryPicker / WantSlot  (light or dark slot background)
- *  - Any other place that needs a semantic want icon with an optional child-role badge.
- *
- * The role badge (e.g. child/master/slave) is rendered as a small coloured circle
- * overlaid on the bottom-right corner of the main icon, matching the pattern
- * previously inlined in WantCardFace.
+ * WantIcon — a want's category / type icon with an optional role badge (child/master/slave) as a small coloured circle
+ * at its bottom-right; used by WantCardFace, WantInventoryPicker / WantSlot and elsewhere.
  */
 import React from 'react';
 import {
@@ -77,14 +69,8 @@ export const WantIcon: React.FC<WantIconProps> = ({
           // The type's own hue, lifted to a lightness that reads against the
           // surface it sits on.
           //
-          // This used to be one white — rgba(255,255,255,0.9) — for every type
-          // on anything dark, so a tile told you its category by the fill
-          // behind the icon and then stopped: two types in the same category
-          // were the same tile with the same white mark, and a Thing was white
-          // on white. The formula already existed and half the callers already
-          // passed it in by hand (wantTypeIconStyle); it is the default now, so
-          // a surface has to opt OUT of telling you which type it is rather
-          // than opt in. Callers can still override via iconStyle.
+          // A surface opts OUT of telling you which type it is (wantTypeIconStyle).
+          // Callers can still override via iconStyle.
           ...wantTypeIconStyle(typeName, category, !isLight),
           flexShrink: 0,
           ...iconStyle,

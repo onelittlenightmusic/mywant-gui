@@ -13,21 +13,8 @@ export interface UseTouchLongPressOptions {
 }
 
 /**
- * Opens something on a long press, on touch as well as with a right-click.
- *
- * Cards whose only way in was `onContextMenu` were unreachable on a phone.
- * iOS Safari does not raise `contextmenu` for a long press on ordinary
- * elements — it shows its own callout and text-selection UI instead — so on an
- * iPhone there was simply no gesture that opened them.
- *
- * Returns props to spread onto the element. Keep the existing `onContextMenu`
- * alongside: this hook deliberately does not handle mouse input, so a desktop
- * right-click keeps working exactly as before and a slow mouse click never
- * turns into a long press.
- *
- * The element also needs `touch-callout: none` and `user-select: none`, or iOS
- * raises its selection UI over the top of whatever this opens; `longPressStyle`
- * carries both.
+ * Opens something on a long press on touch (iOS raises no contextmenu); returns props to spread beside the existing
+ * `onContextMenu`, mouse untouched. `longPressStyle` carries touch-callout: none and user-select: none.
  */
 export function useTouchLongPress(
   onLongPress: () => void,

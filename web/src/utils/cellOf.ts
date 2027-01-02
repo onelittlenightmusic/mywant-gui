@@ -1,15 +1,5 @@
 /**
- * Which cell something is standing on.
- *
- * A want sits on a cell. A thing does not have to: it rests wherever it stopped
- * sliding, which is a real number, and the board draws it there. But every
- * question of the form "what is under the character", "what did this get
- * dropped on", "is this square taken" is about a SQUARE — a thing three tenths
- * of a cell past the character's feet is the thing at their feet.
- *
- * So positions stay exact and the comparison rounds. The alternative, snapping
- * the position itself, throws away the only thing that made the motion look
- * like motion.
+ * Which cell something stands on: positions stay exact (a thing rests where it slid) and the comparison rounds.
  */
 export interface GridPos { x: number; y: number }
 

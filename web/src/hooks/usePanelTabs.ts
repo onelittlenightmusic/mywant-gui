@@ -43,44 +43,17 @@ interface PanelTabsOptions {
 }
 
 /**
- * Walking a detail panel's tabs: L1/R1 on a gamepad, Tab / Shift+Tab on a
- * keyboard.
- *
- * One hook because it is one behaviour. The want panel grew it first and the
- * thing panel would otherwise have grown its own — and the two would then agree
- * only until the next change to either. The bindings themselves are worth
- * sharing too: the keyboard half is a raw window listener (Tab has to be caught
- * before the browser moves focus with it) while the gamepad half goes through
- * useInputActions with `gamepadOnly`, and getting that pair right once is
- * better than getting it right twice.
- *
- * Tab cycles while the focus is inside the panel (see `scope`), or on a card
- * anywhere — a dashboard card walks the sidebar's tabs too. In a text field, and
- * everywhere else, Tab still means what the browser means by it.
- *
- * `tabs` and `activeTab` may be getters, for the panel that computes them below
- * an early return and can only hand over a way to read them.
+ * Walking a detail panel's tabs: L1/R1 (useInputActions `gamepadOnly`) and Tab / Shift+Tab (a raw window listener,
+ * before the browser moves focus), while focus is in the panel (`scope`) or on a card; a text field keeps Tab.
+ * `tabs` and `activeTab` may be getters.
  */
 export function usePanelTabs({ tabs, activeTab, onTabChange, enabled = true, focus, scope }: PanelTabsOptions): void {
   const ref = useRef({ tabs, activeTab, onTabChange, focus, scope });
   ref.current = { tabs, activeTab, onTabChange, focus, scope };
 
   /**
-   * Keep the keys in the panel across a switch.
-   *
-   * A tab that was holding the focus takes it with it when it goes: the Themes
-   * tab's card grid is focused, History has nothing focusable at all, and
-   * unmounting a focused node drops focus on <body> without firing anything.
-   * The panel's "I have the keys" flag is a reading of document.activeElement,
-   * so from the board's point of view the user just left — and the canvas drew
-   * its frame in the middle of a tab switch.
-   *
-   * Hung on the tab changing rather than on the press that changed it, because
-   * a tab can also be changed by clicking it, or by a mark asking for one, and
-   * the focus falls out of the panel just the same. Whether the focus was
-   * inside has to be read
-   * during the render that brings the new tab in — by the time an effect runs,
-   * the old tab is unmounted and the answer is always "no".
+   * Keep the keys in the panel across a tab switch (the old tab's focused node unmounts to <body>): whether focus was
+   * inside is read during the render bringing the new tab in.
    */
   const lastTab = useRef<string | null>(null);
   const reland = useRef(false);

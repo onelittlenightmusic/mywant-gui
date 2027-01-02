@@ -2,29 +2,9 @@ import { useConstellationStore } from '@/stores/constellationStore';
 import { useConstellationPromptStore, type PromptAction } from '@/stores/constellationPromptStore';
 
 /**
- * The one menu two tiles put together are asked in.
- *
- * Tying a wire between tiles, or setting one thing down beside another, is the
- * same question whatever the tiles are: what are these to each other? The
- * answers share a first half — they belong together, as a constellation to join
- * or a new one to name — and differ in the second, by what was put together:
- *
- *   thing → thing  a want made of them (the prompt's own choice)
- *   want  → want   a connection, a value flowing from one to the other
- *   want  ↔ thing  the value filling one of the want's parameters
- *
- * So there is one menu, and the pair decides its second half (`actions`). It
- * used to be three separate questions, and two wants tied together could only
- * ever be asked what flows between them — never that they are one group.
- *
- * Resolves whether the menu opened. With nothing to offer — every member
- * already in one group, and no second half for the pair — it stays shut:
- * saying it again would only be the board agreeing with itself.
- *
- * Being in one group already is not the end of the question, though. Things
- * always have a second half (a want made of them), and a constellation is only
- * the first of the answers — so the menu opens, without the groups they are
- * all already in: joining one of those would change nothing.
+ * The one menu two tiles put together are asked in: a first half (join a constellation, or name one) and a second
+ * by the pair (`actions`) — thing → thing a want made of them, want → want a connection, want ↔ thing a parameter.
+ * Resolves whether it opened; with nothing to offer it stays shut; groups all are already in are left out.
  */
 export async function openConnectionMenu(opts: {
   /** The one put down (or the wire ended on) — what joins. */

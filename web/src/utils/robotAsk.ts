@@ -11,16 +11,9 @@ function asker(): string | null {
 
 
 /**
- * Whether this browser answers for the robot itself.
- *
- * Decided by what the browser has, not by what its server has: a page in a
- * Mac's Chrome whose MyWant extension reaches fmtool (its native messaging
- * host, with Apple's model ready) asks that model — on Fly and on a local
- * server alike — and anything else leaves the robot to its server. Worked out
- * once when first needed and kept, looked at again every few minutes so an
- * extension installed or a model readied later is noticed.
- *
- * `localStorage['mywant:browserFM'] = 'never'` keeps it to the server.
+ * Whether this browser answers for the robot: a Mac's Chrome whose extension reaches fmtool with Apple's model
+ * ready; otherwise the server. Rechecked every few minutes; localStorage 'mywant:browserFM' = 'never' keeps it to the
+ * server.
  */
 let decided: { at: number; yes: Promise<boolean> } | null = null;
 const DECIDED_FOR_MS = 5 * 60_000;

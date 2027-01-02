@@ -2,26 +2,8 @@ import { create } from 'zustand';
 import { giveStickToBoard, giveStickToPanel } from './stickOwner';
 
 /**
- * Whether input has been handed to the detail sidebar.
- *
- * The sidebar has always had this notion — WantDetailsSidebar's
- * `sidebarDetailFocused` — but it was private to that component, entered only
- * by an L1/R1 press or a click on a parameter card. Three things outside it now
- * need the same fact:
- *
- *   - the canvas, which offers "open details" beside the CursorMan and has to
- *     stop offering it once you have taken it;
- *   - RightSidebar, which draws the highlight frame that tells you input is
- *     over here now;
- *   - the thing sidebar, which has no card grid of its own but is just as much
- *     a place focus can be.
- *
- * So the fact lives here instead of inside one of its three readers.
- *
- * `request` is the ask, separate from the state: bumping it means "move DOM
- * focus into the sidebar content", which is what actually redirects the arrow
- * keys. A counter rather than a boolean because the same ask can be made twice
- * in a row (tab switches use it) and each one has to land.
+ * Whether input is handed to the detail sidebar, for the canvas (stop offering details), RightSidebar (the frame) and
+ * the thing sidebar. `request`, a counter, asks to move DOM focus into it.
  */
 interface SidebarFocusStore {
   focused: boolean;
@@ -36,18 +18,8 @@ interface SidebarFocusStore {
 }
 
 /**
- * Is this node inside the detail panel — including the parts of it that are not
- * inside it in the DOM?
- *
- * The panel's card can be blown up, and a blown-up card is a portal at the
- * document root. Half of this app answers "is focus in the panel?" by asking
- * whether the panel contains it, and every one of those answers is wrong for a
- * portal: the focus loops below dragged focus back out of a card the user was
- * typing into, and the input guards let canvas handlers fire over the top of it.
- *
- * So containment is asked once, here, and the portal carries a mark saying
- * whose it is (see WantCard's data-sidebar-portal). Nothing else should ask
- * with `closest('[data-sidebar="true"]')` — that question cannot see portals.
+ * Is this node inside the detail panel, portals included (a blown-up card carries data-sidebar-portal)? Ask here, not
+ * with closest('[data-sidebar="true"]').
  */
 export function isInSidebarSurface(el: EventTarget | Element | null | undefined): boolean {
   const node = el as Element | null | undefined;
@@ -86,19 +58,8 @@ export const useSidebarFocusStore = create<SidebarFocusStore>((set) => ({
 }));
 
 /**
- * Put DOM focus on the open detail panel, and keep trying briefly.
- *
- * The flag alone is not enough: it only decides who *should* own input, and the
- * effects that turn that into real focus live in RightSidebar — of which two
- * are mounted at once (one open, one closed) sharing this one flag. Whether the
- * open one's effect actually re-ran for a given press depended on which of its
- * dependencies had changed, so the ask sometimes evaporated and left the flag
- * true with focus still on <body> — a state where the card grids hold the
- * exclusive input capture but nothing inside is focused, so Enter goes nowhere.
- *
- * Doing it here, at the point of intent, removes that whole chain. The retry is
- * for the phone, where this same press is what opens the panel, so it does not
- * exist yet on the first frame.
+ * Put DOM focus on the open detail panel at the point of intent (two RightSidebars share the flag), retrying briefly
+ * for the phone, where the panel is still opening.
  */
 export function focusSidebarPanel(maxFrames = 30): void {
   let left = maxFrames;
@@ -145,31 +106,9 @@ let tracking = false;
 let lastInPanel: HTMLElement | null = null;
 
 /**
- * Keep `focused` — whether the panel holds the keys — as the focus state
- * machine says, and DOM focus where `focused` says it is.
- *
- * It used to be the other way round: a reading of document.activeElement,
- * polled. That ended the races between several writers (two RightSidebars
- * mounted at once, a landing, a tab switch, each setting it), but it made the
- * DOM the authority: any moment focus fell to <body> — an editor closed with
- * Escape, a section handing over between its cards, a node swapped under the
- * focus — the panel was read as having let go, and the next press of the pad
- * walked the board's wants instead. A brief accident of the DOM became a move
- * of the keys.
- *
- * Now the moves are the authority, and still written in one place each
- * (focusOwner's moveFocusTo, and here):
- *
- *   - Into the panel: moveFocusTo('panel') (A / Enter), or focus arriving in
- *     the open panel by any means — a click, a tap, Tab. Entering is never
- *     an accident.
- *   - Out of it: moveFocusTo('board') (B / Escape out, walking on), a press on
- *     the board or the list (the page's <main>), or the panel closing.
- *   - Focus falling to <body> while the panel holds the keys is no move at
- *     all: it is put back in the panel — where it last was, or the panel.
- *
- * The poll stays for what fires no event: a focused node unmounted (the panel
- * swapping to another want) moves focus to <body> silently.
+ * Keep `focused` (the panel holds the keys) as the focus moves say, and DOM focus with it: in by moveFocusTo('panel')
+ * or focus arriving in the open panel; out by moveFocusTo('board'), a press on <main>, or the panel closing; focus
+ * falling to <body> while held is put back. A poll catches a focused node unmounted silently.
  */
 export function installSidebarFocusTracking(): void {
   if (tracking) return;

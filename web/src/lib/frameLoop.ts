@@ -1,28 +1,9 @@
 import { isAnimating, onAnimatingChange, animatingSources } from './frameBudget';
 
 /**
- * The one frame loop: everything that does something each frame — follows a
- * tile with a bubble, eases the camera, reads the pad — is a piece of work put
- * on it (onFrame), not a requestAnimationFrame loop of its own. Twelve of those
- * ran on an idle board, every frame, for ever: the phone's CPU and GPU were each
- * spending what its screen did (Power Profiler, 2026-12-05), with nothing moving.
- *
- * So how often frames come is decided here, once, for all of it:
- *
- * - Every frame, while there is something to move: the board animating
- *   (frameBudget — a zoom, a scroll, a walk), a piece of work saying it is
- *   still under way (it returns true: a glide not settled, a stick held, a
- *   bubble whose tile moved), or a moment after an input (a key, a touch, the
- *   wheel, a pad — wakeFrames).
- * - Otherwise none. Work that follows what may move on its own (kind 'follow':
- *   a tile placed by the server, someone else's character) is looked at now and
- *   then instead — IDLE_MS apart, longer on the battery — and if it finds
- *   something moved, the frames come again. Work that only answers input (kind
- *   'input') waits for it.
- *
- * On the battery (setPowerSource — the app says so; a browser's Battery API
- * where it has one) the looks between are further apart. What moves is drawn
- * every frame either way: a walk is as smooth on the battery.
+ * The one frame loop: per-frame work is put on it (onFrame). Frames come while the board animates (frameBudget), work
+ * returns true, or just after input (wakeFrames); otherwise none — 'follow' work is looked at every IDLE_MS (longer on the
+ * battery, setPowerSource) and 'input' work waits. What moves is drawn every frame either way.
  */
 export type FrameWork = (now: number) => boolean | void;
 export type FrameKind = 'follow' | 'input';

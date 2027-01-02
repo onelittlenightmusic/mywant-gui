@@ -3,54 +3,10 @@ import { FREE_CURSOR_ITEM_ATTR, warpFreeCursorToElement } from '@/hooks/useFreeC
 import { pickToward } from '@/hooks/useSpatialFocusNav';
 
 /**
- * Where the caret goes when a card is operated, and how it walks from there.
- *
- * Inner focus used to mean only "this card owns the keyboard". That is enough
- * for a card whose controls ARE the keys — a slider reads the arrows and draws
- * itself — but not for one whose control is a real focusable widget. The coding
- * agent's card is the plain case: Enter marked it inner focused and nothing
- * moved, because DOM focus was still on the card behind its message box, so the
- * card looked operated and swallowed typing. Each plugin fixing that for itself
- * would mean every future plugin discovering the same gap.
- *
- * So the card declares its focusables and this walks them:
- *
- *   <textarea data-inner-focus data-inner-focus-default />
- *   <button   data-inner-focus />
- *
- * Any card that declares a stop can be gone into — Enter or A on it, as on a
- * control's — and there is nothing more for a plugin to do: what can be picked
- * in a card (a note's buttons, a list's items, the open slots of a booking
- * card) is marked, and the card does the rest.
- *
- * On entering inner focus the caret lands on the element marked default, or on
- * the first one in source order. Tab / Shift+Tab step through the ring and wrap.
- * The arrows and the D-pad go by where the stops are — up to the one above,
- * right to the one beside — the same walk the panels have (pickToward); with
- * nothing that way they step through the ring as Tab does. Only keys nothing
- * else has already taken —
- * a plugin that binds its own arrows (see SliderCardPlugin) consumes them in
- * the capture phase, so they never reach here.
- *
- * Order is source order, deliberately. It is the same rule HTML gives Tab when
- * nobody overrides it, it is the order the card is read in, and an explicit
- * numeric order is the thing positive tabindex is disliked for: two people
- * renumbering the same card is how it goes wrong.
- *
- * Two kinds of card correctly declare nothing:
- *
- *   - Cards whose control IS the keys. A slider, gear, timer, switch, going and
- *     aura card read the arrows and draw themselves; there is no widget for a
- *     caret to sit in, and an empty ring leaves their bindings the whole story.
- *   - Controls that keep their own internal cursor, where the right stop moves.
- *     ChoiceCardPlugin focuses whichever pill its EnumToggleGroup has under the
- *     cursor, and the reaction buttons in WantCardContent work the same way. A
- *     static default attribute cannot name a moving target, so those focus
- *     themselves and leave the ring empty rather than fight it for the keys.
- *
- * What must NOT happen is the third case: a card with real focusable widgets
- * that declares nothing at all. That is what date_and_time was — three selects
- * on the face, none of them reachable once the card was being operated.
+ * Where the caret goes when a card is operated: the card declares stops (data-inner-focus, one data-inner-focus-default)
+ * and this walks them — default or first on entry, Tab wraps, arrows and D-pad by position (pickToward) unless a plugin
+ * took them. Source order. Cards whose control is the keys, or that focus a moving target (ChoiceCardPlugin), declare
+ * none; a card with focusable widgets must declare them.
  */
 
 /** Marks an element as a stop in a card's inner-focus ring. */
@@ -59,23 +15,7 @@ export const INNER_FOCUS_ATTR = 'data-inner-focus';
 export const INNER_FOCUS_DEFAULT_ATTR = 'data-inner-focus-default';
 
 /**
- * The frame that says which stop the keys are on.
- *
- * A ring you walk with the arrows is unusable if nothing marks where you are:
- * pressing right moved the caret and nothing on screen changed, so the only way
- * to find out which button you were about to press was to press it. The browser
- * draws a focus ring by default, but every control here overrides outline for
- * its own look, and a ring drawn per plugin is a ring each new plugin forgets.
- *
- * So it is drawn from the one fact that is already true — `:focus` on a declared
- * stop — in the character's own colour, which the card root already publishes as
- * --mw-ring for the hover frame. Same colour whether you arrived by stick, by
- * arrow key or by mouse.
- *
- * Applied by this hook rather than written by each plugin, for the same reason
- * the ring itself is walked here: a plugin that declares a stop has already said
- * everything needed, and a mark it has to remember to add is a mark the next
- * plugin will be missing.
+ * The frame marking the focused stop, drawn from `:focus` in the character's --mw-ring, by this hook for every plugin.
  */
 export const INNER_FOCUS_RING_CLASS = 'mw-inner-focus-ring';
 
@@ -98,17 +38,8 @@ export function useInnerFocusRing(
   rootRef: React.RefObject<HTMLElement | null>,
   isInnerFocused: boolean,
 ): void {
-  // Dress the stops, for as long as the card is being operated.
-  //
-  // Two marks, both derived from what the plugin already declared: the ring
-  // class, so the focused stop is visible; and the free-cursor tag, so the stick
-  // can drive to a control and release on it. The tag is added here rather than
-  // left to plugins because the roaming cursor is confined to this card while it
-  // is operated (see keyHoldingSurface) — untagged stops would leave it inside a
-  // card with nothing to land on.
-  //
-  // Both are removed on the way out. Leaving the tag behind would make every
-  // control of every card a snap target for the cursor roaming the whole page.
+  // Dress the stops while operated: the ring class and the free-cursor tag (the cursor is confined to the card,
+  // keyHoldingSurface); both removed on the way out.
   useEffect(() => {
     const root = rootRef.current;
     if (!isInnerFocused || !root) return;

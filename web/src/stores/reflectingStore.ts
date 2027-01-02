@@ -1,19 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * A change the server has taken that this page has not shown yet.
- *
- * Over a slow line the gap between "the server said yes" and "the board shows
- * it" can be seconds — the board is read back by the next poll, and that read
- * has to come down the same thin pipe. With nothing on screen in between, the
- * press looks as though it did nothing.
- *
- * So: a write that succeeded is noted here — by the response (client.ts), or
- * by a framing app that wrote on its own (window.__mywantHost.sent) — and it
- * stays noted until a read that BEGAN after it has been applied: the wants by
- * wantHashCache / fetchWants, the things by their list (client.ts). A read that
- * began earlier may have missed it, so it does not count. ReflectingIndicator
- * shows the gap.
+ * A change the server took that this page has not shown: noted on success (client.ts, window.__mywantHost.sent) until
+ * a read begun after it is applied (wantHashCache / fetchWants, the things list). ReflectingIndicator shows the gap.
  */
 
 /** What a write changed, and so which read brings it back. */
