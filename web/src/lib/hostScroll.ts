@@ -19,7 +19,7 @@ interface Box {
   // The page's own driver (not framed by the app).
   x: number; y: number; vx: number; vy: number;
   omega: number; zeta: number;
-  from: { x: number; y: number }; start: number; ms: number;
+  from: { x: number; y: number }; start: number; ms: number; even: boolean;
 }
 
 const boxes = new Map<string, Box>();
@@ -31,7 +31,7 @@ function boxOf(el: HTMLElement): Box {
   if (!id) { id = `s${nextId++}`; ids.set(el, id); }
   let b = boxes.get(id);
   if (!b) {
-    b = { id, el, move: null, x: 0, y: 0, vx: 0, vy: 0, omega: 0, zeta: 1, from: { x: 0, y: 0 }, start: 0, ms: 0 };
+    b = { id, el, move: null, x: 0, y: 0, vx: 0, vy: 0, omega: 0, zeta: 1, from: { x: 0, y: 0 }, start: 0, ms: 0, even: false };
     boxes.set(id, b);
   }
   return b;
@@ -103,20 +103,21 @@ export function scrollSpring(el: HTMLElement, tx0: number, ty0: number, omega: n
   run();
 }
 
-/** To (tx, ty) over `ms`, eased out of rest and into it. */
-export function scrollJourney(el: HTMLElement, tx0: number, ty0: number, ms: number): void {
+/** To (tx, ty) over `ms`, eased out of rest and into it; `even`, at one speed. */
+export function scrollJourney(el: HTMLElement, tx0: number, ty0: number, ms: number, even = false): void {
   const { tx, ty } = clampTo(el, tx0, ty0);
   const b = boxOf(el);
   const was = b.move;
   b.move = { op: 'journey', tx, ty };
   if (byApp) {
-    postToHost({ type: 'scroll', op: 'journey', id: b.id, tx, ty, ms, at: sentAt(), ...where(el) });
+    postToHost({ type: 'scroll', op: 'journey', id: b.id, tx, ty, ms, even, at: sentAt(), ...where(el) });
     return;
   }
   if (!was) { b.x = el.scrollLeft; b.y = el.scrollTop; }
   b.from = { x: b.x, y: b.y };
   b.start = performance.now();
   b.ms = Math.max(1, ms);
+  b.even = even;
   run();
 }
 
@@ -166,7 +167,7 @@ function frame(t: number): void {
       }
     } else {
       const p = Math.min(1, (performance.now() - b.start) / b.ms);
-      const e = ease(p);
+      const e = b.even ? p : ease(p);
       const nx = b.from.x + (m.tx - b.from.x) * e, ny = b.from.y + (m.ty - b.from.y) * e;
       if (dt > 0) { b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; }
       b.x = nx; b.y = ny;
